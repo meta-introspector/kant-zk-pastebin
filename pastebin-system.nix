@@ -12,7 +12,8 @@ in
       isSystemUser = true;
       group = "kant";
       home = "/mnt/data1/kant";
-      createHome = true;
+      createHome = false;
+      homeMode = "0755";
       extraGroups = [ "mdupont" ];
       shell = "${pkgs.bash}/bin/bash";
     };
