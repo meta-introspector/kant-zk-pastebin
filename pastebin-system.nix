@@ -11,8 +11,8 @@ in
       uid = 942;
       isSystemUser = true;
       group = "kant";
-      home = "/mnt/data1/kant";
-      createHome = false;
+      home = "/srv/kant";
+      createHome = true;
       homeMode = "0755";
       extraGroups = [ "mdupont" ];
       shell = "${pkgs.bash}/bin/bash";
