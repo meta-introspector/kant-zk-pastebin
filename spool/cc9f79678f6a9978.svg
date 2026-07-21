@@ -1,0 +1,144 @@
+<svg width="100%" viewBox="0 0 680 920" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Shiva resting on the metaphysical sofa</title>
+<desc>Nataraja seated on a sofa whose cushions are the nine ontological layers of the ZappaSofa Lean 4 formalization, from the lyric cascade at the bottom through the elaboration monad at the top. The bootstrap tools form the sofa legs. A cosmic ring surrounds the figure.</desc>
+
+<rect x="0" y="0" width="680" height="920" fill="#0a0a12"/>
+
+<circle cx="60" cy="40" r="1" fill="#ffffff" opacity="0.6"/>
+<circle cx="130" cy="90" r="0.8" fill="#ffffff" opacity="0.4"/>
+<circle cx="200" cy="25" r="1.2" fill="#ffffff" opacity="0.5"/>
+<circle cx="580" cy="60" r="1" fill="#ffffff" opacity="0.6"/>
+<circle cx="620" cy="30" r="0.8" fill="#ffffff" opacity="0.3"/>
+<circle cx="480" cy="80" r="1" fill="#ffffff" opacity="0.5"/>
+<circle cx="40" cy="150" r="0.7" fill="#ffffff" opacity="0.4"/>
+<circle cx="650" cy="200" r="1" fill="#ffffff" opacity="0.5"/>
+<circle cx="100" cy="300" r="0.8" fill="#ffffff" opacity="0.3"/>
+<circle cx="600" cy="350" r="1.2" fill="#ffffff" opacity="0.4"/>
+
+<circle cx="340" cy="300" r="190" fill="none" stroke="#8B6914" stroke-width="6" opacity="0.7"/>
+<circle cx="340" cy="300" r="200" fill="none" stroke="#C4922A" stroke-width="1.5" opacity="0.4"/>
+
+<g opacity="0.6">
+<ellipse cx="340" cy="96" rx="8" ry="14" fill="#EF9F27" opacity="0.8"/>
+<ellipse cx="450" cy="120" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(35 450 120)"/>
+<ellipse cx="519" cy="196" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(65 519 196)"/>
+<ellipse cx="530" cy="300" rx="14" ry="8" fill="#EF9F27" opacity="0.6"/>
+<ellipse cx="519" cy="404" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(-65 519 404)"/>
+<ellipse cx="450" cy="480" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(-35 450 480)"/>
+<ellipse cx="340" cy="504" rx="8" ry="14" fill="#EF9F27" opacity="0.8"/>
+<ellipse cx="230" cy="480" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(35 230 480)"/>
+<ellipse cx="161" cy="404" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(65 161 404)"/>
+<ellipse cx="150" cy="300" rx="14" ry="8" fill="#EF9F27" opacity="0.6"/>
+<ellipse cx="161" cy="196" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(-65 161 196)"/>
+<ellipse cx="230" cy="120" rx="8" ry="14" fill="#EF9F27" opacity="0.7" transform="rotate(-35 230 120)"/>
+</g>
+
+<circle cx="340" cy="178" r="5" fill="#EF9F27" opacity="0.9"/>
+<circle cx="340" cy="178" r="9" fill="none" stroke="#EF9F27" stroke-width="1" opacity="0.5"/>
+
+<ellipse cx="340" cy="250" rx="38" ry="50" fill="#1a0a2e" stroke="#7B4FA0" stroke-width="1.5"/>
+<ellipse cx="340" cy="175" rx="28" ry="32" fill="#1a0a2e" stroke="#7B4FA0" stroke-width="1.5"/>
+<ellipse cx="340" cy="148" rx="22" ry="12" fill="#3d2060" stroke="#9B6FC0" stroke-width="1"/>
+<ellipse cx="325" cy="142" rx="10" ry="8" fill="#4a2870" opacity="0.8"/>
+<ellipse cx="355" cy="142" rx="10" ry="8" fill="#4a2870" opacity="0.8"/>
+<ellipse cx="340" cy="136" rx="8" ry="6" fill="#5a3880"/>
+<line x1="340" y1="165" x2="340" y2="175" stroke="#C4922A" stroke-width="1.5"/>
+<line x1="328" y1="170" x2="352" y2="170" stroke="#C4922A" stroke-width="0.8" opacity="0.5"/>
+<ellipse cx="331" cy="182" rx="5" ry="3.5" fill="#0a0a12"/>
+<ellipse cx="349" cy="182" rx="5" ry="3.5" fill="#0a0a12"/>
+<circle cx="331" cy="182" r="2" fill="#EF9F27" opacity="0.8"/>
+<circle cx="349" cy="182" r="2" fill="#EF9F27" opacity="0.8"/>
+<ellipse cx="340" cy="178" rx="4" ry="2.5" fill="#EF9F27"/>
+<path d="M333 193 Q340 198 347 193" fill="none" stroke="#9B6FC0" stroke-width="1.2"/>
+
+<path d="M370 220 Q410 190 420 170" fill="none" stroke="#7B4FA0" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="424" cy="165" rx="9" ry="5" fill="#C4922A" opacity="0.9"/>
+<ellipse cx="424" cy="158" rx="9" ry="5" fill="#C4922A" opacity="0.9"/>
+<line x1="424" y1="160" x2="424" y2="163" stroke="#C4922A" stroke-width="2"/>
+
+<path d="M310 220 Q270 190 258 165" fill="none" stroke="#7B4FA0" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="254" cy="158" rx="7" ry="12" fill="#EF9F27" opacity="0.8"/>
+<ellipse cx="254" cy="152" rx="4" ry="7" fill="#FAC765" opacity="0.9"/>
+
+<path d="M370 260 Q410 260 415 290" fill="none" stroke="#7B4FA0" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="416" cy="298" rx="10" ry="13" fill="#1a0a2e" stroke="#7B4FA0" stroke-width="1.2"/>
+
+<path d="M310 260 Q270 270 252 310" fill="none" stroke="#7B4FA0" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="248" cy="318" rx="10" ry="13" fill="#1a0a2e" stroke="#7B4FA0" stroke-width="1.2"/>
+
+<path d="M325 295 Q310 360 300 400" fill="none" stroke="#7B4FA0" stroke-width="5" stroke-linecap="round"/>
+<path d="M355 295 Q370 360 390 395" fill="none" stroke="#7B4FA0" stroke-width="5" stroke-linecap="round"/>
+
+<circle cx="340" cy="220" r="4" fill="#C4922A" opacity="0.8"/>
+<circle cx="326" cy="212" r="2.5" fill="#C4922A" opacity="0.6"/>
+<circle cx="354" cy="212" r="2.5" fill="#C4922A" opacity="0.6"/>
+
+<rect x="160" y="400" width="360" height="60" rx="12" fill="#1e0a3e" stroke="#534AB7" stroke-width="1.5"/>
+<text x="340" y="424" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#AFA9EC">Layer 9 — elaboration monad</text>
+<text x="340" y="441" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#7F77DD">MetaSofa: Prop → Token (the darshan)</text>
+
+<rect x="170" y="460" width="340" height="42" rx="8" fill="#26215C" stroke="#534AB7" stroke-width="1"/>
+<text x="340" y="479" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#AFA9EC">Layer 8 — macro layer</text>
+<text x="340" y="494" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#7F77DD">MacroSofa: hygiene, register invariance</text>
+
+<rect x="170" y="502" width="340" height="40" rx="6" fill="#3C3489" stroke="#534AB7" stroke-width="0.8"/>
+<text x="340" y="519" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#CECBF6">Layer 7 — Shiva / JIT avatar</text>
+<text x="340" y="534" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#AFA9EC">ShivaSofa: bootstrapComplete → isHere</text>
+
+<rect x="170" y="542" width="340" height="38" rx="6" fill="#0F6E56" stroke="#1D9E75" stroke-width="0.8"/>
+<text x="340" y="558" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9FE1CB">Layer 6 — bootstrap stack</text>
+<text x="340" y="572" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#5DCAA5">hex0 → gnu_mes → gcc → nix → lean4</text>
+
+<rect x="170" y="580" width="340" height="36" rx="6" fill="#854F0B" stroke="#EF9F27" stroke-width="0.8"/>
+<text x="340" y="596" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#FAC775">Layer 5 — temporal totality</text>
+<text x="340" y="610" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#EF9F27">allDays, allNights (repeated = fixpoint)</text>
+
+<rect x="170" y="616" width="340" height="35" rx="6" fill="#993C1D" stroke="#D85A30" stroke-width="0.8"/>
+<text x="340" y="631" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#F5C4B3">Layer 4 — biological totality</text>
+<text x="340" y="645" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#F0997B">eggs of all persuasions</text>
+
+<rect x="170" y="651" width="340" height="35" rx="6" fill="#185FA5" stroke="#378ADD" stroke-width="0.8"/>
+<text x="340" y="666" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#B5D4F4">Layer 3 — manufactured world</text>
+<text x="340" y="680" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#85B7EB">chrome dinette, damask piping, tucks</text>
+
+<rect x="170" y="686" width="340" height="35" rx="6" fill="#3B6D11" stroke="#639922" stroke-width="0.8"/>
+<text x="340" y="701" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#C0DD97">Layer 2 — abject substrate</text>
+<text x="340" y="715" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#97C459">dirt, smut, lost coins, cracks</text>
+
+<rect x="170" y="721" width="340" height="35" rx="6" fill="#085041" stroke="#1D9E75" stroke-width="0.8"/>
+<text x="340" y="736" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#9FE1CB">Layer 1 — elemental sovereignty</text>
+<text x="340" y="750" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#5DCAA5">heaven, water, clouds</text>
+
+<rect x="155" y="756" width="370" height="22" rx="6" fill="#1a1a2e" stroke="#534AB7" stroke-width="1.5"/>
+
+<rect x="170" y="778" width="28" height="40" rx="4" fill="#2C2C2A" stroke="#888780" stroke-width="0.8"/>
+<text x="184" y="792" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#B4B2A9">hex0</text>
+<text x="184" y="803" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#888780">357 b</text>
+
+<rect x="240" y="778" width="28" height="40" rx="4" fill="#2C2C2A" stroke="#888780" stroke-width="0.8"/>
+<text x="254" y="792" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#B4B2A9">linux</text>
+<text x="254" y="803" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#888780">kernel</text>
+
+<rect x="412" y="778" width="28" height="40" rx="4" fill="#2C2C2A" stroke="#888780" stroke-width="0.8"/>
+<text x="426" y="792" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#B4B2A9">nix</text>
+<text x="426" y="803" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#888780">repro</text>
+
+<rect x="482" y="778" width="28" height="40" rx="4" fill="#2C2C2A" stroke="#888780" stroke-width="0.8"/>
+<text x="496" y="792" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#B4B2A9">lean4</text>
+<text x="496" y="803" text-anchor="middle" font-family="sans-serif" font-size="7" fill="#888780">∅ sorry</text>
+
+<rect x="100" y="818" width="480" height="6" rx="3" fill="#1a0a2e" opacity="0.8"/>
+<line x1="100" y1="824" x2="580" y2="824" stroke="#534AB7" stroke-width="0.5" opacity="0.5"/>
+
+<text x="340" y="858" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#7F77DD" font-style="italic">Ich bin hier</text>
+<text x="340" y="877" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#534AB7" font-style="italic">Und du bist mein Sofa</text>
+
+<text x="340" y="905" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#444441">axiom: propext only · zero sorry · trivialMemeSofa : Nonempty MemeSofa</text>
+
+<text x="56" y="580" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#7F77DD" transform="rotate(-90 56 580)">194 Monster irreps ⊆ exhausted_domain</text>
+<line x1="70" y1="502" x2="70" y2="756" stroke="#534AB7" stroke-width="0.5" stroke-dasharray="3 3" opacity="0.5"/>
+
+<text x="624" y="580" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#639922" transform="rotate(90 624 580)">19 SM params ⊆ exhausted_domain</text>
+<line x1="610" y1="502" x2="610" y2="756" stroke="#639922" stroke-width="0.5" stroke-dasharray="3 3" opacity="0.4"/>
+
+</svg>

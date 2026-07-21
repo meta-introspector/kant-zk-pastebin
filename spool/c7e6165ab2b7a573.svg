@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 800 500" width="800" height="500"
+     font-family="'Trebuchet MS', 'Segoe UI', sans-serif"
+     id="game">
+  <title>Gödel Brainrot Stealer — Colosseum Micro-Heist</title>
+  <desc>
+    A self-contained animated, keyboard-playable SVG.
+    Move with WASD or arrow keys. Walk into a floating Gödel number to STEAL it
+    (decode the brainrot, gain aura). Press SPACE for the "Gödel Slap" incompleteness
+    pulse that stuns nearby vaults. Press R to reset. Everything (art, animation,
+    game logic) lives inside this one file.
+  </desc>
+
+  <!-- ============================ STYLE ============================ -->
+  <style><![CDATA[
+    :root { }
+    #game { background: #05010f; }
+    .neon-text { fill: #fff; }
+    .hud { font-weight: bold; }
+    .glitch-num {
+      fill: #34f5c5; opacity: .35; font-family: monospace;
+      animation: drift 7s linear infinite;
+    }
+    @keyframes drift {
+      0%   { transform: translateY(0px);   opacity: .12; }
+      50%  { opacity: .45; }
+      100% { transform: translateY(-26px); opacity: .12; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes bob  { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes pulse{ 0%,100% { opacity:.9; } 50% { opacity:.35; } }
+    @keyframes bgshift {
+      0%   { stop-color:#12043a; }
+      50%  { stop-color:#3a0b52; }
+      100% { stop-color:#12043a; }
+    }
+    .halo   { animation: spin 6s linear infinite; transform-origin: center; transform-box: fill-box; }
+    .orb    { animation: bob 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .crownp { animation: pulse 1.6s ease-in-out infinite; }
+    .slap-ring { pointer-events:none; }
+    text { paint-order: stroke; }
+  ]]></style>
+
+  <!-- ============================ DEFS ============================ -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="80%">
+      <stop offset="0%"  stop-color="#2a0a5e">
+        <animate attributeName="stop-color"
+                 values="#2a0a5e;#5a0b52;#0b1c5e;#2a0a5e" dur="12s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="100%" stop-color="#05010f"/>
+    </radialGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#170a3a"/>
+      <stop offset="100%" stop-color="#060316"/>
+    </linearGradient>
+    <radialGradient id="orbGrad" cx="35%" cy="30%" r="75%">
+      <stop offset="0%"  stop-color="#fff7b0"/>
+      <stop offset="45%" stop-color="#ffd23f"/>
+      <stop offset="100%" stop-color="#ff5d8f"/>
+    </radialGradient>
+    <radialGradient id="playerGrad" cx="35%" cy="30%" r="75%">
+      <stop offset="0%"  stop-color="#e6fbff"/>
+      <stop offset="55%" stop-color="#34f5c5"/>
+      <stop offset="100%" stop-color="#1063ff"/>
+    </radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softglow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- ============================ BACKGROUND ============================ -->
+  <rect x="0" y="0" width="800" height="500" fill="url(#bg)"/>
+  <rect x="0" y="330" width="800" height="170" fill="url(#floor)"/>
+
+  <!-- neon colosseum arches -->
+  <g stroke="#ff5d8f" stroke-width="3" fill="none" opacity="0.5" filter="url(#softglow)">
+    <path d="M60 330 V150 A40 40 0 0 1 140 150 V330"/>
+    <path d="M180 330 V150 A40 40 0 0 1 260 150 V330"/>
+    <path d="M540 330 V150 A40 40 0 0 1 620 150 V330"/>
+    <path d="M660 330 V150 A40 40 0 0 1 740 150 V330"/>
+  </g>
+  <text x="400" y="70" text-anchor="middle" font-size="30" font-weight="bold"
+        class="hud neon-text" filter="url(#glow)" fill="#34f5c5"
+        stroke="#0b1c5e" stroke-width="0.6">GÖDEL BRAINROT STEALER</text>
+  <text x="400" y="94" text-anchor="middle" font-size="12" fill="#ffd23f" opacity="0.85">
+    COLOSSEUM MICRO-HEIST · steal the Gödel numbers before Hilbert formalizes them
+  </text>
+
+  <!-- floating glitchy Gödel numbers (ambience) -->
+  <g id="glitchLayer">
+    <text class="glitch-num" x="120" y="200" font-size="14">2^3·3^7·5^2</text>
+    <text class="glitch-num" x="640" y="160" font-size="16" style="animation-delay:-2s">11^4·13^2</text>
+    <text class="glitch-num" x="300" y="140" font-size="12" style="animation-delay:-4s">7^5·17^3</text>
+    <text class="glitch-num" x="500" y="230" font-size="18" style="animation-delay:-1s">2^9·3^9</text>
+    <text class="glitch-num" x="210" y="300" font-size="13" style="animation-delay:-3s">19^2·23^5</text>
+    <text class="glitch-num" x="700" y="300" font-size="15" style="animation-delay:-5s">29^3</text>
+  </g>
+
+  <!-- ============================ HUD ============================ -->
+  <g class="hud" font-size="14">
+    <text x="20" y="120" fill="#34f5c5">AURA: <tspan id="hudAura" fill="#fff">100</tspan></text>
+    <text x="20" y="140" fill="#ffd23f">STOLEN: <tspan id="hudCount" fill="#fff">0</tspan> / <tspan id="hudTotal" fill="#fff">6</tspan></text>
+    <text x="20" y="160" fill="#ff5d8f">SLAP: <tspan id="hudSlap" fill="#fff">ready</tspan></text>
+  </g>
+
+  <!-- decoded-phrase banner -->
+  <g id="banner" opacity="0">
+    <rect x="150" y="240" width="500" height="60" rx="12" fill="#05010f" opacity="0.82"
+          stroke="#ffd23f" stroke-width="2"/>
+    <text id="bannerText" x="400" y="270" text-anchor="middle" font-size="20"
+          font-weight="bold" fill="#ffd23f" filter="url(#glow)">DECODED!</text>
+    <text id="bannerSub" x="400" y="290" text-anchor="middle" font-size="12" fill="#34f5c5"></text>
+  </g>
+
+  <!-- win banner -->
+  <g id="winBanner" opacity="0">
+    <rect x="120" y="180" width="560" height="140" rx="16" fill="#05010f" opacity="0.9"
+          stroke="#34f5c5" stroke-width="3"/>
+    <text x="400" y="230" text-anchor="middle" font-size="26" font-weight="bold"
+          fill="#34f5c5" filter="url(#glow)">VAULT EMPTIED — INCOMPLETENESS ACHIEVED</text>
+    <text x="400" y="262" text-anchor="middle" font-size="14" fill="#ffd23f">
+      Ramanujan is freed. Gödel slaps Whitehead. The plebs chug ATP.</text>
+    <text x="400" y="292" text-anchor="middle" font-size="13" fill="#fff">Press R to run it back.</text>
+  </g>
+
+  <!-- ============================ ORBS ============================ -->
+  <!-- populated by script; each <g class="orb"> is a stealable Gödel number -->
+  <g id="orbLayer"></g>
+
+  <!-- slap shockwave ring -->
+  <circle id="slapRing" class="slap-ring" cx="0" cy="0" r="0"
+          fill="none" stroke="#ff5d8f" stroke-width="4" opacity="0"/>
+
+  <!-- ============================ PLAYER ============================ -->
+  <g id="player" transform="translate(400,400)">
+    <ellipse cx="0" cy="30" rx="24" ry="7" fill="#000" opacity="0.4"/>
+    <!-- prime-factor crown -->
+    <g class="crownp" fill="#ffd23f">
+      <polygon points="-16,-30 -10,-42 -4,-30 2,-44 8,-30 14,-42 18,-30" filter="url(#glow)"/>
+    </g>
+    <!-- gödel halo -->
+    <ellipse class="halo" cx="0" cy="-8" rx="30" ry="11" fill="none"
+             stroke="#34f5c5" stroke-width="3" filter="url(#glow)"/>
+    <!-- body -->
+    <circle cx="0" cy="0" r="20" fill="url(#playerGrad)" filter="url(#glow)"/>
+    <circle cx="-7" cy="-4" r="3.5" fill="#05010f"/>
+    <circle cx="7"  cy="-4" r="3.5" fill="#05010f"/>
+    <path d="M-8 8 Q0 14 8 8" stroke="#05010f" stroke-width="2" fill="none"/>
+    <text x="0" y="46" text-anchor="middle" font-size="10" fill="#34f5c5" font-weight="bold">YOU (Σ)</text>
+  </g>
+
+  <!-- ============================ CONTROLS HINT ============================ -->
+  <g font-size="11" fill="#9aa">
+    <text x="20" y="470">MOVE: W A S D / arrows</text>
+    <text x="230" y="470">STEAL: walk into a number</text>
+    <text x="470" y="470">SPACE: Gödel Slap</text>
+    <text x="640" y="470">R: reset</text>
+  </g>
+
+  <!-- ============================ GAME LOGIC ============================ -->
+  <script type="text/javascript"><![CDATA[
+  (function () {
+    var SVGNS = "http://www.w3.org/2000/svg";
+    var svg = document.getElementById("game");
+
+    // ---- Gödel encoding (mirrors the Lean `encodeBrainrot`: prod primes[i]^len(token)) ----
+    var PRIMES = [2,3,5,7,11,13,17,19,23,29,31,37];
+    function encode(tokens) {
+      var n = 1n;
+      for (var i = 0; i < tokens.length && i < PRIMES.length; i++) {
+        n *= BigInt(PRIMES[i]) ** BigInt(tokens[i].length);
+      }
+      return n;
+    }
+    function factorStr(tokens) {
+      var parts = [];
+      for (var i = 0; i < tokens.length && i < PRIMES.length; i++) {
+        parts.push(PRIMES[i] + "^" + tokens[i].length);
+      }
+      return parts.join("·");
+    }
+
+    // ---- The stealable brainrot (decodes shown on capture) ----
+    var BRAINROTS = [
+      { tokens:["sigma","looks","maxing"],            phrase:"SIGMA LOOKSMAXING" },
+      { tokens:["fanum","tax","rizzler"],             phrase:"FANUM TAX RIZZLER" },
+      { tokens:["skibidi","toilet","incompleteness"], phrase:"SKIBIDI INCOMPLETENESS" },
+      { tokens:["ohio","gyatt","aura"],               phrase:"OHIO GYATT AURA" },
+      { tokens:["ramanujan","partition","rizz"],      phrase:"RAMANUJAN PARTITION RIZZ" },
+      { tokens:["godel","slap","whitehead"],          phrase:"GÖDEL SLAPS WHITEHEAD" }
+    ];
+
+    // ---- State ----
+    var W = 800, H = 500;
+    var player = document.getElementById("player");
+    var orbLayer = document.getElementById("orbLayer");
+    var px = 400, py = 400, speed = 4.2;
+    var aura = 100, stolen = 0;
+    var orbs = [];
+    var keys = {};
+    var slapReady = true, slapCooldown = 0;
+
+    var hudAura = document.getElementById("hudAura");
+    var hudCount = document.getElementById("hudCount");
+    var hudTotal = document.getElementById("hudTotal");
+    var hudSlap = document.getElementById("hudSlap");
+    var banner = document.getElementById("banner");
+    var bannerText = document.getElementById("bannerText");
+    var bannerSub = document.getElementById("bannerSub");
+    var winBanner = document.getElementById("winBanner");
+    var slapRing = document.getElementById("slapRing");
+    var bannerTimer = 0;
+
+    function el(name, attrs) {
+      var e = document.createElementNS(SVGNS, name);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    function spawnOrbs() {
+      orbLayer.textContent = "";
+      orbs = [];
+      var slots = [
+        [110,180],[690,190],[150,300],[650,300],[400,150],[300,260]
+      ];
+      for (var i = 0; i < BRAINROTS.length; i++) {
+        var br = BRAINROTS[i];
+        var x = slots[i][0], y = slots[i][1];
+        var g = el("g", { "class":"orb", transform:"translate("+x+","+y+")" });
+        g.style.animationDelay = (-i*0.5) + "s";
+        var c = el("circle", { cx:0, cy:0, r:16, fill:"url(#orbGrad)", filter:"url(#glow)" });
+        var t = el("text", { x:0, y:34, "text-anchor":"middle", "font-size":9,
+                             fill:"#ffd23f", "font-family":"monospace" });
+        t.textContent = factorStr(br.tokens);
+        var v = el("text", { x:0, y:5, "text-anchor":"middle", "font-size":11,
+                             fill:"#05010f", "font-weight":"bold" });
+        v.textContent = "G";
+        g.appendChild(c); g.appendChild(v); g.appendChild(t);
+        orbLayer.appendChild(g);
+        orbs.push({ g:g, x:x, y:y, alive:true, data:br, stun:0 });
+      }
+      hudTotal.textContent = BRAINROTS.length;
+    }
+
+    function showBanner(main, sub) {
+      bannerText.textContent = main;
+      bannerSub.textContent = sub;
+      banner.setAttribute("opacity", "1");
+      bannerTimer = 130;
+    }
+
+    function steal(orb) {
+      orb.alive = false;
+      orb.g.setAttribute("opacity", "0");
+      stolen++;
+      aura += 100;
+      var num = encode(orb.data.tokens).toString();
+      var shortNum = num.length > 22 ? num.slice(0,22) + "…" : num;
+      showBanner("STOLEN: " + orb.data.phrase, "G = " + shortNum);
+      hudAura.textContent = aura;
+      hudCount.textContent = stolen;
+      if (stolen >= BRAINROTS.length) winBanner.setAttribute("opacity", "1");
+    }
+
+    function doSlap() {
+      if (!slapReady) return;
+      slapReady = false; slapCooldown = 200;
+      hudSlap.textContent = "recharging";
+      // shockwave animation
+      slapRing.setAttribute("cx", px);
+      slapRing.setAttribute("cy", py);
+      slapRing.setAttribute("opacity", "0.9");
+      var r = 0;
+      var iv = setInterval(function () {
+        r += 14;
+        slapRing.setAttribute("r", r);
+        slapRing.setAttribute("opacity", Math.max(0, 0.9 - r/220).toFixed(2));
+        if (r > 200) { clearInterval(iv); slapRing.setAttribute("opacity", "0"); }
+      }, 16);
+      // stun + auto-pull nearby orbs (incompleteness field)
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i];
+        if (!o.alive) continue;
+        var d = Math.hypot(o.x - px, o.y - py);
+        if (d < 150) { aura += 20; steal(o); }
+      }
+      hudAura.textContent = aura;
+    }
+
+    function tick() {
+      // movement
+      var dx = 0, dy = 0;
+      if (keys["ArrowLeft"]  || keys["a"]) dx -= 1;
+      if (keys["ArrowRight"] || keys["d"]) dx += 1;
+      if (keys["ArrowUp"]    || keys["w"]) dy -= 1;
+      if (keys["ArrowDown"]  || keys["s"]) dy += 1;
+      if (dx || dy) {
+        var m = Math.hypot(dx, dy) || 1;
+        px += (dx/m) * speed;
+        py += (dy/m) * speed;
+        px = Math.max(24, Math.min(W-24, px));
+        py = Math.max(115, Math.min(H-28, py));
+        player.setAttribute("transform", "translate("+px+","+py+")");
+      }
+      // collision -> steal
+      for (var i = 0; i < orbs.length; i++) {
+        var o = orbs[i];
+        if (o.alive && Math.hypot(o.x - px, o.y - py) < 34) steal(o);
+      }
+      // slap cooldown
+      if (!slapReady) {
+        slapCooldown--;
+        if (slapCooldown <= 0) { slapReady = true; hudSlap.textContent = "ready"; }
+      }
+      // banner fade
+      if (bannerTimer > 0) {
+        bannerTimer--;
+        if (bannerTimer === 0) banner.setAttribute("opacity", "0");
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function reset() {
+      px = 400; py = 400; aura = 100; stolen = 0;
+      slapReady = true; slapCooldown = 0;
+      player.setAttribute("transform", "translate("+px+","+py+")");
+      hudAura.textContent = aura; hudCount.textContent = 0;
+      hudSlap.textContent = "ready";
+      banner.setAttribute("opacity", "0");
+      winBanner.setAttribute("opacity", "0");
+      spawnOrbs();
+    }
+
+    // ---- input ----
+    function keyName(e) {
+      if (e.key.length === 1) return e.key.toLowerCase();
+      return e.key;
+    }
+    window.addEventListener("keydown", function (e) {
+      var k = keyName(e);
+      keys[k] = true;
+      if (k === " " || e.key === "Spacebar") { e.preventDefault(); doSlap(); }
+      if (k === "r") reset();
+      if (["arrowup","arrowdown","arrowleft","arrowright"].indexOf(e.key.toLowerCase()) >= 0)
+        e.preventDefault();
+    }, false);
+    window.addEventListener("keyup", function (e) { keys[keyName(e)] = false; }, false);
+    // make the SVG focusable/clickable so key events land when embedded
+    svg.addEventListener("click", function () { if (svg.focus) svg.focus(); });
+
+    spawnOrbs();
+    requestAnimationFrame(tick);
+  })();
+  ]]></script>
+</svg>

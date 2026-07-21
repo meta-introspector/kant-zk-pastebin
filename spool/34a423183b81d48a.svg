@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="900" viewBox="0 0 1060 900">
+<rect x="0" y="0" width="1060" height="900" fill="#ffffff" rx="0"/>
+<text x="24" y="40" font-size="25" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Mathlib compression — a report card</text>
+<text x="24" y="62" font-size="13" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Kernel-reflection, information-theoretic analysis over the real environment: 707,053 declarations, ~1.09e9 kernel nodes.</text>
+<text x="24" y="80" font-size="13" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Each finding is tagged GENUINE (a fact about Mathlib's content) or ARTIFACT (true by construction of the encoding).</text>
+<rect x="24" y="92" width="14" height="14" fill="#2e8b57" rx="2"/>
+<text x="44" y="104" font-size="12" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">GENUINE — measured property of the library</text>
+<rect x="360" y="92" width="14" height="14" fill="#9aa0a6" rx="2"/>
+<text x="380" y="104" font-size="12" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">ARTIFACT — fixed by the encoding, not the math</text>
+<rect x="24" y="120" width="1012" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="148" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">1.  What Mathlib is made of  (measured, GENUINE)</text>
+<text x="24" y="170" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Declaration census of the environment:</text>
+<rect x="24" y="180" width="505" height="20" fill="#2e8b57" rx="2"/>
+<text x="28" y="213" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">theorem 476,096 (67.3%)</text>
+<rect x="531" y="180" width="217" height="20" fill="#7bbf95" rx="2"/>
+<text x="535" y="213" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">def 204,828 (29.0%)</text>
+<rect x="750" y="180" width="40" height="20" fill="#b7d9c5" rx="2"/>
+<text x="754" y="213" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">other 22,115 (ctor/rec/induct/opaque)</text>
+<text x="24" y="242" font-size="13" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Only 14 axioms in the whole library — and just 3 are mathematical:</text>
+<text x="24" y="260" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">propext, Quot.sound, Classical.choice.  The other 11 are compiler internals (lcProof, lcCast, ...) + sorryAx.</text>
+<text x="24" y="278" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">This is the real one-line fact about Mathlib's foundational discipline; it needs a grep, not Godel numbering.</text>
+<rect x="24" y="292" width="1012" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="320" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">2.  The shape of the kernel terms  (measured, GENUINE)</text>
+<text x="24" y="342" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Node constructor mix (94.7% is three constructors) -&gt; tag-stream entropy only 1.613 bits/node:</text>
+<rect x="24" y="352" width="367" height="20" fill="#2e8b57" rx="2"/>
+<text x="28" y="385" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">app 48.9%</text>
+<rect x="393" y="352" width="216" height="20" fill="#7bbf95" rx="2"/>
+<text x="397" y="385" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">bvar 28.8%</text>
+<rect x="611" y="352" width="156" height="20" fill="#b7d9c5" rx="2"/>
+<text x="615" y="385" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">const 20.8%</text>
+<rect x="769" y="352" width="12" height="20" fill="#9aa0a6" rx="2"/>
+<text x="773" y="385" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">rest 1.5%</text>
+<rect x="24" y="400" width="1012" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="428" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">3.  Compression levers  (size of Mathlib's kernel terms under this encoding)</text>
+<text x="24" y="448" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Structural skeleton (one tag per node), cascading:</text>
+<text x="24" y="472" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">1 byte / node (naive)</text>
+<rect x="250" y="458" width="560" height="18" fill="#9aa0a6" rx="3"/>
+<text x="818" y="472" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">1086 MB   ARTIFACT (baseline)</text>
+<text x="24" y="496" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">3-bit fixed tag code</text>
+<rect x="250" y="482" width="210" height="18" fill="#9aa0a6" rx="3"/>
+<text x="468" y="496" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">407 MB   ARTIFACT = log2(8 constructors)</text>
+<text x="24" y="520" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">tag-stream entropy</text>
+<rect x="250" y="506" width="113" height="18" fill="#2e8b57" rx="3"/>
+<text x="371" y="520" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">219 MB   GENUINE  1.613 b/node (real skew)</text>
+<text x="24" y="544" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">+ DAG subterm sharing (~20x)</text>
+<rect x="250" y="530" width="6" height="18" fill="#2e8b57" rx="3"/>
+<text x="264" y="544" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">~11 MB   GENUINE  biggest lever, real redundancy</text>
+<text x="24" y="566" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Payload streams (before -&gt; after entropy coding):</text>
+<text x="24" y="590" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">constant refs  (before)</text>
+<rect x="250" y="576" width="221" height="18" fill="#9aa0a6" rx="3"/>
+<text x="479" y="590" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">428 MB   flat 15.2-bit index</text>
+<text x="24" y="614" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">constant refs  (after)</text>
+<rect x="250" y="600" width="123" height="18" fill="#2e8b57" rx="3"/>
+<text x="381" y="614" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">238 MB   GENUINE  8.43 b (Zipf lemma reuse)</text>
+<text x="24" y="638" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">de Bruijn idx  (before)</text>
+<rect x="250" y="624" width="141" height="18" fill="#9aa0a6" rx="3"/>
+<text x="399" y="638" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">274 MB   7-bit fixed (max depth 105)</text>
+<text x="24" y="662" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">de Bruijn idx  (after)</text>
+<rect x="250" y="648" width="91" height="18" fill="#2e8b57" rx="3"/>
+<text x="349" y="662" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">176 MB   GENUINE  4.5 b (shallow binders)</text>
+<rect x="24" y="680" width="1012" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="708" font-size="14" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Reading it honestly</text>
+<text x="24" y="728" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">The fixed-code -&gt; entropy gains on the skeleton are partly alphabet-size arithmetic (the 3-bit ceiling is just log2 of 8 tags).</text>
+<text x="24" y="746" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">The load-bearing, content-specific findings are the ~20x cross-declaration subterm sharing (redundancy that GROWS with</text>
+<text x="24" y="764" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">corpus size) and the skewed constant-name reuse: both reflect Mathlib's actual dependency structure, not the encoder.</text>
+<text x="24" y="790" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">Every 'after' number is a real distribution's entropy; every 'ARTIFACT' bar is true by construction and claims nothing about the math.</text>
+<text x="24" y="830" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Generated by RequestProject/Report.lean.  Skeleton entropy: CompressionStats.lean.  de Bruijn stream: DeBruijnCode.lean.  Census: this file's #eval.</text>
+</svg>

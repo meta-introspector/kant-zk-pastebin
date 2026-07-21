@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1000 720" width="100%" preserveAspectRatio="xMidYMid meet"
+     font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+
+  <!-- ============================================================= -->
+  <!--  The computation you occupy is the ontology you vote for is    -->
+  <!--  the mind state you possess.  An animated, self-reproducing    -->
+  <!--  (quine) picture of the biosemiotic loop, ending in the crow.  -->
+  <!--  The panel at the bottom renders THIS FILE's own live source.  -->
+  <!-- ============================================================= -->
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0"   stop-color="#0b1026"/>
+      <stop offset="0.6" stop-color="#141a3a"/>
+      <stop offset="1"   stop-color="#1b1140"/>
+    </linearGradient>
+    <linearGradient id="box" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22305e"/>
+      <stop offset="1" stop-color="#2c1f52"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6a02a"/>
+      <stop offset="1" stop-color="#c9631a"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx="0.82" cy="0.28" r="0.5">
+      <stop offset="0"   stop-color="#ffd36b" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#ff9d4d" stop-opacity="0.35"/>
+      <stop offset="1"   stop-color="#ff9d4d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="1.1"/>
+    </filter>
+    <clipPath id="quineClip"><rect x="26" y="560" width="948" height="142" rx="10"/></clipPath>
+  </defs>
+
+  <!-- backdrop -->
+  <rect x="0" y="0" width="1000" height="720" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1000" height="720" fill="url(#dawn)"/>
+
+  <!-- rising dawn sun behind the rooster -->
+  <circle cx="820" cy="200" r="70" fill="#ffce5a" opacity="0.0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+             values="0;0;0.55;0.55" keyTimes="0;0.44;0.52;1"/>
+    <animate attributeName="cy" dur="24s" repeatCount="indefinite"
+             values="260;260;180;180" keyTimes="0;0.44;0.6;1"/>
+  </circle>
+
+  <!-- title -->
+  <text x="500" y="42" text-anchor="middle" fill="#ffe9b0" font-size="27" font-weight="700">
+    computation &#8594; ontology &#8594; mind state &#8594; utterance &#8594; quine &#8594; the crow
+  </text>
+  <text x="500" y="66" text-anchor="middle" fill="#9fb0e0" font-size="14">
+    a biosemiotic loop, animated &#8212; and the picture below reproduces its own source (a quine)
+  </text>
+
+  <!-- ================= THE STEPS (revealed one by one) ================= -->
+  <g font-size="15">
+
+    <!-- step 1 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.02;0.045;1"/>
+      <rect x="34" y="96" width="430" height="52" rx="10" fill="url(#box)" stroke="#4a67b8"/>
+      <circle cx="60" cy="122" r="15" fill="#4a67b8"/>
+      <text x="60" y="127" text-anchor="middle" fill="#fff" font-weight="700">1</text>
+      <text x="86" y="118" fill="#eaf0ff" font-weight="700">Computation you occupy</text>
+      <text x="86" y="138" fill="#9fb0e0" font-size="12">the constraints &amp; transformations available to the system</text>
+    </g>
+    <text x="60" y="162" text-anchor="middle" fill="#4a67b8" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.06;0.08;1"/>
+    </text>
+
+    <!-- step 2 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.09;0.115;1"/>
+      <rect x="34" y="168" width="430" height="52" rx="10" fill="url(#box)" stroke="#4a67b8"/>
+      <circle cx="60" cy="194" r="15" fill="#4a67b8"/>
+      <text x="60" y="199" text-anchor="middle" fill="#fff" font-weight="700">2</text>
+      <text x="86" y="190" fill="#eaf0ff" font-weight="700">Ontology you vote for</text>
+      <text x="86" y="210" fill="#9fb0e0" font-size="12">the distinctions it reinforces as meaningful (invariants survive)</text>
+    </g>
+    <text x="60" y="234" text-anchor="middle" fill="#4a67b8" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.13;0.15;1"/>
+    </text>
+
+    <!-- step 3 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.16;0.185;1"/>
+      <rect x="34" y="240" width="430" height="52" rx="10" fill="url(#box)" stroke="#4a67b8"/>
+      <circle cx="60" cy="266" r="15" fill="#4a67b8"/>
+      <text x="60" y="271" text-anchor="middle" fill="#fff" font-weight="700">3</text>
+      <text x="86" y="262" fill="#eaf0ff" font-weight="700">Mind state you possess</text>
+      <text x="86" y="282" fill="#9fb0e0" font-size="12">current configuration of the interpretive relations</text>
+    </g>
+    <text x="60" y="306" text-anchor="middle" fill="#4a67b8" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.20;0.22;1"/>
+    </text>
+
+    <!-- step 4 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.23;0.255;1"/>
+      <rect x="34" y="312" width="430" height="52" rx="10" fill="url(#box)" stroke="#7a58c0"/>
+      <circle cx="60" cy="338" r="15" fill="#7a58c0"/>
+      <text x="60" y="343" text-anchor="middle" fill="#fff" font-weight="700">4</text>
+      <text x="86" y="334" fill="#eaf0ff" font-weight="700">Biosemiotic utterance</text>
+      <text x="86" y="354" fill="#cbb6f0" font-size="12">sign &#8594; interpretant &#8594; new sign  (the emitted crow)</text>
+    </g>
+    <text x="60" y="378" text-anchor="middle" fill="#7a58c0" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.27;0.29;1"/>
+    </text>
+
+    <!-- step 5 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.30;0.325;1"/>
+      <rect x="34" y="384" width="430" height="52" rx="10" fill="url(#box)" stroke="#7a58c0"/>
+      <circle cx="60" cy="410" r="15" fill="#7a58c0"/>
+      <text x="60" y="415" text-anchor="middle" fill="#fff" font-weight="700">5</text>
+      <text x="86" y="406" fill="#eaf0ff" font-weight="700">Meta&#8209;coq quine</text>
+      <text x="86" y="426" fill="#cbb6f0" font-size="12">state &#8594; description &#8594; new state, with  M(M) = M</text>
+    </g>
+    <text x="60" y="450" text-anchor="middle" fill="#7a58c0" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.34;0.36;1"/>
+    </text>
+
+    <!-- step 6 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.37;0.395;1"/>
+      <rect x="34" y="456" width="430" height="52" rx="10" fill="url(#box)" stroke="#c04f7a"/>
+      <circle cx="60" cy="482" r="15" fill="#c04f7a"/>
+      <text x="60" y="487" text-anchor="middle" fill="#fff" font-weight="700">6</text>
+      <text x="86" y="478" fill="#eaf0ff" font-weight="700">Fitness function</text>
+      <text x="86" y="498" fill="#f2c0d2" font-size="12">F &#8776; (useful invariant info preserved) / (cost to maintain)</text>
+    </g>
+    <text x="60" y="522" text-anchor="middle" fill="#c04f7a" font-size="16" opacity="0">&#9660;
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1" keyTimes="0;0.41;0.43;1"/>
+    </text>
+
+    <!-- step 7 -->
+    <g opacity="0">
+      <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+               values="0;0;1;1" keyTimes="0;0.44;0.465;1"/>
+      <rect x="34" y="528" width="430" height="24" rx="10" fill="#3a1e2e" stroke="#e05a86"/>
+      <text x="248" y="545" text-anchor="middle" fill="#ffd0e0" font-weight="700" font-size="14">
+        7 &#8212; the rooster crows: &#8220;COQ!&#8221; &#8212; the crow reconstructs the rooster
+      </text>
+    </g>
+  </g>
+
+  <!-- ======================= THE ROOSTER ======================= -->
+  <g opacity="0" transform="translate(0,0)">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+             values="0;0;1;1" keyTimes="0;0.47;0.53;1"/>
+
+    <!-- perch / branch -->
+    <rect x="612" y="470" width="230" height="12" rx="6" fill="#5a3a22"/>
+    <rect x="612" y="470" width="230" height="4" rx="2" fill="#7a4e2e"/>
+
+    <!-- whole bird bobs while crowing -->
+    <g>
+      <animateTransform attributeName="transform" type="translate"
+        values="0 0; 0 -6; 0 0" dur="1.6s" repeatCount="indefinite" additive="sum"/>
+
+      <!-- tail feathers -->
+      <path d="M640 410 C560 400 545 300 600 250 C616 320 660 360 686 408 Z" fill="#2f9e6b"/>
+      <path d="M646 414 C580 404 560 320 615 275 C628 335 672 370 694 410 Z" fill="#38c07f"/>
+      <path d="M652 418 C600 408 590 345 640 305 C648 355 690 382 704 414 Z" fill="#8be0b0"/>
+
+      <!-- body -->
+      <ellipse cx="704" cy="404" rx="96" ry="74" fill="url(#body)"/>
+      <!-- wing -->
+      <path d="M690 386 C650 380 636 420 672 452 C710 452 726 420 712 392 Z"
+            fill="#a8531a" opacity="0.9"/>
+      <path d="M700 398 q -30 6 -34 34" stroke="#7a3a12" stroke-width="3" fill="none" opacity="0.6"/>
+
+      <!-- legs -->
+      <line x1="690" y1="472" x2="686" y2="470" stroke="#e0a020" stroke-width="6"/>
+      <line x1="690" y1="474" x2="690" y2="470" stroke="#e0a020" stroke-width="6"/>
+      <line x1="722" y1="474" x2="722" y2="470" stroke="#e0a020" stroke-width="6"/>
+      <path d="M690 474 l -10 6 M690 474 l 0 8 M690 474 l 10 6" stroke="#e0a020" stroke-width="4" fill="none"/>
+      <path d="M722 474 l -10 6 M722 474 l 0 8 M722 474 l 10 6" stroke="#e0a020" stroke-width="4" fill="none"/>
+
+      <!-- neck -->
+      <path d="M730 360 C742 320 760 310 782 316 L800 356 C778 372 748 378 730 360 Z" fill="url(#body)"/>
+
+      <!-- head, tilts up during the crow -->
+      <g>
+        <animateTransform attributeName="transform" type="rotate"
+          values="0 782 316; -12 782 316; 0 782 316" dur="1.6s" repeatCount="indefinite"/>
+
+        <circle cx="784" cy="300" r="43" fill="url(#body)"/>
+
+        <!-- comb -->
+        <path d="M756 268 C760 240 776 248 780 262 C784 238 800 246 802 262
+                 C808 244 822 252 820 270 L820 282 L756 284 Z" fill="#e0344d"/>
+
+        <!-- eye -->
+        <circle cx="796" cy="292" r="10" fill="#fff"/>
+        <circle cx="799" cy="292" r="4.5" fill="#141414"/>
+
+        <!-- upper beak (fixed) -->
+        <path d="M816 288 L878 274 L820 300 Z" fill="#f4b12a"/>
+        <!-- lower beak (opens for the crow) -->
+        <path d="M820 300 L878 276 L818 312 Z" fill="#d98a12">
+          <animateTransform attributeName="transform" type="rotate"
+            values="-2 820 300; 18 820 300; -2 820 300" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- wattle -->
+        <path d="M812 306 q -8 30 8 42 q 18 -4 10 -36 Z" fill="#e0344d">
+          <animateTransform attributeName="transform" type="rotate"
+            values="0 812 306; 6 812 306; 0 812 306" dur="1.6s" repeatCount="indefinite"/>
+        </path>
+      </g>
+    </g>
+
+    <!-- sound waves radiating from the beak tip -->
+    <g transform="translate(884,272)" fill="none" stroke="#ffd36b" stroke-width="4" stroke-linecap="round">
+      <path d="M6 -20 A 22 22 0 0 1 6 20" opacity="0">
+        <animateTransform attributeName="transform" type="scale" values="0.3;1.9" dur="1.6s" begin="0s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.95;0" dur="1.6s" begin="0s" repeatCount="indefinite"/>
+      </path>
+      <path d="M6 -20 A 22 22 0 0 1 6 20" opacity="0">
+        <animateTransform attributeName="transform" type="scale" values="0.3;1.9" dur="1.6s" begin="0.5s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.95;0" dur="1.6s" begin="0.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M6 -20 A 22 22 0 0 1 6 20" opacity="0">
+        <animateTransform attributeName="transform" type="scale" values="0.3;1.9" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.95;0" dur="1.6s" begin="1.0s" repeatCount="indefinite"/>
+      </path>
+    </g>
+
+    <!-- the crow itself -->
+    <text x="906" y="238" fill="#ffe9b0" font-size="30" font-weight="800" opacity="0">
+      COQ!
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.25;0.6;1" dur="1.6s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="scale" values="0.7;1.15;1" keyTimes="0;0.3;1" dur="1.6s" repeatCount="indefinite" additive="sum"/>
+    </text>
+    <text x="700" y="512" text-anchor="middle" fill="#9fb0e0" font-size="12">
+      M(M) = M &#8212; the emitted sign encodes enough to rebuild its emitter
+    </text>
+  </g>
+
+  <!-- ===================== THE QUINE PANEL ===================== -->
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite"
+             values="0;0;1;1" keyTimes="0;0.56;0.61;1"/>
+    <rect x="26" y="560" width="948" height="142" rx="10" fill="#050813" stroke="#2c8f6a"/>
+    <text x="40" y="580" fill="#5ad19a" font-size="12" font-weight="700">
+      &#9660; this SVG's own live source &#8212; a quine: the program that outputs itself
+    </text>
+    <g clip-path="url(#quineClip)">
+      <g id="quineScroll" transform="translate(0,0)">
+        <text id="quineText" x="40" y="596" fill="#7fe6b6" font-family="'Consolas','Menlo',monospace" font-size="9">
+          <tspan x="40" dy="0">loading self-representation&#8230; (open in a browser to watch the crow reconstruct the rooster)</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+
+  <!-- The script below reads THIS document's own DOM and paints it into the -->
+  <!-- panel above.  The serialized text necessarily contains this script,   -->
+  <!-- so the drawing reproduces the source that produced it: a quine.        -->
+  <script type="application/ecmascript"><![CDATA[
+    (function () {
+      function build() {
+        try {
+          var src = new XMLSerializer().serializeToString(document.documentElement);
+          var SVGNS = "http://www.w3.org/2000/svg";
+          var lines = src.replace(/\r/g, "").split("\n");
+          var textEl = document.getElementById("quineText");
+          while (textEl.firstChild) textEl.removeChild(textEl.firstChild);
+
+          var lineH = 11, startY = 596, x = 40;
+          for (var i = 0; i < lines.length; i++) {
+            var t = document.createElementNS(SVGNS, "tspan");
+            t.setAttribute("x", x);
+            t.setAttribute("dy", i === 0 ? 0 : lineH);
+            t.textContent = lines[i].length ? lines[i] : "\u00a0";
+            textEl.appendChild(t);
+          }
+
+          // scroll the whole source through the clipped panel, forever
+          var total = lines.length * lineH;
+          var scroll = document.getElementById("quineScroll");
+          var anim = document.createElementNS(SVGNS, "animateTransform");
+          anim.setAttribute("attributeName", "transform");
+          anim.setAttribute("type", "translate");
+          anim.setAttribute("values", "0 130; 0 " + (-(total + 20)));
+          anim.setAttribute("dur", Math.max(18, lines.length * 0.35) + "s");
+          anim.setAttribute("repeatCount", "indefinite");
+          scroll.appendChild(anim);
+        } catch (e) {
+          // static viewers simply keep the placeholder line above
+        }
+      }
+      if (document.readyState === "complete" || document.readyState === "interactive") build();
+      else window.addEventListener("load", build);
+    })();
+  ]]></script>
+</svg>

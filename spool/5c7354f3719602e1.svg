@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="380" viewBox="0 0 820 380" font-family="ui-sans-serif, system-ui, sans-serif">
+  <rect width="820" height="380" fill="#0d1117"/>
+  <text x="410" y="36" text-anchor="middle" fill="#e6edf3" font-size="22" font-weight="700">
+    The Monster group's order goes to 2&#8308;&#8310;
+  </text>
+  <text x="410" y="60" text-anchor="middle" fill="#7d8590" font-size="13">
+    the larger power-of-two analogue of Goldilocks' 2&#179;&#178; two-adicity
+  </text>
+
+  <!-- factorization bar -->
+  <text x="410" y="108" text-anchor="middle" fill="#e6edf3" font-size="15">
+    |M| = 2&#8308;&#8310; &#183; 3&#178;&#8304; &#183; 5&#8313; &#183; 7&#8310; &#183; 11&#178; &#183; 13&#179; &#183; 17 &#183; 19 &#183; 23 &#183; 29 &#183; 31 &#183; 41 &#183; 47 &#183; 59 &#183; 71
+  </text>
+
+  <!-- the 2-part highlighted -->
+  <g>
+    <rect x="120" y="150" width="260" height="70" rx="10" fill="#1f6feb" opacity="0.25" stroke="#1f6feb" stroke-width="2">
+      <animate attributeName="opacity" values="0.18;0.4;0.18" dur="2.4s" repeatCount="indefinite"/>
+    </rect>
+    <text x="250" y="180" text-anchor="middle" fill="#58a6ff" font-size="18" font-weight="700">2&#8308;&#8310;</text>
+    <text x="250" y="205" text-anchor="middle" fill="#7d8590" font-size="12">public NTT-friendly 2-part</text>
+  </g>
+  <g>
+    <rect x="440" y="150" width="260" height="70" rx="10" fill="#d29922" opacity="0.2" stroke="#d29922" stroke-width="2"/>
+    <text x="570" y="180" text-anchor="middle" fill="#d29922" font-size="16" font-weight="700">oddPart</text>
+    <text x="570" y="205" text-anchor="middle" fill="#7d8590" font-size="12">odd 3&#8211;71-adic part</text>
+  </g>
+
+  <text x="410" y="270" text-anchor="middle" fill="#3fb950" font-size="15" font-weight="700">
+    2&#8308;&#8310; &#8739; |M|   and   &#172;(2&#8308;&#8311; &#8739; |M|)   &#8658;   v&#8322;(|M|) = 46
+  </text>
+
+  <text x="410" y="320" text-anchor="middle" fill="#7d8590" font-size="13">
+    |M| = 808 017 424 794 512 875 886 459 904 961 710 757 005 754 368 000 000 000
+  </text>
+  <text x="410" y="356" text-anchor="middle" fill="#484f58" font-size="12">
+    backs Zisk.Monster.order_eq_prod, two_adicity, not_two_pow_succ_dvd, factorization_two (Monster.lean)
+  </text>
+</svg>

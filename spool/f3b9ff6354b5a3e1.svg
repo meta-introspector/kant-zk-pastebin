@@ -1,0 +1,913 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1280.000000' height='900.000000' viewBox='0 0 1280.000000 900.000000' font-family='ui-monospace, SFMono-Regular, Menlo, monospace'>
+<rect width='1280.000000' height='900.000000' fill='#05070f'/>
+<defs><radialGradient id='vig' cx='50%' cy='42%' r='75%'><stop offset='0%' stop-color='#0b1224'/><stop offset='100%' stop-color='#05070f'/></radialGradient></defs>
+<rect width='1280.000000' height='900.000000' fill='url(#vig)'/>
+<g>
+<animateTransform attributeName='transform' type='translate' values='22.500000 0;22.500000 0;-580.500000 0;-580.500000 0;-1183.500000 0;-1183.500000 0;-1786.500000 0;-1786.500000 0;22.500000 0' keyTimes='0;0.16;0.24;0.40;0.48;0.64;0.72;0.88;1' dur='40s' repeatCount='indefinite' calcMode='spline' keySplines='0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0.5 0 0.2 1'/>
+<circle cx='2663.000000' cy='176.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2226.000000' cy='895.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='5001.000000' cy='382.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4428.000000' cy='49.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='779.000000' cy='572.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2454.000000' cy='615.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='717.000000' cy='818.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='2640.000000' cy='285.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3263.000000' cy='32.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='2666.000000' cy='503.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1089.000000' cy='718.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='3556.000000' cy='357.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='1091.000000' cy='316.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='3614.000000' cy='731.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='1765.000000' cy='398.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='1016.000000' cy='225.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='1287.000000' cy='524.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='1986.000000' cy='795.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='3561.000000' cy='614.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='956.000000' cy='165.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='2395.000000' cy='716.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='2326.000000' cy='511.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='973.000000' cy='410.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='1376.000000' cy='337.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='3791.000000' cy='584.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='2858.000000' cy='371.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='2977.000000' cy='786.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='2516.000000' cy='297.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='2803.000000' cy='112.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='4414.000000' cy='435.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='1221.000000' cy='610.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='5112.000000' cy='153.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='567.000000' cy='360.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='3538.000000' cy='631.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='5161.000000' cy='38.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4236.000000' cy='329.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='4427.000000' cy='76.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='3238.000000' cy='359.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='1773.000000' cy='602.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='720.000000' cy='789.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='5359.000000' cy='152.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='3594.000000' cy='303.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='433.000000' cy='458.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='692.000000' cy='77.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='1443.000000' cy='396.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='2094.000000' cy='611.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1701.000000' cy='382.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1048.000000' cy='45.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='4743.000000' cy='220.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4130.000000' cy='631.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='5177.000000' cy='558.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='4940.000000' cy='113.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='1563.000000' cy='160.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2006.000000' cy='471.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='253.000000' cy='854.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='432.000000' cy='657.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='2815.000000' cy='616.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='554.000000' cy='799.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='1681.000000' cy='34.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1492.000000' cy='185.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='2195.000000' cy='732.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='4398.000000' cy='231.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='4805.000000' cy='822.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='1096.000000' cy='529.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='4647.000000' cy='832.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4898.000000' cy='103.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='665.000000' cy='66.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='1852.000000' cy='837.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3963.000000' cy='168.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='3414.000000' cy='727.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='429.000000' cy='738.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='3808.000000' cy='669.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='4431.000000' cy='60.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='1290.000000' cy='363.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2161.000000' cy='182.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='4564.000000' cy='249.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='5011.000000' cy='480.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='4270.000000' cy='583.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='4549.000000' cy='278.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='4888.000000' cy='21.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='5271.000000' cy='384.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='738.000000' cy='527.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='2905.000000' cy='146.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='5276.000000' cy='301.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='1915.000000' cy='92.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='5078.000000' cy='135.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='349.000000' cy='442.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='704.000000' cy='385.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='2271.000000' cy='528.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='74.000000' cy='879.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='5329.000000' cy='694.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='1732.000000' cy='761.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='2131.000000' cy='96.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='478.000000' cy='211.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='4917.000000' cy='450.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='1416.000000' cy='725.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='1847.000000' cy='532.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='2690.000000' cy='79.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2409.000000' cy='278.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='3004.000000' cy='221.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='523.000000' cy='632.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4102.000000' cy='79.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='2173.000000' cy='686.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='3888.000000' cy='285.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='111.000000' cy='636.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='282.000000' cy='699.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='849.000000' cy='834.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4388.000000' cy='25.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='5299.000000' cy='96.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='1022.000000' cy='187.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='245.000000' cy='438.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='728.000000' cy='145.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='1351.000000' cy='500.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='2770.000000' cy='63.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='5097.000000' cy='506.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='3004.000000' cy='701.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='2635.000000' cy='48.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4086.000000' cy='487.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='29.000000' cy='370.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='3504.000000' cy='205.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3487.000000' cy='420.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='314.000000' cy='867.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='5073.000000' cy='206.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='3316.000000' cy='173.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='4707.000000' cy='660.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='1230.000000' cy='159.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='2085.000000' cy='154.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='3768.000000' cy='737.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='2535.000000' cy='388.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='1714.000000' cy='699.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='4073.000000' cy='678.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4396.000000' cy='573.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2059.000000' cy='64.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='694.000000' cy='223.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='109.000000' cy='730.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='880.000000' cy='57.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='4735.000000' cy='196.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='5258.000000' cy='855.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='657.000000' cy='798.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1092.000000' cy='201.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='2627.000000' cy='284.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2894.000000' cy='611.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='4565.000000' cy='826.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='4728.000000' cy='469.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='3463.000000' cy='32.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='5266.000000' cy='43.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='1481.000000' cy='466.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='1212.000000' cy='869.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='4011.000000' cy='176.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='2982.000000' cy='611.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2461.000000' cy='702.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2704.000000' cy='221.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1599.000000' cy='268.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='682.000000' cy='339.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='945.000000' cy='650.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='3364.000000' cy='653.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='3107.000000' cy='92.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='4142.000000' cy='815.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='181.000000' cy='206.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='1656.000000' cy='673.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1927.000000' cy='304.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='2978.000000' cy='627.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='3209.000000' cy='614.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='4780.000000' cy='765.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='1547.000000' cy='60.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='4294.000000' cy='167.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='1405.000000' cy='766.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='2640.000000' cy='465.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3359.000000' cy='532.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='3578.000000' cy='491.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='3553.000000' cy='450.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='4068.000000' cy='49.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='3779.000000' cy='636.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='382.000000' cy='243.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='4117.000000' cy='326.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='3816.000000' cy='309.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2279.000000' cy='172.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='2722.000000' cy='591.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1737.000000' cy='846.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='1084.000000' cy='897.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='2427.000000' cy='24.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='3942.000000' cy='183.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3085.000000' cy='266.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='4064.000000' cy='389.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='5151.000000' cy='132.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4346.000000' cy='147.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2209.000000' cy='698.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='1748.000000' cy='521.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='1283.000000' cy='808.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='2030.000000' cy='15.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='709.000000' cy='698.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='1880.000000' cy='805.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='1175.000000' cy='60.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='178.000000' cy='703.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='537.000000' cy='474.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='1004.000000' cy='257.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='3787.000000' cy='768.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='4198.000000' cy='463.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='845.000000' cy='458.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='3872.000000' cy='249.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='5167.000000' cy='716.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='4906.000000' cy='595.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='4657.000000' cy='358.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='3316.000000' cy='485.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='4867.000000' cy='196.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='3646.000000' cy='867.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='5285.000000' cy='186.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='3928.000000' cy='789.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='4775.000000' cy='448.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='514.000000' cy='355.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2985.000000' cy='754.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4444.000000' cy='513.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='5035.000000' cy='444.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4822.000000' cy='787.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='1741.000000' cy='566.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='544.000000' cy='85.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1119.000000' cy='796.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4618.000000' cy='463.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='913.000000' cy='166.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='388.000000' cy='433.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='4291.000000' cy='384.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2014.000000' cy='895.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='4917.000000' cy='590.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='3096.000000' cy='513.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2711.000000' cy='524.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='3954.000000' cy='187.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='649.000000' cy='890.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='1628.000000' cy='897.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='3259.000000' cy='248.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='406.000000' cy='715.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2621.000000' cy='190.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='448.000000' cy='61.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='2783.000000' cy='700.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='1930.000000' cy='731.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2961.000000' cy='382.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1604.000000' cy='105.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='4163.000000' cy='316.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='1742.000000' cy='619.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='2773.000000' cy='574.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2152.000000' cy='393.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='2775.000000' cy='108.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2418.000000' cy='263.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='1561.000000' cy='442.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='492.000000' cy='881.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='4715.000000' cy='44.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2054.000000' cy='99.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='1613.000000' cy='762.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='2704.000000' cy='389.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='5263.000000' cy='480.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4986.000000' cy='35.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='2641.000000' cy='758.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='3604.000000' cy='681.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2915.000000' cy='348.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1182.000000' cy='87.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='5269.000000' cy='358.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='824.000000' cy='137.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='4535.000000' cy='588.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2258.000000' cy='463.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='585.000000' cy='834.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2588.000000' cy='413.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='907.000000' cy='460.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='2566.000000' cy='427.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='3901.000000' cy='858.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='1888.000000' cy='665.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1535.000000' cy='416.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='2522.000000' cy='631.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='625.000000' cy='678.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4804.000000' cy='897.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='5347.000000' cy='104.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4798.000000' cy='183.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='4997.000000' cy='526.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='2808.000000' cy='521.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='807.000000' cy='388.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='3058.000000' cy='407.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='1625.000000' cy='406.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='2268.000000' cy='49.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='811.000000' cy='692.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='3126.000000' cy='195.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='3869.000000' cy='890.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='3296.000000' cy='745.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='1055.000000' cy='828.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='2330.000000' cy='687.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='1121.000000' cy='874.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='1684.000000' cy='241.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='3715.000000' cy='884.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='1614.000000' cy='423.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='5045.000000' cy='142.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='3880.000000' cy='129.000000' r='1.266667' fill='#3d4a6b'/>
+<circle cx='919.000000' cy='24.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='4994.000000' cy='539.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='2313.000000' cy='474.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='1516.000000' cy='877.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='5195.000000' cy='168.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='4934.000000' cy='595.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='5197.000000' cy='530.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4208.000000' cy='133.000000' r='1.100000' fill='#3d4a6b'/>
+<circle cx='1967.000000' cy='624.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='4346.000000' cy='403.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='4033.000000' cy='486.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4756.000000' cy='729.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='3539.000000' cy='768.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='782.000000' cy='835.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='2981.000000' cy='594.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='2072.000000' cy='781.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='3623.000000' cy='600.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='114.000000' cy='459.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='1193.000000' cy='382.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='3068.000000' cy='305.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='3435.000000' cy='852.000000' r='1.683333' fill='#3d4a6b'/>
+<circle cx='4438.000000' cy='247.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='3357.000000' cy='598.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='896.000000' cy='657.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='399.000000' cy='816.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='4762.000000' cy='759.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='4673.000000' cy='58.000000' r='2.016667' fill='#3d4a6b'/>
+<circle cx='3748.000000' cy='529.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='5043.000000' cy='676.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='4670.000000' cy='135.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='4101.000000' cy='6.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='1512.000000' cy='205.000000' r='0.600000' fill='#3d4a6b'/>
+<circle cx='1735.000000' cy='332.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='5090.000000' cy='699.000000' r='0.933333' fill='#3d4a6b'/>
+<circle cx='4905.000000' cy='14.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='3804.000000' cy='241.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='2139.000000' cy='444.000000' r='1.850000' fill='#3d4a6b'/>
+<circle cx='694.000000' cy='523.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='349.000000' cy='538.000000' r='0.850000' fill='#3d4a6b'/>
+<circle cx='288.000000' cy='353.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='543.000000' cy='368.000000' r='1.516667' fill='#3d4a6b'/>
+<circle cx='4874.000000' cy='479.000000' r='0.766667' fill='#3d4a6b'/>
+<circle cx='1297.000000' cy='398.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='356.000000' cy='757.000000' r='1.933333' fill='#3d4a6b'/>
+<circle cx='4275.000000' cy='424.000000' r='1.183333' fill='#3d4a6b'/>
+<circle cx='4798.000000' cy='359.000000' r='1.433333' fill='#3d4a6b'/>
+<circle cx='1461.000000' cy='146.000000' r='1.350000' fill='#3d4a6b'/>
+<circle cx='4760.000000' cy='789.000000' r='1.766667' fill='#3d4a6b'/>
+<circle cx='1175.000000' cy='88.000000' r='1.016667' fill='#3d4a6b'/>
+<circle cx='3202.000000' cy='363.000000' r='1.600000' fill='#3d4a6b'/>
+<circle cx='1449.000000' cy='298.000000' r='0.683333' fill='#3d4a6b'/>
+<circle cx='4652.000000' cy='821.000000' r='0.933333' fill='#3d4a6b'/>
+</g>
+<g>
+<animateTransform attributeName='transform' type='translate' values='50.000000 0;50.000000 0;-1290.000000 0;-1290.000000 0;-2630.000000 0;-2630.000000 0;-3970.000000 0;-3970.000000 0;50.000000 0' keyTimes='0;0.16;0.24;0.40;0.48;0.64;0.72;0.88;1' dur='40s' repeatCount='indefinite' calcMode='spline' keySplines='0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0 0 1 1;0.5 0 0.2 1;0.5 0 0.2 1'/>
+<rect x='0.000000' y='40.000000' width='1180.000000' height='798.000000' rx='18' fill='#0d1526' stroke='#7ee787' stroke-width='2'/>
+<rect x='0.000000' y='40.000000' width='1180.000000' height='150.000000' rx='18' fill='#7ee787' opacity='0.10'/>
+<rect x='0.000000' y='187.000000' width='1180.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='34.000000' y='92.000000' font-size='38' font-weight='bold' fill='#7ee787'>S₁</text>
+<text x='130.000000' y='92.000000' font-size='30' font-weight='bold' fill='#d7e0ef'>(PSL₂(11) × PSL₂(11)):4</text>
+<text x='34.000000' y='124.000000' font-size='16' fill='#7f8ca8'>Table 1 / Theorem 3.2 — full per-class fusion</text>
+<rect x='34.000000' y='140.000000' width='334.800000' height='30' rx='15' fill='#0a1120' stroke='#7ee787' stroke-width='1.2'/>
+<text x='46.000000' y='160.000000' font-size='14' fill='#7ee787'>order-preserving · meets 32 M-classes</text>
+<text x='1146.000000' y='92.000000' text-anchor='end' font-size='40' font-weight='bold' fill='#2a3550'>1 / 4</text>
+<g><title>1a → 1A</title>
+<rect x='34.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>1a</text>
+<line x1='146.000000' y1='237.000000' x2='198.000000' y2='237.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 237.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>1A</text>
+</g>
+<g><title>2a → 2A</title>
+<rect x='318.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#79c0ff' stroke-width='1.800000'/>
+<rect x='330.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>2a</text>
+<line x1='430.000000' y1='237.000000' x2='482.000000' y2='237.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 482.000000 237.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='486.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='530.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>2A</text>
+</g>
+<g><title>2bc → 2B</title>
+<rect x='602.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#ffd166' stroke-width='1.800000'/>
+<rect x='614.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>2bc</text>
+<line x1='714.000000' y1='237.000000' x2='766.000000' y2='237.000000' stroke='#ffd166' stroke-width='2'/>
+<path d='M 766.000000 237.000000 l -8 -4 l 0 8 z' fill='#ffd166'/>
+<rect x='770.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffd166' stroke-width='1.6'/>
+<text x='814.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#ffd166'>2B</text>
+</g>
+<g><title>3a → 3A</title>
+<rect x='886.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>3a</text>
+<line x1='998.000000' y1='237.000000' x2='1050.000000' y2='237.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 237.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>3A</text>
+</g>
+<g><title>3b → 3B</title>
+<rect x='34.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>3b</text>
+<line x1='146.000000' y1='303.000000' x2='198.000000' y2='303.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 303.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>3B</text>
+</g>
+<g><title>4a → 4C</title>
+<rect x='318.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>4a</text>
+<line x1='430.000000' y1='303.000000' x2='482.000000' y2='303.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 303.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>4C</text>
+</g>
+<g><title>4b → 4B</title>
+<rect x='602.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>4b</text>
+<line x1='714.000000' y1='303.000000' x2='766.000000' y2='303.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 303.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>4B</text>
+</g>
+<g><title>4cd → 4D</title>
+<rect x='886.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>4cd</text>
+<line x1='998.000000' y1='303.000000' x2='1050.000000' y2='303.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 303.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>4D</text>
+</g>
+<g><title>5ab → 5A</title>
+<rect x='34.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>5ab</text>
+<line x1='146.000000' y1='369.000000' x2='198.000000' y2='369.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 369.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>5A</text>
+</g>
+<g><title>5cde → 5B</title>
+<rect x='318.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>5cde</text>
+<line x1='430.000000' y1='369.000000' x2='482.000000' y2='369.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 369.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>5B</text>
+</g>
+<g><title>6ad → 6A</title>
+<rect x='602.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>6ad</text>
+<line x1='714.000000' y1='369.000000' x2='766.000000' y2='369.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 369.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>6A</text>
+</g>
+<g><title>6b → 6E</title>
+<rect x='886.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>6b</text>
+<line x1='998.000000' y1='369.000000' x2='1050.000000' y2='369.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 369.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>6E</text>
+</g>
+<g><title>6c → 6C</title>
+<rect x='34.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>6c</text>
+<line x1='146.000000' y1='435.000000' x2='198.000000' y2='435.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 435.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>6C</text>
+</g>
+<g><title>6e → 6D</title>
+<rect x='318.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>6e</text>
+<line x1='430.000000' y1='435.000000' x2='482.000000' y2='435.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 435.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>6D</text>
+</g>
+<g><title>8ab → 8D</title>
+<rect x='602.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>8ab</text>
+<line x1='714.000000' y1='435.000000' x2='766.000000' y2='435.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 435.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>8D</text>
+</g>
+<g><title>10ab → 10A</title>
+<rect x='886.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10ab</text>
+<line x1='998.000000' y1='435.000000' x2='1050.000000' y2='435.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 435.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>10A</text>
+</g>
+<g><title>10cd → 10D</title>
+<rect x='34.000000' y='474.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='483.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='506.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10cd</text>
+<line x1='146.000000' y1='501.000000' x2='198.000000' y2='501.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 501.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='483.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='506.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>10D</text>
+</g>
+<g><title>10ef → 10B</title>
+<rect x='318.000000' y='474.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='483.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='506.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10ef</text>
+<line x1='430.000000' y1='501.000000' x2='482.000000' y2='501.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 501.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='483.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='506.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>10B</text>
+</g>
+<g><title>10g → 10E</title>
+<rect x='602.000000' y='474.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='483.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='506.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10g</text>
+<line x1='714.000000' y1='501.000000' x2='766.000000' y2='501.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 501.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='483.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='506.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>10E</text>
+</g>
+<g><title>12abe → 12H</title>
+<rect x='886.000000' y='474.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='483.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='506.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>12abe</text>
+<line x1='998.000000' y1='501.000000' x2='1050.000000' y2='501.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 501.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='483.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='506.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>12H</text>
+</g>
+<g><title>12cd → 12C</title>
+<rect x='34.000000' y='540.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='549.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='572.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>12cd</text>
+<line x1='146.000000' y1='567.000000' x2='198.000000' y2='567.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 567.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='549.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='572.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>12C</text>
+</g>
+<g><title>12fg → 12E</title>
+<rect x='318.000000' y='540.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='549.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='572.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>12fg</text>
+<line x1='430.000000' y1='567.000000' x2='482.000000' y2='567.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 567.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='549.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='572.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>12E</text>
+</g>
+<g><title>15ab → 15A</title>
+<rect x='602.000000' y='540.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='549.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='572.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>15ab</text>
+<line x1='714.000000' y1='567.000000' x2='766.000000' y2='567.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 567.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='549.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='572.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>15A</text>
+</g>
+<g><title>20ab → 20B</title>
+<rect x='886.000000' y='540.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='549.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='572.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>20ab</text>
+<line x1='998.000000' y1='567.000000' x2='1050.000000' y2='567.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 567.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='549.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='572.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>20B</text>
+</g>
+<g><title>20cdef → 20E</title>
+<rect x='34.000000' y='606.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='615.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='638.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>20cdef</text>
+<line x1='146.000000' y1='633.000000' x2='198.000000' y2='633.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 633.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='615.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='638.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>20E</text>
+</g>
+<g><title>22a → 22A</title>
+<rect x='318.000000' y='606.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='615.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='638.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>22a</text>
+<line x1='430.000000' y1='633.000000' x2='482.000000' y2='633.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 633.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='615.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='638.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>22A</text>
+</g>
+<g><title>24abcd → 24H</title>
+<rect x='602.000000' y='606.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='615.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='638.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>24abcd</text>
+<line x1='714.000000' y1='633.000000' x2='766.000000' y2='633.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 633.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='615.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='638.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>24H</text>
+</g>
+<g><title>30ab → 30B</title>
+<rect x='886.000000' y='606.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='615.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='638.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>30ab</text>
+<line x1='998.000000' y1='633.000000' x2='1050.000000' y2='633.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 633.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='615.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='638.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>30B</text>
+</g>
+<g><title>33a → 33B</title>
+<rect x='34.000000' y='672.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='681.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='704.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>33a</text>
+<line x1='146.000000' y1='699.000000' x2='198.000000' y2='699.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 699.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='681.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='704.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>33B</text>
+</g>
+<g><title>60abcd → 60A</title>
+<rect x='318.000000' y='672.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='330.000000' y='681.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='376.000000' y='704.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>60abcd</text>
+<line x1='430.000000' y1='699.000000' x2='482.000000' y2='699.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 482.000000 699.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='486.000000' y='681.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='530.000000' y='704.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>60A</text>
+</g>
+<g><title>66a → 66A</title>
+<rect x='602.000000' y='672.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='614.000000' y='681.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='660.000000' y='704.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>66a</text>
+<line x1='714.000000' y1='699.000000' x2='766.000000' y2='699.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 766.000000 699.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='770.000000' y='681.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='814.000000' y='704.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>66A</text>
+</g>
+<g><title>11a → 11A</title>
+<rect x='886.000000' y='672.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='898.000000' y='681.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='944.000000' y='704.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>11a</text>
+<line x1='998.000000' y1='699.000000' x2='1050.000000' y2='699.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 1050.000000 699.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='1054.000000' y='681.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='1098.000000' y='704.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>11A</text>
+</g>
+<g><title>55ab → 55A</title>
+<rect x='34.000000' y='738.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='46.000000' y='747.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.1'/>
+<text x='92.000000' y='770.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>55ab</text>
+<line x1='146.000000' y1='765.000000' x2='198.000000' y2='765.000000' stroke='#7ee787' stroke-width='2'/>
+<path d='M 198.000000 765.000000 l -8 -4 l 0 8 z' fill='#7ee787'/>
+<rect x='202.000000' y='747.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#7ee787' stroke-width='1.6'/>
+<text x='246.000000' y='770.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#7ee787'>55A</text>
+</g>
+<rect x='1340.000000' y='40.000000' width='1180.000000' height='468.000000' rx='18' fill='#0d1526' stroke='#79c0ff' stroke-width='2'/>
+<rect x='1340.000000' y='40.000000' width='1180.000000' height='150.000000' rx='18' fill='#79c0ff' opacity='0.10'/>
+<rect x='1340.000000' y='187.000000' width='1180.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1374.000000' y='92.000000' font-size='38' font-weight='bold' fill='#79c0ff'>S₂</text>
+<text x='1470.000000' y='92.000000' font-size='30' font-weight='bold' fill='#d7e0ef'>11²:(5 × 2A₅)</text>
+<text x='1374.000000' y='124.000000' font-size='16' fill='#7f8ca8'>Table 2 / Theorem 4.2 — full per-class fusion</text>
+<rect x='1374.000000' y='140.000000' width='334.800000' height='30' rx='15' fill='#0a1120' stroke='#79c0ff' stroke-width='1.2'/>
+<text x='1386.000000' y='160.000000' font-size='14' fill='#79c0ff'>order-preserving · meets 14 M-classes</text>
+<text x='2486.000000' y='92.000000' text-anchor='end' font-size='40' font-weight='bold' fill='#2a3550'>2 / 4</text>
+<g><title>1a → 1A</title>
+<rect x='1374.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1386.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1432.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>1a</text>
+<line x1='1486.000000' y1='237.000000' x2='1538.000000' y2='237.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1538.000000 237.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1542.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1586.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>1A</text>
+</g>
+<g><title>2a → 2B</title>
+<rect x='1658.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#ffd166' stroke-width='1.800000'/>
+<rect x='1670.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1716.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>2a</text>
+<line x1='1770.000000' y1='237.000000' x2='1822.000000' y2='237.000000' stroke='#ffd166' stroke-width='2'/>
+<path d='M 1822.000000 237.000000 l -8 -4 l 0 8 z' fill='#ffd166'/>
+<rect x='1826.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffd166' stroke-width='1.6'/>
+<text x='1870.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#ffd166'>2B</text>
+</g>
+<g><title>3a → 3C</title>
+<rect x='1942.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1954.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2000.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>3a</text>
+<line x1='2054.000000' y1='237.000000' x2='2106.000000' y2='237.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2106.000000 237.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2110.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2154.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>3C</text>
+</g>
+<g><title>4a → 4D</title>
+<rect x='2226.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='2238.000000' y='219.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2284.000000' y='242.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>4a</text>
+<line x1='2338.000000' y1='237.000000' x2='2390.000000' y2='237.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2390.000000 237.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2394.000000' y='219.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2438.000000' y='242.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>4D</text>
+</g>
+<g><title>5abcdefhjln → 5B</title>
+<rect x='1374.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1386.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1432.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>5abcdefhjln</text>
+<line x1='1486.000000' y1='303.000000' x2='1538.000000' y2='303.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1538.000000 303.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1542.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1586.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>5B</text>
+</g>
+<g><title>5gikm → 5A</title>
+<rect x='1658.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1670.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1716.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>5gikm</text>
+<line x1='1770.000000' y1='303.000000' x2='1822.000000' y2='303.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1822.000000 303.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1826.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1870.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>5A</text>
+</g>
+<g><title>6a → 6F</title>
+<rect x='1942.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1954.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2000.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>6a</text>
+<line x1='2054.000000' y1='303.000000' x2='2106.000000' y2='303.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2106.000000 303.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2110.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2154.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>6F</text>
+</g>
+<g><title>10abcdej → 10D</title>
+<rect x='2226.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='2238.000000' y='285.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2284.000000' y='308.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10abcdej</text>
+<line x1='2338.000000' y1='303.000000' x2='2390.000000' y2='303.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2390.000000 303.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2394.000000' y='285.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2438.000000' y='308.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>10D</text>
+</g>
+<g><title>10fhln → 10E</title>
+<rect x='1374.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1386.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1432.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10fhln</text>
+<line x1='1486.000000' y1='369.000000' x2='1538.000000' y2='369.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1538.000000 369.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1542.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1586.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>10E</text>
+</g>
+<g><title>10gikm → 10B</title>
+<rect x='1658.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1670.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1716.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>10gikm</text>
+<line x1='1770.000000' y1='369.000000' x2='1822.000000' y2='369.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1822.000000 369.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1826.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1870.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>10B</text>
+</g>
+<g><title>15abcd → 15D</title>
+<rect x='1942.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1954.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2000.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>15abcd</text>
+<line x1='2054.000000' y1='369.000000' x2='2106.000000' y2='369.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2106.000000 369.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2110.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2154.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>15D</text>
+</g>
+<g><title>20abcd → 20E</title>
+<rect x='2226.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='2238.000000' y='351.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2284.000000' y='374.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>20abcd</text>
+<line x1='2338.000000' y1='369.000000' x2='2390.000000' y2='369.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2390.000000 369.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2394.000000' y='351.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2438.000000' y='374.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>20E</text>
+</g>
+<g><title>30abcd → 30E</title>
+<rect x='1374.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1386.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1432.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>30abcd</text>
+<line x1='1486.000000' y1='435.000000' x2='1538.000000' y2='435.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1538.000000 435.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1542.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1586.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>30E</text>
+</g>
+<g><title>11ab → 11A</title>
+<rect x='1658.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1670.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='1716.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>11ab</text>
+<line x1='1770.000000' y1='435.000000' x2='1822.000000' y2='435.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 1822.000000 435.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='1826.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='1870.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>11A</text>
+</g>
+<g><title>55abcd → 55A</title>
+<rect x='1942.000000' y='408.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='1954.000000' y='417.000000' width='92.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.1'/>
+<text x='2000.000000' y='440.000000' text-anchor='middle' font-size='15' font-weight='bold' fill='#d7e0ef'>55abcd</text>
+<line x1='2054.000000' y1='435.000000' x2='2106.000000' y2='435.000000' stroke='#79c0ff' stroke-width='2'/>
+<path d='M 2106.000000 435.000000 l -8 -4 l 0 8 z' fill='#79c0ff'/>
+<rect x='2110.000000' y='417.000000' width='88.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='2154.000000' y='440.000000' text-anchor='middle' font-size='16' font-weight='bold' fill='#79c0ff'>55A</text>
+</g>
+<rect x='2680.000000' y='40.000000' width='1180.000000' height='336.000000' rx='18' fill='#0d1526' stroke='#ffab70' stroke-width='2'/>
+<rect x='2680.000000' y='40.000000' width='1180.000000' height='150.000000' rx='18' fill='#ffab70' opacity='0.10'/>
+<rect x='2680.000000' y='187.000000' width='1180.000000' height='3' fill='#ffab70' opacity='0.55'/>
+<text x='2714.000000' y='92.000000' font-size='38' font-weight='bold' fill='#ffab70'>S₃</text>
+<text x='2810.000000' y='92.000000' font-size='30' font-weight='bold' fill='#d7e0ef'>7²:SL₂(7)</text>
+<text x='2714.000000' y='124.000000' font-size='16' fill='#7f8ca8'>Theorem 5.2 — met M-classes (7B-pure)</text>
+<rect x='2714.000000' y='140.000000' width='393.600000' height='30' rx='15' fill='#0a1120' stroke='#ffab70' stroke-width='1.2'/>
+<text x='2726.000000' y='160.000000' font-size='14' fill='#ffab70'>meets 7 M-classes · only order-7 class is 7B</text>
+<text x='3826.000000' y='92.000000' text-anchor='end' font-size='40' font-weight='bold' fill='#2a3550'>3 / 4</text>
+<g><title> → 2B</title>
+<rect x='2714.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#ffd166' stroke-width='1.800000'/>
+<rect x='2788.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffd166' stroke-width='1.6'/>
+<text x='2848.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffd166'>2B</text>
+</g>
+<g><title> → 3C</title>
+<rect x='2998.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='3072.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='3132.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>3C</text>
+</g>
+<g><title> → 4D</title>
+<rect x='3282.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='3356.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='3416.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>4D</text>
+</g>
+<g><title> → 6F</title>
+<rect x='3566.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='3640.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='3700.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>6F</text>
+</g>
+<g><title> → 7B</title>
+<rect x='2714.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='2788.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='2848.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>7B</text>
+</g>
+<g><title> → 8F</title>
+<rect x='2998.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='3072.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='3132.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>8F</text>
+</g>
+<g><title> → 14C</title>
+<rect x='3282.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='3356.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffab70' stroke-width='1.6'/>
+<text x='3416.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffab70'>14C</text>
+</g>
+<rect x='4020.000000' y='40.000000' width='1180.000000' height='402.000000' rx='18' fill='#0d1526' stroke='#d2a8ff' stroke-width='2'/>
+<rect x='4020.000000' y='40.000000' width='1180.000000' height='150.000000' rx='18' fill='#d2a8ff' opacity='0.10'/>
+<rect x='4020.000000' y='187.000000' width='1180.000000' height='3' fill='#d2a8ff' opacity='0.55'/>
+<text x='4054.000000' y='92.000000' font-size='38' font-weight='bold' fill='#d2a8ff'>S₄</text>
+<text x='4150.000000' y='92.000000' font-size='30' font-weight='bold' fill='#d7e0ef'>PSL₂(19):2</text>
+<text x='4054.000000' y='124.000000' font-size='16' fill='#7f8ca8'>Theorem 6.2 — met M-classes (type-B A₅)</text>
+<rect x='4054.000000' y='140.000000' width='334.800000' height='30' rx='15' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.2'/>
+<text x='4066.000000' y='160.000000' font-size='14' fill='#d2a8ff'>meets 10 M-classes · 2,3,5 → 2B,3B,5B</text>
+<text x='5166.000000' y='92.000000' text-anchor='end' font-size='40' font-weight='bold' fill='#2a3550'>4 / 4</text>
+<g><title> → 2B</title>
+<rect x='4054.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#ffd166' stroke-width='1.800000'/>
+<rect x='4128.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#ffd166' stroke-width='1.6'/>
+<text x='4188.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#ffd166'>2B</text>
+</g>
+<g><title> → 3B</title>
+<rect x='4338.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4412.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4472.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>3B</text>
+</g>
+<g><title> → 4C</title>
+<rect x='4622.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4696.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4756.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>4C</text>
+</g>
+<g><title> → 5B</title>
+<rect x='4906.000000' y='210.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4980.000000' y='219.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='5040.000000' y='242.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>5B</text>
+</g>
+<g><title> → 6E</title>
+<rect x='4054.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4128.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4188.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>6E</text>
+</g>
+<g><title> → 9B</title>
+<rect x='4338.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4412.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4472.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>9B</text>
+</g>
+<g><title> → 10E</title>
+<rect x='4622.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4696.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4756.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>10E</text>
+</g>
+<g><title> → 18E</title>
+<rect x='4906.000000' y='276.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4980.000000' y='285.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='5040.000000' y='308.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>18E</text>
+</g>
+<g><title> → 19A</title>
+<rect x='4054.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4128.000000' y='351.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4188.000000' y='374.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>19A</text>
+</g>
+<g><title> → 20F</title>
+<rect x='4338.000000' y='342.000000' width='268.000000' height='54.000000' rx='9' fill='#111c31' stroke='#2a3550' stroke-width='1.100000'/>
+<rect x='4412.000000' y='351.000000' width='120.000000' height='36.000000' rx='7' fill='#0a1120' stroke='#d2a8ff' stroke-width='1.6'/>
+<text x='4472.000000' y='374.000000' text-anchor='middle' font-size='17' font-weight='bold' fill='#d2a8ff'>20F</text>
+</g>
+</g>
+<rect x='0' y='0' width='1280.000000' height='34' fill='#05070f' opacity='0.72'/>
+<text x='24' y='23' font-size='16' font-weight='bold' fill='#ffd166'>FLYING ALONG THE FUSION TABLES</text>
+<text x='1256.000000' y='23' text-anchor='end' font-size='13' fill='#7f8ca8'>Pisani–Popiel · four maximal-subgroup fusions of the Monster · arXiv:2404.05194</text>
+<rect x='0' y='860.000000' width='1280.000000' height='40' fill='#05070f' opacity='0.72'/>
+<rect x='24' y='866.000000' width='16' height='14' rx='4' fill='#0a1120' stroke='#ffd166' stroke-width='1.6'/>
+<text x='46' y='878.000000' font-size='13' fill='#7f8ca8'>2B — the involution class common to all four subgroups</text>
+<rect x='430' y='866.000000' width='16' height='14' rx='4' fill='#0a1120' stroke='#79c0ff' stroke-width='1.6'/>
+<text x='452' y='878.000000' font-size='13' fill='#7f8ca8'>2A — met only by S₁</text>
+<text x='1256.000000' y='878.000000' text-anchor='end' font-size='13' fill='#7f8ca8'>each S-class → the single M-class it fuses to</text>
+</svg>

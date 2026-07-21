@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="780" viewBox="0 0 1280 780" font-family="Helvetica,Arial,sans-serif">
+<rect width="1280" height="780" fill="#0e1116"/>
+<text x="30" y="42" fill="#e8ecf2" font-size="26" font-weight="bold">Monster character table &#8212; the imaginary values (A + B&#8730;R)/2, R &lt; 0</text>
+<text x="30" y="68" fill="#9aa4b2" font-size="15">196 imaginary entries = 98 with positive imaginary part (B&gt;0) + 98 with negative (B&lt;0), in 21 conjugate pairs. Data: charTableRaw, verified in CharTableExplained.lean.</text>
+<line x1="70" y1="415.0" x2="690" y2="415.0" stroke="#2a2f3a" stroke-width="1.5"/>
+<line x1="476.9" y1="110" x2="476.9" y2="720" stroke="#2a2f3a" stroke-width="1.5"/>
+<text x="684" y="407.0" fill="#9aa4b2" font-size="13" text-anchor="end">Re</text>
+<text x="484.9" y="124" fill="#9aa4b2" font-size="13">+i Im</text>
+<text x="484.9" y="714" fill="#9aa4b2" font-size="13">-i Im</text>
+<line x1="186.2" y1="142.7" x2="186.2" y2="687.3" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="186.2" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="283.1" y1="163.9" x2="283.1" y2="666.1" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="283.1" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="283.1" y1="204.2" x2="283.1" y2="625.8" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="283.1" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="283.1" y1="233.5" x2="283.1" y2="596.5" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="283.1" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="208.5" x2="380.0" y2="621.5" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="230.5" x2="380.0" y2="599.5" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="238.5" x2="380.0" y2="591.5" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="255.5" x2="380.0" y2="574.5" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="269.6" x2="380.0" y2="560.4" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="285.2" x2="380.0" y2="544.8" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="296.8" x2="380.0" y2="533.2" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="309.6" x2="380.0" y2="520.4" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="380.0" y1="324.2" x2="380.0" y2="505.8" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="380.0" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="476.9" y1="245.7" x2="476.9" y2="584.3" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="476.9" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="476.9" y1="222.0" x2="476.9" y2="608.0" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="476.9" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="476.9" y1="273.4" x2="476.9" y2="556.6" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="476.9" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="476.9" y1="289.4" x2="476.9" y2="540.6" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="476.9" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="573.8" y1="285.2" x2="573.8" y2="544.8" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="573.8" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="573.8" y1="296.8" x2="573.8" y2="533.2" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="573.8" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="573.8" y1="309.6" x2="573.8" y2="520.4" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="573.8" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<line x1="573.8" y1="324.2" x2="573.8" y2="505.8" stroke="#2a2f3a" stroke-width="1" stroke-dasharray="2,3"/>
+<circle cx="573.8" cy="415.0" r="2.2" fill="#9aa4b2"/>
+<circle cx="186.2" cy="687.3" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="186.2" cy="142.7" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="666.1" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="625.8" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="596.5" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="204.2" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="233.5" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="283.1" cy="163.9" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="621.5" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="599.5" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="591.5" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="574.5" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="560.4" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="544.8" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="533.2" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="520.4" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="505.8" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="208.5" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="230.5" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="238.5" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="255.5" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="269.6" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="285.2" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="296.8" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="309.6" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="380.0" cy="324.2" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="584.3" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="608.0" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="556.6" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="540.6" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="222.0" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="273.4" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="289.4" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="476.9" cy="245.7" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="544.8" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="533.2" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="520.4" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="505.8" r="4.6" fill="#42a5f5" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="285.2" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="296.8" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="309.6" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<circle cx="573.8" cy="324.2" r="4.6" fill="#ff7043" fill-opacity="0.9" stroke="#0e1116" stroke-width="0.8"/>
+<text x="388.0" y="212.5" fill="#e8ecf2" font-size="12">(-1+&#8730;-119)/2</text>
+<text x="484.9" y="249.7" fill="#e8ecf2" font-size="12">2&#8730;-5</text>
+<circle cx="84" cy="124" r="5" fill="#ff7043"/>
+<text x="96" y="128" fill="#e8ecf2" font-size="13">positive imaginary part (B &gt; 0)</text>
+<circle cx="84" cy="146" r="5" fill="#42a5f5"/>
+<text x="96" y="150" fill="#e8ecf2" font-size="13">negative imaginary part (B &lt; 0)</text>
+<text x="730" y="132" fill="#e8ecf2" font-size="18" font-weight="bold">Imaginary radicands |R| are supersingular</text>
+<text x="730" y="154" fill="#9aa4b2" font-size="12.5">each |R| divides 2&#183;3&#183;5&#183;&#183;&#183;71 &#8212; the fifteen primes dividing |M|</text>
+<text x="730" y="178" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-119   |R| = 119 = 7&#183;17</text>
+<text x="730" y="198" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-95   |R| = 95 = 5&#183;19</text>
+<text x="730" y="218" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-87   |R| = 87 = 3&#183;29</text>
+<text x="730" y="238" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-71   |R| = 71 = 71 (prime)</text>
+<text x="730" y="258" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-59   |R| = 59 = 59 (prime)</text>
+<text x="730" y="278" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-47   |R| = 47 = 47 (prime)</text>
+<text x="730" y="298" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-39   |R| = 39 = 3&#183;13</text>
+<text x="730" y="318" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-31   |R| = 31 = 31 (prime)</text>
+<text x="730" y="338" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-26   |R| = 26 = 2&#183;13</text>
+<text x="730" y="358" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-23   |R| = 23 = 23 (prime)</text>
+<text x="730" y="378" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-14   |R| = 14 = 2&#183;7</text>
+<text x="730" y="398" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-11   |R| = 11 = 11 (prime)</text>
+<text x="730" y="418" fill="#e8ecf2" font-size="13.5" font-family="monospace">&#8730;-5   |R| = 5 = 5 (prime)</text>
+<text x="730" y="464" fill="#e8ecf2" font-size="18" font-weight="bold">Prime factorization: degrees vs moonshine</text>
+<text x="730" y="486" fill="#9aa4b2" font-size="12.5">degrees factor over supersingular primes; the j-coefficients (sums of degrees) do not</text>
+<text x="730" y="510" fill="#ff7043" font-size="13.5" font-family="monospace">degree   196883</text>
+<text x="930" y="510" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 47&#183;59&#183;71</text>
+<text x="730" y="531" fill="#ff7043" font-size="13.5" font-family="monospace">degree 21296876</text>
+<text x="930" y="531" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 2&#178;&#183;31&#183;41&#183;59&#183;71</text>
+<text x="730" y="552" fill="#ff7043" font-size="13.5" font-family="monospace">degree 842609326</text>
+<text x="930" y="552" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 2&#183;13&#178;&#183;29&#183;31&#183;47&#183;59</text>
+<text x="730" y="581" fill="#42a5f5" font-size="13.5" font-family="monospace">J coeff  196884</text>
+<text x="930" y="581" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 2&#178;&#183;3&#179;&#183;1823  (1823 prime)</text>
+<text x="730" y="602" fill="#42a5f5" font-size="13.5" font-family="monospace">J coeff 21493760</text>
+<text x="930" y="602" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 2&#185;&#185;&#183;5&#183;2099  (2099 prime)</text>
+<text x="730" y="623" fill="#42a5f5" font-size="13.5" font-family="monospace">J coeff 864299970</text>
+<text x="930" y="623" fill="#e8ecf2" font-size="13.5" font-family="monospace">= 2&#183;3&#8309;&#183;5&#183;355679  (prime)</text>
+<text x="730" y="650" fill="#9aa4b2" font-size="12.5">196884 = 1 + 196883 (McKay); 47&#183;59&#183;71 reappear as &#8730;-47, &#8730;-59, &#8730;-71.</text>
+</svg>

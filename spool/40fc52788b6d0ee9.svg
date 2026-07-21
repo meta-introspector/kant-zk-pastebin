@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='960' height='640' viewBox='0 0 960 640'>
+  <style>
+    text { font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif; }
+    .mono { font-family:'JetBrains Mono','Consolas',monospace; }
+  </style>
+  <rect x='0' y='0' width='960' height='640' fill='#f7f4ec'/>
+  <rect x='8' y='8' width='944' height='624' fill='none' stroke='#111' stroke-width='4' rx='18'/>
+  <circle cx='52' cy='54' r='26' fill='#ffd400' stroke='#111' stroke-width='4'/>
+  <text x='52' y='63' font-size='28' text-anchor='middle' fill='#111'>9</text>
+  <text x='96' y='50' font-size='32' fill='#e63946' font-weight='bold'>The Triangle · Δ (simplex)</text>
+  <text x='96' y='82' class='mono' font-size='19' fill='#1d3557'>≅  Affine.Triangle  /  stdSimplex</text>
+  <line x1='40' y1='100' x2='920' y2='100' stroke='#111' stroke-width='2'/>
+  <g transform='translate(480,255)'>
+    <polygon points='0,-150 160,140 -160,140' fill='#cdeccd' stroke='#111' stroke-width='4'/>
+    <circle cx='0' cy='-150' r='9' fill='#e63946'/><text x='0' y='-162' font-size='18' text-anchor='middle' fill='#111'>e₀</text>
+    <circle cx='160' cy='140' r='9' fill='#e63946'/><text x='176' y='150' font-size='18' fill='#111'>e₁</text>
+    <circle cx='-160' cy='140' r='9' fill='#e63946'/><text x='-196' y='150' font-size='18' fill='#111'>e₂</text>
+    <g>
+      <circle cx='0' cy='0' r='11' fill='#457b9d' stroke='#111' stroke-width='3'/>
+      <animateMotion dur='7s' repeatCount='indefinite'
+        path='M 0,10 L 90,80 L -80,60 L 10,-70 L 0,10'/>
+    </g>
+    <text x='-95' y='190' font-size='18' fill='#111'>λ₀+λ₁+λ₂ = 1 , λᵢ ≥ 0</text>
+  </g>
+  <text x='48' y='452' font-size='15' fill='#c1272d' font-weight='bold'>SIMILAR BECAUSE</text>
+  <text x='48' y='476' font-size='18' fill='#1d3557'>The standard simplex is the convex hull of the basis points — a filled triangle.</text>
+  <rect x='40' y='488' width='880' height='30' rx='8' fill='#2a9d8f' opacity='0.16'/>
+  <text x='48' y='509' font-size='18' fill='#0b6a5f' font-weight='bold'>LESSON  ▸  Triangles are the atoms: glue simplices and you can build every shape above.</text>
+  <text x='48' y='528' font-size='18' fill='#1d3557'>• simplex_convex : Convex ℝ (stdSimplex ℝ (Fin n)) — a straight, convex block.</text>
+  <text x='48' y='558' font-size='18' fill='#1d3557'>• Barycentric coordinates λ₀,…,λₙ ≥ 0 with Σλᵢ = 1 name each interior point.</text>
+  <text x='48' y='588' font-size='18' fill='#1d3557'>• Simplicial complexes triangulate spheres, tori, even the Klein bottle.</text>
+</svg>

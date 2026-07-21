@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="520" viewBox="0 0 820 520" font-family="monospace">
+  <rect width="820" height="520" fill="#0d1117"/>
+  <text x="410" y="44" fill="#f0f6fc" font-size="26" text-anchor="middle" font-weight="bold">15 PRIMES → S¹⁵ → S⁸ → BOTT</text>
+  <text x="410" y="74" fill="#8b949e" font-size="14" text-anchor="middle">buy the lean, sell the meme — the chain, made explicit</text>
+
+  <!-- chain ladder -->
+  <g font-size="17">
+    <rect x="60" y="110" width="220" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="170" y="138" fill="#58a6ff" text-anchor="middle">15 Ogg primes</text>
+    <text x="170" y="160" fill="#8b949e" text-anchor="middle" font-size="12">2,3,5,…,71  (Fin 15)</text>
+
+    <rect x="320" y="110" width="180" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="410" y="138" fill="#58a6ff" text-anchor="middle">S¹⁵ ⊂ 𝕆²</text>
+    <text x="410" y="160" fill="#8b949e" text-anchor="middle" font-size="12">primeToS15 (basis)</text>
+
+    <rect x="540" y="110" width="220" height="60" rx="8" fill="#161b22" stroke="#30363d"/>
+    <text x="650" y="138" fill="#58a6ff" text-anchor="middle">S⁸  (Hopf base)</text>
+    <text x="650" y="160" fill="#8b949e" text-anchor="middle" font-size="12">hopfO: (a,b)↦(2ab̄, Na−Nb)</text>
+
+    <text x="300" y="146" fill="#f0f6fc" font-size="20">→</text>
+    <text x="520" y="146" fill="#f0f6fc" font-size="20">→</text>
+  </g>
+
+  <!-- collapse -->
+  <text x="410" y="225" fill="#f0f6fc" font-size="18" text-anchor="middle" font-weight="bold">the Hopf collapse: everything lands on 2 poles</text>
+  <g font-size="15">
+    <rect x="120" y="245" width="270" height="80" rx="8" fill="#0f2a16" stroke="#238636"/>
+    <text x="255" y="272" fill="#3fb950" text-anchor="middle">NORTH (0,1)  ← 8 primes</text>
+    <text x="255" y="296" fill="#8b949e" text-anchor="middle" font-size="12">2,3,5,7,11,13,17,19  (b=0)</text>
+    <text x="255" y="315" fill="#8b949e" text-anchor="middle" font-size="12">north_count = 8</text>
+
+    <rect x="430" y="245" width="270" height="80" rx="8" fill="#2a1010" stroke="#da3633"/>
+    <text x="565" y="272" fill="#f85149" text-anchor="middle">SOUTH (0,−1)  ← 7 primes</text>
+    <text x="565" y="296" fill="#8b949e" text-anchor="middle" font-size="12">23,29,31,41,47,59,71  (a=0)</text>
+    <text x="565" y="315" fill="#8b949e" text-anchor="middle" font-size="12">south_count = 7</text>
+  </g>
+
+  <!-- bott -->
+  <rect x="120" y="350" width="580" height="70" rx="8" fill="#161b22" stroke="#30363d"/>
+  <text x="410" y="378" fill="#d29922" font-size="17" text-anchor="middle">…and to BOTT: period = base dim = 8</text>
+  <text x="410" y="402" fill="#8b949e" font-size="13" text-anchor="middle">15 = 8 + 7 = dim S⁸ (Bott) + dim S⁷ (fibre);  fold k mod 8 → 7·(2) + 1·(1)</text>
+
+  <!-- verdict -->
+  <text x="410" y="458" fill="#f0f6fc" font-size="14" text-anchor="middle" font-weight="bold">VERDICT: the map exists and is explicit — but the 8+7 split is octonionic geometry,</text>
+  <text x="410" y="480" fill="#8b949e" font-size="13" text-anchor="middle">not prime arithmetic. (cf. rank = 15, trivial column symmetry.) A real dimensional</text>
+  <text x="410" y="500" fill="#8b949e" font-size="13" text-anchor="middle">coincidence, not a hidden Monster ↔ octonion ↔ Bott unification.</text>
+</svg>

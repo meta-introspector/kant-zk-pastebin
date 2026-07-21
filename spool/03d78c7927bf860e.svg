@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="812" viewBox="0 0 1260 812" font-family="'DejaVu Sans',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbfcff"/><stop offset="1" stop-color="#eaf0f8"/>
+    </linearGradient>
+    <radialGradient id="brk" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#ff8a80"/><stop offset="1" stop-color="#c62828"/>
+    </radialGradient>
+    <radialGradient id="fix" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#a5f0c0"/><stop offset="1" stop-color="#2e7d4f"/>
+    </radialGradient>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="7.5" refY="3" orient="auto">
+      <path d="M0,0 L7.5,3 L0,6 Z" fill="#4a90d9"/>
+    </marker>
+    <filter id="sh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="1.2" stdDeviation="1.3" flood-color="#0b1b33" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1260" height="812" fill="url(#bg)"/>
+  <text x="34" y="40" font-size="24" font-weight="bold" fill="#16233c">Repairing the umbral impossibles &#8212; the broken vs. fixed plot</text>
+  <text x="34" y="63" font-size="13.5" fill="#4a5a6e">Every non-Niemeier configuration is plotted at its obstruction (shadow): x = rank deficit &#916; = 24&#8722;rank,&#160; y = k = # distinct Coxeter numbers.</text>
+  <text x="34" y="81" font-size="13.5" fill="#4a5a6e">A genuine umbral survivor is the green target &#916;=0, k=1. BROKEN = points scattered off-target; FIXED = a small edit (cost&#8804;4) drives each onto it.</text>
+  <rect x="46" y="170" width="456" height="430" rx="11" fill="#ffffff" stroke="#d3dae4" stroke-width="1.2"/>
+  <text x="276.0" y="160" font-size="18" font-weight="bold" fill="#16233c" text-anchor="middle">BROKEN &#8212; before repair</text>
+  <text x="276.0" y="179" font-size="12.5" fill="#6a7788" text-anchor="middle">13 impossibles, obstruction non-trivial</text>
+  <line x1="62" y1="500.3" x2="490" y2="500.3" stroke="#eef1f6" stroke-width="1"/>
+  <text x="52" y="504.3" font-size="12" fill="#8a95a5" text-anchor="end">0</text>
+  <line x1="62" y1="381.0" x2="490" y2="381.0" stroke="#eef1f6" stroke-width="1"/>
+  <text x="52" y="385.0" font-size="12" fill="#8a95a5" text-anchor="end">1</text>
+  <line x1="62" y1="261.7" x2="490" y2="261.7" stroke="#eef1f6" stroke-width="1"/>
+  <text x="52" y="265.7" font-size="12" fill="#8a95a5" text-anchor="end">2</text>
+  <line x1="121.7" y1="548" x2="121.7" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="121.7" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">-1</text>
+  <line x1="134.6" y1="548" x2="134.6" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="134.6" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">0</text>
+  <line x1="198.9" y1="548" x2="198.9" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="198.9" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">5</text>
+  <line x1="263.1" y1="548" x2="263.1" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="263.1" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">10</text>
+  <line x1="327.4" y1="548" x2="327.4" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="327.4" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">15</text>
+  <line x1="391.7" y1="548" x2="391.7" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="391.7" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">20</text>
+  <line x1="443.1" y1="548" x2="443.1" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="443.1" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">24</text>
+  <line x1="62" y1="548" x2="490" y2="548" stroke="#5a6b80" stroke-width="1.6"/>
+  <line x1="134.6" y1="180" x2="134.6" y2="554" stroke="#5a6b80" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="276.0" y="588" font-size="13" fill="#4a5a6e" text-anchor="middle">rank deficit &#916; = 24 &#8722; totalRank</text>
+  <text x="30" y="381.0" font-size="13" fill="#4a5a6e" text-anchor="middle" transform="rotate(-90 30 381.0)">k = # distinct Coxeter numbers</text>
+  <circle cx="134.6" cy="381.0" r="19" fill="#2e7d4f" opacity="0.10"/>
+  <circle cx="134.6" cy="381.0" r="12" fill="none" stroke="#2e7d4f" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="134.6" y="357.0" font-size="11" fill="#2e7d4f" text-anchor="middle" font-weight="bold">survivor target (0,1)</text>
+  <rect x="47.6" y="247.7" width="174.0" height="28" rx="14" fill="#c62828" opacity="0.08"/>
+  <text x="134.6" y="239.7" font-size="10.5" fill="#a02020" text-anchor="middle">10 mixed-Coxeter fails &#183; &#916;&#8712;{&#8722;1,0,1}, k=2</text>
+  <circle cx="62.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="62.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">7</text>
+  <circle cx="78.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="78.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">10</text>
+  <circle cx="94.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="94.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">12</text>
+  <circle cx="110.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="110.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">1</text>
+  <circle cx="126.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="126.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">2</text>
+  <circle cx="142.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="142.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">3</text>
+  <circle cx="158.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="158.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">4</text>
+  <circle cx="174.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="174.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">5</text>
+  <circle cx="190.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="190.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">6</text>
+  <circle cx="206.6" cy="261.7" r="9" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="206.6" y="265.1" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="bold">8</text>
+  <circle cx="237.4" cy="381.0" r="10" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="237.4" y="384.6" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="bold">9</text>
+  <text x="237.4" y="365.0" font-size="10" fill="#7a2020" text-anchor="middle">E₈² (&#916;=8, k=1)</text>
+  <circle cx="121.7" cy="381.0" r="10" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="121.7" y="384.6" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="bold">11</text>
+  <text x="121.7" y="365.0" font-size="10" fill="#7a2020" text-anchor="middle">A₁²⁵ (&#916;=-1, k=1)</text>
+  <circle cx="443.1" cy="500.3" r="10" fill="url(#brk)" stroke="#7f1414" stroke-width="0.8" filter="url(#sh)"/>
+  <text x="443.1" y="503.9" font-size="10.5" fill="#ffffff" text-anchor="middle" font-weight="bold">13</text>
+  <text x="443.1" y="484.3" font-size="10" fill="#7a2020" text-anchor="middle">∅ (&#916;=24, k=0)</text>
+  <rect x="670" y="170" width="456" height="430" rx="11" fill="#ffffff" stroke="#d3dae4" stroke-width="1.2"/>
+  <text x="900.0" y="160" font-size="18" font-weight="bold" fill="#16233c" text-anchor="middle">FIXED &#8212; after repair</text>
+  <text x="900.0" y="179" font-size="12.5" fill="#6a7788" text-anchor="middle">every repair lands on the target (0,1)</text>
+  <line x1="686" y1="500.3" x2="1114" y2="500.3" stroke="#eef1f6" stroke-width="1"/>
+  <text x="676" y="504.3" font-size="12" fill="#8a95a5" text-anchor="end">0</text>
+  <line x1="686" y1="381.0" x2="1114" y2="381.0" stroke="#eef1f6" stroke-width="1"/>
+  <text x="676" y="385.0" font-size="12" fill="#8a95a5" text-anchor="end">1</text>
+  <line x1="686" y1="261.7" x2="1114" y2="261.7" stroke="#eef1f6" stroke-width="1"/>
+  <text x="676" y="265.7" font-size="12" fill="#8a95a5" text-anchor="end">2</text>
+  <line x1="745.7" y1="548" x2="745.7" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="745.7" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">-1</text>
+  <line x1="758.6" y1="548" x2="758.6" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="758.6" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">0</text>
+  <line x1="822.9" y1="548" x2="822.9" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="822.9" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">5</text>
+  <line x1="887.1" y1="548" x2="887.1" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="887.1" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">10</text>
+  <line x1="951.4" y1="548" x2="951.4" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="951.4" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">15</text>
+  <line x1="1015.7" y1="548" x2="1015.7" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="1015.7" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">20</text>
+  <line x1="1067.1" y1="548" x2="1067.1" y2="553" stroke="#a9b3c1" stroke-width="1"/>
+  <text x="1067.1" y="568" font-size="11.5" fill="#8a95a5" text-anchor="middle">24</text>
+  <line x1="686" y1="548" x2="1114" y2="548" stroke="#5a6b80" stroke-width="1.6"/>
+  <line x1="758.6" y1="180" x2="758.6" y2="554" stroke="#5a6b80" stroke-width="1.4" stroke-dasharray="3 3"/>
+  <text x="900.0" y="588" font-size="13" fill="#4a5a6e" text-anchor="middle">rank deficit &#916; = 24 &#8722; totalRank</text>
+  <text x="654" y="381.0" font-size="13" fill="#4a5a6e" text-anchor="middle" transform="rotate(-90 654 381.0)">k = # distinct Coxeter numbers</text>
+  <circle cx="758.6" cy="381.0" r="19" fill="#2e7d4f" opacity="0.10"/>
+  <circle cx="758.6" cy="381.0" r="12" fill="none" stroke="#2e7d4f" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <text x="758.6" y="357.0" font-size="11" fill="#2e7d4f" text-anchor="middle" font-weight="bold">survivor target (0,1)</text>
+  <circle cx="686.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="686.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="702.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="702.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="718.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="718.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="734.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="734.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="750.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="750.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="766.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="766.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="782.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="782.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="798.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="798.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="814.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="814.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="830.6" cy="261.7" r="6" fill="#c62828" opacity="0.14"/>
+  <line x1="830.6" y1="261.7" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="861.4" cy="381.0" r="6.5" fill="#c62828" opacity="0.14"/>
+  <line x1="861.4" y1="381.0" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="745.7" cy="381.0" r="6.5" fill="#c62828" opacity="0.14"/>
+  <line x1="745.7" y1="381.0" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="1067.1" cy="500.3" r="6.5" fill="#c62828" opacity="0.14"/>
+  <line x1="1067.1" y1="500.3" x2="758.6" y2="381.0" stroke="#4a90d9" stroke-width="1.0" opacity="0.42" marker-end="url(#arr)"/>
+  <circle cx="758.6" cy="381.0" r="16" fill="url(#fix)" stroke="#1c5334" stroke-width="1.3" filter="url(#sh)"/>
+  <text x="758.6" y="386.0" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">13</text>
+  <text x="782.6" y="385.0" font-size="11.5" fill="#1c5334">all repaired &#8594; Niemeier survivors</text>
+  <rect x="34" y="600" width="1192" height="164" rx="10" fill="#ffffff" stroke="#d3dae4" stroke-width="1.1"/>
+  <text x="48" y="622" font-size="13.5" font-weight="bold" fill="#26415e">The 13 repairs (# = point label &#183; shadow = obstruction &#183; cost = edit distance &#183; all machine-checked in UmbralRepair.lean)</text>
+  <circle cx="56" cy="644.0" r="9" fill="url(#brk)"/>
+  <text x="56" y="647.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">1</text>
+  <text x="72" y="648.0" font-size="11.5" fill="#2a3646">A₂₃A₁  &#183;  &#916;=0, k=2 {24,2}  &#8594; A₂₄  (cost 3)</text>
+  <circle cx="56" cy="666.5" r="9" fill="url(#brk)"/>
+  <text x="56" y="669.7" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">2</text>
+  <text x="72" y="670.5" font-size="11.5" fill="#2a3646">E₈²A₈  &#183;  &#916;=0, k=2 {30,9}  &#8594; E₈³  (cost 2)</text>
+  <circle cx="56" cy="689.0" r="9" fill="url(#brk)"/>
+  <text x="56" y="692.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">3</text>
+  <text x="72" y="693.0" font-size="11.5" fill="#2a3646">D₁₆D₈  &#183;  &#916;=0, k=2 {30,14}  &#8594; D₁₆E₈  (cost 2)</text>
+  <circle cx="56" cy="711.5" r="9" fill="url(#brk)"/>
+  <text x="56" y="714.7" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">4</text>
+  <text x="72" y="715.5" font-size="11.5" fill="#2a3646">A₇³A₃  &#183;  &#916;=0, k=2 {8,4}  &#8594; A₇²D₅²  (cost 4)</text>
+  <circle cx="56" cy="734.0" r="9" fill="url(#brk)"/>
+  <text x="56" y="737.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">5</text>
+  <text x="72" y="738.0" font-size="11.5" fill="#2a3646">D₆³E₆  &#183;  &#916;=0, k=2 {10,12}  &#8594; D₆⁴  (cost 2)</text>
+  <circle cx="456" cy="644.0" r="9" fill="url(#brk)"/>
+  <text x="456" y="647.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">6</text>
+  <text x="472" y="648.0" font-size="11.5" fill="#2a3646">A₅⁴A₄  &#183;  &#916;=0, k=2 {6,5}  &#8594; A₅⁴D₄  (cost 2)</text>
+  <circle cx="456" cy="666.5" r="9" fill="url(#brk)"/>
+  <text x="456" y="669.7" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">7</text>
+  <text x="472" y="670.5" font-size="11.5" fill="#2a3646">A₁₁D₇E₇  &#183;  &#916;=-1, k=2 {12,18}  &#8594; A₁₁D₇E₆  (cost 2)</text>
+  <circle cx="456" cy="689.0" r="9" fill="url(#brk)"/>
+  <text x="456" y="692.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">8</text>
+  <text x="472" y="693.0" font-size="11.5" fill="#2a3646">A₁₂A₁₁  &#183;  &#916;=1, k=2 {13,12}  &#8594; A₁₂²  (cost 2)</text>
+  <circle cx="456" cy="711.5" r="9" fill="url(#brk)"/>
+  <text x="456" y="714.7" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">9</text>
+  <text x="472" y="715.5" font-size="11.5" fill="#2a3646">E₈²  &#183;  &#916;=8, k=1 {30}  &#8594; E₈³  (cost 1)</text>
+  <circle cx="456" cy="734.0" r="9" fill="url(#brk)"/>
+  <text x="456" y="737.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">10</text>
+  <text x="472" y="738.0" font-size="11.5" fill="#2a3646">A₂₄A₁  &#183;  &#916;=-1, k=2 {25,2}  &#8594; A₂₄  (cost 1)</text>
+  <circle cx="856" cy="644.0" r="9" fill="url(#brk)"/>
+  <text x="856" y="647.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">11</text>
+  <text x="872" y="648.0" font-size="11.5" fill="#2a3646">A₁²⁵  &#183;  &#916;=-1, k=1 {2}  &#8594; A₁²⁴  (cost 1)</text>
+  <circle cx="856" cy="666.5" r="9" fill="url(#brk)"/>
+  <text x="856" y="669.7" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">12</text>
+  <text x="872" y="670.5" font-size="11.5" fill="#2a3646">D₂₄A₁  &#183;  &#916;=-1, k=2 {46,2}  &#8594; D₂₄  (cost 1)</text>
+  <circle cx="856" cy="689.0" r="9" fill="url(#brk)"/>
+  <text x="856" y="692.2" font-size="10" fill="#fff" text-anchor="middle" font-weight="bold">13</text>
+  <text x="872" y="693.0" font-size="11.5" fill="#2a3646">∅  &#183;  &#916;=24, k=0 {}  &#8594; A₂₄  (cost 1)</text>
+</svg>

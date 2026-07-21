@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1640" viewBox="0 0 1280 1640" font-family="'Comic Sans MS','Trebuchet MS',monospace">
+  <!--
+    ============================================================================
+    THE Q-EXPANSION COMIC BOOK
+    Monstrous-moonshine layout of  j(tau) - 744 = q^-1 + 196884 q + 21493760 q^2 + ...
+    Each PAGE is a coefficient; each inner PANEL is an irrep dimension it decomposes into.
+    All decompositions are machine-verified in RequestProject/Visualization.lean
+    (page1_moonshine, page2_moonshine, page3_moonshine, comicPages_sum_correct).
+    Zoom-in panels + SMIL animations included.
+    ============================================================================
+  -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="30%" r="90%">
+      <stop offset="0%" stop-color="#24243e"/>
+      <stop offset="100%" stop-color="#0b0b16"/>
+    </radialGradient>
+    <linearGradient id="pageGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e1e2e"/>
+      <stop offset="100%" stop-color="#181825"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f9e2af"/>
+      <stop offset="50%" stop-color="#f38ba8"/>
+      <stop offset="100%" stop-color="#89b4fa"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- comic halftone dots -->
+    <pattern id="halftone" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1.4" fill="#313244"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="1640" fill="url(#bg)"/>
+  <rect width="1280" height="1640" fill="url(#halftone)" opacity="0.5"/>
+
+  <!-- ===================== TITLE BANNER ===================== -->
+  <g>
+    <rect x="40" y="30" width="1200" height="120" rx="18" fill="#11111b" stroke="url(#title)" stroke-width="4"/>
+    <text x="640" y="92" text-anchor="middle" font-size="44" font-weight="bold" fill="url(#title)" filter="url(#glow)">
+      THE Q-EXPANSION COMIC BOOK
+    </text>
+    <text x="640" y="128" text-anchor="middle" font-size="20" fill="#a6adc8">
+      j(&#964;) &#8722; 744  =  q&#8315;&#185; + 196884&#183;q + 21493760&#183;q&#178; + 864299970&#183;q&#179; + &#8943;
+      <animate attributeName="opacity" values="0.55;1;0.55" dur="3.5s" repeatCount="indefinite"/>
+    </text>
+  </g>
+
+  <!-- legend of the four building-block irrep dimensions -->
+  <g font-size="15">
+    <text x="60" y="186" fill="#cdd6f4">building-block irrep dimensions (the inner panels):</text>
+    <rect x="470" y="170" width="70" height="24" rx="6" fill="#313244" stroke="#a6e3a1"/><text x="505" y="187" text-anchor="middle" fill="#a6e3a1">1</text>
+    <rect x="555" y="170" width="110" height="24" rx="6" fill="#313244" stroke="#89b4fa"/><text x="610" y="187" text-anchor="middle" fill="#89b4fa">196883</text>
+    <rect x="680" y="170" width="130" height="24" rx="6" fill="#313244" stroke="#f9e2af"/><text x="745" y="187" text-anchor="middle" fill="#f9e2af">21296876</text>
+    <rect x="825" y="170" width="150" height="24" rx="6" fill="#313244" stroke="#f38ba8"/><text x="900" y="187" text-anchor="middle" fill="#f38ba8">842609326</text>
+  </g>
+
+  <!-- ===================== PAGE 1 : q^-1 ===================== -->
+  <g transform="translate(60,220)">
+    <rect width="540" height="300" rx="14" fill="url(#pageGrad)" stroke="#cba6f7" stroke-width="3"/>
+    <text x="22" y="42" font-size="26" font-weight="bold" fill="#cba6f7">PAGE 1 &#8212; q&#8315;&#185;</text>
+    <text x="22" y="78" font-size="18" fill="#a6adc8">coefficient (macro frame):</text>
+    <text x="270" y="160" text-anchor="middle" font-size="64" font-weight="bold" fill="#cdd6f4" filter="url(#glow)">1</text>
+    <text x="270" y="220" text-anchor="middle" font-size="18" fill="#a6e3a1">= 1</text>
+    <g transform="translate(220,240)">
+      <rect width="100" height="36" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+      <text x="50" y="24" text-anchor="middle" font-size="18" fill="#a6e3a1">1</text>
+    </g>
+    <text x="270" y="293" text-anchor="middle" font-size="13" fill="#6c7086">[trivial rep &#183; dim 1]</text>
+  </g>
+
+  <!-- ===================== PAGE 2 : q^1 ===================== -->
+  <g transform="translate(680,220)">
+    <rect width="540" height="300" rx="14" fill="url(#pageGrad)" stroke="#89b4fa" stroke-width="3"/>
+    <text x="22" y="42" font-size="26" font-weight="bold" fill="#89b4fa">PAGE 2 &#8212; q&#185;</text>
+    <text x="22" y="78" font-size="18" fill="#a6adc8">coefficient (macro frame):</text>
+    <text x="270" y="150" text-anchor="middle" font-size="54" font-weight="bold" fill="#cdd6f4" filter="url(#glow)">196884</text>
+    <text x="270" y="196" text-anchor="middle" font-size="18" fill="#a6e3a1">= 1 + 196883</text>
+    <g transform="translate(70,220)">
+      <rect width="90" height="50" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+      <text x="45" y="31" text-anchor="middle" font-size="18" fill="#a6e3a1">1</text>
+    </g>
+    <text x="185" y="252" font-size="30" fill="#f5c2e7">+</text>
+    <g transform="translate(220,220)">
+      <rect width="250" height="50" rx="8" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+      <text x="125" y="31" text-anchor="middle" font-size="22" fill="#89b4fa">196883</text>
+      <!-- pulse to highlight the anchor panel -->
+      <animate attributeName="stroke-width" values="2;5;2" dur="2.2s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- ===================== PAGE 3 : q^2 ===================== -->
+  <g transform="translate(60,560)">
+    <rect width="540" height="320" rx="14" fill="url(#pageGrad)" stroke="#f9e2af" stroke-width="3"/>
+    <text x="22" y="42" font-size="26" font-weight="bold" fill="#f9e2af">PAGE 3 &#8212; q&#178;</text>
+    <text x="22" y="78" font-size="18" fill="#a6adc8">coefficient (macro frame):</text>
+    <text x="270" y="150" text-anchor="middle" font-size="50" font-weight="bold" fill="#cdd6f4" filter="url(#glow)">21493760</text>
+    <text x="270" y="194" text-anchor="middle" font-size="17" fill="#a6e3a1">= 1 + 196883 + 21296876</text>
+    <g transform="translate(40,230)">
+      <rect width="80" height="50" rx="8" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+      <text x="40" y="31" text-anchor="middle" font-size="16" fill="#a6e3a1">1</text>
+    </g>
+    <text x="128" y="262" font-size="26" fill="#f5c2e7">+</text>
+    <g transform="translate(155,230)">
+      <rect width="160" height="50" rx="8" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+      <text x="80" y="31" text-anchor="middle" font-size="18" fill="#89b4fa">196883</text>
+    </g>
+    <text x="322" y="262" font-size="26" fill="#f5c2e7">+</text>
+    <g transform="translate(348,230)">
+      <rect width="170" height="50" rx="8" fill="#313244" stroke="#f9e2af" stroke-width="2"/>
+      <text x="85" y="31" text-anchor="middle" font-size="18" fill="#f9e2af">21296876</text>
+    </g>
+  </g>
+
+  <!-- ===================== PAGE 4 : q^3 ===================== -->
+  <g transform="translate(680,560)">
+    <rect width="540" height="320" rx="14" fill="url(#pageGrad)" stroke="#f38ba8" stroke-width="3"/>
+    <text x="22" y="42" font-size="26" font-weight="bold" fill="#f38ba8">PAGE 4 &#8212; q&#179;</text>
+    <text x="22" y="78" font-size="18" fill="#a6adc8">coefficient (macro frame):</text>
+    <text x="270" y="148" text-anchor="middle" font-size="46" font-weight="bold" fill="#cdd6f4" filter="url(#glow)">864299970</text>
+    <text x="270" y="188" text-anchor="middle" font-size="15" fill="#a6e3a1">= 2&#183;1 + 2&#183;196883 + 21296876 + 842609326</text>
+    <g transform="translate(30,220)">
+      <rect width="70" height="44" rx="7" fill="#313244" stroke="#a6e3a1" stroke-width="2"/>
+      <text x="35" y="29" text-anchor="middle" font-size="14" fill="#a6e3a1">2&#183;1</text>
+    </g>
+    <text x="106" y="248" font-size="22" fill="#f5c2e7">+</text>
+    <g transform="translate(126,220)">
+      <rect width="130" height="44" rx="7" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+      <text x="65" y="29" text-anchor="middle" font-size="15" fill="#89b4fa">2&#183;196883</text>
+    </g>
+    <text x="262" y="248" font-size="22" fill="#f5c2e7">+</text>
+    <g transform="translate(282,278)">
+      <rect width="150" height="44" rx="7" fill="#313244" stroke="#f9e2af" stroke-width="2"/>
+      <text x="75" y="29" text-anchor="middle" font-size="14" fill="#f9e2af">21296876</text>
+    </g>
+    <g transform="translate(282,220)" >
+      <rect width="220" height="44" rx="7" fill="#313244" stroke="#f38ba8" stroke-width="2"/>
+      <text x="110" y="29" text-anchor="middle" font-size="15" fill="#f38ba8">842609326</text>
+    </g>
+  </g>
+
+  <!-- ===================== ZOOM-IN DETAIL PANEL ===================== -->
+  <g transform="translate(60,920)">
+    <rect width="760" height="400" rx="16" fill="#11111b" stroke="#89b4fa" stroke-width="3"/>
+    <text x="24" y="44" font-size="24" font-weight="bold" fill="#89b4fa">ZOOM-IN PANEL &#8212; the 196883 anchor</text>
+    <text x="24" y="76" font-size="15" fill="#a6adc8">drag the magnifier across the macro frame to reveal the fine structure</text>
+
+    <!-- macro strip being zoomed -->
+    <rect x="40" y="110" width="680" height="60" rx="8" fill="#1e1e2e" stroke="#45475a"/>
+    <text x="380" y="148" text-anchor="middle" font-size="28" fill="#cdd6f4">1 9 6 8 8 3</text>
+
+    <!-- the magnifier lens that travels back and forth -->
+    <g filter="url(#glow)">
+      <circle cx="0" cy="140" r="46" fill="#89b4fa" fill-opacity="0.10" stroke="#89b4fa" stroke-width="3"/>
+      <line x1="32" y1="172" x2="60" y2="200" stroke="#89b4fa" stroke-width="6" stroke-linecap="round"/>
+      <animateTransform attributeName="transform" type="translate"
+        values="100,0; 660,0; 100,0" keyTimes="0;0.5;1" dur="7s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- the revealed fine structure (the zoom) -->
+    <g transform="translate(40,210)">
+      <text x="0" y="20" font-size="16" fill="#a6e3a1">zoom &#8594; prime factorization:</text>
+      <g transform="translate(0,40)">
+        <rect width="120" height="56" rx="9" fill="#313244" stroke="#f38ba8" stroke-width="2"/>
+        <text x="60" y="36" text-anchor="middle" font-size="26" fill="#f38ba8">47</text>
+      </g>
+      <text x="135" y="80" font-size="30" fill="#cdd6f4">&#215;</text>
+      <g transform="translate(165,40)">
+        <rect width="120" height="56" rx="9" fill="#313244" stroke="#f9e2af" stroke-width="2"/>
+        <text x="60" y="36" text-anchor="middle" font-size="26" fill="#f9e2af">59</text>
+      </g>
+      <text x="300" y="80" font-size="30" fill="#cdd6f4">&#215;</text>
+      <g transform="translate(330,40)">
+        <rect width="120" height="56" rx="9" fill="#313244" stroke="#89b4fa" stroke-width="2"/>
+        <text x="60" y="36" text-anchor="middle" font-size="26" fill="#89b4fa">71</text>
+      </g>
+      <text x="465" y="80" font-size="30" fill="#cdd6f4">=</text>
+      <g transform="translate(500,40)">
+        <rect width="200" height="56" rx="9" fill="#1e1e2e" stroke="#a6e3a1" stroke-width="3">
+          <animate attributeName="stroke-opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/>
+        </rect>
+        <text x="100" y="36" text-anchor="middle" font-size="24" fill="#a6e3a1">196883</text>
+      </g>
+      <text x="0" y="150" font-size="14" fill="#6c7086">three top-tier Monster primes 47, 59, 71 &#8212; verified in RequestProject/Anchor.lean</text>
+    </g>
+  </g>
+
+  <!-- ===================== ANIMATED "SHADOW MASK" PANEL ===================== -->
+  <g transform="translate(860,920)">
+    <rect width="360" height="400" rx="16" fill="#11111b" stroke="#cba6f7" stroke-width="3"/>
+    <text x="20" y="40" font-size="22" font-weight="bold" fill="#cba6f7">ANIMATED PANEL</text>
+    <text x="20" y="68" font-size="15" fill="#a6adc8">"shades on": the depth texture</text>
+    <text x="20" y="88" font-size="15" fill="#a6adc8">fades, but the anchor address stays.</text>
+
+    <!-- the panel that gets masked -->
+    <g transform="translate(40,120)">
+      <rect width="280" height="160" rx="12" fill="#1e1e2e" stroke="#f9e2af" stroke-width="2"/>
+      <!-- fine detail texture that fades in/out -->
+      <g>
+        <text x="140" y="50" text-anchor="middle" font-size="13" fill="#f9e2af">fine detail &#183; depth 12/20</text>
+        <line x1="20" y1="70" x2="260" y2="70" stroke="#45475a"/>
+        <line x1="20" y1="90" x2="260" y2="90" stroke="#45475a"/>
+        <line x1="20" y1="110" x2="260" y2="110" stroke="#45475a"/>
+        <animate attributeName="opacity" values="1;0.05;1" dur="4s" repeatCount="indefinite"/>
+      </g>
+      <!-- the shadow overlay that sweeps on -->
+      <rect width="280" height="160" rx="12" fill="#0b0b16">
+        <animate attributeName="opacity" values="0;0.85;0" dur="4s" repeatCount="indefinite"/>
+      </rect>
+      <!-- invariant anchor address, always visible -->
+      <text x="140" y="140" text-anchor="middle" font-size="22" font-weight="bold" fill="#a6e3a1" filter="url(#glow)">196883</text>
+    </g>
+
+    <text x="180" y="320" text-anchor="middle" font-size="14" fill="#cdd6f4">shadow_preserves_anchor &#10003;</text>
+    <text x="180" y="344" text-anchor="middle" font-size="13" fill="#6c7086">address invariant under masking</text>
+    <text x="180" y="372" text-anchor="middle" font-size="13" fill="#6c7086">(machine-checked, Visualization.lean)</text>
+  </g>
+
+  <!-- ===================== FOOTER ===================== -->
+  <text x="640" y="1380" text-anchor="middle" font-size="15" fill="#6c7086">
+    Every page coefficient = sum of its inner irrep panels &#183; verified by comicPages_sum_correct in RequestProject/Visualization.lean
+  </text>
+
+  <!-- next-page arrow, animated -->
+  <g transform="translate(1150,1420)">
+    <text font-size="20" fill="#89b4fa">to be continued &#8230;</text>
+    <text x="170" y="0" font-size="26" fill="#f9e2af">&#8594;
+      <animate attributeName="x" values="170;185;170" dur="1.2s" repeatCount="indefinite"/>
+    </text>
+  </g>
+</svg>

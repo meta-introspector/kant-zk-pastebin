@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1484" height="560" viewBox="0 0 1484 560" font-family="Helvetica,Arial,sans-serif">
+<rect width="1484" height="560" fill="#fbfbfd"/>
+<text x="742.0" y="40" text-anchor="middle" font-size="26" font-weight="bold" fill="#1a1a2e">The Monster Walk &amp; Bott periodicity</text>
+<text x="742.0" y="68" text-anchor="middle" font-size="14" fill="#555">|𝕄| = 2⁴⁶·3²⁰·5⁹·7⁶·11²·13³·17·19·23·29·31·41·47·59·71  (54 digits) — all values kernel-checked in MonsterWalkBott.lean</text>
+<text x="40" y="132" font-size="13" fill="#777">decimal expansion of |𝕄|, most significant digit first →</text>
+<rect x="40" y="150" width="104" height="40" fill="#d94141" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="144" y="150" width="104" height="40" fill="#4c78a8" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="248" y="150" width="78" height="40" fill="#54a24b" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="326" y="150" width="78" height="40" fill="#72b7b2" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="404" y="150" width="104" height="40" fill="#eeca3b" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="508" y="150" width="104" height="40" fill="#c94b4b" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="612" y="150" width="104" height="40" fill="#b23b3b" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="716" y="150" width="78" height="40" fill="#9c6ade" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="794" y="150" width="104" height="40" fill="#e07b39" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="898" y="150" width="104" height="40" fill="#a02c2c" fill-opacity="0.82" stroke="#fff" stroke-width="2"/>
+<rect x="1002" y="150" width="442" height="40" fill="#d0d0d8" fill-opacity="0.55" stroke="#fff" stroke-width="2"/>
+<text x="53.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">8</text>
+<text x="79.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">0</text>
+<text x="105.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">8</text>
+<text x="131.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">0</text>
+<text x="157.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">1</text>
+<text x="183.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="209.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">4</text>
+<text x="235.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">2</text>
+<text x="261.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">4</text>
+<text x="287.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="313.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">9</text>
+<text x="339.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">4</text>
+<text x="365.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">5</text>
+<text x="391.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">1</text>
+<text x="417.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">2</text>
+<text x="443.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">8</text>
+<text x="469.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="495.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">5</text>
+<text x="521.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">8</text>
+<text x="547.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">8</text>
+<text x="573.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">6</text>
+<text x="599.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">4</text>
+<text x="625.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">5</text>
+<text x="651.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">9</text>
+<text x="677.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">9</text>
+<text x="703.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">0</text>
+<text x="729.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">4</text>
+<text x="755.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">9</text>
+<text x="781.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">6</text>
+<text x="807.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">1</text>
+<text x="833.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="859.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">1</text>
+<text x="885.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">0</text>
+<text x="911.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="937.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">5</text>
+<text x="963.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">7</text>
+<text x="989.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#ffffff">0</text>
+<text x="1015.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1041.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">5</text>
+<text x="1067.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">7</text>
+<text x="1093.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">5</text>
+<text x="1119.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">4</text>
+<text x="1145.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">3</text>
+<text x="1171.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">6</text>
+<text x="1197.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">8</text>
+<text x="1223.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1249.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1275.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1301.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1327.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1353.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1379.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1405.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1431.0" y="176.0" text-anchor="middle" font-size="18" font-family="monospace" fill="#666">0</text>
+<text x="1223.0" y="142" text-anchor="middle" font-size="12" fill="#999">17 trailing digits (not part of the walk)</text>
+<line x1="92.0" y1="190" x2="92.0" y2="236" stroke="#d94141" stroke-width="1.5"/>
+<rect x="50.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#d94141" stroke-width="3"/>
+<text x="92.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#d94141">G1</text>
+<text x="92.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">8080</text>
+<text x="92.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="68.0" y="316" width="48" height="24" rx="12" fill="#d94141" fill-opacity="1.0"/>
+<text x="92.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 8</text>
+<text x="92.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">A</text>
+<line x1="196.0" y1="190" x2="196.0" y2="236" stroke="#4c78a8" stroke-width="1.5"/>
+<rect x="154.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#4c78a8" stroke-width="1.5"/>
+<text x="196.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#4c78a8">G2</text>
+<text x="196.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">1742</text>
+<text x="196.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="172.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="196.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 4</text>
+<text x="196.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">AIII</text>
+<line x1="287.0" y1="190" x2="287.0" y2="236" stroke="#54a24b" stroke-width="1.5"/>
+<rect x="245.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#54a24b" stroke-width="1.5"/>
+<text x="287.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#54a24b">G3</text>
+<text x="287.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">479</text>
+<text x="287.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 3</text>
+<rect x="263.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="287.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 4</text>
+<text x="287.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">AI</text>
+<line x1="365.0" y1="190" x2="365.0" y2="236" stroke="#72b7b2" stroke-width="1.5"/>
+<rect x="323.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#72b7b2" stroke-width="1.5"/>
+<text x="365.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#72b7b2">G4</text>
+<text x="365.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">451</text>
+<text x="365.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 3</text>
+<rect x="341.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="365.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 4</text>
+<text x="365.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">BDI</text>
+<line x1="456.0" y1="190" x2="456.0" y2="236" stroke="#eeca3b" stroke-width="1.5"/>
+<rect x="414.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#eeca3b" stroke-width="1.5"/>
+<text x="456.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#eeca3b">G5</text>
+<text x="456.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">2875</text>
+<text x="456.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="432.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="456.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 4</text>
+<text x="456.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">D</text>
+<line x1="560.0" y1="190" x2="560.0" y2="236" stroke="#c94b4b" stroke-width="1.5"/>
+<rect x="518.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#c94b4b" stroke-width="3"/>
+<text x="560.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#c94b4b">G6</text>
+<text x="560.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">8864</text>
+<text x="560.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="536.0" y="316" width="48" height="24" rx="12" fill="#d94141" fill-opacity="1.0"/>
+<text x="560.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 8</text>
+<text x="560.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">DIII</text>
+<line x1="664.0" y1="190" x2="664.0" y2="236" stroke="#b23b3b" stroke-width="1.5"/>
+<rect x="622.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#b23b3b" stroke-width="3"/>
+<text x="664.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#b23b3b">G7</text>
+<text x="664.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">5990</text>
+<text x="664.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="640.0" y="316" width="48" height="24" rx="12" fill="#d94141" fill-opacity="1.0"/>
+<text x="664.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 8</text>
+<text x="664.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">AII</text>
+<line x1="755.0" y1="190" x2="755.0" y2="236" stroke="#9c6ade" stroke-width="1.5"/>
+<rect x="713.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#9c6ade" stroke-width="1.5"/>
+<text x="755.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#9c6ade">G8</text>
+<text x="755.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">496</text>
+<text x="755.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 3</text>
+<rect x="731.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="755.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 6</text>
+<text x="755.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">CII</text>
+<line x1="846.0" y1="190" x2="846.0" y2="236" stroke="#e07b39" stroke-width="1.5"/>
+<rect x="804.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#e07b39" stroke-width="1.5"/>
+<text x="846.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#e07b39">G9</text>
+<text x="846.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">1710</text>
+<text x="846.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="822.0" y="316" width="48" height="24" rx="12" fill="#4c78a8" fill-opacity="0.85"/>
+<text x="846.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 3</text>
+<text x="846.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">C</text>
+<line x1="950.0" y1="190" x2="950.0" y2="236" stroke="#a02c2c" stroke-width="1.5"/>
+<rect x="908.0" y="236" width="84" height="150" rx="8" fill="#ffffff" stroke="#a02c2c" stroke-width="3"/>
+<text x="950.0" y="258" text-anchor="middle" font-size="15" font-weight="bold" fill="#a02c2c">G10</text>
+<text x="950.0" y="282" text-anchor="middle" font-size="16" font-family="monospace" fill="#222">7570</text>
+<text x="950.0" y="306" text-anchor="middle" font-size="12" fill="#555">ν = 4</text>
+<rect x="926.0" y="316" width="48" height="24" rx="12" fill="#d94141" fill-opacity="1.0"/>
+<text x="950.0" y="333" text-anchor="middle" font-size="13" font-weight="bold" fill="#fff">r = 8</text>
+<text x="950.0" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#1a1a2e">CI</text>
+<rect x="40" y="404" width="20" height="14" rx="3" fill="#d94141"/>
+<text x="68" y="416" font-size="13" fill="#333">Bott period: r = 8 = 2³ prime powers removed (exactly 4 groups: G₁, G₆, G₇, G₁₀ — `bott_period_eight`)</text>
+<text x="40" y="440" font-size="13" fill="#333">ν = digit count of the block (∈ {3,4});  r = number of prime powers removed so that firstDigits(|𝕄| / ∏removed) = block  (`walk_preserves_leading_digits`).</text>
+<text x="40" y="462" font-size="13" fill="#333">The ten class labels A, AIII, …, CI biject with the ten groups (Altland–Zirnbauer 10-fold way, `tenfold_bijection`).</text>
+</svg>

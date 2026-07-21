@@ -1,0 +1,861 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+<rect width="1280" height="640" fill="#0d1117"/>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 1 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Main   (+65 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   65</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 2 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterTree   (+8 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   73</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 3 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.RoomsByRole   (+61 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   134</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 4 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterIrreps   (+45 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   179</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 5 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Environment   (+25 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   204</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 6 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Resonance   (+30 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   234</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 7 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Sporadic   (+88 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   322</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 8 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertNecklace   (+27 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   349</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 9 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Padic   (+11 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   360</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 10 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.PadicSporadic   (+68 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   428</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 11 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.PadicWave   (+9 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   437</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 12 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.PadicSporadicFactors   (+43 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   480</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 13 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.PadicAtlas   (+54 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   534</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 14 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.Memes   (+227 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   761</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 15 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.ConceptEncoding   (+129 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   890</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 16 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterInterference   (+62 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   952</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 17 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterCells   (+135 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1087</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 18 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.CalkinWilf   (+52 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1139</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 19 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.GoedelFloor   (+67 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1206</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 20 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.PadicAtlasSurface   (+24 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1230</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 21 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterRestHilbert   (+36 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1266</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 22 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.StructuresCensus   (+85 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1351</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 23 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterTable   (+70 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1421</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 24 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.KernelSVG   (+144 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1565</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 25 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertWindows   (+48 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1613</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 26 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.StoryAnimation   (+51 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1664</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 27 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertBands   (+61 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1725</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 28 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.ExprTreeSVG   (+163 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   1888</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 29 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MathlibForestSVG   (+120 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   2008</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<rect x="1068" y="308" width="28" height="252" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 30 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.KernelTraceSVG   (+90 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   2098</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<rect x="1068" y="308" width="28" height="252" fill="#58a6ff"/>
+<rect x="1104" y="368" width="28" height="192" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 31 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertSymmetries   (+102 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   2200</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<rect x="1068" y="308" width="28" height="252" fill="#58a6ff"/>
+<rect x="1104" y="368" width="28" height="192" fill="#58a6ff"/>
+<rect x="1140" y="344" width="28" height="216" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 32 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertBurnside   (+13 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   2213</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<rect x="1068" y="308" width="28" height="252" fill="#58a6ff"/>
+<rect x="1104" y="368" width="28" height="192" fill="#58a6ff"/>
+<rect x="1140" y="344" width="28" height="216" fill="#58a6ff"/>
+<rect x="1176" y="522" width="28" height="38" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="50" font-size="26" fill="#e6edf3">tracing the entire Lean 4 run of this project</text>
+<text x="40" y="92" font-size="20" fill="#8b949e">module 33 / 33   (real import/build order)</text>
+<text x="40" y="132" font-size="22" fill="#79b8ff">elaborating   RequestProject.MonsterHilbertOccupancy   (+72 declarations)</text>
+<text x="40" y="172" font-size="24" fill="#7ee787">declarations elaborated so far:   2285</text>
+<text x="40" y="620" font-size="18" fill="#8b949e">each bar = one project module; height = its declaration count; frames follow Lean 4's own build order</text>
+<line x1="60" y1="560" x2="1260" y2="560" stroke="#30363d" stroke-width="3"/>
+<rect x="60" y="418" width="28" height="142" fill="#58a6ff"/>
+<rect x="96" y="532" width="28" height="28" fill="#58a6ff"/>
+<rect x="132" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="168" y="458" width="28" height="102" fill="#58a6ff"/>
+<rect x="204" y="498" width="28" height="62" fill="#58a6ff"/>
+<rect x="240" y="488" width="28" height="72" fill="#58a6ff"/>
+<rect x="276" y="372" width="28" height="188" fill="#58a6ff"/>
+<rect x="312" y="494" width="28" height="66" fill="#58a6ff"/>
+<rect x="348" y="526" width="28" height="34" fill="#58a6ff"/>
+<rect x="384" y="412" width="28" height="148" fill="#58a6ff"/>
+<rect x="420" y="530" width="28" height="30" fill="#58a6ff"/>
+<rect x="456" y="462" width="28" height="98" fill="#58a6ff"/>
+<rect x="492" y="440" width="28" height="120" fill="#58a6ff"/>
+<rect x="528" y="200" width="28" height="360" fill="#58a6ff"/>
+<rect x="564" y="290" width="28" height="270" fill="#58a6ff"/>
+<rect x="600" y="424" width="28" height="136" fill="#58a6ff"/>
+<rect x="636" y="278" width="28" height="282" fill="#58a6ff"/>
+<rect x="672" y="444" width="28" height="116" fill="#58a6ff"/>
+<rect x="708" y="414" width="28" height="146" fill="#58a6ff"/>
+<rect x="744" y="500" width="28" height="60" fill="#58a6ff"/>
+<rect x="780" y="476" width="28" height="84" fill="#58a6ff"/>
+<rect x="816" y="378" width="28" height="182" fill="#58a6ff"/>
+<rect x="852" y="408" width="28" height="152" fill="#58a6ff"/>
+<rect x="888" y="260" width="28" height="300" fill="#58a6ff"/>
+<rect x="924" y="452" width="28" height="108" fill="#58a6ff"/>
+<rect x="960" y="446" width="28" height="114" fill="#58a6ff"/>
+<rect x="996" y="426" width="28" height="134" fill="#58a6ff"/>
+<rect x="1032" y="222" width="28" height="338" fill="#58a6ff"/>
+<rect x="1068" y="308" width="28" height="252" fill="#58a6ff"/>
+<rect x="1104" y="368" width="28" height="192" fill="#58a6ff"/>
+<rect x="1140" y="344" width="28" height="216" fill="#58a6ff"/>
+<rect x="1176" y="522" width="28" height="38" fill="#58a6ff"/>
+<rect x="1212" y="404" width="28" height="156" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="29700ms" values="0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;1"/>
+</g>
+</svg>

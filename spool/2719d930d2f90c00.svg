@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="720" font-family="sans-serif">
+  <rect width="920" height="720" fill="#0b1020"/>
+  <text x="460" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#e8ecff">The Monster-Walk Bott Clock</text>
+  <text x="460" y="54" text-anchor="middle" font-size="13" fill="#9fb0e0">ten decimal blocks of |M| on a period-8 clock; the four Bott-8 groups pulse</text>
+  <circle cx="460.000000" cy="360.000000" r="220.000000" fill="none" stroke="#2a3557" stroke-width="1.5"/>
+  <g>
+    <line x1="460.000000" y1="360.000000" x2="460.000000" y2="166.000000" stroke="#ff6b6b" stroke-width="2.5"/>
+    <animateTransform attributeName="transform" type="rotate" from="0 460.000000 360.000000" to="360 460.000000 360.000000" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <text x="460.000000" y="360.000000" text-anchor="middle" font-size="9" font-family="monospace"><tspan fill="#ffd166">8080174247945128758864599049617107570</tspan><tspan fill="#4a5578">05754368000000000</tspan></text>
+  <text x="460.000000" y="376.000000" text-anchor="middle" font-size="10" fill="#9fb0e0">|M| = 2^46 . 3^20 . 5^9 . 7^6 . 11^2 . 13^3 . 17 . 19 . 23 . 29 . 31 . 41 . 47 . 59 . 71</text>
+  <g id="blk0" data-cx="460.000000" data-cy="140.000000" transform="translate(460.000000,140.000000)">
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#ff3b3b" stroke-width="3">
+      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="34" fill="#e6194B" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">8080</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=8</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">A</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G1</text>
+  </g>
+  <g id="blk1" data-cx="589.310000" data-cy="182.020000" transform="translate(589.310000,182.020000)">
+    <circle cx="0" cy="0" r="34" fill="#3cb44b" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">1742</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=4</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">AIII</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G2</text>
+  </g>
+  <g id="blk2" data-cx="669.230000" data-cy="292.020000" transform="translate(669.230000,292.020000)">
+    <circle cx="0" cy="0" r="34" fill="#f6c700" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">479</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=3 r=4</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">AI</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G3</text>
+  </g>
+  <g id="blk3" data-cx="669.230000" data-cy="427.980000" transform="translate(669.230000,427.980000)">
+    <circle cx="0" cy="0" r="34" fill="#4363d8" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">451</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=3 r=4</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">BDI</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G4</text>
+  </g>
+  <g id="blk4" data-cx="589.310000" data-cy="537.980000" transform="translate(589.310000,537.980000)">
+    <circle cx="0" cy="0" r="34" fill="#f58231" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">2875</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=4</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">D</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G5</text>
+  </g>
+  <g id="blk5" data-cx="460.000000" data-cy="580.000000" transform="translate(460.000000,580.000000)">
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#ff3b3b" stroke-width="3">
+      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="34" fill="#911eb4" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">8864</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=8</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">DIII</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G6</text>
+  </g>
+  <g id="blk6" data-cx="330.690000" data-cy="537.980000" transform="translate(330.690000,537.980000)">
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#ff3b3b" stroke-width="3">
+      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="34" fill="#22c1c3" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">5990</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=8</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">AII</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G7</text>
+  </g>
+  <g id="blk7" data-cx="250.770000" data-cy="427.980000" transform="translate(250.770000,427.980000)">
+    <circle cx="0" cy="0" r="34" fill="#f032e6" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">496</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=3 r=6</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">CII</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G8</text>
+  </g>
+  <g id="blk8" data-cx="250.770000" data-cy="292.020000" transform="translate(250.770000,292.020000)">
+    <circle cx="0" cy="0" r="34" fill="#9fd80a" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">1710</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=3</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">C</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G9</text>
+  </g>
+  <g id="blk9" data-cx="330.690000" data-cy="182.020000" transform="translate(330.690000,182.020000)">
+    <circle cx="0" cy="0" r="42" fill="none" stroke="#ff3b3b" stroke-width="3">
+      <animate attributeName="opacity" values="0.25;1;0.25" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="34" fill="#ff8fa3" opacity="0.92"/>
+    <text x="0" y="-6" text-anchor="middle" font-size="14" font-weight="bold" fill="#0b1020">7570</text>
+    <text x="0" y="9" text-anchor="middle" font-size="9" fill="#0b1020">v=4 r=8</text>
+    <text x="0" y="21" text-anchor="middle" font-size="9" font-weight="bold" fill="#0b1020">CI</text>
+    <text x="0" y="-40" text-anchor="middle" font-size="10" fill="#e8ecff">G10</text>
+  </g>
+  <text x="460" y="636" text-anchor="middle" font-size="11" fill="#9fb0e0">v = digit invariant, r = prime powers removed so that firstDigits(|M| / prod) reproduces the block</text>
+  <rect x="20" y="666" width="880" height="34" rx="6" fill="#161d33" stroke="#2a3557"/>
+  <text id="clock-readout" x="32" y="688" font-size="12" fill="#7ee0d0" font-family="monospace">sweep 0 | booting...</text>
+  <script type="application/ecmascript"><![CDATA[
+var blocks = [];
+for(var i=0;i<10;i++){ blocks.push(document.getElementById('blk'+i)); }
+var removed = [8,4,4,4,4,8,8,6,3,8];
+var ptr = 0, loops = 0;
+var read = document.getElementById('clock-readout');
+function tick(){
+  for(var i=0;i<10;i++){
+    var b = blocks[i]; if(!b) continue;
+    var cx = b.getAttribute('data-cx'), cy = b.getAttribute('data-cy');
+    var sc = (i===ptr) ? 1.22 : 1.0;
+    b.setAttribute('transform','translate('+cx+','+cy+') scale('+sc+')');
+  }
+  var msg = 'thinking at G'+(ptr+1)+'  (removed = '+removed[ptr]+' prime powers)';
+  if(removed[ptr]===8){ msg += '  <-- Bott period 8 = 2^3'; }
+  read.textContent = 'sweep '+loops+'  |  '+msg;
+  ptr++; if(ptr>=10){ ptr=0; loops++; }
+  setTimeout(tick, 820);
+}
+tick();
+  ]]></script>
+</svg>

@@ -1,0 +1,457 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1616" height="2850" viewBox="0 0 1616 2850">
+<rect x="0" y="0" width="1616" height="2850" fill="#04050d"/>
+<rect x="30" y="22" width="1556" height="96" fill="#101736" stroke="#23305f" rx="12"/>
+<text x="52" y="60" font-size="26" font-weight="800" fill="#ffd700">DECLARATION VERSION TREES · WHERE DECLS GROW ACROSS GIT HISTORY</text>
+<text x="54" y="92" font-size="14" fill="#9fb0e0">5015 declarations · 6696 distinct versions · node colour = CRT cell · node radius ∝ size · gold edges = growth</text>
+<rect x="40" y="150" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="166" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.getExtLemmas · 8v</text>
+<line x1="108" y1="212" x2="62" y2="180" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="152" y1="243" x2="108" y2="212" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="198" y1="275" x2="152" y2="243" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="242" y1="307" x2="198" y2="275" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="288" y1="338" x2="242" y2="307" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="332" y1="338" x2="242" y2="307" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="378" y1="370" x2="332" y2="338" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="62" cy="180" r="5.1" fill="rgb(49,145,135)" stroke="#05060f" stroke-width="0.4"><title>v0 size=169 k=861 crt=(9, 35, 15)</title></circle>
+<circle cx="108" cy="212" r="5.1" fill="rgb(98,79,80)" stroke="#05060f" stroke-width="0.4"><title>v1 size=166 k=839 crt=(58, 13, 40)</title></circle>
+<circle cx="152" cy="243" r="5.1" fill="rgb(102,91,100)" stroke="#05060f" stroke-width="0.4"><title>v2 size=167 k=843 crt=(62, 17, 44)</title></circle>
+<circle cx="198" cy="275" r="4.7" fill="rgb(87,187,85)" stroke="#05060f" stroke-width="0.4"><title>v3 size=148 k=757 crt=(47, 49, 5)</title></circle>
+<circle cx="242" cy="307" r="6.1" fill="rgb(61,148,205)" stroke="#05060f" stroke-width="0.4"><title>v4 size=222 k=1157 crt=(21, 36, 29)</title></circle>
+<circle cx="288" cy="338" r="6.9" fill="rgb(64,88,110)" stroke="#05060f" stroke-width="0.4"><title>v5 size=265 k=1373 crt=(24, 16, 10)</title></circle>
+<circle cx="332" cy="338" r="7.0" fill="rgb(89,163,235)" stroke="#05060f" stroke-width="0.4"><title>v6 size=270 k=1398 crt=(49, 41, 35)</title></circle>
+<circle cx="378" cy="370" r="7.0" fill="rgb(93,175,75)" stroke="#05060f" stroke-width="0.4"><title>v7 size=271 k=1402 crt=(53, 45, 39)</title></circle>
+<rect x="424" y="150" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="166" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.mkAndN · 8v</text>
+<line x1="492" y1="207" x2="446" y2="180" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="536" y1="234" x2="492" y2="207" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="582" y1="261" x2="536" y2="234" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="626" y1="289" x2="582" y2="261" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="672" y1="316" x2="626" y2="289" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="716" y1="343" x2="672" y2="316" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="762" y1="370" x2="716" y2="343" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="446" cy="180" r="7.0" fill="rgb(71,46,60)" stroke="#05060f" stroke-width="0.4"><title>v0 size=461 k=2303 crt=(31, 2, 0)</title></circle>
+<circle cx="492" cy="207" r="7.0" fill="rgb(83,82,120)" stroke="#05060f" stroke-width="0.4"><title>v1 size=463 k=2315 crt=(43, 14, 12)</title></circle>
+<circle cx="536" cy="234" r="4.5" fill="rgb(87,49,100)" stroke="#05060f" stroke-width="0.4"><title>v2 size=236 k=1183 crt=(47, 3, 8)</title></circle>
+<circle cx="582" cy="261" r="5.0" fill="rgb(44,64,130)" stroke="#05060f" stroke-width="0.4"><title>v3 size=281 k=1424 crt=(4, 8, 14)</title></circle>
+<circle cx="626" cy="289" r="5.2" fill="rgb(41,91,235)" stroke="#05060f" stroke-width="0.4"><title>v4 size=293 k=1492 crt=(1, 17, 35)</title></circle>
+<circle cx="672" cy="316" r="5.2" fill="rgb(108,79,215)" stroke="#05060f" stroke-width="0.4"><title>v5 size=294 k=1488 crt=(68, 13, 31)</title></circle>
+<circle cx="716" cy="343" r="5.5" fill="rgb(51,193,110)" stroke="#05060f" stroke-width="0.4"><title>v6 size=323 k=1644 crt=(11, 51, 46)</title></circle>
+<circle cx="762" cy="370" r="5.5" fill="rgb(55,205,75)" stroke="#05060f" stroke-width="0.4"><title>v7 size=324 k=1648 crt=(15, 55, 3)</title></circle>
+<rect x="808" y="150" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="166" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Lint.getDeclsInPackage · 8v</text>
+<line x1="876" y1="212" x2="830" y2="180" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="920" y1="243" x2="876" y2="212" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="966" y1="275" x2="920" y2="243" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1010" y1="307" x2="966" y2="275" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1056" y1="338" x2="1010" y2="307" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1100" y1="370" x2="1056" y2="338" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1146" y1="307" x2="966" y2="275" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="830" cy="180" r="6.1" fill="rgb(85,49,115)" stroke="#05060f" stroke-width="0.4"><title>v0 size=372 k=1891 crt=(45, 3, 11)</title></circle>
+<circle cx="876" cy="212" r="6.1" fill="rgb(98,88,180)" stroke="#05060f" stroke-width="0.4"><title>v1 size=371 k=1904 crt=(58, 16, 24)</title></circle>
+<circle cx="920" cy="243" r="6.1" fill="rgb(98,88,180)" stroke="#05060f" stroke-width="0.4"><title>v2 size=371 k=1904 crt=(58, 16, 24)</title></circle>
+<circle cx="966" cy="275" r="6.6" fill="rgb(86,160,65)" stroke="#05060f" stroke-width="0.4"><title>v3 size=414 k=2105 crt=(46, 40, 37)</title></circle>
+<circle cx="1010" cy="307" r="6.7" fill="rgb(77,169,85)" stroke="#05060f" stroke-width="0.4"><title>v4 size=425 k=2167 crt=(37, 43, 5)</title></circle>
+<circle cx="1056" cy="338" r="6.8" fill="rgb(85,193,125)" stroke="#05060f" stroke-width="0.4"><title>v5 size=428 k=2175 crt=(45, 51, 13)</title></circle>
+<circle cx="1100" cy="370" r="6.7" fill="rgb(58,112,225)" stroke="#05060f" stroke-width="0.4"><title>v6 size=425 k=2148 crt=(18, 24, 33)</title></circle>
+<circle cx="1146" cy="307" r="7.0" fill="rgb(110,127,135)" stroke="#05060f" stroke-width="0.4"><title>v7 size=449 k=2271 crt=(70, 29, 15)</title></circle>
+<rect x="1192" y="150" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="166" font-size="11" font-weight="700" fill="#dfe6ff">Std.HashMap.Imp.insert_WF · 7v</text>
+<line x1="1269" y1="218" x2="1218" y2="180" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1321" y1="256" x2="1269" y2="218" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1372" y1="294" x2="1321" y2="256" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1423" y1="332" x2="1372" y2="294" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1475" y1="332" x2="1372" y2="294" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1526" y1="370" x2="1475" y2="332" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="1218" cy="180" r="7.0" fill="rgb(58,172,180)" stroke="#05060f" stroke-width="0.4"><title>v0 size=205 k=870 crt=(18, 44, 24)</title></circle>
+<circle cx="1269" cy="218" r="7.0" fill="rgb(54,160,160)" stroke="#05060f" stroke-width="0.4"><title>v1 size=204 k=866 crt=(14, 40, 20)</title></circle>
+<circle cx="1321" cy="256" r="7.0" fill="rgb(58,172,180)" stroke="#05060f" stroke-width="0.4"><title>v2 size=204 k=870 crt=(18, 44, 24)</title></circle>
+<circle cx="1372" cy="294" r="7.0" fill="rgb(58,172,180)" stroke="#05060f" stroke-width="0.4"><title>v3 size=204 k=870 crt=(18, 44, 24)</title></circle>
+<circle cx="1423" cy="332" r="6.9" fill="rgb(48,142,130)" stroke="#05060f" stroke-width="0.4"><title>v4 size=200 k=860 crt=(8, 34, 14)</title></circle>
+<circle cx="1475" cy="332" r="6.9" fill="rgb(50,148,140)" stroke="#05060f" stroke-width="0.4"><title>v5 size=202 k=862 crt=(10, 36, 16)</title></circle>
+<circle cx="1526" cy="370" r="6.9" fill="rgb(50,148,140)" stroke="#05060f" stroke-width="0.4"><title>v6 size=202 k=862 crt=(10, 36, 16)</title></circle>
+<rect x="40" y="414" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="430" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.Balanced.insert · 7v</text>
+<line x1="117" y1="476" x2="66" y2="444" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="169" y1="507" x2="117" y2="476" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="220" y1="539" x2="169" y2="507" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="271" y1="571" x2="220" y2="539" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="323" y1="602" x2="271" y2="571" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="374" y1="634" x2="323" y2="602" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="66" cy="444" r="7.0" fill="rgb(43,160,95)" stroke="#05060f" stroke-width="0.4"><title>v0 size=135 k=571 crt=(3, 40, 7)</title></circle>
+<circle cx="117" cy="476" r="5.7" fill="rgb(46,97,105)" stroke="#05060f" stroke-width="0.4"><title>v1 size=101 k=432 crt=(6, 19, 9)</title></circle>
+<circle cx="169" cy="507" r="5.7" fill="rgb(50,109,125)" stroke="#05060f" stroke-width="0.4"><title>v2 size=101 k=436 crt=(10, 23, 13)</title></circle>
+<circle cx="220" cy="539" r="5.7" fill="rgb(46,97,105)" stroke="#05060f" stroke-width="0.4"><title>v3 size=100 k=432 crt=(6, 19, 9)</title></circle>
+<circle cx="271" cy="571" r="5.7" fill="rgb(46,97,105)" stroke="#05060f" stroke-width="0.4"><title>v4 size=100 k=432 crt=(6, 19, 9)</title></circle>
+<circle cx="323" cy="602" r="5.7" fill="rgb(46,97,105)" stroke="#05060f" stroke-width="0.4"><title>v5 size=100 k=432 crt=(6, 19, 9)</title></circle>
+<circle cx="374" cy="634" r="5.8" fill="rgb(62,145,185)" stroke="#05060f" stroke-width="0.4"><title>v6 size=103 k=448 crt=(22, 35, 25)</title></circle>
+<rect x="424" y="414" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="430" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.GuardExpr.MatchKind.isEq · 7v</text>
+<line x1="501" y1="476" x2="450" y2="444" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="553" y1="507" x2="501" y2="476" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="604" y1="539" x2="553" y2="507" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="655" y1="571" x2="604" y2="539" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="707" y1="602" x2="655" y2="571" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="758" y1="634" x2="707" y2="602" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="450" cy="444" r="6.9" fill="rgb(69,133,230)" stroke="#05060f" stroke-width="0.4"><title>v0 size=164 k=739 crt=(29, 31, 34)</title></circle>
+<circle cx="501" cy="476" r="7.0" fill="rgb(79,163,100)" stroke="#05060f" stroke-width="0.4"><title>v1 size=166 k=749 crt=(39, 41, 44)</title></circle>
+<circle cx="553" cy="507" r="7.0" fill="rgb(79,163,100)" stroke="#05060f" stroke-width="0.4"><title>v2 size=166 k=749 crt=(39, 41, 44)</title></circle>
+<circle cx="604" cy="539" r="4.7" fill="rgb(59,136,170)" stroke="#05060f" stroke-width="0.4"><title>v3 size=88 k=445 crt=(19, 32, 22)</title></circle>
+<circle cx="655" cy="571" r="4.7" fill="rgb(59,136,170)" stroke="#05060f" stroke-width="0.4"><title>v4 size=88 k=445 crt=(19, 32, 22)</title></circle>
+<circle cx="707" cy="602" r="4.8" fill="rgb(83,208,110)" stroke="#05060f" stroke-width="0.4"><title>v5 size=93 k=469 crt=(43, 56, 46)</title></circle>
+<circle cx="758" cy="634" r="4.5" fill="rgb(96,211,235)" stroke="#05060f" stroke-width="0.4"><title>v6 size=82 k=411 crt=(56, 57, 35)</title></circle>
+<rect x="808" y="414" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="430" font-size="11" font-weight="700" fill="#dfe6ff">Nat.min_comm · 6v</text>
+<line x1="898" y1="492" x2="838" y2="444" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="958" y1="539" x2="898" y2="492" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1018" y1="586" x2="958" y2="539" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1078" y1="634" x2="1018" y2="586" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1138" y1="634" x2="1018" y2="586" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="838" cy="444" r="6.9" fill="rgb(55,193,80)" stroke="#05060f" stroke-width="0.4"><title>v0 size=63 k=228 crt=(15, 51, 40)</title></circle>
+<circle cx="898" cy="492" r="6.9" fill="rgb(55,193,80)" stroke="#05060f" stroke-width="0.4"><title>v1 size=63 k=228 crt=(15, 51, 40)</title></circle>
+<circle cx="958" cy="539" r="6.9" fill="rgb(55,193,80)" stroke="#05060f" stroke-width="0.4"><title>v2 size=63 k=228 crt=(15, 51, 40)</title></circle>
+<circle cx="1018" cy="586" r="6.8" fill="rgb(73,70,115)" stroke="#05060f" stroke-width="0.4"><title>v3 size=62 k=246 crt=(33, 10, 11)</title></circle>
+<circle cx="1078" cy="634" r="7.0" fill="rgb(85,106,175)" stroke="#05060f" stroke-width="0.4"><title>v4 size=64 k=258 crt=(45, 22, 23)</title></circle>
+<circle cx="1138" cy="634" r="6.9" fill="rgb(77,82,135)" stroke="#05060f" stroke-width="0.4"><title>v5 size=63 k=250 crt=(37, 14, 15)</title></circle>
+<rect x="1192" y="414" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="430" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.All.ins · 6v</text>
+<line x1="1282" y1="507" x2="1222" y2="444" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1342" y1="507" x2="1222" y2="444" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1402" y1="507" x2="1222" y2="444" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1462" y1="571" x2="1402" y2="507" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1522" y1="634" x2="1462" y2="571" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1222" cy="444" r="6.6" fill="rgb(44,55,210)" stroke="#05060f" stroke-width="0.4"><title>v0 size=81 k=359 crt=(4, 5, 30)</title></circle>
+<circle cx="1282" cy="507" r="7.0" fill="rgb(92,199,215)" stroke="#05060f" stroke-width="0.4"><title>v1 size=89 k=407 crt=(52, 53, 31)</title></circle>
+<circle cx="1342" cy="507" r="6.6" fill="rgb(46,61,220)" stroke="#05060f" stroke-width="0.4"><title>v2 size=82 k=361 crt=(6, 7, 32)</title></circle>
+<circle cx="1402" cy="507" r="6.4" fill="rgb(97,178,120)" stroke="#05060f" stroke-width="0.4"><title>v3 size=78 k=341 crt=(57, 46, 12)</title></circle>
+<circle cx="1462" cy="571" r="6.4" fill="rgb(101,190,140)" stroke="#05060f" stroke-width="0.4"><title>v4 size=79 k=345 crt=(61, 50, 16)</title></circle>
+<circle cx="1522" cy="634" r="6.6" fill="rgb(46,61,220)" stroke="#05060f" stroke-width="0.4"><title>v5 size=82 k=361 crt=(6, 7, 32)</title></circle>
+<rect x="40" y="678" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="694" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.Ordered.append · 6v</text>
+<line x1="130" y1="746" x2="70" y2="708" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="190" y1="784" x2="130" y2="746" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="250" y1="822" x2="190" y2="784" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="310" y1="860" x2="250" y2="822" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="370" y1="898" x2="310" y2="860" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="70" cy="708" r="7.0" fill="rgb(98,199,200)" stroke="#05060f" stroke-width="0.4"><title>v0 size=520 k=2472 crt=(58, 53, 28)</title></circle>
+<circle cx="130" cy="746" r="7.0" fill="rgb(98,199,200)" stroke="#05060f" stroke-width="0.4"><title>v1 size=520 k=2472 crt=(58, 53, 28)</title></circle>
+<circle cx="190" cy="784" r="6.9" fill="rgb(78,139,100)" stroke="#05060f" stroke-width="0.4"><title>v2 size=513 k=2452 crt=(38, 33, 8)</title></circle>
+<circle cx="250" cy="822" r="6.9" fill="rgb(82,151,120)" stroke="#05060f" stroke-width="0.4"><title>v3 size=513 k=2456 crt=(42, 37, 12)</title></circle>
+<circle cx="310" cy="860" r="6.9" fill="rgb(82,151,120)" stroke="#05060f" stroke-width="0.4"><title>v4 size=513 k=2456 crt=(42, 37, 12)</title></circle>
+<circle cx="370" cy="898" r="7.0" fill="rgb(98,199,200)" stroke="#05060f" stroke-width="0.4"><title>v5 size=516 k=2472 crt=(58, 53, 28)</title></circle>
+<rect x="424" y="678" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="694" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.extCore · 6v</text>
+<line x1="514" y1="756" x2="454" y2="708" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="574" y1="803" x2="514" y2="756" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="634" y1="850" x2="574" y2="803" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="694" y1="850" x2="574" y2="803" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="754" y1="898" x2="634" y2="850" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="454" cy="708" r="6.3" fill="rgb(49,184,150)" stroke="#05060f" stroke-width="0.4"><title>v0 size=251 k=1287 crt=(9, 48, 18)</title></circle>
+<circle cx="514" cy="756" r="6.2" fill="rgb(92,100,65)" stroke="#05060f" stroke-width="0.4"><title>v1 size=245 k=1259 crt=(52, 20, 37)</title></circle>
+<circle cx="574" cy="803" r="6.2" fill="rgb(75,49,160)" stroke="#05060f" stroke-width="0.4"><title>v2 size=243 k=1242 crt=(35, 3, 20)</title></circle>
+<circle cx="634" cy="850" r="7.0" fill="rgb(105,70,200)" stroke="#05060f" stroke-width="0.4"><title>v3 size=289 k=1485 crt=(65, 10, 28)</title></circle>
+<circle cx="694" cy="850" r="6.3" fill="rgb(70,211,135)" stroke="#05060f" stroke-width="0.4"><title>v4 size=246 k=1237 crt=(30, 57, 15)</title></circle>
+<circle cx="754" cy="898" r="6.7" fill="rgb(55,61,65)" stroke="#05060f" stroke-width="0.4"><title>v5 size=271 k=1364 crt=(15, 7, 1)</title></circle>
+<rect x="808" y="678" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="694" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Lint.simpNF · 6v</text>
+<line x1="898" y1="746" x2="838" y2="708" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="958" y1="784" x2="898" y2="746" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1018" y1="822" x2="958" y2="784" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1078" y1="860" x2="1018" y2="822" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1138" y1="898" x2="1078" y2="860" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="838" cy="708" r="6.9" fill="rgb(58,178,205)" stroke="#05060f" stroke-width="0.4"><title>v0 size=353 k=1580 crt=(18, 46, 29)</title></circle>
+<circle cx="898" cy="746" r="7.0" fill="rgb(102,133,190)" stroke="#05060f" stroke-width="0.4"><title>v1 size=361 k=1624 crt=(62, 31, 26)</title></circle>
+<circle cx="958" cy="784" r="6.4" fill="rgb(82,142,200)" stroke="#05060f" stroke-width="0.4"><title>v2 size=318 k=1391 crt=(42, 34, 28)</title></circle>
+<circle cx="1018" cy="822" r="6.4" fill="rgb(82,142,200)" stroke="#05060f" stroke-width="0.4"><title>v3 size=318 k=1391 crt=(42, 34, 28)</title></circle>
+<circle cx="1078" cy="860" r="6.4" fill="rgb(82,142,200)" stroke="#05060f" stroke-width="0.4"><title>v4 size=318 k=1391 crt=(42, 34, 28)</title></circle>
+<circle cx="1138" cy="898" r="6.4" fill="rgb(82,142,200)" stroke="#05060f" stroke-width="0.4"><title>v5 size=318 k=1391 crt=(42, 34, 28)</title></circle>
+<rect x="1192" y="678" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="694" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.RCases.rcasesCore · 6v</text>
+<line x1="1282" y1="746" x2="1222" y2="708" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1342" y1="784" x2="1282" y2="746" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1402" y1="822" x2="1342" y2="784" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1462" y1="860" x2="1402" y2="822" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1522" y1="898" x2="1462" y2="860" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1222" cy="708" r="6.2" fill="rgb(45,79,185)" stroke="#05060f" stroke-width="0.4"><title>v0 size=589 k=2845 crt=(5, 13, 25)</title></circle>
+<circle cx="1282" cy="746" r="6.3" fill="rgb(85,199,150)" stroke="#05060f" stroke-width="0.4"><title>v1 size=596 k=2885 crt=(45, 53, 18)</title></circle>
+<circle cx="1342" cy="784" r="6.4" fill="rgb(99,100,105)" stroke="#05060f" stroke-width="0.4"><title>v2 size=611 k=2970 crt=(59, 20, 9)</title></circle>
+<circle cx="1402" cy="822" r="6.9" fill="rgb(68,46,200)" stroke="#05060f" stroke-width="0.4"><title>v3 size=690 k=3365 crt=(28, 2, 28)</title></circle>
+<circle cx="1462" cy="860" r="7.0" fill="rgb(74,64,230)" stroke="#05060f" stroke-width="0.4"><title>v4 size=699 k=3371 crt=(34, 8, 34)</title></circle>
+<circle cx="1522" cy="898" r="7.0" fill="rgb(78,76,70)" stroke="#05060f" stroke-width="0.4"><title>v5 size=700 k=3375 crt=(38, 12, 38)</title></circle>
+<rect x="40" y="942" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="958" font-size="11" font-weight="700" fill="#dfe6ff">Int.add_mul_ediv_right · 5v</text>
+<line x1="148" y1="1020" x2="76" y2="972" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="220" y1="1067" x2="148" y2="1020" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="292" y1="1114" x2="220" y2="1067" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="364" y1="1162" x2="292" y2="1114" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="76" cy="972" r="6.9" fill="rgb(45,109,100)" stroke="#05060f" stroke-width="0.4"><title>v0 size=463 k=2206 crt=(5, 23, 44)</title></circle>
+<circle cx="148" cy="1020" r="6.9" fill="rgb(108,85,60)" stroke="#05060f" stroke-width="0.4"><title>v1 size=463 k=2198 crt=(68, 15, 36)</title></circle>
+<circle cx="220" cy="1067" r="7.0" fill="rgb(85,52,65)" stroke="#05060f" stroke-width="0.4"><title>v2 size=474 k=2246 crt=(45, 4, 37)</title></circle>
+<circle cx="292" cy="1114" r="7.0" fill="rgb(85,52,65)" stroke="#05060f" stroke-width="0.4"><title>v3 size=474 k=2246 crt=(45, 4, 37)</title></circle>
+<circle cx="364" cy="1162" r="7.0" fill="rgb(76,202,200)" stroke="#05060f" stroke-width="0.4"><title>v4 size=474 k=2237 crt=(36, 54, 28)</title></circle>
+<rect x="424" y="942" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="958" font-size="11" font-weight="700" fill="#dfe6ff">List.length_removeNth · 5v</text>
+<line x1="532" y1="1035" x2="460" y2="972" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="604" y1="1035" x2="460" y2="972" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="676" y1="1099" x2="604" y2="1035" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="748" y1="1162" x2="676" y2="1099" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="460" cy="972" r="7.0" fill="rgb(84,211,60)" stroke="#05060f" stroke-width="0.4"><title>v0 size=110 k=470 crt=(44, 57, 0)</title></circle>
+<circle cx="532" cy="1035" r="3.6" fill="rgb(47,133,100)" stroke="#05060f" stroke-width="0.4"><title>v1 size=36 k=149 crt=(7, 31, 8)</title></circle>
+<circle cx="604" cy="1035" r="6.7" fill="rgb(62,145,185)" stroke="#05060f" stroke-width="0.4"><title>v2 size=103 k=448 crt=(22, 35, 25)</title></circle>
+<circle cx="676" cy="1099" r="6.6" fill="rgb(52,115,135)" stroke="#05060f" stroke-width="0.4"><title>v3 size=101 k=438 crt=(12, 25, 15)</title></circle>
+<circle cx="748" cy="1162" r="6.5" fill="rgb(50,109,125)" stroke="#05060f" stroke-width="0.4"><title>v4 size=99 k=436 crt=(10, 23, 13)</title></circle>
+<rect x="808" y="942" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="958" font-size="11" font-weight="700" fill="#dfe6ff">Rat.mul · 5v</text>
+<line x1="916" y1="1020" x2="844" y2="972" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="988" y1="1067" x2="916" y2="1020" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1060" y1="1114" x2="988" y2="1067" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1132" y1="1162" x2="1060" y2="1114" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="844" cy="972" r="7.0" fill="rgb(78,55,100)" stroke="#05060f" stroke-width="0.4"><title>v0 size=162 k=890 crt=(38, 5, 44)</title></circle>
+<circle cx="916" cy="1020" r="6.9" fill="rgb(70,208,60)" stroke="#05060f" stroke-width="0.4"><title>v1 size=160 k=882 crt=(30, 56, 36)</title></circle>
+<circle cx="988" cy="1067" r="6.9" fill="rgb(58,172,180)" stroke="#05060f" stroke-width="0.4"><title>v2 size=158 k=870 crt=(18, 44, 24)</title></circle>
+<circle cx="1060" cy="1114" r="6.8" fill="rgb(107,106,70)" stroke="#05060f" stroke-width="0.4"><title>v3 size=154 k=848 crt=(67, 22, 2)</title></circle>
+<circle cx="1132" cy="1162" r="6.9" fill="rgb(62,184,200)" stroke="#05060f" stroke-width="0.4"><title>v4 size=158 k=874 crt=(22, 48, 28)</title></circle>
+<rect x="1192" y="942" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="958" font-size="11" font-weight="700" fill="#dfe6ff">Std.HashMap.Imp.erase_size · 5v</text>
+<line x1="1300" y1="1020" x2="1228" y2="972" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1372" y1="1067" x2="1300" y2="1020" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1444" y1="1114" x2="1372" y2="1067" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1516" y1="1162" x2="1444" y2="1114" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1228" cy="972" r="7.0" fill="rgb(87,187,85)" stroke="#05060f" stroke-width="0.4"><title>v0 size=169 k=757 crt=(47, 49, 5)</title></circle>
+<circle cx="1300" cy="1020" r="6.9" fill="rgb(73,145,70)" stroke="#05060f" stroke-width="0.4"><title>v1 size=166 k=743 crt=(33, 35, 38)</title></circle>
+<circle cx="1372" cy="1067" r="6.9" fill="rgb(69,133,230)" stroke="#05060f" stroke-width="0.4"><title>v2 size=165 k=739 crt=(29, 31, 34)</title></circle>
+<circle cx="1444" cy="1114" r="6.9" fill="rgb(71,139,60)" stroke="#05060f" stroke-width="0.4"><title>v3 size=165 k=741 crt=(31, 33, 36)</title></circle>
+<circle cx="1516" cy="1162" r="6.9" fill="rgb(81,169,110)" stroke="#05060f" stroke-width="0.4"><title>v4 size=167 k=751 crt=(41, 43, 46)</title></circle>
+<rect x="40" y="1206" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="1222" font-size="11" font-weight="700" fill="#dfe6ff">Std.HashMap.Imp.expand_size · 5v</text>
+<line x1="148" y1="1331" x2="76" y2="1236" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="220" y1="1426" x2="148" y2="1331" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="292" y1="1331" x2="76" y2="1236" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="364" y1="1426" x2="292" y2="1331" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="76" cy="1236" r="6.9" fill="rgb(92,175,145)" stroke="#05060f" stroke-width="0.4"><title>v0 size=371 k=1756 crt=(52, 45, 17)</title></circle>
+<circle cx="148" cy="1331" r="7.0" fill="rgb(104,211,205)" stroke="#05060f" stroke-width="0.4"><title>v1 size=373 k=1768 crt=(64, 57, 29)</title></circle>
+<circle cx="220" cy="1426" r="7.0" fill="rgb(108,46,225)" stroke="#05060f" stroke-width="0.4"><title>v2 size=374 k=1772 crt=(68, 2, 33)</title></circle>
+<circle cx="292" cy="1331" r="7.0" fill="rgb(41,58,65)" stroke="#05060f" stroke-width="0.4"><title>v3 size=373 k=1776 crt=(1, 6, 37)</title></circle>
+<circle cx="364" cy="1426" r="7.0" fill="rgb(53,94,70)" stroke="#05060f" stroke-width="0.4"><title>v4 size=376 k=1788 crt=(13, 18, 2)</title></circle>
+<rect x="424" y="1206" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="1222" font-size="11" font-weight="700" fill="#dfe6ff">Std.Linter.unnecessarySeqFocusLinter · 5v</text>
+<line x1="532" y1="1299" x2="460" y2="1236" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="604" y1="1299" x2="460" y2="1236" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="676" y1="1363" x2="604" y2="1299" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="748" y1="1426" x2="676" y2="1363" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="460" cy="1236" r="6.0" fill="rgb(99,49,95)" stroke="#05060f" stroke-width="0.4"><title>v0 size=211 k=1124 crt=(59, 3, 43)</title></circle>
+<circle cx="532" cy="1299" r="7.0" fill="rgb(67,97,125)" stroke="#05060f" stroke-width="0.4"><title>v1 size=261 k=1376 crt=(27, 19, 13)</title></circle>
+<circle cx="604" cy="1299" r="6.0" fill="rgb(99,49,95)" stroke="#05060f" stroke-width="0.4"><title>v2 size=211 k=1124 crt=(59, 3, 43)</title></circle>
+<circle cx="676" cy="1363" r="6.0" fill="rgb(88,193,220)" stroke="#05060f" stroke-width="0.4"><title>v3 size=210 k=1113 crt=(48, 51, 32)</title></circle>
+<circle cx="748" cy="1426" r="6.1" fill="rgb(107,73,80)" stroke="#05060f" stroke-width="0.4"><title>v4 size=213 k=1132 crt=(67, 11, 4)</title></circle>
+<rect x="808" y="1206" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="1222" font-size="11" font-weight="700" fill="#dfe6ff">Std.Linter.unreachableTacticLinter · 5v</text>
+<line x1="916" y1="1284" x2="844" y2="1236" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="988" y1="1331" x2="916" y2="1284" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1060" y1="1378" x2="988" y2="1331" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1132" y1="1426" x2="1060" y2="1378" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="844" cy="1236" r="6.8" fill="rgb(76,193,100)" stroke="#05060f" stroke-width="0.4"><title>v0 size=215 k=1172 crt=(36, 51, 44)</title></circle>
+<circle cx="916" cy="1284" r="6.6" fill="rgb(56,133,180)" stroke="#05060f" stroke-width="0.4"><title>v1 size=209 k=1152 crt=(16, 31, 24)</title></circle>
+<circle cx="988" cy="1331" r="7.0" fill="rgb(58,175,75)" stroke="#05060f" stroke-width="0.4"><title>v2 size=223 k=1225 crt=(18, 45, 3)</title></circle>
+<circle cx="1060" cy="1378" r="6.9" fill="rgb(47,142,75)" stroke="#05060f" stroke-width="0.4"><title>v3 size=222 k=1214 crt=(7, 34, 39)</title></circle>
+<circle cx="1132" cy="1426" r="7.0" fill="rgb(66,199,115)" stroke="#05060f" stroke-width="0.4"><title>v4 size=225 k=1233 crt=(26, 53, 11)</title></circle>
+<rect x="1192" y="1206" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="1222" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.Balanced.append · 5v</text>
+<line x1="1300" y1="1284" x2="1228" y2="1236" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1372" y1="1331" x2="1300" y2="1284" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1444" y1="1378" x2="1372" y2="1331" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1516" y1="1426" x2="1444" y2="1378" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="1228" cy="1236" r="6.8" fill="rgb(42,64,145)" stroke="#05060f" stroke-width="0.4"><title>v0 size=502 k=2132 crt=(2, 8, 17)</title></circle>
+<circle cx="1300" cy="1284" r="7.0" fill="rgb(87,58,75)" stroke="#05060f" stroke-width="0.4"><title>v1 size=525 k=2248 crt=(47, 6, 39)</title></circle>
+<circle cx="1372" cy="1331" r="6.6" fill="rgb(110,91,70)" stroke="#05060f" stroke-width="0.4"><title>v2 size=488 k=2200 crt=(70, 17, 38)</title></circle>
+<circle cx="1444" cy="1378" r="6.5" fill="rgb(70,148,105)" stroke="#05060f" stroke-width="0.4"><title>v3 size=469 k=2160 crt=(30, 36, 45)</title></circle>
+<circle cx="1516" cy="1426" r="6.5" fill="rgb(82,184,110)" stroke="#05060f" stroke-width="0.4"><title>v4 size=469 k=2172 crt=(42, 48, 10)</title></circle>
+<rect x="40" y="1470" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="1486" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.Balanced.del · 5v</text>
+<line x1="148" y1="1563" x2="76" y2="1500" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="220" y1="1627" x2="148" y2="1563" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="292" y1="1627" x2="148" y2="1563" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="364" y1="1690" x2="292" y2="1627" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="76" cy="1500" r="7.0" fill="rgb(109,154,225)" stroke="#05060f" stroke-width="0.4"><title>v0 size=344 k=1631 crt=(69, 38, 33)</title></circle>
+<circle cx="148" cy="1563" r="7.0" fill="rgb(54,202,70)" stroke="#05060f" stroke-width="0.4"><title>v1 size=344 k=1647 crt=(14, 54, 2)</title></circle>
+<circle cx="220" cy="1627" r="6.9" fill="rgb(82,73,90)" stroke="#05060f" stroke-width="0.4"><title>v2 size=336 k=1604 crt=(42, 11, 6)</title></circle>
+<circle cx="292" cy="1627" r="6.9" fill="rgb(92,103,140)" stroke="#05060f" stroke-width="0.4"><title>v3 size=338 k=1614 crt=(52, 21, 16)</title></circle>
+<circle cx="364" cy="1690" r="7.0" fill="rgb(108,151,220)" stroke="#05060f" stroke-width="0.4"><title>v4 size=341 k=1630 crt=(68, 37, 32)</title></circle>
+<rect x="424" y="1470" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="1486" font-size="11" font-weight="700" fill="#dfe6ff">Std.RBNode.Ordered.balance2 · 5v</text>
+<line x1="532" y1="1548" x2="460" y2="1500" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="604" y1="1595" x2="532" y2="1548" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="676" y1="1642" x2="604" y2="1595" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="748" y1="1690" x2="676" y2="1642" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="460" cy="1500" r="7.0" fill="rgb(67,199,225)" stroke="#05060f" stroke-width="0.4"><title>v0 size=207 k=879 crt=(27, 53, 33)</title></circle>
+<circle cx="532" cy="1548" r="7.0" fill="rgb(67,199,225)" stroke="#05060f" stroke-width="0.4"><title>v1 size=207 k=879 crt=(27, 53, 33)</title></circle>
+<circle cx="604" cy="1595" r="6.9" fill="rgb(57,169,175)" stroke="#05060f" stroke-width="0.4"><title>v2 size=204 k=869 crt=(17, 43, 23)</title></circle>
+<circle cx="676" cy="1642" r="6.9" fill="rgb(57,169,175)" stroke="#05060f" stroke-width="0.4"><title>v3 size=204 k=869 crt=(17, 43, 23)</title></circle>
+<circle cx="748" cy="1690" r="7.0" fill="rgb(73,40,75)" stroke="#05060f" stroke-width="0.4"><title>v4 size=207 k=885 crt=(33, 0, 39)</title></circle>
+<rect x="808" y="1470" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="1486" font-size="11" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.applyExtLemma · 5v</text>
+<line x1="916" y1="1548" x2="844" y2="1500" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="988" y1="1595" x2="916" y2="1548" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1060" y1="1642" x2="988" y2="1595" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1132" y1="1690" x2="1060" y2="1642" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="844" cy="1500" r="5.1" fill="rgb(41,46,195)" stroke="#05060f" stroke-width="0.4"><title>v0 size=71 k=356 crt=(1, 2, 27)</title></circle>
+<circle cx="916" cy="1548" r="6.3" fill="rgb(92,58,100)" stroke="#05060f" stroke-width="0.4"><title>v1 size=99 k=478 crt=(52, 6, 8)</title></circle>
+<circle cx="988" cy="1595" r="6.5" fill="rgb(45,130,220)" stroke="#05060f" stroke-width="0.4"><title>v2 size=103 k=502 crt=(5, 30, 32)</title></circle>
+<circle cx="1060" cy="1642" r="6.5" fill="rgb(59,172,110)" stroke="#05060f" stroke-width="0.4"><title>v3 size=103 k=516 crt=(19, 44, 46)</title></circle>
+<circle cx="1132" cy="1690" r="7.0" fill="rgb(54,193,150)" stroke="#05060f" stroke-width="0.4"><title>v4 size=115 k=582 crt=(14, 51, 18)</title></circle>
+<rect x="1192" y="1470" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="1486" font-size="11" font-weight="700" fill="#dfe6ff">main · 5v</text>
+<line x1="1300" y1="1548" x2="1228" y2="1500" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1372" y1="1595" x2="1300" y2="1548" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1444" y1="1642" x2="1372" y2="1595" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1516" y1="1690" x2="1444" y2="1642" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1228" cy="1500" r="6.9" fill="rgb(108,151,220)" stroke="#05060f" stroke-width="0.4"><title>v0 size=302 k=1630 crt=(68, 37, 32)</title></circle>
+<circle cx="1300" cy="1548" r="7.0" fill="rgb(61,46,105)" stroke="#05060f" stroke-width="0.4"><title>v1 size=307 k=1654 crt=(21, 2, 9)</title></circle>
+<circle cx="1372" cy="1595" r="6.9" fill="rgb(85,82,105)" stroke="#05060f" stroke-width="0.4"><title>v2 size=300 k=1607 crt=(45, 14, 9)</title></circle>
+<circle cx="1444" cy="1642" r="7.0" fill="rgb(46,178,85)" stroke="#05060f" stroke-width="0.4"><title>v3 size=306 k=1639 crt=(6, 46, 41)</title></circle>
+<circle cx="1516" cy="1690" r="7.0" fill="rgb(52,196,60)" stroke="#05060f" stroke-width="0.4"><title>v4 size=307 k=1645 crt=(12, 52, 0)</title></circle>
+<rect x="40" y="1734" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="1750" font-size="11" font-weight="700" fill="#dfe6ff">Array.SatisfiesM_mapIdxM · 4v</text>
+<line x1="175" y1="1827" x2="85" y2="1764" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="265" y1="1891" x2="175" y2="1827" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="355" y1="1954" x2="265" y2="1891" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="85" cy="1764" r="6.6" fill="rgb(74,82,95)" stroke="#05060f" stroke-width="0.4"><title>v0 size=324 k=1312 crt=(34, 14, 43)</title></circle>
+<circle cx="175" cy="1827" r="7.0" fill="rgb(48,112,90)" stroke="#05060f" stroke-width="0.4"><title>v1 size=353 k=1499 crt=(8, 24, 42)</title></circle>
+<circle cx="265" cy="1891" r="7.0" fill="rgb(52,124,110)" stroke="#05060f" stroke-width="0.4"><title>v2 size=353 k=1503 crt=(12, 28, 46)</title></circle>
+<circle cx="355" cy="1954" r="7.0" fill="rgb(52,124,110)" stroke="#05060f" stroke-width="0.4"><title>v3 size=353 k=1503 crt=(12, 28, 46)</title></circle>
+<rect x="424" y="1734" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="1750" font-size="11" font-weight="700" fill="#dfe6ff">Array.SatisfiesM_mapM · 4v</text>
+<line x1="559" y1="1827" x2="469" y2="1764" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="649" y1="1891" x2="559" y2="1827" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="739" y1="1954" x2="649" y2="1891" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="469" cy="1764" r="7.0" fill="rgb(73,43,150)" stroke="#05060f" stroke-width="0.4"><title>v0 size=287 k=1240 crt=(33, 1, 18)</title></circle>
+<circle cx="559" cy="1827" r="7.0" fill="rgb(85,79,210)" stroke="#05060f" stroke-width="0.4"><title>v1 size=289 k=1252 crt=(45, 13, 30)</title></circle>
+<circle cx="649" cy="1891" r="7.0" fill="rgb(85,79,210)" stroke="#05060f" stroke-width="0.4"><title>v2 size=289 k=1252 crt=(45, 13, 30)</title></circle>
+<circle cx="739" cy="1954" r="7.0" fill="rgb(83,73,200)" stroke="#05060f" stroke-width="0.4"><title>v3 size=288 k=1250 crt=(43, 11, 28)</title></circle>
+<rect x="808" y="1734" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="1750" font-size="11" font-weight="700" fill="#dfe6ff">Array.getElem?_eq_data_get? · 4v</text>
+<line x1="943" y1="1859" x2="853" y2="1764" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1033" y1="1859" x2="853" y2="1764" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1123" y1="1954" x2="943" y2="1859" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="853" cy="1764" r="6.9" fill="rgb(43,157,200)" stroke="#05060f" stroke-width="0.4"><title>v0 size=46 k=216 crt=(3, 39, 28)</title></circle>
+<circle cx="943" cy="1859" r="6.9" fill="rgb(43,157,200)" stroke="#05060f" stroke-width="0.4"><title>v1 size=46 k=216 crt=(3, 39, 28)</title></circle>
+<circle cx="1033" cy="1859" r="7.0" fill="rgb(45,163,210)" stroke="#05060f" stroke-width="0.4"><title>v2 size=47 k=218 crt=(5, 41, 30)</title></circle>
+<circle cx="1123" cy="1954" r="6.7" fill="rgb(102,121,140)" stroke="#05060f" stroke-width="0.4"><title>v3 size=44 k=204 crt=(62, 27, 16)</title></circle>
+<rect x="1192" y="1734" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="1750" font-size="11" font-weight="700" fill="#dfe6ff">C · 4v</text>
+<line x1="1327" y1="1859" x2="1237" y2="1764" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1417" y1="1954" x2="1327" y2="1859" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1507" y1="1954" x2="1327" y2="1859" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="1237" cy="1764" r="7.0" fill="rgb(106,100,170)" stroke="#05060f" stroke-width="0.4"><title>v0 size=106 k=492 crt=(66, 20, 22)</title></circle>
+<circle cx="1327" cy="1859" r="6.8" fill="rgb(76,187,75)" stroke="#05060f" stroke-width="0.4"><title>v1 size=101 k=462 crt=(36, 49, 39)</title></circle>
+<circle cx="1417" cy="1954" r="6.9" fill="rgb(84,211,60)" stroke="#05060f" stroke-width="0.4"><title>v2 size=103 k=470 crt=(44, 57, 0)</title></circle>
+<circle cx="1507" cy="1954" r="5.0" fill="rgb(84,139,110)" stroke="#05060f" stroke-width="0.4"><title>v3 size=64 k=328 crt=(44, 33, 46)</title></circle>
+<rect x="40" y="1998" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="2014" font-size="11" font-weight="700" fill="#dfe6ff">Int.add_assoc · 4v</text>
+<line x1="175" y1="2091" x2="85" y2="2028" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="265" y1="2155" x2="175" y2="2091" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="355" y1="2218" x2="265" y2="2155" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="85" cy="2028" r="6.8" fill="rgb(71,181,150)" stroke="#05060f" stroke-width="0.4"><title>v0 size=352 k=1522 crt=(31, 47, 18)</title></circle>
+<circle cx="175" cy="2091" r="6.8" fill="rgb(71,181,150)" stroke="#05060f" stroke-width="0.4"><title>v1 size=352 k=1522 crt=(31, 47, 18)</title></circle>
+<circle cx="265" cy="2155" r="7.0" fill="rgb(96,115,160)" stroke="#05060f" stroke-width="0.4"><title>v2 size=366 k=1618 crt=(56, 25, 20)</title></circle>
+<circle cx="355" cy="2218" r="7.0" fill="rgb(96,115,160)" stroke="#05060f" stroke-width="0.4"><title>v3 size=366 k=1618 crt=(56, 25, 20)</title></circle>
+<rect x="424" y="1998" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="2014" font-size="11" font-weight="700" fill="#dfe6ff">Int.div_one · 4v</text>
+<line x1="559" y1="2091" x2="469" y2="2028" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="649" y1="2155" x2="559" y2="2091" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="739" y1="2218" x2="649" y2="2155" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="469" cy="2028" r="7.0" fill="rgb(49,175,230)" stroke="#05060f" stroke-width="0.4"><title>v0 size=47 k=222 crt=(9, 45, 34)</title></circle>
+<circle cx="559" cy="2091" r="6.7" fill="rgb(44,160,205)" stroke="#05060f" stroke-width="0.4"><title>v1 size=44 k=217 crt=(4, 40, 29)</title></circle>
+<circle cx="649" cy="2155" r="7.0" fill="rgb(62,214,60)" stroke="#05060f" stroke-width="0.4"><title>v2 size=47 k=235 crt=(22, 58, 0)</title></circle>
+<circle cx="739" cy="2218" r="7.0" fill="rgb(62,214,60)" stroke="#05060f" stroke-width="0.4"><title>v3 size=47 k=235 crt=(22, 58, 0)</title></circle>
+<rect x="808" y="1998" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="2014" font-size="11" font-weight="700" fill="#dfe6ff">Int.mod_add_div · 4v</text>
+<line x1="943" y1="2091" x2="853" y2="2028" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1033" y1="2155" x2="943" y2="2091" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1123" y1="2218" x2="1033" y2="2155" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="853" cy="2028" r="6.8" fill="rgb(50,79,85)" stroke="#05060f" stroke-width="0.4"><title>v0 size=234 k=1075 crt=(10, 13, 41)</title></circle>
+<circle cx="943" cy="2091" r="7.0" fill="rgb(94,211,70)" stroke="#05060f" stroke-width="0.4"><title>v1 size=242 k=1119 crt=(54, 57, 38)</title></circle>
+<circle cx="1033" cy="2155" r="7.0" fill="rgb(82,175,190)" stroke="#05060f" stroke-width="0.4"><title>v2 size=240 k=1107 crt=(42, 45, 26)</title></circle>
+<circle cx="1123" cy="2218" r="6.9" fill="rgb(85,184,205)" stroke="#05060f" stroke-width="0.4"><title>v3 size=239 k=1110 crt=(45, 48, 29)</title></circle>
+<rect x="1192" y="1998" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="2014" font-size="11" font-weight="700" fill="#dfe6ff">Nat.cast · 4v</text>
+<line x1="1327" y1="2091" x2="1237" y2="2028" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1417" y1="2155" x2="1327" y2="2091" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1507" y1="2218" x2="1417" y2="2155" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1237" cy="2028" r="6.2" fill="rgb(95,136,225)" stroke="#05060f" stroke-width="0.4"><title>v0 size=56 k=268 crt=(55, 32, 33)</title></circle>
+<circle cx="1327" cy="2091" r="6.1" fill="rgb(86,109,180)" stroke="#05060f" stroke-width="0.4"><title>v1 size=54 k=259 crt=(46, 23, 24)</title></circle>
+<circle cx="1417" cy="2155" r="6.2" fill="rgb(96,139,230)" stroke="#05060f" stroke-width="0.4"><title>v2 size=56 k=269 crt=(56, 33, 34)</title></circle>
+<circle cx="1507" cy="2218" r="7.0" fill="rgb(71,100,225)" stroke="#05060f" stroke-width="0.4"><title>v3 size=66 k=315 crt=(31, 20, 33)</title></circle>
+<rect x="40" y="2262" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="2278" font-size="11" font-weight="700" fill="#dfe6ff">Nat.max_comm · 4v</text>
+<line x1="175" y1="2355" x2="85" y2="2292" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="265" y1="2419" x2="175" y2="2355" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="355" y1="2482" x2="265" y2="2419" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="85" cy="2292" r="6.7" fill="rgb(55,193,80)" stroke="#05060f" stroke-width="0.4"><title>v0 size=63 k=228 crt=(15, 51, 40)</title></circle>
+<circle cx="175" cy="2355" r="7.0" fill="rgb(73,70,115)" stroke="#05060f" stroke-width="0.4"><title>v1 size=67 k=246 crt=(33, 10, 11)</title></circle>
+<circle cx="265" cy="2419" r="6.8" fill="rgb(59,205,100)" stroke="#05060f" stroke-width="0.4"><title>v2 size=64 k=232 crt=(19, 55, 44)</title></circle>
+<circle cx="355" cy="2482" r="6.9" fill="rgb(71,64,105)" stroke="#05060f" stroke-width="0.4"><title>v3 size=66 k=244 crt=(31, 8, 9)</title></circle>
+<rect x="424" y="2262" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="2278" font-size="11" font-weight="700" fill="#dfe6ff">Nat.min_le_left · 4v</text>
+<line x1="559" y1="2355" x2="469" y2="2292" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="649" y1="2419" x2="559" y2="2355" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="739" y1="2482" x2="649" y2="2419" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="469" cy="2292" r="7.0" fill="rgb(40,112,65)" stroke="#05060f" stroke-width="0.4"><title>v0 size=39 k=142 crt=(0, 24, 1)</title></circle>
+<circle cx="559" cy="2355" r="7.0" fill="rgb(40,112,65)" stroke="#05060f" stroke-width="0.4"><title>v1 size=39 k=142 crt=(0, 24, 1)</title></circle>
+<circle cx="649" cy="2419" r="7.0" fill="rgb(40,112,65)" stroke="#05060f" stroke-width="0.4"><title>v2 size=39 k=142 crt=(0, 24, 1)</title></circle>
+<circle cx="739" cy="2482" r="5.1" fill="rgb(65,151,70)" stroke="#05060f" stroke-width="0.4"><title>v3 size=24 k=96 crt=(25, 37, 2)</title></circle>
+<rect x="808" y="2262" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="2278" font-size="11" font-weight="700" fill="#dfe6ff">Rat.add · 4v</text>
+<line x1="943" y1="2355" x2="853" y2="2292" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1033" y1="2419" x2="943" y2="2355" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1123" y1="2482" x2="1033" y2="2419" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="853" cy="2292" r="6.9" fill="rgb(53,52,160)" stroke="#05060f" stroke-width="0.4"><title>v0 size=178 k=1007 crt=(13, 4, 20)</title></circle>
+<circle cx="943" cy="2355" r="6.9" fill="rgb(45,205,120)" stroke="#05060f" stroke-width="0.4"><title>v1 size=176 k=999 crt=(5, 55, 12)</title></circle>
+<circle cx="1033" cy="2419" r="6.9" fill="rgb(45,205,120)" stroke="#05060f" stroke-width="0.4"><title>v2 size=176 k=999 crt=(5, 55, 12)</title></circle>
+<circle cx="1123" cy="2482" r="7.0" fill="rgb(71,106,70)" stroke="#05060f" stroke-width="0.4"><title>v3 size=180 k=1025 crt=(31, 22, 38)</title></circle>
+<rect x="1192" y="2262" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="2278" font-size="11" font-weight="700" fill="#dfe6ff">Rat.inv · 4v</text>
+<line x1="1327" y1="2355" x2="1237" y2="2292" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1417" y1="2419" x2="1327" y2="2355" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1507" y1="2482" x2="1417" y2="2419" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="1237" cy="2292" r="6.7" fill="rgb(53,154,80)" stroke="#05060f" stroke-width="0.4"><title>v0 size=98 k=510 crt=(13, 38, 40)</title></circle>
+<circle cx="1327" cy="2355" r="6.8" fill="rgb(76,46,140)" stroke="#05060f" stroke-width="0.4"><title>v1 size=100 k=533 crt=(36, 2, 16)</title></circle>
+<circle cx="1417" cy="2419" r="7.0" fill="rgb(102,124,90)" stroke="#05060f" stroke-width="0.4"><title>v2 size=104 k=559 crt=(62, 28, 42)</title></circle>
+<circle cx="1507" cy="2482" r="6.3" fill="rgb(95,67,115)" stroke="#05060f" stroke-width="0.4"><title>v3 size=89 k=481 crt=(55, 9, 11)</title></circle>
+<rect x="40" y="2526" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="48" y="2542" font-size="11" font-weight="700" fill="#dfe6ff">Rat.sub · 4v</text>
+<line x1="175" y1="2619" x2="85" y2="2556" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="265" y1="2683" x2="175" y2="2619" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="355" y1="2746" x2="265" y2="2683" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="85" cy="2556" r="6.9" fill="rgb(53,52,160)" stroke="#05060f" stroke-width="0.4"><title>v0 size=178 k=1007 crt=(13, 4, 20)</title></circle>
+<circle cx="175" cy="2619" r="6.9" fill="rgb(45,205,120)" stroke="#05060f" stroke-width="0.4"><title>v1 size=176 k=999 crt=(5, 55, 12)</title></circle>
+<circle cx="265" cy="2683" r="6.9" fill="rgb(45,205,120)" stroke="#05060f" stroke-width="0.4"><title>v2 size=176 k=999 crt=(5, 55, 12)</title></circle>
+<circle cx="355" cy="2746" r="7.0" fill="rgb(71,106,70)" stroke="#05060f" stroke-width="0.4"><title>v3 size=180 k=1025 crt=(31, 22, 38)</title></circle>
+<rect x="424" y="2526" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="432" y="2542" font-size="11" font-weight="700" fill="#dfe6ff">Std.HashMap.Imp.pairwise_replaceF · 4v</text>
+<line x1="559" y1="2619" x2="469" y2="2556" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="649" y1="2683" x2="559" y2="2619" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="739" y1="2746" x2="649" y2="2683" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<circle cx="469" cy="2556" r="7.0" fill="rgb(40,190,95)" stroke="#05060f" stroke-width="0.4"><title>v0 size=222 k=994 crt=(0, 50, 7)</title></circle>
+<circle cx="559" cy="2619" r="6.8" fill="rgb(76,85,155)" stroke="#05060f" stroke-width="0.4"><title>v1 size=215 k=959 crt=(36, 15, 19)</title></circle>
+<circle cx="649" cy="2683" r="6.8" fill="rgb(80,97,175)" stroke="#05060f" stroke-width="0.4"><title>v2 size=215 k=963 crt=(40, 19, 23)</title></circle>
+<circle cx="739" cy="2746" r="6.5" fill="rgb(109,112,80)" stroke="#05060f" stroke-width="0.4"><title>v3 size=198 k=850 crt=(69, 24, 4)</title></circle>
+<rect x="808" y="2526" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="816" y="2542" font-size="11" font-weight="700" fill="#dfe6ff">Std.Linter.UnreachableTactic.M · 4v</text>
+<line x1="943" y1="2619" x2="853" y2="2556" stroke="#3a4a86" stroke-width="0.8" opacity="0.7"/>
+<line x1="1033" y1="2683" x2="943" y2="2619" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1123" y1="2746" x2="1033" y2="2683" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="853" cy="2556" r="5.7" fill="rgb(59,205,100)" stroke="#05060f" stroke-width="0.4"><title>v0 size=47 k=232 crt=(19, 55, 44)</title></circle>
+<circle cx="943" cy="2619" r="5.3" fill="rgb(110,145,180)" stroke="#05060f" stroke-width="0.4"><title>v1 size=42 k=212 crt=(70, 35, 24)</title></circle>
+<circle cx="1033" cy="2683" r="5.9" fill="rgb(77,82,135)" stroke="#05060f" stroke-width="0.4"><title>v2 size=49 k=250 crt=(37, 14, 15)</title></circle>
+<circle cx="1123" cy="2746" r="7.0" fill="rgb(82,133,100)" stroke="#05060f" stroke-width="0.4"><title>v3 size=63 k=326 crt=(42, 31, 44)</title></circle>
+<rect x="1192" y="2526" width="360" height="240" fill="none" stroke="#23305f" rx="6" opacity="0.5"/>
+<text x="1200" y="2542" font-size="11" font-weight="700" fill="#dfe6ff">Std.Ordered.lowerBound?_least_lb · 4v</text>
+<line x1="1327" y1="2651" x2="1237" y2="2556" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1417" y1="2651" x2="1237" y2="2556" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<line x1="1507" y1="2746" x2="1417" y2="2651" stroke="#ffd700" stroke-width="1.4" opacity="0.7"/>
+<circle cx="1237" cy="2556" r="6.8" fill="rgb(84,40,85)" stroke="#05060f" stroke-width="0.4"><title>v0 size=273 k=1180 crt=(44, 0, 5)</title></circle>
+<circle cx="1327" cy="2651" r="6.9" fill="rgb(96,76,145)" stroke="#05060f" stroke-width="0.4"><title>v1 size=275 k=1192 crt=(56, 12, 17)</title></circle>
+<circle cx="1417" cy="2651" r="6.9" fill="rgb(96,76,145)" stroke="#05060f" stroke-width="0.4"><title>v2 size=275 k=1192 crt=(56, 12, 17)</title></circle>
+<circle cx="1507" cy="2746" r="7.0" fill="rgb(57,172,70)" stroke="#05060f" stroke-width="0.4"><title>v3 size=282 k=1224 crt=(17, 44, 2)</title></circle>
+<text x="40" y="2826" font-size="12" fill="#5f6c92">source-level structural fingerprint (mirrors ExprAddress.exprCtorCode) · generated by decl_version_tree.py</text>
+</svg>

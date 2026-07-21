@@ -1,0 +1,39 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 1280 720'>
+  <rect x='0' y='0' width='1280' height='720' fill='#0c3b2e'/>
+  <rect x='10' y='10' width='1260' height='700' rx='12' ry='12' fill='none' stroke='#7fb39b' stroke-width='4'/>
+  <text x='44' y='58' font-size='30' font-weight='bold' fill='#eef6f1' font-family='ui-monospace, monospace'>THE MAHJONG COLLAPSE — three new rules, each a theorem about the 194 tiles</text>
+  <text x='44' y='88' font-size='16' fill='#9cdcfe' font-family='ui-monospace, monospace'>every legal move below is a relation Lean proves between the Monster's irrep dimensions — no rule is hand-waved.</text>
+  <text x='44' y='112' font-size='13' fill='#7fb39b' font-family='ui-monospace, monospace'>all counts machine-checked by native_decide in MahjongCollapseRules.lean.</text>
+<rect x='32.000000' y='150' width='376.000000' height='470.000000' rx='14' ry='14' fill='#f4eedd' stroke='#cdbf95' stroke-width='2'/><rect x='36.000000' y='154' width='368.000000' height='462.000000' rx='11' ry='11' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='1'/>
+  <text x='56.000000' y='196' font-size='40' font-weight='bold' fill='#7a5c1f' font-family='ui-monospace, monospace'>①</text>
+  <text x='112.000000' y='190' font-size='19' font-weight='bold' fill='#244' font-family='ui-monospace, monospace'>PRIME CATALYST</text>
+  <text x='56.000000' y='238.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>Bonus merge: stack the moving tile a onto a</text>
+  <text x='56.000000' y='260.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>tile b that is a direct multiple, or a prime</text>
+  <text x='56.000000' y='282.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>factor, of a.</text>
+  <text x='56.000000' y='326.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ 577 catalyst moves (170 dims)</text>
+  <text x='56.000000' y='352.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ 169 from the trivial tile</text>
+  <text x='56.000000' y='378.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ 0 prime-factor merges:</text>
+  <text x='56.000000' y='404.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓   catalyst = divisibility</text>
+<rect x='452.000000' y='150' width='376.000000' height='470.000000' rx='14' ry='14' fill='#f4eedd' stroke='#cdbf95' stroke-width='2'/><rect x='456.000000' y='154' width='368.000000' height='462.000000' rx='11' ry='11' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='1'/>
+  <text x='476.000000' y='196' font-size='40' font-weight='bold' fill='#7a5c1f' font-family='ui-monospace, monospace'>②</text>
+  <text x='532.000000' y='190' font-size='19' font-weight='bold' fill='#244' font-family='ui-monospace, monospace'>RISING TIDE</text>
+  <text x='476.000000' y='238.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>Sudden death: there are 15 Monster primes, so</text>
+  <text x='476.000000' y='260.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>15 prime-columns; submerging column p locks</text>
+  <text x='476.000000' y='282.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>every tile lit at p.</text>
+  <text x='476.000000' y='326.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ deepest tide  59 -> 163 tiles</text>
+  <text x='476.000000' y='352.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ shallowest    3  -> 113 tiles</text>
+  <text x='476.000000' y='378.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ no tide locks all 193</text>
+  <text x='476.000000' y='404.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ only the trivial tile (dim 1)</text>
+  <text x='476.000000' y='430.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓   ever escapes the tide</text>
+<rect x='872.000000' y='150' width='376.000000' height='470.000000' rx='14' ry='14' fill='#f4eedd' stroke='#cdbf95' stroke-width='2'/><rect x='876.000000' y='154' width='368.000000' height='462.000000' rx='11' ry='11' fill='none' stroke='rgba(255,255,255,0.6)' stroke-width='1'/>
+  <text x='896.000000' y='196' font-size='40' font-weight='bold' fill='#7a5c1f' font-family='ui-monospace, monospace'>③</text>
+  <text x='952.000000' y='190' font-size='19' font-weight='bold' fill='#244' font-family='ui-monospace, monospace'>COPRIME CHAIN</text>
+  <text x='896.000000' y='238.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>Combo: chain tiles sharing no prime factor; a</text>
+  <text x='896.000000' y='260.000000' font-size='13' fill='#345' font-family='ui-monospace, monospace'>chain of three earns a teleport.</text>
+  <text x='896.000000' y='304.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ coprime pairs exist</text>
+  <text x='896.000000' y='330.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓   e.g. 196883 and 5^k</text>
+  <text x='896.000000' y='356.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ NO nontrivial coprime triple</text>
+  <text x='896.000000' y='382.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓ chain of 3 must spend the</text>
+  <text x='896.000000' y='408.000000' font-size='14' font-weight='bold' fill='#0c3b2e' font-family='ui-monospace, monospace'>✓   trivial tile -> max chain 3</text>
+  <text x='44' y='690' font-size='13' fill='#7fb39b' font-family='ui-monospace, monospace' font-style='italic'>“Raise the water until only its essential structure remains.” — the rising sea, after Alexander Grothendieck</text>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1050" viewBox="0 0 1400 1050" role="img" aria-labelledby="title desc">
+<title id="title">Monster Moonshine Menagerie</title>
+<desc id="desc">Six illustrated panels connect the modular j-function, Monster representation dimensions, the Monster group order, Ogg's primes, the genus-zero moonshine bridge, and the Griess algebra.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#100d2e"/><stop offset="1" stop-color="#24174a"/></linearGradient>
+ <linearGradient id="card" x2="1" y2="1"><stop stop-color="#29205a"/><stop offset="1" stop-color="#171438"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#fff6bc"/><stop offset=".7" stop-color="#ffc85a"/><stop offset="1" stop-color="#e17445"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ .card{fill:url(#card);stroke:#7c70bd;stroke-width:2}.h{font:700 24px Georgia,serif;fill:#ffe9a8}.t{font:17px system-ui,sans-serif;fill:#e8e5ff}.s{font:14px system-ui,sans-serif;fill:#bdb8e8}.math{font:700 22px Georgia,serif;fill:#7ff0d1}.line{stroke:#9b91d7;stroke-width:2;fill:none}.gold{stroke:#ffd166;fill:none;stroke-width:3}.dot{fill:#ffcf67}.prime{font:700 16px system-ui;fill:#13102e}.badge{fill:#7ff0d1;stroke:#d8fff4;stroke-width:2}
+ </style>
+</defs>
+<rect width="1400" height="1050" fill="url(#sky)"/>
+<g fill="#fff" opacity=".55"><circle cx="80" cy="65" r="2"/><circle cx="210" cy="95" r="1.5"/><circle cx="470" cy="55" r="2"/><circle cx="780" cy="80" r="1.5"/><circle cx="1100" cy="55" r="2"/><circle cx="1320" cy="110" r="1.5"/></g>
+<text x="700" y="52" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#fff0bd">THE MONSTER MOONSHINE MENAGERIE</text>
+<text x="700" y="82" text-anchor="middle" class="t">where modular functions cast group-theoretic shadows</text>
+
+<!-- cards -->
+<rect class="card" x="35" y="115" width="420" height="360" rx="22"/><rect class="card" x="490" y="115" width="420" height="360" rx="22"/><rect class="card" x="945" y="115" width="420" height="360" rx="22"/>
+<rect class="card" x="35" y="510" width="420" height="420" rx="22"/><rect class="card" x="490" y="510" width="420" height="420" rx="22"/><rect class="card" x="945" y="510" width="420" height="420" rx="22"/>
+
+<!-- 1 -->
+<text class="h" x="60" y="152">1 · The j-function telescope</text>
+<circle cx="225" cy="275" r="91" fill="url(#moon)" filter="url(#glow)" opacity=".95"/>
+<path d="M82 397 Q225 310 393 397" class="line"/><path d="M82 397 Q225 342 393 397" class="line" opacity=".55"/>
+<text x="225" y="226" text-anchor="middle" class="math">j(τ) = q⁻¹ + 744</text>
+<text x="225" y="259" text-anchor="middle" class="math">+ 196884q</text>
+<text x="225" y="292" text-anchor="middle" class="math">+ 21493760q² + …</text>
+<text x="225" y="438" text-anchor="middle" class="s">a modular function reveals an integer constellation</text>
+
+<!-- 2 -->
+<text class="h" x="515" y="152">2 · Representation tracks</text>
+<path d="M540 218 H860 M540 292 H860 M540 366 H860" class="line"/>
+<g class="dot"><circle cx="565" cy="218" r="10"/><circle cx="665" cy="218" r="10"/><circle cx="835" cy="218" r="10"/><circle cx="565" cy="292" r="10"/><circle cx="675" cy="292" r="10"/><circle cx="840" cy="292" r="10"/><circle cx="565" cy="366" r="10"/><circle cx="680" cy="366" r="10"/><circle cx="842" cy="366" r="10"/></g>
+<text x="700" y="202" text-anchor="middle" class="math">196884 = 1 + 196883</text>
+<text x="700" y="276" text-anchor="middle" class="math" font-size="18">21493760 = 1 + 196883 + 21296876</text>
+<text x="700" y="350" text-anchor="middle" class="math" font-size="16">864299970 = 2·1 + 2·196883</text>
+<text x="700" y="386" text-anchor="middle" class="math" font-size="16">+ 21296876 + 842609326</text>
+<text x="700" y="438" text-anchor="middle" class="s">coefficients split into Monster dimensions</text>
+
+<!-- 3 silhouette/order -->
+<text class="h" x="970" y="152">3 · The friendly giant</text>
+<g transform="translate(1175 276)"><path d="M-92 108 Q-125 48 -83 10 Q-112 -56 -55 -82 Q-18 -115 0 -69 Q18 -115 55 -82 Q112 -56 83 10 Q125 48 92 108Z" fill="#0b0922" stroke="#ffca66" stroke-width="3"/><circle cx="-30" cy="-20" r="9" fill="#7ff0d1"/><circle cx="30" cy="-20" r="9" fill="#7ff0d1"/><path d="M-43 26 Q0 53 43 26" class="gold"/></g>
+<text x="1175" y="407" text-anchor="middle" class="t">|𝕄| = 808017424794512875886459904961710757005754368000000000</text>
+<text x="1175" y="438" text-anchor="middle" class="s">the largest sporadic simple group</text>
+
+<!-- 4 primes -->
+<text class="h" x="60" y="548">4 · Ogg’s prime moon-gate</text>
+<path d="M92 844 Q92 618 225 590 Q358 618 358 844" stroke="#d9a75b" stroke-width="14" fill="none"/><path d="M116 844 Q116 640 225 615 Q334 640 334 844" stroke="#744f42" stroke-width="7" fill="none"/>
+<g>
+<circle class="badge" cx="105" cy="660" r="23"/><text class="prime" x="105" y="666" text-anchor="middle">2</text><circle class="badge" cx="160" cy="620" r="23"/><text class="prime" x="160" y="626" text-anchor="middle">3</text><circle class="badge" cx="225" cy="606" r="23"/><text class="prime" x="225" y="612" text-anchor="middle">5</text><circle class="badge" cx="290" cy="620" r="23"/><text class="prime" x="290" y="626" text-anchor="middle">7</text><circle class="badge" cx="345" cy="660" r="23"/><text class="prime" x="345" y="666" text-anchor="middle">11</text>
+<circle class="badge" cx="105" cy="730" r="23"/><text class="prime" x="105" y="736" text-anchor="middle">13</text><circle class="badge" cx="345" cy="730" r="23"/><text class="prime" x="345" y="736" text-anchor="middle">17</text><circle class="badge" cx="105" cy="800" r="23"/><text class="prime" x="105" y="806" text-anchor="middle">19</text><circle class="badge" cx="345" cy="800" r="23"/><text class="prime" x="345" y="806" text-anchor="middle">23</text>
+</g>
+<text class="t" x="225" y="688" text-anchor="middle">29 · 31 · 41</text><text class="math" x="225" y="742" text-anchor="middle">47 · 59 · 71</text><text class="s" x="225" y="876" text-anchor="middle">exactly the 15 prime divisors of |𝕄|</text><text class="s" x="225" y="900" text-anchor="middle">and the supersingular-prime aviary list</text>
+
+<!-- 5 bridge -->
+<text class="h" x="515" y="548">5 · The moonshine bridge</text>
+<circle cx="580" cy="670" r="48" fill="url(#moon)"/><text class="math" x="580" y="678" text-anchor="middle">j(τ)</text>
+<path d="M630 670 C680 600 720 600 770 670 S855 740 875 670" class="gold"/>
+<path d="M630 690 C680 620 720 620 770 690 S855 760 875 690" class="line"/>
+<g transform="translate(830 650) scale(.45)"><path d="M-92 108 Q-125 48 -83 10 Q-112 -56 -55 -82 Q-18 -115 0 -69 Q18 -115 55 -82 Q112 -56 83 10 Q125 48 92 108Z" fill="#09071c" stroke="#ffca66" stroke-width="6"/></g>
+<text x="700" y="790" text-anchor="middle" class="math">modular genus zero ↔ Monster symmetry</text>
+<text x="700" y="830" text-anchor="middle" class="t">McKay–Thompson series assign modular data</text>
+<text x="700" y="857" text-anchor="middle" class="t">to conjugacy classes of 𝕄</text>
+<text x="700" y="900" text-anchor="middle" class="s">a bridge, not a numerical coincidence</text>
+
+<!-- 6 Griess -->
+<text class="h" x="970" y="548">6 · Griess algebra habitat</text>
+<g transform="translate(1175 695)"><circle r="104" fill="#12102c" stroke="#7ff0d1" stroke-width="3"/><g stroke="#887cc4" stroke-width="2"><path d="M-75 -55 L76 55 M-90 15 L70 -72 M-36 90 L42 -93 M-100 -18 L96 20"/></g><g fill="#ffd166"><circle cx="-75" cy="-55" r="9"/><circle cx="76" cy="55" r="9"/><circle cx="-90" cy="15" r="9"/><circle cx="70" cy="-72" r="9"/><circle cx="-36" cy="90" r="9"/><circle cx="42" cy="-93" r="9"/><circle cx="96" cy="20" r="9"/></g><text y="7" text-anchor="middle" class="math">196884</text></g>
+<text x="1175" y="835" text-anchor="middle" class="t">commutative · non-associative</text>
+<text x="1175" y="865" text-anchor="middle" class="t">𝟙 ⊕ 196883</text>
+<text x="1175" y="900" text-anchor="middle" class="s">the Monster acts by algebra automorphisms</text>
+
+<text x="700" y="980" text-anchor="middle" class="t">LEAN-CHECKED LEDGER  ·  coefficient decompositions  ·  order factorization  ·  prime bridge  ·  visual bounds</text>
+<text x="700" y="1015" text-anchor="middle" class="s">Strange Mathematics Zoo · Monster Moonshine Menagerie</text>
+</svg>

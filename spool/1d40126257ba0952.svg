@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1620" height="760" viewBox="0 0 1620 760">
+<rect width="1620" height="760" fill="#0d1117"/>
+<g opacity="0">
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="1;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;1;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;1;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;1;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;1;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="395" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<rect x="1000" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="340" width="280" height="8" fill="#3fb950"/>
+<text x="1012" y="380" font-size="16" fill="#e6edf3">population / atlas</text>
+<text x="1012" y="406" font-size="12" fill="#8b949e">sporadic hotel, census</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;0;1;0;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="615" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<rect x="1000" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="340" width="280" height="8" fill="#3fb950"/>
+<text x="1012" y="380" font-size="16" fill="#e6edf3">population / atlas</text>
+<text x="1012" y="406" font-size="12" fill="#8b949e">sporadic hotel, census</text>
+<rect x="1000" y="560" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="560" width="280" height="8" fill="#f778ba"/>
+<text x="1012" y="600" font-size="16" fill="#e6edf3">aesthetic escalation</text>
+<text x="1012" y="626" font-size="12" fill="#8b949e">lightning, Hilbert curves</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;0;0;1;0;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="615" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="175" x2="1300" y2="175" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<rect x="1000" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="340" width="280" height="8" fill="#3fb950"/>
+<text x="1012" y="380" font-size="16" fill="#e6edf3">population / atlas</text>
+<text x="1012" y="406" font-size="12" fill="#8b949e">sporadic hotel, census</text>
+<rect x="1000" y="560" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="560" width="280" height="8" fill="#f778ba"/>
+<text x="1012" y="600" font-size="16" fill="#e6edf3">aesthetic escalation</text>
+<text x="1012" y="626" font-size="12" fill="#8b949e">lightning, Hilbert curves</text>
+<rect x="1300" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="120" width="280" height="8" fill="#4dabf7"/>
+<text x="1312" y="160" font-size="16" fill="#e6edf3">padic-*.svg</text>
+<text x="1312" y="186" font-size="12" fill="#8b949e">ridges, spectrum</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;0;0;0;1;0;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="615" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="175" x2="1300" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="395" x2="1300" y2="395" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<rect x="1000" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="340" width="280" height="8" fill="#3fb950"/>
+<text x="1012" y="380" font-size="16" fill="#e6edf3">population / atlas</text>
+<text x="1012" y="406" font-size="12" fill="#8b949e">sporadic hotel, census</text>
+<rect x="1000" y="560" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="560" width="280" height="8" fill="#f778ba"/>
+<text x="1012" y="600" font-size="16" fill="#e6edf3">aesthetic escalation</text>
+<text x="1012" y="626" font-size="12" fill="#8b949e">lightning, Hilbert curves</text>
+<rect x="1300" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="120" width="280" height="8" fill="#4dabf7"/>
+<text x="1312" y="160" font-size="16" fill="#e6edf3">padic-*.svg</text>
+<text x="1312" y="186" font-size="12" fill="#8b949e">ridges, spectrum</text>
+<rect x="1300" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="340" width="280" height="8" fill="#7ee787"/>
+<text x="1312" y="380" font-size="16" fill="#e6edf3">sporadic-*.svg</text>
+<text x="1312" y="406" font-size="12" fill="#8b949e">hotel, scaffold</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;0;0;0;0;1;0"/>
+</g>
+<g opacity="0">
+<line x1="320" y1="395" x2="360" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="640" y1="395" x2="680" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="960" y1="395" x2="1000" y2="615" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="175" x2="1300" y2="175" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="395" x2="1300" y2="395" stroke="#484f58" stroke-width="2"/>
+<line x1="1280" y1="615" x2="1300" y2="615" stroke="#484f58" stroke-width="2"/>
+<rect x="40" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="40" y="340" width="280" height="8" fill="#bc8cff"/>
+<text x="52" y="380" font-size="16" fill="#e6edf3">SEED</text>
+<text x="52" y="406" font-size="12" fill="#8b949e">Hilbert's Grand Hotel</text>
+<rect x="360" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="360" y="340" width="280" height="8" fill="#f0883e"/>
+<text x="372" y="380" font-size="16" fill="#e6edf3">HINGE</text>
+<text x="372" y="406" font-size="12" fill="#8b949e">countability &amp; bijections</text>
+<rect x="680" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="680" y="340" width="280" height="8" fill="#e3b341"/>
+<text x="692" y="380" font-size="16" fill="#e6edf3">ENGINE</text>
+<text x="692" y="406" font-size="12" fill="#8b949e">p-adic addresses vₚ</text>
+<rect x="1000" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="120" width="280" height="8" fill="#58a6ff"/>
+<text x="1012" y="160" font-size="16" fill="#e6edf3">arithmetic cameras</text>
+<text x="1012" y="186" font-size="12" fill="#8b949e">p-adic trees, waves</text>
+<rect x="1000" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="340" width="280" height="8" fill="#3fb950"/>
+<text x="1012" y="380" font-size="16" fill="#e6edf3">population / atlas</text>
+<text x="1012" y="406" font-size="12" fill="#8b949e">sporadic hotel, census</text>
+<rect x="1000" y="560" width="280" height="110" fill="#0d1117"/>
+<rect x="1000" y="560" width="280" height="8" fill="#f778ba"/>
+<text x="1012" y="600" font-size="16" fill="#e6edf3">aesthetic escalation</text>
+<text x="1012" y="626" font-size="12" fill="#8b949e">lightning, Hilbert curves</text>
+<rect x="1300" y="120" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="120" width="280" height="8" fill="#4dabf7"/>
+<text x="1312" y="160" font-size="16" fill="#e6edf3">padic-*.svg</text>
+<text x="1312" y="186" font-size="12" fill="#8b949e">ridges, spectrum</text>
+<rect x="1300" y="340" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="340" width="280" height="8" fill="#7ee787"/>
+<text x="1312" y="380" font-size="16" fill="#e6edf3">sporadic-*.svg</text>
+<text x="1312" y="406" font-size="12" fill="#8b949e">hotel, scaffold</text>
+<rect x="1300" y="560" width="280" height="110" fill="#0d1117"/>
+<rect x="1300" y="560" width="280" height="8" fill="#ffd166"/>
+<text x="1312" y="600" font-size="16" fill="#e6edf3">prime-tree / necklaces</text>
+<text x="1312" y="626" font-size="12" fill="#8b949e">632 orbits, C₁₃</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="7000ms" values="0;0;0;0;0;0;0;0;0;1"/>
+</g>
+</svg>

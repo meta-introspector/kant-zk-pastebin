@@ -1,0 +1,283 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <!--
+    DASL CAR Park Garage
+    =====================
+    A self-contained, looping animated SVG (pure SMIL/CSS, no external assets).
+
+    Story: the system "self-hosts" by encoding its own source modules as a CAR
+    file (Content Addressable aRchive). Each block becomes a CAR parked in the
+    garage: a license plate = its 36-byte DASL CID, the trunk = its data bytes.
+    One animation FRAME plays for every proof step of the CAR round-trip proof,
+    grounded in ConsolidatedDasl/CborCodec/CAR.lean:
+
+      FRAME 1  encodeBlock            varint(36+|data|) ++ CID ++ data
+      FRAME 2  encodeBlock_ne_nil     every encoded block is non-empty
+      FRAME 3  parseBlock_encodeBlock drive in, drive out: a block round-trips
+      FRAME 4  parseHeader_encode     the DRISL header round-trips
+      FRAME 5  parseBlocksAux_flatMap the whole body (block sequence) round-trips
+      FRAME 6  parse_encode           parse (encode c) = .ok (c.header, c.blocks)
+
+    Loop = 18s, six 3s frames.
+  -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#0b1626"/>
+      <stop offset="60%" stop-color="#122338"/>
+      <stop offset="100%" stop-color="#1c3b5c"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#27405f"/><stop offset="100%" stop-color="#1a2c43"/>
+    </linearGradient>
+    <linearGradient id="carA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4cc9f0"/><stop offset="100%" stop-color="#4361ee"/>
+    </linearGradient>
+    <linearGradient id="carB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#80ffdb"/><stop offset="100%" stop-color="#38b000"/>
+    </linearGradient>
+    <linearGradient id="carC" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#f3722c"/>
+    </linearGradient>
+    <linearGradient id="carD" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f72585"/><stop offset="100%" stop-color="#b5179e"/>
+    </linearGradient>
+    <linearGradient id="carE" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#c77dff"/><stop offset="100%" stop-color="#7209b7"/>
+    </linearGradient>
+    <linearGradient id="carF" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ff7b00"/><stop offset="100%" stop-color="#ff006e"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="ulin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4cc9f0" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#4cc9f0"/>
+      <stop offset="100%" stop-color="#4cc9f0" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- reusable CAR (block) icon: anchored at 0,0, ~84 wide -->
+    <g id="car">
+      <rect x="2" y="14" width="80" height="20" rx="6" fill="var(--paint, #4cc9f0)"/>
+      <path d="M16 14 q6 -12 22 -12 l16 0 q14 0 20 12 z" fill="var(--paint, #4cc9f0)" opacity="0.92"/>
+      <rect x="22" y="5" width="16" height="9" rx="2" fill="#0b1626" opacity="0.55"/>
+      <rect x="42" y="5" width="14" height="9" rx="2" fill="#0b1626" opacity="0.55"/>
+      <circle cx="22" cy="36" r="7" fill="#0b1626"/><circle cx="22" cy="36" r="3" fill="#cfe8ff"/>
+      <circle cx="62" cy="36" r="7" fill="#0b1626"/><circle cx="62" cy="36" r="3" fill="#cfe8ff"/>
+      <rect x="30" y="22" width="34" height="9" rx="2" fill="#fff" opacity="0.92"/>
+    </g>
+  </defs>
+
+  <rect width="960" height="600" fill="url(#sky)"/>
+
+  <!-- drifting content-addressed blocks in the background -->
+  <g opacity="0.08" fill="#9fd3ff">
+    <rect width="24" height="24" rx="4"><animate attributeName="y" values="-30;630" dur="15s" repeatCount="indefinite"/><animate attributeName="x" values="140;180;140" dur="15s" repeatCount="indefinite"/></rect>
+    <rect width="16" height="16" rx="3"><animate attributeName="y" values="-60;660" dur="19s" repeatCount="indefinite"/><animate attributeName="x" values="820;780;820" dur="19s" repeatCount="indefinite"/></rect>
+    <rect width="20" height="20" rx="4"><animate attributeName="y" values="-90;690" dur="12s" repeatCount="indefinite"/><animate attributeName="x" values="560;600;560" dur="12s" repeatCount="indefinite"/></rect>
+  </g>
+
+  <!-- Title -->
+  <text x="40" y="50" fill="#eaf4ff" font-size="30" font-weight="700">DASL CAR Park Garage</text>
+  <text x="40" y="76" fill="#9fc6ec" font-size="15">the system self-hosts &#8212; it encodes its own modules as a CAR file, one frame per proof step</text>
+  <rect x="40" y="86" width="430" height="3" rx="1.5" fill="url(#ulin)">
+    <animate attributeName="width" values="0;430;430" keyTimes="0;0.5;1" dur="3s" fill="freeze"/>
+  </rect>
+  <text x="922" y="50" text-anchor="end" fill="#6f93b8" font-size="12">ConsolidatedDasl/CborCodec/CAR.lean</text>
+
+  <!-- ========================= THE GARAGE ========================= -->
+  <!-- garage shell -->
+  <g>
+    <rect x="470" y="120" width="450" height="380" rx="10" fill="url(#deck)" stroke="#3b5f8a" stroke-width="2"/>
+    <!-- roof sign -->
+    <rect x="470" y="120" width="450" height="40" rx="10" fill="#0e2138"/>
+    <text x="695" y="147" text-anchor="middle" fill="#4cc9f0" font-size="18" font-weight="700" letter-spacing="3">CAR  &#9651;  ARCHIVE</text>
+    <!-- a glowing P sign -->
+    <g transform="translate(486,170)">
+      <rect x="0" y="0" width="34" height="34" rx="6" fill="#0e2138" stroke="#4cc9f0" stroke-width="2"/>
+      <text x="17" y="26" text-anchor="middle" fill="#4cc9f0" font-size="24" font-weight="800">P</text>
+      <animate attributeName="opacity" values="1;0.4;1" dur="1.6s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- deck dividers -->
+    <line x1="470" y1="225" x2="920" y2="225" stroke="#3b5f8a" stroke-width="1.5"/>
+    <line x1="470" y1="305" x2="920" y2="305" stroke="#3b5f8a" stroke-width="1.5"/>
+    <line x1="470" y1="385" x2="920" y2="385" stroke="#3b5f8a" stroke-width="1.5"/>
+
+    <!-- deck labels -->
+    <text x="478" y="218" fill="#6f93b8" font-size="11">Body &#183; block 0</text>
+    <text x="478" y="298" fill="#6f93b8" font-size="11">Body &#183; block 1</text>
+    <text x="478" y="378" fill="#6f93b8" font-size="11">Body &#183; block 2</text>
+    <text x="478" y="470" fill="#6f93b8" font-size="11">Header &#183; DRISL</text>
+  </g>
+
+  <!-- parking slots: outlines that fill as cars park (one per frame) -->
+  <g stroke="#3b5f8a" stroke-width="1.4" stroke-dasharray="5 5" fill="none">
+    <rect x="560" y="184" width="120" height="36" rx="6"/>
+    <rect x="710" y="184" width="120" height="36" rx="6"/>
+    <rect x="560" y="264" width="120" height="36" rx="6"/>
+    <rect x="710" y="264" width="120" height="36" rx="6"/>
+    <rect x="560" y="344" width="120" height="36" rx="6"/>
+  </g>
+
+  <!-- header bay -->
+  <rect x="540" y="420" width="350" height="56" rx="8" fill="#0e2138" stroke="#3b5f8a" stroke-width="1.4"/>
+  <text x="555" y="442" fill="#9fc6ec" font-size="12" font-family="ui-monospace,Menlo,Consolas,monospace">[ varint len | DRISL metadata bytes ]</text>
+  <text x="555" y="462" fill="#6f93b8" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace">header &#8800; []  (length must be non-zero)</text>
+
+  <!-- ramp / road on the left feeding the garage -->
+  <path d="M40 540 L470 540 L470 500 L40 500 Z" fill="#16273c"/>
+  <g stroke="#4a6c93" stroke-width="3" stroke-dasharray="18 14">
+    <line x1="50" y1="520" x2="466" y2="520">
+      <animate attributeName="stroke-dashoffset" values="0;-32" dur="0.8s" repeatCount="indefinite"/>
+    </line>
+  </g>
+  <text x="48" y="495" fill="#6f93b8" font-size="11">source modules driving in &#8594; encodeBlock</text>
+
+  <!-- ====== animated cars driving in and parking (one per frame) ====== -->
+  <!-- Each car drives from the ramp (x ~ -100 .. slot) during its frame, then stays parked. -->
+  <g style="--paint:url(#carA)">
+    <use href="#car" x="-120" y="500">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 680,-316; 680,-316; 680,-316; 680,-316"
+        keyTimes="0;0.02;0.14;0.5;0.83;1" dur="18s" repeatCount="indefinite" additive="sum"/>
+    </use>
+  </g>
+  <g style="--paint:url(#carB)">
+    <use href="#car" x="-120" y="500">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 0,0; 830,-316; 830,-316; 830,-316"
+        keyTimes="0;0.18;0.2;0.31;0.83;1" dur="18s" repeatCount="indefinite" additive="sum"/>
+    </use>
+  </g>
+  <g style="--paint:url(#carC)">
+    <use href="#car" x="-120" y="500">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 0,0; 680,-236; 680,-236; 680,-236"
+        keyTimes="0;0.35;0.37;0.48;0.83;1" dur="18s" repeatCount="indefinite" additive="sum"/>
+    </use>
+  </g>
+  <g style="--paint:url(#carD)">
+    <use href="#car" x="-120" y="500">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 0,0; 830,-236; 830,-236; 830,-236"
+        keyTimes="0;0.52;0.54;0.65;0.83;1" dur="18s" repeatCount="indefinite" additive="sum"/>
+    </use>
+  </g>
+  <g style="--paint:url(#carE)">
+    <use href="#car" x="-120" y="500">
+      <animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 0,0; 680,-156; 680,-156; 680,-156"
+        keyTimes="0;0.66;0.68;0.79;0.83;1" dur="18s" repeatCount="indefinite" additive="sum"/>
+    </use>
+  </g>
+
+  <!-- license plates (CIDs) appear on the parked cars -->
+  <g font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" fill="#0b1626" text-anchor="middle" font-weight="700">
+    <text x="620" y="207" opacity="0">bafkr&#8230;a1<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.14;0.16;1" dur="18s" repeatCount="indefinite"/></text>
+    <text x="770" y="207" opacity="0">bafkr&#8230;b2<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.31;0.33;1" dur="18s" repeatCount="indefinite"/></text>
+    <text x="620" y="287" opacity="0">bafkr&#8230;c3<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.48;0.5;1" dur="18s" repeatCount="indefinite"/></text>
+    <text x="770" y="287" opacity="0">bafkr&#8230;d4<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.65;0.67;1" dur="18s" repeatCount="indefinite"/></text>
+    <text x="620" y="367" opacity="0">bafkr&#8230;e5<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.79;0.81;1" dur="18s" repeatCount="indefinite"/></text>
+  </g>
+
+  <!-- ========================= PROOF STEP PANEL ========================= -->
+  <g transform="translate(40,120)">
+    <rect x="0" y="0" width="400" height="360" rx="12" fill="#0e2138" stroke="#27405f" stroke-width="1.5"/>
+
+    <!-- frame ticker -->
+    <rect x="16" y="16" width="70" height="26" rx="5" fill="#3a0a17" stroke="#ff3860" stroke-width="1.2"/>
+    <circle cx="30" cy="29" r="5" fill="#ff3860"><animate attributeName="opacity" values="1;0.2;1" dur="1s" repeatCount="indefinite"/></circle>
+    <text x="44" y="33" fill="#ff8da0" font-size="12" font-weight="700">REC</text>
+    <text x="384" y="34" text-anchor="end" fill="#9fc6ec" font-size="13" font-weight="700">
+      FRAME <tspan font-family="ui-monospace,monospace">1</tspan>/6
+      <set attributeName="textContent" to="" begin="0s"/>
+    </text>
+    <!-- frame number (cycled via 6 overlaid texts) -->
+    <g text-anchor="end" font-size="13" font-weight="700" font-family="ui-monospace,monospace">
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">1<animate attributeName="opacity" values="1;1;0;0;0;0" keyTimes="0;0.16;0.18;0.5;0.83;1" dur="18s" repeatCount="indefinite"/></text>
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">2<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.16;0.18;0.33;0.35;1" dur="18s" repeatCount="indefinite"/></text>
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">3<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.33;0.35;0.5;0.52;1" dur="18s" repeatCount="indefinite"/></text>
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">4<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.52;0.66;0.68;1" dur="18s" repeatCount="indefinite"/></text>
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">5<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.66;0.68;0.83;0.85;1" dur="18s" repeatCount="indefinite"/></text>
+      <text x="346" y="34" fill="#4cc9f0" opacity="0">6<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.83;0.85;1" dur="18s" repeatCount="indefinite"/></text>
+    </g>
+
+    <text x="16" y="74" fill="#eaf4ff" font-size="15" font-weight="700">Proof step (CAR round-trip)</text>
+    <line x1="16" y1="84" x2="384" y2="84" stroke="#27405f" stroke-width="1"/>
+
+    <!-- the six proof-step cards, each visible for its 3s window -->
+    <g font-family="ui-monospace,Menlo,Consolas,monospace">
+      <!-- frame 1 -->
+      <g opacity="0"><animate attributeName="opacity" values="1;1;0;0;0;0" keyTimes="0;0.155;0.175;0.5;0.83;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#4cc9f0" stroke-width="1.4"/>
+        <text x="32" y="128" fill="#4cc9f0" font-size="15" font-weight="700">encodeBlock</text>
+        <text x="32" y="158" fill="#cfe8ff" font-size="12.5">Varint.encode (36 + |data|)</text>
+        <text x="32" y="178" fill="#cfe8ff" font-size="12.5">&#160;&#160;++ DASL.encode cid</text>
+        <text x="32" y="198" fill="#cfe8ff" font-size="12.5">&#160;&#160;++ data</text>
+        <text x="32" y="236" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">A block is built: a 36-byte CID plate</text>
+        <text x="32" y="254" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">plus its data &#8212; the car gets its plate.</text>
+        <text x="32" y="312" fill="#5fd38a" font-size="12" font-family="'Segoe UI',sans-serif">&#10003; definition compiles</text>
+      </g>
+      <!-- frame 2 -->
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.175;0.195;0.33;0.35;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#80ffdb" stroke-width="1.4"/>
+        <text x="32" y="128" fill="#80ffdb" font-size="15" font-weight="700">encodeBlock_ne_nil</text>
+        <text x="32" y="162" fill="#cfe8ff" font-size="13">encodeBlock b &#8800; []</text>
+        <text x="32" y="236" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">Every encoded block is non-empty &#8212;</text>
+        <text x="32" y="254" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">no phantom cars take a slot.</text>
+        <text x="32" y="312" fill="#5fd38a" font-size="12" font-family="'Segoe UI',sans-serif">&#10003; proved</text>
+      </g>
+      <!-- frame 3 -->
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.33;0.35;0.5;0.52;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#ffd166" stroke-width="1.4"/>
+        <text x="32" y="128" fill="#ffd166" font-size="15" font-weight="700">parseBlock_encodeBlock</text>
+        <text x="32" y="160" fill="#cfe8ff" font-size="11.5">parseBlock (encodeBlock b ++ rest)</text>
+        <text x="32" y="180" fill="#cfe8ff" font-size="11.5">&#160;&#160;= .ok (b, rest)</text>
+        <text x="32" y="236" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">Drive in, drive out: one car (block)</text>
+        <text x="32" y="254" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">round-trips, leaving the rest untouched.</text>
+        <text x="32" y="312" fill="#5fd38a" font-size="12" font-family="'Segoe UI',sans-serif">&#10003; proved</text>
+      </g>
+      <!-- frame 4 -->
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5;0.52;0.66;0.68;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#f72585" stroke-width="1.4"/>
+        <text x="32" y="128" fill="#f72585" font-size="15" font-weight="700">parseHeader_encode</text>
+        <text x="32" y="160" fill="#cfe8ff" font-size="11">parseHeader (varint ++ header ++ rest)</text>
+        <text x="32" y="180" fill="#cfe8ff" font-size="11">&#160;&#160;= .ok (header, rest)</text>
+        <text x="32" y="236" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">The DRISL header bay round-trips &#8212;</text>
+        <text x="32" y="254" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">the garage knows its own ledger.</text>
+        <text x="32" y="312" fill="#5fd38a" font-size="12" font-family="'Segoe UI',sans-serif">&#10003; proved</text>
+      </g>
+      <!-- frame 5 -->
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.66;0.68;0.83;0.85;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#c77dff" stroke-width="1.4"/>
+        <text x="32" y="128" fill="#c77dff" font-size="15" font-weight="700">parseBlocksAux_flatMap</text>
+        <text x="32" y="160" fill="#cfe8ff" font-size="11">parseBlocksAux fuel</text>
+        <text x="32" y="180" fill="#cfe8ff" font-size="11">&#160;&#160;(bs.flatMap encodeBlock) = .ok bs</text>
+        <text x="32" y="236" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">The whole body &#8212; every parked car,</text>
+        <text x="32" y="254" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">in order &#8212; round-trips.</text>
+        <text x="32" y="312" fill="#5fd38a" font-size="12" font-family="'Segoe UI',sans-serif">&#10003; proved (induction on bs)</text>
+      </g>
+      <!-- frame 6 -->
+      <g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.83;0.85;1" dur="18s" repeatCount="indefinite"/>
+        <rect x="16" y="98" width="368" height="244" rx="8" fill="#0b1c30" stroke="#ff7b00" stroke-width="1.8"/>
+        <text x="32" y="128" fill="#ff7b00" font-size="15" font-weight="700">parse_encode</text>
+        <text x="32" y="162" fill="#cfe8ff" font-size="11.5">parse (encode c)</text>
+        <text x="32" y="182" fill="#cfe8ff" font-size="11.5">&#160;&#160;= .ok (c.header, c.blocks)</text>
+        <text x="32" y="236" fill="#ffe0a6" font-size="12.5" font-family="'Segoe UI',sans-serif" font-weight="700">FULL CAR ROUND-TRIP VERIFIED</text>
+        <text x="32" y="256" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">Encode the whole system, park it,</text>
+        <text x="32" y="274" fill="#9fc6ec" font-size="12" font-family="'Segoe UI',sans-serif">drive it back out unchanged.</text>
+        <text x="32" y="318" fill="#5fd38a" font-size="13" font-family="'Segoe UI',sans-serif" font-weight="700">&#10003; QED &#183; self-hosting CAR proved</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- final "VERIFIED" stamp over the garage on frame 6 -->
+  <g opacity="0" transform="translate(695,310)">
+    <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.85;0.9;1" dur="18s" repeatCount="indefinite"/>
+    <g transform="rotate(-12)" filter="url(#glow)">
+      <rect x="-150" y="-34" width="300" height="68" rx="10" fill="none" stroke="#5fd38a" stroke-width="4"/>
+      <text x="0" y="12" text-anchor="middle" fill="#5fd38a" font-size="30" font-weight="800" letter-spacing="2">ROUND-TRIP &#10003;</text>
+    </g>
+  </g>
+
+  <!-- footer -->
+  <text x="40" y="560" fill="#6f93b8" font-size="11.5">CAR = Content Addressable aRchive &#183; header (DRISL) + body of [varint | CID | data] blocks &#183; theorem parse_encode certifies the encode &#8594; park &#8594; decode loop</text>
+  <text x="40" y="580" fill="#557699" font-size="11">Animated SVG &#183; loops every 18s &#183; six frames, one per proof step &#183; open in a browser to watch the cars park</text>
+</svg>

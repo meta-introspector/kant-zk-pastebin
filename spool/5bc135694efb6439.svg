@@ -1,0 +1,52 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='930' height='380' viewBox='0 0 930 380'>
+<metadata id="genus-data">2:0;3:0;5:0;7:0;11:0;13:0;17:0;19:0;23:0;29:0;31:0;37:1;41:0;43:1;47:0;53:1;59:0;61:1;67:2;71:0</metadata>
+<rect x='0' y='0' width='930' height='380' fill='#0f1117'/>
+<text x='70' y='36' font-family='monospace' font-size='16' fill='#f4f6fa'>genus(X₀(p)⁺) for primes p ≤ 71 — a certified Riemann–Hurwitz scan</text>
+<text x='70' y='54' font-family='monospace' font-size='11' fill='#c8cdd6'>gold = genus 0 (the 15 supersingular primes); bars = genus &gt; 0; red = frontier p = 37</text>
+<line x1='58' y1='300' x2='920' y2='300' stroke='#3a3f4b' stroke-width='1'/>
+<circle cx='81' cy='300' r='7' fill='#f2c14e'/>
+<text x='81' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>2</text>
+<circle cx='123' cy='300' r='7' fill='#f2c14e'/>
+<text x='123' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>3</text>
+<circle cx='165' cy='300' r='7' fill='#f2c14e'/>
+<text x='165' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>5</text>
+<circle cx='207' cy='300' r='7' fill='#f2c14e'/>
+<text x='207' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>7</text>
+<circle cx='249' cy='300' r='7' fill='#f2c14e'/>
+<text x='249' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>11</text>
+<circle cx='291' cy='300' r='7' fill='#f2c14e'/>
+<text x='291' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>13</text>
+<circle cx='333' cy='300' r='7' fill='#f2c14e'/>
+<text x='333' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>17</text>
+<circle cx='375' cy='300' r='7' fill='#f2c14e'/>
+<text x='375' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>19</text>
+<circle cx='417' cy='300' r='7' fill='#f2c14e'/>
+<text x='417' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>23</text>
+<circle cx='459' cy='300' r='7' fill='#f2c14e'/>
+<text x='459' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>29</text>
+<circle cx='501' cy='300' r='7' fill='#f2c14e'/>
+<text x='501' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>31</text>
+<rect x='532' y='230' width='22' height='70' rx='3' fill='#ff4d5e'/>
+<text x='543' y='224' font-family='monospace' font-size='12' fill='#ff4d5e' text-anchor='middle'>1</text>
+<text x='543' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>37</text>
+<circle cx='585' cy='300' r='7' fill='#f2c14e'/>
+<text x='585' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>41</text>
+<rect x='616' y='230' width='22' height='70' rx='3' fill='#7c5cff'/>
+<text x='627' y='224' font-family='monospace' font-size='12' fill='#7c5cff' text-anchor='middle'>1</text>
+<text x='627' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>43</text>
+<circle cx='669' cy='300' r='7' fill='#f2c14e'/>
+<text x='669' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>47</text>
+<rect x='700' y='230' width='22' height='70' rx='3' fill='#7c5cff'/>
+<text x='711' y='224' font-family='monospace' font-size='12' fill='#7c5cff' text-anchor='middle'>1</text>
+<text x='711' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>53</text>
+<circle cx='753' cy='300' r='7' fill='#f2c14e'/>
+<text x='753' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>59</text>
+<rect x='784' y='230' width='22' height='70' rx='3' fill='#7c5cff'/>
+<text x='795' y='224' font-family='monospace' font-size='12' fill='#7c5cff' text-anchor='middle'>1</text>
+<text x='795' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>61</text>
+<rect x='826' y='160' width='22' height='140' rx='3' fill='#7c5cff'/>
+<text x='837' y='154' font-family='monospace' font-size='12' fill='#7c5cff' text-anchor='middle'>2</text>
+<text x='837' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>67</text>
+<circle cx='879' cy='300' r='7' fill='#f2c14e'/>
+<text x='879' y='322' font-family='monospace' font-size='11' fill='#c8cdd6' text-anchor='middle'>71</text>
+</svg>

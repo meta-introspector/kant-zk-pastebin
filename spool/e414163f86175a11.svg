@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="430" viewBox="0 0 760 430" font-family="ui-sans-serif, system-ui, sans-serif">
+  <rect width="760" height="430" fill="#0d1117"/>
+  <text x="380" y="34" text-anchor="middle" fill="#e6edf3" font-size="22" font-weight="700">
+    Monster fold: quotient K &#8594; K/N  (analogue of FRI's x &#8614; x&#178;)
+  </text>
+  <text x="380" y="58" text-anchor="middle" fill="#7d8590" font-size="13">
+    central N &#8884; K of order 2 plays the role of the kernel {&#177;1}
+  </text>
+
+  <!-- group K with 8 elements grouped into 4 cosets of N (pairs) -->
+  <text x="200" y="100" text-anchor="middle" fill="#1f6feb" font-size="15" font-weight="700">K, order 2&#7491;&#8314;&#185;</text>
+  <g fill="#1f6feb">
+    <circle cx="120" cy="160" r="9"/><circle cx="160" cy="160" r="9"/>
+    <circle cx="240" cy="160" r="9"/><circle cx="280" cy="160" r="9"/>
+    <circle cx="120" cy="250" r="9"/><circle cx="160" cy="250" r="9"/>
+    <circle cx="240" cy="250" r="9"/><circle cx="280" cy="250" r="9"/>
+  </g>
+  <!-- coset boxes (each a pair = a coset of N, |N| = 2) -->
+  <g fill="none" stroke="#d29922" stroke-width="2" rx="8">
+    <rect x="104" y="142" width="72" height="36" rx="8"/>
+    <rect x="224" y="142" width="72" height="36" rx="8"/>
+    <rect x="104" y="232" width="72" height="36" rx="8"/>
+    <rect x="224" y="232" width="72" height="36" rx="8"/>
+  </g>
+  <text x="200" y="300" text-anchor="middle" fill="#d29922" font-size="12">each box = a coset of N (size 2)</text>
+
+  <!-- quotient K/N -->
+  <text x="600" y="100" text-anchor="middle" fill="#3fb950" font-size="15" font-weight="700">K/N, order 2&#7491;</text>
+  <g fill="#3fb950">
+    <circle cx="560" cy="160" r="11"/>
+    <circle cx="640" cy="160" r="11"/>
+    <circle cx="560" cy="250" r="11"/>
+    <circle cx="640" cy="250" r="11"/>
+  </g>
+
+  <!-- arrows from each box to its image -->
+  <g stroke="#8b949e" stroke-width="2" fill="none" marker-end="url(#m)">
+    <path d="M176,160 Q400,120 549,160"/>
+    <path d="M296,160 Q420,150 629,160"/>
+    <path d="M176,250 Q420,290 549,250"/>
+    <path d="M296,250 Q430,260 629,250"/>
+  </g>
+  <defs>
+    <marker id="m" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#8b949e"/>
+    </marker>
+  </defs>
+  <g fill="#e6edf3">
+    <circle r="4"><animateMotion path="M176,160 Q400,120 549,160" dur="3s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M296,160 Q420,150 629,160" dur="3s" begin="0.5s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M176,250 Q420,290 549,250" dur="3s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M296,250 Q430,260 629,250" dur="3s" begin="1.5s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="380" y="368" text-anchor="middle" fill="#7d8590" font-size="13">
+    every fiber is a coset of N of size 2  &#8658;  |K| = 2&#183;|K/N|
+  </text>
+  <text x="380" y="404" text-anchor="middle" fill="#484f58" font-size="12">
+    backs Zisk.Monster.exists_central_order_two, exists_fold (MonsterFold.lean)
+  </text>
+</svg>

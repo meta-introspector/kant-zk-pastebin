@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1050" role="img" aria-labelledby="title desc">
+ <title id="title">Closed Surface Classification Greenhouse</title>
+ <desc id="desc">A two-row atlas of orientable surfaces by handles and non-orientable surfaces by crosscaps, with Euler characteristics, connected sums, and orientability double covers.</desc>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071b29"/><stop offset="1" stop-color="#123a3b"/></linearGradient>
+  <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#173d4d" stop-opacity=".92"/><stop offset="1" stop-color="#102b3c" stop-opacity=".92"/></linearGradient>
+  <radialGradient id="o"><stop stop-color="#83f0cf"/><stop offset="1" stop-color="#198b84"/></radialGradient>
+  <radialGradient id="n"><stop stop-color="#ffbc8b"/><stop offset="1" stop-color="#bd4c69"/></radialGradient>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffe083"/></marker>
+  <style>.card{fill:url(#glass);stroke:#6bcad2;stroke-width:2}.h{font:700 31px system-ui,sans-serif;fill:white}.sub{font:700 22px system-ui,sans-serif;fill:#9df5dc}.txt{font:17px system-ui,sans-serif;fill:#e1f3f4}.small{font:15px system-ui,sans-serif;fill:#bed7dd}.math{font:italic 20px Georgia,serif;fill:#ffe083}.center{text-anchor:middle}.shapeO{fill:url(#o);stroke:#b5ffea;stroke-width:4}.shapeN{fill:url(#n);stroke:#ffd0c5;stroke-width:4}.seam{fill:none;stroke:#ffe083;stroke-width:3;stroke-dasharray:8 6}.arrow{fill:none;stroke:#ffe083;stroke-width:3;marker-end:url(#arr)}</style>
+ </defs>
+ <rect width="1500" height="1050" fill="url(#sky)"/>
+ <path d="M40 110H1460M110 110V900M390 110V900M670 110V900M950 110V900M1230 110V900M1390 110V900" stroke="#7dd9d0" opacity=".13"/>
+ <text x="750" y="52" class="h center">CLOSED-SURFACE CLASSIFICATION GREENHOUSE</text>
+ <text x="750" y="84" class="txt center">One connected closed surface • two families • one integer parameter</text>
+
+ <rect x="45" y="120" width="1410" height="365" rx="25" class="card"/>
+ <text x="85" y="160" class="sub">ORIENTABLE ROW — add handles</text>
+ <text x="1375" y="160" class="math" text-anchor="end">O(g): χ = 2 − 2g</text>
+ <!-- sphere -->
+ <g id="sphere-O0"><circle cx="260" cy="300" r="91" class="shapeO"/><ellipse cx="260" cy="300" rx="91" ry="28" fill="none" stroke="#d6fff4" opacity=".55"/><text x="260" y="420" class="sub center">sphere O(0)</text><text x="260" y="451" class="math center">g = 0, χ = 2</text></g>
+ <!-- torus -->
+ <g id="torus-O1"><ellipse cx="750" cy="300" rx="145" ry="92" class="shapeO"/><ellipse cx="750" cy="300" rx="62" ry="31" fill="#12333e" stroke="#b5ffea" stroke-width="4"/><path d="M620 270Q750 218 880 270M620 330Q750 382 880 330" fill="none" stroke="#d6fff4" opacity=".45"/><text x="750" y="420" class="sub center">torus O(1)</text><text x="750" y="451" class="math center">g = 1, χ = 0</text></g>
+ <!-- double torus -->
+ <g id="double-torus-O2"><path d="M1110 305C1110 230 1200 210 1260 260C1320 210 1410 230 1410 305C1410 382 1320 392 1260 345C1200 392 1110 382 1110 305Z" class="shapeO"/><ellipse cx="1194" cy="300" rx="42" ry="25" fill="#12333e" stroke="#b5ffea" stroke-width="4"/><ellipse cx="1326" cy="300" rx="42" ry="25" fill="#12333e" stroke="#b5ffea" stroke-width="4"/><text x="1260" y="420" class="sub center">double torus O(2)</text><text x="1260" y="451" class="math center">g = 2, χ = −2</text></g>
+
+ <rect x="45" y="510" width="1410" height="365" rx="25" class="card"/>
+ <text x="85" y="550" class="sub" style="fill:#ffc0aa">NON-ORIENTABLE ROW — add crosscaps</text>
+ <text x="1375" y="550" class="math" text-anchor="end">N(n): χ = 2 − n</text>
+ <!-- projective plane -->
+ <g id="projective-N1"><ellipse cx="260" cy="680" rx="115" ry="88" class="shapeN"/><path d="M145 680Q260 590 375 680M145 680Q260 770 375 680" class="seam"/><path d="M180 650Q260 602 340 650" class="arrow"/><text x="260" y="800" class="sub center" style="fill:#ffc0aa">projective plane N(1)</text><text x="260" y="831" class="math center">n = 1, χ = 1</text></g>
+ <!-- Klein -->
+ <g id="klein-N2"><path d="M630 730C545 680 590 590 695 628C790 663 835 605 787 583C740 560 695 606 720 651C750 705 880 745 865 635" fill="none" stroke="#ef7890" stroke-width="28" stroke-linecap="round"/><ellipse cx="790" cy="596" rx="51" ry="27" fill="#173744" stroke="#ffd0c5" stroke-width="4"/><path d="M610 693Q710 625 820 690" class="arrow"/><text x="750" y="800" class="sub center" style="fill:#ffc0aa">Klein bottle N(2)</text><text x="750" y="831" class="math center">n = 2, χ = 0</text></g>
+ <!-- triple crosscap -->
+ <g id="triple-crosscap-N3"><ellipse cx="1260" cy="680" rx="142" ry="88" class="shapeN"/><path d="M1123 665Q1170 610 1217 665Q1260 720 1303 665Q1350 610 1397 665" class="seam"/><circle cx="1190" cy="705" r="20" fill="#173744" stroke="#ffd0c5" stroke-width="3"/><circle cx="1260" cy="640" r="20" fill="#173744" stroke="#ffd0c5" stroke-width="3"/><circle cx="1330" cy="705" r="20" fill="#173744" stroke="#ffd0c5" stroke-width="3"/><text x="1260" y="800" class="sub center" style="fill:#ffc0aa">triple crosscap N(3)</text><text x="1260" y="831" class="math center">n = 3, χ = −1</text></g>
+
+ <g id="classification-ledger"><rect x="45" y="900" width="1410" height="115" rx="22" fill="#091f2c" stroke="#ffe083" stroke-width="2"/><text x="80" y="940" class="sub">KEEPER'S LEDGER</text><text x="80" y="978" class="txt">connected sum:</text><text x="225" y="978" class="math">χ(A # B) = χ(A) + χ(B) − 2</text><text x="670" y="978" class="txt">orientation cover:</text><text x="840" y="978" class="math">N(n) ← O(n−1)</text><text x="1090" y="978" class="txt">with</text><text x="1140" y="978" class="math">χ(upstairs) = 2χ(downstairs)</text></g>
+</svg>

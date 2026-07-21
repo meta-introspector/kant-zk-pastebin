@@ -1,0 +1,519 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1660.000000' height='2258.000000' viewBox='0 0 1660.000000 2258.000000' font-family='ui-monospace, monospace'>
+<rect width='1660.000000' height='2258.000000' fill='#0b0f1a'/>
+<text x='830.000000' y='56' text-anchor='middle' font-size='30' font-weight='bold' fill='#ffd166'>THE OTHERS, ADJOINED</text>
+<text x='830.000000' y='86' text-anchor='middle' font-size='15' fill='#c9d1d9'>the former annex, adjoined to the palace one wing at a time</text>
+<text x='830.000000' y='110' text-anchor='middle' font-size='13' fill='#7d8aa3'>347 modules · all placed in 41 rooms of 9 wings · annex now empty</text>
+<text x='830.000000' y='134' text-anchor='middle' font-size='12.5' fill='#7d8aa3'>115 originally placed · 232 adjoined here (rooms shown outlined in their wing colour)</text>
+<rect x='40.000000' y='150.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='40.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='190.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Question &amp; Ontology (TBox)</text>
+<circle cx='54.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTBox</text>
+<circle cx='54.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>OntologyNetwork</text>
+<circle cx='54.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>WikiquoteTBox</text>
+<rect x='40.000000' y='282.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='282.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='40.000000' y='309.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='190.000000' y='302.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>FRACTRAN biome tree</text>
+<circle cx='54.000000' cy='322.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='326.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckFractran</text>
+<circle cx='54.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>IrrepBiomes</text>
+<circle cx='54.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>MycorrhizalChannel</text>
+<circle cx='54.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>SporeEnv</text>
+<circle cx='54.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>SymbioticExchange</text>
+<circle cx='54.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckFractran</text>
+<circle cx='54.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>IrrepBiomes</text>
+<circle cx='54.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>MycorrhizalChannel</text>
+<circle cx='54.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>SporeEnv</text>
+<circle cx='54.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>SymbioticExchange</text>
+<rect x='40.000000' y='554.000000' width='300.000000' height='156.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='554.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='40.000000' y='581.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='190.000000' y='574.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Octonions &amp; sedenions</text>
+<circle cx='54.000000' cy='594.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='598.000000' font-size='11.5' fill='#c9d1d9'>MoufangOctonion</text>
+<circle cx='54.000000' cy='614.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='618.000000' font-size='11.5' fill='#c9d1d9'>Octonions</text>
+<circle cx='54.000000' cy='634.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='638.000000' font-size='11.5' fill='#c9d1d9'>SedenionFanoSplit</text>
+<circle cx='54.000000' cy='654.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='658.000000' font-size='11.5' fill='#c9d1d9'>SedenionOctonionSubalgebras</text>
+<circle cx='54.000000' cy='674.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='678.000000' font-size='11.5' fill='#c9d1d9'>SedenionZeroDivisors</text>
+<rect x='40.000000' y='726.000000' width='300.000000' height='196.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='726.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='40.000000' y='753.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='190.000000' y='746.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Physics / Standard Model</text>
+<circle cx='54.000000' cy='766.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='770.000000' font-size='11.5' fill='#c9d1d9'>CSMatterAmplitude</text>
+<circle cx='54.000000' cy='786.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='790.000000' font-size='11.5' fill='#c9d1d9'>ModularLifts</text>
+<circle cx='54.000000' cy='806.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='810.000000' font-size='11.5' fill='#c9d1d9'>ReducedChern</text>
+<circle cx='54.000000' cy='826.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='830.000000' font-size='11.5' fill='#c9d1d9'>SMHopfHierarchy</text>
+<circle cx='54.000000' cy='846.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='850.000000' font-size='11.5' fill='#c9d1d9'>StandardModelQuotient</text>
+<circle cx='54.000000' cy='866.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>StandardModelShells</text>
+<circle cx='54.000000' cy='886.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>VerlindeHopf</text>
+<rect x='40.000000' y='938.000000' width='300.000000' height='276.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='40.000000' y='938.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='40.000000' y='965.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='190.000000' y='958.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Fungal, spore &amp; mycology</text>
+<circle cx='54.000000' cy='978.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='982.000000' font-size='11.5' fill='#c9d1d9'>DaoOrganism</text>
+<circle cx='54.000000' cy='998.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1002.000000' font-size='11.5' fill='#c9d1d9'>ExtruderTemplate</text>
+<circle cx='54.000000' cy='1018.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1022.000000' font-size='11.5' fill='#c9d1d9'>FungalExtruder</text>
+<circle cx='54.000000' cy='1038.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1042.000000' font-size='11.5' fill='#c9d1d9'>Gearbox</text>
+<circle cx='54.000000' cy='1058.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1062.000000' font-size='11.5' fill='#c9d1d9'>HarmonicFunctor</text>
+<circle cx='54.000000' cy='1078.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1082.000000' font-size='11.5' fill='#c9d1d9'>HarmonicSequencer</text>
+<circle cx='54.000000' cy='1098.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1102.000000' font-size='11.5' fill='#c9d1d9'>HyphaCore</text>
+<circle cx='54.000000' cy='1118.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1122.000000' font-size='11.5' fill='#c9d1d9'>JitterDynamics</text>
+<circle cx='54.000000' cy='1138.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1142.000000' font-size='11.5' fill='#c9d1d9'>SonnenlichtCore</text>
+<circle cx='54.000000' cy='1158.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1162.000000' font-size='11.5' fill='#c9d1d9'>SporeLifecycle</text>
+<circle cx='54.000000' cy='1178.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1182.000000' font-size='11.5' fill='#c9d1d9'>TentacleCore</text>
+<rect x='40.000000' y='1230.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='40.000000' y='1230.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='40.000000' y='1257.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='190.000000' y='1250.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Meta, memes &amp; miscellany</text>
+<circle cx='54.000000' cy='1270.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1274.000000' font-size='11.5' fill='#c9d1d9'>Basic</text>
+<circle cx='54.000000' cy='1290.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1294.000000' font-size='11.5' fill='#c9d1d9'>BulkBoundaryMapping</text>
+<circle cx='54.000000' cy='1310.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1314.000000' font-size='11.5' fill='#c9d1d9'>DA51PrefixClassification</text>
+<circle cx='54.000000' cy='1330.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1334.000000' font-size='11.5' fill='#c9d1d9'>FractranBBf</text>
+<circle cx='54.000000' cy='1350.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1354.000000' font-size='11.5' fill='#c9d1d9'>FractranMes</text>
+<circle cx='54.000000' cy='1370.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1374.000000' font-size='11.5' fill='#c9d1d9'>FractranVM</text>
+<circle cx='54.000000' cy='1390.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1394.000000' font-size='11.5' fill='#c9d1d9'>GradedGenerator</text>
+<circle cx='54.000000' cy='1410.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1414.000000' font-size='11.5' fill='#c9d1d9'>SelfPartition</text>
+<circle cx='54.000000' cy='1430.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1434.000000' font-size='11.5' fill='#c9d1d9'>Solfunmeme</text>
+<circle cx='54.000000' cy='1450.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='64.000000' y='1454.000000' font-size='11.5' fill='#c9d1d9'>TransportMorphism</text>
+<rect x='40.000000' y='1502.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='40.000000' y='1502.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='40.000000' y='1529.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='190.000000' y='1522.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Dirichlet characters &amp; L-functions</text>
+<circle cx='54.000000' cy='1542.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1546.000000' font-size='11.5' fill='#c9d1d9'>Basic</text>
+<circle cx='54.000000' cy='1562.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1566.000000' font-size='11.5' fill='#c9d1d9'>DirichletLFunctions</text>
+<circle cx='54.000000' cy='1582.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1586.000000' font-size='11.5' fill='#c9d1d9'>RiemannZeta</text>
+<rect x='40.000000' y='1634.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='40.000000' y='1634.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='40.000000' y='1661.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='190.000000' y='1654.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Number fields &amp; cyclotomics</text>
+<circle cx='54.000000' cy='1674.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1678.000000' font-size='11.5' fill='#c9d1d9'>Cyclotomic</text>
+<circle cx='54.000000' cy='1694.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1698.000000' font-size='11.5' fill='#c9d1d9'>CyclotomicGalois</text>
+<circle cx='54.000000' cy='1714.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='64.000000' y='1718.000000' font-size='11.5' fill='#c9d1d9'>Quadratic</text>
+<rect x='40.000000' y='1766.000000' width='300.000000' height='216.000000' rx='9' fill='#111726' stroke='#8b949e' stroke-width='1.8'/>
+<rect x='40.000000' y='1766.000000' width='300.000000' height='30.000000' rx='9' fill='#8b949e' opacity='0.16'/>
+<rect x='40.000000' y='1793.000000' width='300.000000' height='3' fill='#8b949e' opacity='0.55'/>
+<text x='190.000000' y='1786.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#8b949e'>Fibrations &amp; descent</text>
+<circle cx='54.000000' cy='1806.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1810.000000' font-size='11.5' fill='#c9d1d9'>CoFibration</text>
+<circle cx='54.000000' cy='1826.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1830.000000' font-size='11.5' fill='#c9d1d9'>CoFibrationDuality</text>
+<circle cx='54.000000' cy='1846.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1850.000000' font-size='11.5' fill='#c9d1d9'>Descent</text>
+<circle cx='54.000000' cy='1866.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1870.000000' font-size='11.5' fill='#c9d1d9'>Fibration</text>
+<circle cx='54.000000' cy='1886.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1890.000000' font-size='11.5' fill='#c9d1d9'>FunctorOfPoints</text>
+<circle cx='54.000000' cy='1906.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1910.000000' font-size='11.5' fill='#c9d1d9'>GradedFusion</text>
+<circle cx='54.000000' cy='1926.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1930.000000' font-size='11.5' fill='#c9d1d9'>OpFibration</text>
+<circle cx='54.000000' cy='1946.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='64.000000' y='1950.000000' font-size='11.5' fill='#c9d1d9'>VirtualGrothendieck</text>
+<rect x='40.000000' y='1998.000000' width='300.000000' height='156.000000' rx='9' fill='#111726' stroke='#79c0ff' stroke-width='1.8'/>
+<rect x='40.000000' y='1998.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='40.000000' y='2025.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='190.000000' y='2018.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Alt-group &amp; fusion refinements (HopfThread)</text>
+<circle cx='54.000000' cy='2038.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='2042.000000' font-size='11.5' fill='#c9d1d9'>AlternatingGroupSimple</text>
+<circle cx='54.000000' cy='2058.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='2062.000000' font-size='11.5' fill='#c9d1d9'>GL42AltGroupIso</text>
+<circle cx='54.000000' cy='2078.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='2082.000000' font-size='11.5' fill='#c9d1d9'>GL42AltGroupSimpleReduction</text>
+<circle cx='54.000000' cy='2098.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='2102.000000' font-size='11.5' fill='#c9d1d9'>MonsterFourFusions</text>
+<circle cx='54.000000' cy='2118.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='2122.000000' font-size='11.5' fill='#c9d1d9'>SedenionFinerInvariants</text>
+<rect x='360.000000' y='150.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='360.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='510.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Reformulation layer</text>
+<circle cx='374.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>MathlibBridge</text>
+<circle cx='374.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>Reformulation</text>
+<circle cx='374.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>RewritingCalculus</text>
+<rect x='360.000000' y='282.000000' width='300.000000' height='356.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='282.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='360.000000' y='309.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='510.000000' y='302.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Monster &amp; moonshine</text>
+<circle cx='374.000000' cy='322.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='326.000000' font-size='11.5' fill='#c9d1d9'>MonsterTorus</text>
+<circle cx='374.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='374.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='374.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>TripleProjection</text>
+<circle cx='374.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<circle cx='374.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='374.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='374.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<circle cx='374.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>MonsterTorus</text>
+<circle cx='374.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='374.000000' cy='522.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='526.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='374.000000' cy='542.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='546.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='374.000000' cy='562.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='566.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='374.000000' cy='582.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='586.000000' font-size='11.5' fill='#c9d1d9'>TripleProjection</text>
+<circle cx='374.000000' cy='602.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='606.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<rect x='360.000000' y='654.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='654.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='360.000000' y='681.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='510.000000' y='674.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Conway Co₁ → Monster</text>
+<circle cx='374.000000' cy='694.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='698.000000' font-size='11.5' fill='#c9d1d9'>Co1MonsterFusionRigidity</text>
+<circle cx='374.000000' cy='714.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='718.000000' font-size='11.5' fill='#c9d1d9'>Co1ToMonsterFusion</text>
+<circle cx='374.000000' cy='734.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='738.000000' font-size='11.5' fill='#c9d1d9'>GL42AltGroupOrder</text>
+<rect x='360.000000' y='786.000000' width='300.000000' height='376.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='360.000000' y='786.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='360.000000' y='813.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='510.000000' y='806.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Atlas &amp; sheaf sections</text>
+<circle cx='374.000000' cy='826.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='830.000000' font-size='11.5' fill='#c9d1d9'>ATLASGroups</text>
+<circle cx='374.000000' cy='846.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='850.000000' font-size='11.5' fill='#c9d1d9'>AtlasCharacterDegreeSheaf</text>
+<circle cx='374.000000' cy='866.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>AtlasOrderSheaf</text>
+<circle cx='374.000000' cy='886.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>AtlasPrimeDivisorSheaf</text>
+<circle cx='374.000000' cy='906.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>AtlasSectionView</text>
+<circle cx='374.000000' cy='926.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>AtlasSheaf</text>
+<circle cx='374.000000' cy='946.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='950.000000' font-size='11.5' fill='#c9d1d9'>BabyMonsterAtlas</text>
+<circle cx='374.000000' cy='966.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>CTblLibDifferences</text>
+<circle cx='374.000000' cy='986.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>HaradaNortonAtlas</text>
+<circle cx='374.000000' cy='1006.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>McKayThompsonAtlas</text>
+<circle cx='374.000000' cy='1026.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1030.000000' font-size='11.5' fill='#c9d1d9'>MonstrousMoonshineSheaf</text>
+<circle cx='374.000000' cy='1046.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1050.000000' font-size='11.5' fill='#c9d1d9'>PSL</text>
+<circle cx='374.000000' cy='1066.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1070.000000' font-size='11.5' fill='#c9d1d9'>SectorMap</text>
+<circle cx='374.000000' cy='1086.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1090.000000' font-size='11.5' fill='#c9d1d9'>SheafCondition</text>
+<circle cx='374.000000' cy='1106.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1110.000000' font-size='11.5' fill='#c9d1d9'>SheafTransport</text>
+<circle cx='374.000000' cy='1126.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1130.000000' font-size='11.5' fill='#c9d1d9'>ThompsonGroupAtlas</text>
+<rect x='360.000000' y='1178.000000' width='300.000000' height='316.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='360.000000' y='1178.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='360.000000' y='1205.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='510.000000' y='1198.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Clifford, Leech &amp; lattices</text>
+<circle cx='374.000000' cy='1218.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1222.000000' font-size='11.5' fill='#c9d1d9'>CliffordBase</text>
+<circle cx='374.000000' cy='1238.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1242.000000' font-size='11.5' fill='#c9d1d9'>CliffordCl03</text>
+<circle cx='374.000000' cy='1258.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1262.000000' font-size='11.5' fill='#c9d1d9'>CliffordCl04</text>
+<circle cx='374.000000' cy='1278.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1282.000000' font-size='11.5' fill='#c9d1d9'>CliffordCl04Finite</text>
+<circle cx='374.000000' cy='1298.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1302.000000' font-size='11.5' fill='#c9d1d9'>CliffordCl05</text>
+<circle cx='374.000000' cy='1318.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1322.000000' font-size='11.5' fill='#c9d1d9'>CliffordCl05Finite</text>
+<circle cx='374.000000' cy='1338.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1342.000000' font-size='11.5' fill='#c9d1d9'>CliffordMonster</text>
+<circle cx='374.000000' cy='1358.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1362.000000' font-size='11.5' fill='#c9d1d9'>CliffordMonsterQExp</text>
+<circle cx='374.000000' cy='1378.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1382.000000' font-size='11.5' fill='#c9d1d9'>GolayTower</text>
+<circle cx='374.000000' cy='1398.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1402.000000' font-size='11.5' fill='#c9d1d9'>LatticeInvariants</text>
+<circle cx='374.000000' cy='1418.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1422.000000' font-size='11.5' fill='#c9d1d9'>LeechAutomorphisms</text>
+<circle cx='374.000000' cy='1438.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1442.000000' font-size='11.5' fill='#c9d1d9'>LeechLatticeAxes</text>
+<circle cx='374.000000' cy='1458.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='384.000000' y='1462.000000' font-size='11.5' fill='#c9d1d9'>Rho17ResourceLattice</text>
+<rect x='360.000000' y='1510.000000' width='300.000000' height='96.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='360.000000' y='1510.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='360.000000' y='1537.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='510.000000' y='1530.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Elliptic curves</text>
+<circle cx='374.000000' cy='1550.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='384.000000' y='1554.000000' font-size='11.5' fill='#c9d1d9'>Generated</text>
+<circle cx='374.000000' cy='1570.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='384.000000' y='1574.000000' font-size='11.5' fill='#c9d1d9'>Rational</text>
+<rect x='360.000000' y='1622.000000' width='300.000000' height='76.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='360.000000' y='1622.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='360.000000' y='1649.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='510.000000' y='1642.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Modular forms</text>
+<circle cx='374.000000' cy='1662.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='384.000000' y='1666.000000' font-size='11.5' fill='#c9d1d9'>LevelOne</text>
+<rect x='360.000000' y='1714.000000' width='300.000000' height='236.000000' rx='9' fill='#111726' stroke='#56d364' stroke-width='1.8'/>
+<rect x='360.000000' y='1714.000000' width='300.000000' height='30.000000' rx='9' fill='#56d364' opacity='0.16'/>
+<rect x='360.000000' y='1741.000000' width='300.000000' height='3' fill='#56d364' opacity='0.55'/>
+<text x='510.000000' y='1734.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#56d364'>McKay-Thompson tables &amp; primes</text>
+<circle cx='374.000000' cy='1754.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1758.000000' font-size='11.5' fill='#c9d1d9'>FullTable</text>
+<circle cx='374.000000' cy='1774.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1778.000000' font-size='11.5' fill='#c9d1d9'>GaussianPrimes</text>
+<circle cx='374.000000' cy='1794.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1798.000000' font-size='11.5' fill='#c9d1d9'>Main</text>
+<circle cx='374.000000' cy='1814.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1818.000000' font-size='11.5' fill='#c9d1d9'>McKayThompson</text>
+<circle cx='374.000000' cy='1834.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1838.000000' font-size='11.5' fill='#c9d1d9'>MonsterCover</text>
+<circle cx='374.000000' cy='1854.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1858.000000' font-size='11.5' fill='#c9d1d9'>MonsterCyclotomic</text>
+<circle cx='374.000000' cy='1874.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1878.000000' font-size='11.5' fill='#c9d1d9'>OpenCVPatterns</text>
+<circle cx='374.000000' cy='1894.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1898.000000' font-size='11.5' fill='#c9d1d9'>SortingBases</text>
+<circle cx='374.000000' cy='1914.000000' r='3' fill='#56d364' opacity='0.8'/><text x='384.000000' y='1918.000000' font-size='11.5' fill='#c9d1d9'>TSeriesCheck</text>
+<rect x='360.000000' y='1966.000000' width='300.000000' height='236.000000' rx='9' fill='#111726' stroke='#7ee787' stroke-width='1.8'/>
+<rect x='360.000000' y='1966.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='360.000000' y='1993.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='510.000000' y='1986.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Mahjong &amp; collapse (GrothThread)</text>
+<circle cx='374.000000' cy='2006.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2010.000000' font-size='11.5' fill='#c9d1d9'>CollapseExplained</text>
+<circle cx='374.000000' cy='2026.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2030.000000' font-size='11.5' fill='#c9d1d9'>CollapseLego</text>
+<circle cx='374.000000' cy='2046.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2050.000000' font-size='11.5' fill='#c9d1d9'>IsometricStacks</text>
+<circle cx='374.000000' cy='2066.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2070.000000' font-size='11.5' fill='#c9d1d9'>MahjongCollapse</text>
+<circle cx='374.000000' cy='2086.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2090.000000' font-size='11.5' fill='#c9d1d9'>MahjongCollapseRules</text>
+<circle cx='374.000000' cy='2106.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2110.000000' font-size='11.5' fill='#c9d1d9'>MahjongGameService</text>
+<circle cx='374.000000' cy='2126.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2130.000000' font-size='11.5' fill='#c9d1d9'>MahjongTileService</text>
+<circle cx='374.000000' cy='2146.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2150.000000' font-size='11.5' fill='#c9d1d9'>MonsterDegreeSum</text>
+<circle cx='374.000000' cy='2166.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='2170.000000' font-size='11.5' fill='#c9d1d9'>WebtileAtlas</text>
+<rect x='680.000000' y='150.000000' width='300.000000' height='176.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='680.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='830.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>The dialectic &amp; cycles</text>
+<circle cx='694.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>Dialectic</text>
+<circle cx='694.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>ExtendedCycle</text>
+<circle cx='694.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>Dialectic</text>
+<circle cx='694.000000' cy='250.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='254.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckConvergence</text>
+<circle cx='694.000000' cy='270.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='274.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckGraph</text>
+<circle cx='694.000000' cy='290.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='294.000000' font-size='11.5' fill='#c9d1d9'>MathematiciansCycle</text>
+<rect x='680.000000' y='342.000000' width='300.000000' height='276.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='342.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='680.000000' y='369.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='830.000000' y='362.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Hopf family &amp; universal bundle</text>
+<circle cx='694.000000' cy='382.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>Hopf</text>
+<circle cx='694.000000' cy='402.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>HopfFamily</text>
+<circle cx='694.000000' cy='422.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>HopfGeneral</text>
+<circle cx='694.000000' cy='442.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>HopfOctonionConcrete</text>
+<circle cx='694.000000' cy='462.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>HopfQuaternionConcrete</text>
+<circle cx='694.000000' cy='482.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>HopfQuaternionic</text>
+<circle cx='694.000000' cy='502.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>HopfTower</text>
+<circle cx='694.000000' cy='522.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='526.000000' font-size='11.5' fill='#c9d1d9'>HopfUniversal</text>
+<circle cx='694.000000' cy='542.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='546.000000' font-size='11.5' fill='#c9d1d9'>SphereInfContractible</text>
+<circle cx='694.000000' cy='562.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='566.000000' font-size='11.5' fill='#c9d1d9'>UnSphere</text>
+<circle cx='694.000000' cy='582.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='586.000000' font-size='11.5' fill='#c9d1d9'>UniversalBundleSummary</text>
+<rect x='680.000000' y='634.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='634.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='680.000000' y='661.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='830.000000' y='654.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Ogg's fifteen primes</text>
+<circle cx='694.000000' cy='674.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='678.000000' font-size='11.5' fill='#c9d1d9'>OggConductorFormula</text>
+<circle cx='694.000000' cy='694.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='698.000000' font-size='11.5' fill='#c9d1d9'>OggGeometricSpace</text>
+<circle cx='694.000000' cy='714.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='718.000000' font-size='11.5' fill='#c9d1d9'>S15OggBridge</text>
+<circle cx='694.000000' cy='734.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='738.000000' font-size='11.5' fill='#c9d1d9'>S15OggConnection</text>
+<rect x='680.000000' y='786.000000' width='300.000000' height='656.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='680.000000' y='786.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='680.000000' y='813.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='830.000000' y='806.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Monster &amp; moonshine (sporadic)</text>
+<circle cx='694.000000' cy='826.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='830.000000' font-size='11.5' fill='#c9d1d9'>Alternating</text>
+<circle cx='694.000000' cy='846.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='850.000000' font-size='11.5' fill='#c9d1d9'>AlternatingSimple</text>
+<circle cx='694.000000' cy='866.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>BorcherdsProducts</text>
+<circle cx='694.000000' cy='886.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>BottMoonshineExperiment</text>
+<circle cx='694.000000' cy='906.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>BottNestedCarriage</text>
+<circle cx='694.000000' cy='926.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>BottPeriodicity</text>
+<circle cx='694.000000' cy='946.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='950.000000' font-size='11.5' fill='#c9d1d9'>CambridgeAnomaly</text>
+<circle cx='694.000000' cy='966.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>CelestialShell</text>
+<circle cx='694.000000' cy='986.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>CosmicSynthesis</text>
+<circle cx='694.000000' cy='1006.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>Cyclic</text>
+<circle cx='694.000000' cy='1026.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1030.000000' font-size='11.5' fill='#c9d1d9'>FractranMonster</text>
+<circle cx='694.000000' cy='1046.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1050.000000' font-size='11.5' fill='#c9d1d9'>GriessAlgebraAxes</text>
+<circle cx='694.000000' cy='1066.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1070.000000' font-size='11.5' fill='#c9d1d9'>GriessAlgebraWiki</text>
+<circle cx='694.000000' cy='1086.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1090.000000' font-size='11.5' fill='#c9d1d9'>GödelMoonshine</text>
+<circle cx='694.000000' cy='1106.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1110.000000' font-size='11.5' fill='#c9d1d9'>HeroMonsterSynthesis</text>
+<circle cx='694.000000' cy='1126.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1130.000000' font-size='11.5' fill='#c9d1d9'>IPLDMonsterSchema</text>
+<circle cx='694.000000' cy='1146.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1150.000000' font-size='11.5' fill='#c9d1d9'>InvolutionTest2E6</text>
+<circle cx='694.000000' cy='1166.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1170.000000' font-size='11.5' fill='#c9d1d9'>MonodromyTower</text>
+<circle cx='694.000000' cy='1186.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1190.000000' font-size='11.5' fill='#c9d1d9'>MonsterCarriageTrain</text>
+<circle cx='694.000000' cy='1206.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1210.000000' font-size='11.5' fill='#c9d1d9'>MonsterConjugacy</text>
+<circle cx='694.000000' cy='1226.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1230.000000' font-size='11.5' fill='#c9d1d9'>MonsterMycology</text>
+<circle cx='694.000000' cy='1246.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1250.000000' font-size='11.5' fill='#c9d1d9'>MonsterRepCategory</text>
+<circle cx='694.000000' cy='1266.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1270.000000' font-size='11.5' fill='#c9d1d9'>MonsterWalkZKP</text>
+<circle cx='694.000000' cy='1286.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1290.000000' font-size='11.5' fill='#c9d1d9'>MoonshineModule</text>
+<circle cx='694.000000' cy='1306.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1310.000000' font-size='11.5' fill='#c9d1d9'>PariahIntegration</text>
+<circle cx='694.000000' cy='1326.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1330.000000' font-size='11.5' fill='#c9d1d9'>PathHeroJourneyCongruence</text>
+<circle cx='694.000000' cy='1346.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1350.000000' font-size='11.5' fill='#c9d1d9'>SenateMonster</text>
+<circle cx='694.000000' cy='1366.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1370.000000' font-size='11.5' fill='#c9d1d9'>Sporadic</text>
+<circle cx='694.000000' cy='1386.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1390.000000' font-size='11.5' fill='#c9d1d9'>SupersingularPrimes</text>
+<circle cx='694.000000' cy='1406.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='704.000000' y='1410.000000' font-size='11.5' fill='#c9d1d9'>TowerComposition</text>
+<rect x='680.000000' y='1458.000000' width='300.000000' height='96.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='680.000000' y='1458.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='680.000000' y='1485.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='830.000000' y='1478.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Number-thread core</text>
+<circle cx='694.000000' cy='1498.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='704.000000' y='1502.000000' font-size='11.5' fill='#c9d1d9'>Basic</text>
+<circle cx='694.000000' cy='1518.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='704.000000' y='1522.000000' font-size='11.5' fill='#c9d1d9'>Main</text>
+<rect x='680.000000' y='1570.000000' width='300.000000' height='96.000000' rx='9' fill='#111726' stroke='#a5d6ff' stroke-width='1.8'/>
+<rect x='680.000000' y='1570.000000' width='300.000000' height='30.000000' rx='9' fill='#a5d6ff' opacity='0.16'/>
+<rect x='680.000000' y='1597.000000' width='300.000000' height='3' fill='#a5d6ff' opacity='0.55'/>
+<text x='830.000000' y='1590.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#a5d6ff'>Finite fields &amp; groups</text>
+<circle cx='694.000000' cy='1610.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='704.000000' y='1614.000000' font-size='11.5' fill='#c9d1d9'>Basic</text>
+<circle cx='694.000000' cy='1630.000000' r='3' fill='#a5d6ff' opacity='0.8'/><text x='704.000000' y='1634.000000' font-size='11.5' fill='#c9d1d9'>Basic</text>
+<rect x='680.000000' y='1682.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#d2a8ff' stroke-width='1.8'/>
+<rect x='680.000000' y='1682.000000' width='300.000000' height='30.000000' rx='9' fill='#d2a8ff' opacity='0.16'/>
+<rect x='680.000000' y='1709.000000' width='300.000000' height='3' fill='#d2a8ff' opacity='0.55'/>
+<text x='830.000000' y='1702.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#d2a8ff'>Conformal &amp; FFI</text>
+<circle cx='694.000000' cy='1722.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='704.000000' y='1726.000000' font-size='11.5' fill='#c9d1d9'>DocumentField</text>
+<circle cx='694.000000' cy='1742.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='704.000000' y='1746.000000' font-size='11.5' fill='#c9d1d9'>ExtractionReflection</text>
+<circle cx='694.000000' cy='1762.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='704.000000' y='1766.000000' font-size='11.5' fill='#c9d1d9'>GradedAlgebra</text>
+<rect x='680.000000' y='1814.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#8b949e' stroke-width='1.8'/>
+<rect x='680.000000' y='1814.000000' width='300.000000' height='30.000000' rx='9' fill='#8b949e' opacity='0.16'/>
+<rect x='680.000000' y='1841.000000' width='300.000000' height='3' fill='#8b949e' opacity='0.55'/>
+<text x='830.000000' y='1834.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#8b949e'>Reformulations &amp; the rising sea</text>
+<circle cx='694.000000' cy='1854.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1858.000000' font-size='11.5' fill='#c9d1d9'>DialecticMotive</text>
+<circle cx='694.000000' cy='1874.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1878.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckInterrogation</text>
+<circle cx='694.000000' cy='1894.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1898.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckNext</text>
+<circle cx='694.000000' cy='1914.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1918.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckRing</text>
+<circle cx='694.000000' cy='1934.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1938.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckWikiTour</text>
+<circle cx='694.000000' cy='1954.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1958.000000' font-size='11.5' fill='#c9d1d9'>MoarReasons</text>
+<circle cx='694.000000' cy='1974.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1978.000000' font-size='11.5' fill='#c9d1d9'>ReformulationInhabitants</text>
+<circle cx='694.000000' cy='1994.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='1998.000000' font-size='11.5' fill='#c9d1d9'>RisingSea</text>
+<circle cx='694.000000' cy='2014.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='2018.000000' font-size='11.5' fill='#c9d1d9'>Unification</text>
+<circle cx='694.000000' cy='2034.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='704.000000' y='2038.000000' font-size='11.5' fill='#c9d1d9'>WhatWouldGrothendieckAsk</text>
+<rect x='1000.000000' y='150.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='1000.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='1150.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Sea, shadows, otherness</text>
+<circle cx='1014.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>InferenceSea</text>
+<circle cx='1014.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>InferenceSeaCrystal</text>
+<circle cx='1014.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>Otherness</text>
+<circle cx='1014.000000' cy='250.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='254.000000' font-size='11.5' fill='#c9d1d9'>ShadowSource</text>
+<rect x='1000.000000' y='302.000000' width='300.000000' height='416.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='302.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='1000.000000' y='329.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='1150.000000' y='322.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Animations, limits, meaning</text>
+<circle cx='1014.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>CollapseAnimation</text>
+<circle cx='1014.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>Complexity</text>
+<circle cx='1014.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>CollapseAnimation</text>
+<circle cx='1014.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>Complexity</text>
+<circle cx='1014.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckMaximality</text>
+<circle cx='1014.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>LeechFrame</text>
+<circle cx='1014.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>Ontology</text>
+<circle cx='1014.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>Parser</text>
+<circle cx='1014.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>Rendezvous</text>
+<circle cx='1014.000000' cy='522.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='526.000000' font-size='11.5' fill='#c9d1d9'>RepToCatFunctor</text>
+<circle cx='1014.000000' cy='542.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='546.000000' font-size='11.5' fill='#c9d1d9'>Sheaf</text>
+<circle cx='1014.000000' cy='562.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='566.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckMaximality</text>
+<circle cx='1014.000000' cy='582.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='586.000000' font-size='11.5' fill='#c9d1d9'>LeechFrame</text>
+<circle cx='1014.000000' cy='602.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='606.000000' font-size='11.5' fill='#c9d1d9'>Ontology</text>
+<circle cx='1014.000000' cy='622.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='626.000000' font-size='11.5' fill='#c9d1d9'>Parser</text>
+<circle cx='1014.000000' cy='642.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='646.000000' font-size='11.5' fill='#c9d1d9'>Rendezvous</text>
+<circle cx='1014.000000' cy='662.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='666.000000' font-size='11.5' fill='#c9d1d9'>RepToCatFunctor</text>
+<circle cx='1014.000000' cy='682.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='686.000000' font-size='11.5' fill='#c9d1d9'>Sheaf</text>
+<rect x='1000.000000' y='734.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='734.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1000.000000' y='761.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1150.000000' y='754.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Planning (GOAP)</text>
+<circle cx='1014.000000' cy='774.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='778.000000' font-size='11.5' fill='#c9d1d9'>FixedPointBridge</text>
+<circle cx='1014.000000' cy='794.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='798.000000' font-size='11.5' fill='#c9d1d9'>GOAP</text>
+<circle cx='1014.000000' cy='814.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='818.000000' font-size='11.5' fill='#c9d1d9'>GOAPMeta</text>
+<rect x='1000.000000' y='866.000000' width='300.000000' height='756.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='1000.000000' y='866.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='1000.000000' y='893.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='1150.000000' y='886.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Agents, context &amp; LLM kernels</text>
+<circle cx='1014.000000' cy='906.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>Agents</text>
+<circle cx='1014.000000' cy='926.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>Bootstrap</text>
+<circle cx='1014.000000' cy='946.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='950.000000' font-size='11.5' fill='#c9d1d9'>CategoricalSuccessor</text>
+<circle cx='1014.000000' cy='966.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>ContentAddressing</text>
+<circle cx='1014.000000' cy='986.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>ContextFusion</text>
+<circle cx='1014.000000' cy='1006.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>ContextWindow</text>
+<circle cx='1014.000000' cy='1026.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1030.000000' font-size='11.5' fill='#c9d1d9'>ContextWindowAlgebra</text>
+<circle cx='1014.000000' cy='1046.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1050.000000' font-size='11.5' fill='#c9d1d9'>Dasein15</text>
+<circle cx='1014.000000' cy='1066.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1070.000000' font-size='11.5' fill='#c9d1d9'>EmojiNotation</text>
+<circle cx='1014.000000' cy='1086.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1090.000000' font-size='11.5' fill='#c9d1d9'>FiberCoherentHash</text>
+<circle cx='1014.000000' cy='1106.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1110.000000' font-size='11.5' fill='#c9d1d9'>FiberedUniverse</text>
+<circle cx='1014.000000' cy='1126.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1130.000000' font-size='11.5' fill='#c9d1d9'>FixedPointOntology</text>
+<circle cx='1014.000000' cy='1146.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1150.000000' font-size='11.5' fill='#c9d1d9'>GoalBearingNames</text>
+<circle cx='1014.000000' cy='1166.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1170.000000' font-size='11.5' fill='#c9d1d9'>GradedFiberedUniverse</text>
+<circle cx='1014.000000' cy='1186.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1190.000000' font-size='11.5' fill='#c9d1d9'>HistoricalFunctor</text>
+<circle cx='1014.000000' cy='1206.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1210.000000' font-size='11.5' fill='#c9d1d9'>HistoricalProjection</text>
+<circle cx='1014.000000' cy='1226.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1230.000000' font-size='11.5' fill='#c9d1d9'>HubGeometry</text>
+<circle cx='1014.000000' cy='1246.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1250.000000' font-size='11.5' fill='#c9d1d9'>JourneyUniversalBridge</text>
+<circle cx='1014.000000' cy='1266.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1270.000000' font-size='11.5' fill='#c9d1d9'>KTheoryMeta</text>
+<circle cx='1014.000000' cy='1286.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1290.000000' font-size='11.5' fill='#c9d1d9'>LandingInstruction</text>
+<circle cx='1014.000000' cy='1306.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1310.000000' font-size='11.5' fill='#c9d1d9'>MetamemeConvergence</text>
+<circle cx='1014.000000' cy='1326.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1330.000000' font-size='11.5' fill='#c9d1d9'>MetamemeGenesis</text>
+<circle cx='1014.000000' cy='1346.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1350.000000' font-size='11.5' fill='#c9d1d9'>MinimalViableSelfRef</text>
+<circle cx='1014.000000' cy='1366.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1370.000000' font-size='11.5' fill='#c9d1d9'>OODABridge</text>
+<circle cx='1014.000000' cy='1386.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1390.000000' font-size='11.5' fill='#c9d1d9'>OracleMonad</text>
+<circle cx='1014.000000' cy='1406.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1410.000000' font-size='11.5' fill='#c9d1d9'>PadicEntropyDAG</text>
+<circle cx='1014.000000' cy='1426.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1430.000000' font-size='11.5' fill='#c9d1d9'>PartialPropagation</text>
+<circle cx='1014.000000' cy='1446.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1450.000000' font-size='11.5' fill='#c9d1d9'>Reflection</text>
+<circle cx='1014.000000' cy='1466.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1470.000000' font-size='11.5' fill='#c9d1d9'>SearchLayerSemantics</text>
+<circle cx='1014.000000' cy='1486.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1490.000000' font-size='11.5' fill='#c9d1d9'>SelfModifyingContext</text>
+<circle cx='1014.000000' cy='1506.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1510.000000' font-size='11.5' fill='#c9d1d9'>Session</text>
+<circle cx='1014.000000' cy='1526.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1530.000000' font-size='11.5' fill='#c9d1d9'>StarshipLaunch</text>
+<circle cx='1014.000000' cy='1546.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1550.000000' font-size='11.5' fill='#c9d1d9'>SystemProfile</text>
+<circle cx='1014.000000' cy='1566.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1570.000000' font-size='11.5' fill='#c9d1d9'>UnifiedIPLDMemory</text>
+<circle cx='1014.000000' cy='1586.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1024.000000' y='1590.000000' font-size='11.5' fill='#c9d1d9'>VibeRegister</text>
+<rect x='1000.000000' y='1638.000000' width='300.000000' height='216.000000' rx='9' fill='#111726' stroke='#d2a8ff' stroke-width='1.8'/>
+<rect x='1000.000000' y='1638.000000' width='300.000000' height='30.000000' rx='9' fill='#d2a8ff' opacity='0.16'/>
+<rect x='1000.000000' y='1665.000000' width='300.000000' height='3' fill='#d2a8ff' opacity='0.55'/>
+<text x='1150.000000' y='1658.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#d2a8ff'>Altland-Zirnbauer tenfold way</text>
+<circle cx='1014.000000' cy='1678.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1682.000000' font-size='11.5' fill='#c9d1d9'>BladeClassify</text>
+<circle cx='1014.000000' cy='1698.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1702.000000' font-size='11.5' fill='#c9d1d9'>Classification</text>
+<circle cx='1014.000000' cy='1718.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1722.000000' font-size='11.5' fill='#c9d1d9'>CliffordK</text>
+<circle cx='1014.000000' cy='1738.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1742.000000' font-size='11.5' fill='#c9d1d9'>Crystalline</text>
+<circle cx='1014.000000' cy='1758.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1762.000000' font-size='11.5' fill='#c9d1d9'>Examples</text>
+<circle cx='1014.000000' cy='1778.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1782.000000' font-size='11.5' fill='#c9d1d9'>NonHermitian</text>
+<circle cx='1014.000000' cy='1798.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1802.000000' font-size='11.5' fill='#c9d1d9'>SpectralReduction</text>
+<circle cx='1014.000000' cy='1818.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1024.000000' y='1822.000000' font-size='11.5' fill='#c9d1d9'>TenfoldWay</text>
+<rect x='1000.000000' y='1870.000000' width='300.000000' height='176.000000' rx='9' fill='#111726' stroke='#8b949e' stroke-width='1.8'/>
+<rect x='1000.000000' y='1870.000000' width='300.000000' height='30.000000' rx='9' fill='#8b949e' opacity='0.16'/>
+<rect x='1000.000000' y='1897.000000' width='300.000000' height='3' fill='#8b949e' opacity='0.55'/>
+<text x='1150.000000' y='1890.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#8b949e'>Prime views &amp; cartography</text>
+<circle cx='1014.000000' cy='1910.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='1914.000000' font-size='11.5' fill='#c9d1d9'>Main</text>
+<circle cx='1014.000000' cy='1930.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='1934.000000' font-size='11.5' fill='#c9d1d9'>MemoryPalaceSvg</text>
+<circle cx='1014.000000' cy='1950.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='1954.000000' font-size='11.5' fill='#c9d1d9'>PrimeLemmaTree</text>
+<circle cx='1014.000000' cy='1970.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='1974.000000' font-size='11.5' fill='#c9d1d9'>PrimeLemmaTreeSvg</text>
+<circle cx='1014.000000' cy='1990.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='1994.000000' font-size='11.5' fill='#c9d1d9'>PrimeNumberView</text>
+<circle cx='1014.000000' cy='2010.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1024.000000' y='2014.000000' font-size='11.5' fill='#c9d1d9'>PrimeNumberViewSvg</text>
+<rect x='1320.000000' y='150.000000' width='300.000000' height='236.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1320.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='1320.000000' y='177.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='1470.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Manifestos (SVG / meme)</text>
+<circle cx='1334.000000' cy='190.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>AttachedFiles</text>
+<circle cx='1334.000000' cy='210.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='1334.000000' cy='230.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>AttachedFiles</text>
+<circle cx='1334.000000' cy='250.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='254.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='1334.000000' cy='270.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='274.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckLesson</text>
+<circle cx='1334.000000' cy='290.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='294.000000' font-size='11.5' fill='#c9d1d9'>Meme</text>
+<circle cx='1334.000000' cy='310.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='314.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='1334.000000' cy='330.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='334.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckLesson</text>
+<circle cx='1334.000000' cy='350.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1344.000000' y='354.000000' font-size='11.5' fill='#c9d1d9'>Meme</text>
+<rect x='1320.000000' y='402.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1320.000000' y='402.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1320.000000' y='429.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1470.000000' y='422.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Spheres ≅ groups</text>
+<circle cx='1334.000000' cy='442.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>CP1IsS2</text>
+<circle cx='1334.000000' cy='462.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>CircleU1</text>
+<circle cx='1334.000000' cy='482.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>DivisionAlgebraSquares</text>
+<circle cx='1334.000000' cy='502.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>SU2</text>
+<rect x='1320.000000' y='554.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1320.000000' y='554.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1320.000000' y='581.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1470.000000' y='574.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>The Monster</text>
+<circle cx='1334.000000' cy='594.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='598.000000' font-size='11.5' fill='#c9d1d9'>KissingIrrepGap</text>
+<circle cx='1334.000000' cy='614.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='618.000000' font-size='11.5' fill='#c9d1d9'>LeechKissingNumber</text>
+<circle cx='1334.000000' cy='634.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='638.000000' font-size='11.5' fill='#c9d1d9'>MonsterCRT</text>
+<circle cx='1334.000000' cy='654.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='658.000000' font-size='11.5' fill='#c9d1d9'>MonsterColumnSymmetry</text>
+<circle cx='1334.000000' cy='674.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='678.000000' font-size='11.5' fill='#c9d1d9'>MonsterDefectZero</text>
+<circle cx='1334.000000' cy='694.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='698.000000' font-size='11.5' fill='#c9d1d9'>MonsterHopfBott</text>
+<circle cx='1334.000000' cy='714.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='718.000000' font-size='11.5' fill='#c9d1d9'>MonsterPrimeAddressSpace</text>
+<circle cx='1334.000000' cy='734.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='738.000000' font-size='11.5' fill='#c9d1d9'>MonsterPrimeDependency</text>
+<circle cx='1334.000000' cy='754.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='758.000000' font-size='11.5' fill='#c9d1d9'>MonsterSupersingular</text>
+<circle cx='1334.000000' cy='774.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1344.000000' y='778.000000' font-size='11.5' fill='#c9d1d9'>MonsterValuationRank</text>
+<rect x='1320.000000' y='826.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='1320.000000' y='826.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='1320.000000' y='853.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='1470.000000' y='846.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Governance, senate &amp; consensus</text>
+<circle cx='1334.000000' cy='866.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>ArcadeGovernance</text>
+<circle cx='1334.000000' cy='886.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>BoardroomTopology</text>
+<circle cx='1334.000000' cy='906.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>Consensus</text>
+<circle cx='1334.000000' cy='926.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>FederalConstitution</text>
+<circle cx='1334.000000' cy='946.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='950.000000' font-size='11.5' fill='#c9d1d9'>GovernanceInvariant</text>
+<circle cx='1334.000000' cy='966.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>KernelGovernance</text>
+<circle cx='1334.000000' cy='986.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>LangAgentSecurity</text>
+<circle cx='1334.000000' cy='1006.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>MetaCoqKernel</text>
+<circle cx='1334.000000' cy='1026.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1030.000000' font-size='11.5' fill='#c9d1d9'>TypedDMZ</text>
+<circle cx='1334.000000' cy='1046.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1050.000000' font-size='11.5' fill='#c9d1d9'>UmweltGodelTrust</text>
+<rect x='1320.000000' y='1098.000000' width='300.000000' height='216.000000' rx='9' fill='#111726' stroke='#f778ba' stroke-width='1.8'/>
+<rect x='1320.000000' y='1098.000000' width='300.000000' height='30.000000' rx='9' fill='#f778ba' opacity='0.16'/>
+<rect x='1320.000000' y='1125.000000' width='300.000000' height='3' fill='#f778ba' opacity='0.55'/>
+<text x='1470.000000' y='1118.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#f778ba'>Modular forms, Ramanujan &amp; crank</text>
+<circle cx='1334.000000' cy='1138.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1142.000000' font-size='11.5' fill='#c9d1d9'>CrankToRamanujan</text>
+<circle cx='1334.000000' cy='1158.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1162.000000' font-size='11.5' fill='#c9d1d9'>Crankmining</text>
+<circle cx='1334.000000' cy='1178.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1182.000000' font-size='11.5' fill='#c9d1d9'>ModularDerivationEngine</text>
+<circle cx='1334.000000' cy='1198.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1202.000000' font-size='11.5' fill='#c9d1d9'>ModularFormCore</text>
+<circle cx='1334.000000' cy='1218.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1222.000000' font-size='11.5' fill='#c9d1d9'>QExpansionVerify</text>
+<circle cx='1334.000000' cy='1238.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1242.000000' font-size='11.5' fill='#c9d1d9'>RamanujanCrankAPI</text>
+<circle cx='1334.000000' cy='1258.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1262.000000' font-size='11.5' fill='#c9d1d9'>RamanujanCrankBridge</text>
+<circle cx='1334.000000' cy='1278.000000' r='3' fill='#f778ba' opacity='0.8'/><text x='1344.000000' y='1282.000000' font-size='11.5' fill='#c9d1d9'>UmbralHeckeOperators</text>
+<rect x='1320.000000' y='1330.000000' width='300.000000' height='336.000000' rx='9' fill='#111726' stroke='#ffa657' stroke-width='1.8'/>
+<rect x='1320.000000' y='1330.000000' width='300.000000' height='30.000000' rx='9' fill='#ffa657' opacity='0.16'/>
+<rect x='1320.000000' y='1357.000000' width='300.000000' height='3' fill='#ffa657' opacity='0.55'/>
+<text x='1470.000000' y='1350.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffa657'>MMIX assembly, simulator &amp; kernel</text>
+<circle cx='1334.000000' cy='1370.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1374.000000' font-size='11.5' fill='#c9d1d9'>AuditKernel</text>
+<circle cx='1334.000000' cy='1390.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1394.000000' font-size='11.5' fill='#c9d1d9'>MMIX</text>
+<circle cx='1334.000000' cy='1410.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1414.000000' font-size='11.5' fill='#c9d1d9'>MMIXBranch</text>
+<circle cx='1334.000000' cy='1430.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1434.000000' font-size='11.5' fill='#c9d1d9'>MMIXDouble</text>
+<circle cx='1334.000000' cy='1450.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1454.000000' font-size='11.5' fill='#c9d1d9'>MMIXFact</text>
+<circle cx='1334.000000' cy='1470.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1474.000000' font-size='11.5' fill='#c9d1d9'>MMIXFib</text>
+<circle cx='1334.000000' cy='1490.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1494.000000' font-size='11.5' fill='#c9d1d9'>MMIXLoop</text>
+<circle cx='1334.000000' cy='1510.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1514.000000' font-size='11.5' fill='#c9d1d9'>MMIXMul</text>
+<circle cx='1334.000000' cy='1530.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1534.000000' font-size='11.5' fill='#c9d1d9'>MMIXProg</text>
+<circle cx='1334.000000' cy='1550.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1554.000000' font-size='11.5' fill='#c9d1d9'>MMIXSim</text>
+<circle cx='1334.000000' cy='1570.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1574.000000' font-size='11.5' fill='#c9d1d9'>MMIXStep</text>
+<circle cx='1334.000000' cy='1590.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1594.000000' font-size='11.5' fill='#c9d1d9'>MMIXSum</text>
+<circle cx='1334.000000' cy='1610.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1614.000000' font-size='11.5' fill='#c9d1d9'>Main</text>
+<circle cx='1334.000000' cy='1630.000000' r='3' fill='#ffa657' opacity='0.8'/><text x='1344.000000' y='1634.000000' font-size='11.5' fill='#c9d1d9'>Supersingular</text>
+<rect x='1320.000000' y='1682.000000' width='300.000000' height='96.000000' rx='9' fill='#111726' stroke='#d2a8ff' stroke-width='1.8'/>
+<rect x='1320.000000' y='1682.000000' width='300.000000' height='30.000000' rx='9' fill='#d2a8ff' opacity='0.16'/>
+<rect x='1320.000000' y='1709.000000' width='300.000000' height='3' fill='#d2a8ff' opacity='0.55'/>
+<text x='1470.000000' y='1702.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#d2a8ff'>Fibred categories &amp; core</text>
+<circle cx='1334.000000' cy='1722.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1344.000000' y='1726.000000' font-size='11.5' fill='#c9d1d9'>BulkBoundary</text>
+<circle cx='1334.000000' cy='1742.000000' r='3' fill='#d2a8ff' opacity='0.8'/><text x='1344.000000' y='1746.000000' font-size='11.5' fill='#c9d1d9'>Main</text>
+<rect x='1320.000000' y='1794.000000' width='300.000000' height='296.000000' rx='9' fill='#111726' stroke='#8b949e' stroke-width='1.8'/>
+<rect x='1320.000000' y='1794.000000' width='300.000000' height='30.000000' rx='9' fill='#8b949e' opacity='0.16'/>
+<rect x='1320.000000' y='1821.000000' width='300.000000' height='3' fill='#8b949e' opacity='0.55'/>
+<text x='1470.000000' y='1814.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#8b949e'>Grothendieck tasks</text>
+<circle cx='1334.000000' cy='1834.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1838.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask10</text>
+<circle cx='1334.000000' cy='1854.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1858.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask11</text>
+<circle cx='1334.000000' cy='1874.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1878.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask12</text>
+<circle cx='1334.000000' cy='1894.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1898.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask13</text>
+<circle cx='1334.000000' cy='1914.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1918.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask2</text>
+<circle cx='1334.000000' cy='1934.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1938.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask3</text>
+<circle cx='1334.000000' cy='1954.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1958.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask4</text>
+<circle cx='1334.000000' cy='1974.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1978.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask5</text>
+<circle cx='1334.000000' cy='1994.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='1998.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask6</text>
+<circle cx='1334.000000' cy='2014.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='2018.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask7</text>
+<circle cx='1334.000000' cy='2034.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='2038.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask8</text>
+<circle cx='1334.000000' cy='2054.000000' r='3' fill='#8b949e' opacity='0.8'/><text x='1344.000000' y='2058.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTask9</text>
+<text x='830.000000' y='2244.000000' text-anchor='middle' font-size='11.5' fill='#7d8aa3'>palaceTBox: item ⊑ room ⊑ wing ⊑ Palace — every module adjoined, proved satisfiable</text>
+</svg>

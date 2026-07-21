@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="500" viewBox="0 0 480 500" font-family="ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <radialGradient id="bgv" cx="50%" cy="38%" r="78%">
+      <stop offset="0%" stop-color="#1b2440"/>
+      <stop offset="100%" stop-color="#0a0f1f"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="480" height="500" fill="url(#bgv)"/>
+  <text x="240" y="34" text-anchor="middle" fill="#e8ecf8" font-size="18" font-weight="600">
+    Vanishing polynomial of the domain Dₖ
+  </text>
+  <text x="240" y="58" text-anchor="middle" fill="#9fe0ff" font-size="15" font-family="ui-monospace, monospace">
+    X^{2ᵏ} − 1  =  ∏_{ζ ∈ Dₖ} (X − ζ)
+  </text>
+  <text x="240" y="80" text-anchor="middle" fill="#8aa0c8" font-size="12">
+    its 2ᵏ roots are exactly the evaluation-domain points (here k = 3)
+  </text>
+
+  <!-- unit circle with the 8 roots -->
+  <circle cx="240" cy="258" r="140" fill="none" stroke="#33406b" stroke-width="2"/>
+  <line x1="100" y1="258" x2="380" y2="258" stroke="#26314f" stroke-width="1"/>
+  <line x1="240" y1="118" x2="240" y2="398" stroke="#26314f" stroke-width="1"/>
+
+  <!-- 8 roots; each fades/pulses to suggest the product factor (X - ζ) vanishing -->
+  <g>
+    <circle cx="380.00" cy="258.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="0.0s" repeatCount="indefinite"/></circle>
+    <circle cx="339.00" cy="159.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="0.5s" repeatCount="indefinite"/></circle>
+    <circle cx="240.00" cy="118.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="1.0s" repeatCount="indefinite"/></circle>
+    <circle cx="141.00" cy="159.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="1.5s" repeatCount="indefinite"/></circle>
+    <circle cx="100.00" cy="258.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="2.0s" repeatCount="indefinite"/></circle>
+    <circle cx="141.00" cy="357.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="2.5s" repeatCount="indefinite"/></circle>
+    <circle cx="240.00" cy="398.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="3.0s" repeatCount="indefinite"/></circle>
+    <circle cx="339.00" cy="357.00" r="7" fill="#f72585"><animate attributeName="r" values="7;12;7" dur="4s" begin="3.5s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="240" y="263" text-anchor="middle" fill="#8aa0c8" font-size="12">Dₖ ⊂ 𝔽ₚ</text>
+
+  <!-- the factor being "swept" -->
+  <text x="240" y="452" text-anchor="middle" fill="#ffd166" font-size="13" font-family="ui-monospace, monospace">
+    each pulsing point ζ contributes one factor (X − ζ)
+  </text>
+  <text x="240" y="478" text-anchor="middle" fill="#a9b8db" font-size="12">
+    A constraint that must hold on the whole trace is enforced
+  </text>
+  <text x="240" y="494" text-anchor="middle" fill="#6f84ad" font-size="11">
+    by divisibility by this Zₖ(X).   Lean: vanishing_eq_prod, card_evalDomain (NTTDomain.lean)
+  </text>
+</svg>

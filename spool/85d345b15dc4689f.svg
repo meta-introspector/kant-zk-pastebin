@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 920" font-family="ui-sans-serif,Segoe UI,Helvetica,Arial,sans-serif">
+<style>text{fill:#e8edf5}</style>
+<rect x="0" y="0" width="1180" height="920" fill="#0b1020"/>
+<text x="60" y="50" font-size="27" font-weight="700">Simplified functor graph: 33 modules &#8594; 7 categorical bundles</text>
+<text x="60" y="80" font-size="14.5" fill="#9fb0d0">Each box = one image-class of repToCatFunctor (verified in RepToCatFunctor.lean). Arrows = inclusion of categorical footprints.</text>
+<text x="60" y="104" font-size="14.5" fill="#9fb0d0">Height = catLocus = number of CategoryTheory interface modules the bundle depends on (0 at bottom, 9 at top).</text>
+<text x="18" y="854.0" font-size="13" fill="#6b7796">cat=0</text>
+<line x1="54" y1="850.0" x2="1126" y2="850.0" stroke="#161f38" stroke-width="1"/>
+<text x="18" y="714.0" font-size="13" fill="#6b7796">cat=2</text>
+<line x1="54" y1="710.0" x2="1126" y2="710.0" stroke="#161f38" stroke-width="1"/>
+<text x="18" y="574.0" font-size="13" fill="#6b7796">cat=3</text>
+<line x1="54" y1="570.0" x2="1126" y2="570.0" stroke="#161f38" stroke-width="1"/>
+<text x="18" y="434.0" font-size="13" fill="#6b7796">cat=4</text>
+<line x1="54" y1="430.0" x2="1126" y2="430.0" stroke="#161f38" stroke-width="1"/>
+<text x="18" y="294.0" font-size="13" fill="#6b7796">cat=7</text>
+<line x1="54" y1="290.0" x2="1126" y2="290.0" stroke="#161f38" stroke-width="1"/>
+<text x="18" y="154.0" font-size="13" fill="#6b7796">cat=9</text>
+<line x1="54" y1="150.0" x2="1126" y2="150.0" stroke="#161f38" stroke-width="1"/>
+<defs><marker id="arhead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L8,3 L0,6 Z" fill="#4a73c4"/></marker></defs>
+<line x1="590.0" y1="802.0" x2="590.0" y2="764.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="413.3" y1="382.0" x2="590.0" y2="204.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="590.0" y1="522.0" x2="766.7" y2="484.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="590.0" y1="662.0" x2="413.3" y2="484.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="590.0" y1="662.0" x2="590.0" y2="624.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="766.7" y1="382.0" x2="590.0" y2="344.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<line x1="590.0" y1="242.0" x2="590.0" y2="204.0" stroke="#4a73c4" stroke-width="1.8" marker-end="url(#arhead)" opacity="0.75"/>
+<rect x="465.0" y="802.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#f6c945" stroke-width="2.2"/>
+<rect x="465.0" y="802.0" width="250" height="22" rx="10" fill="#f6c945" opacity="0.18"/>
+<text x="590.0" y="817.0" font-size="12" text-anchor="middle" fill="#f6c945" font-weight="700">8 modules &#183; eats 0 CT modules</text>
+<text x="590.0" y="842.0" font-size="11" text-anchor="middle" fill="#cdd6ea">AlgRep.Basic, Basic, Intertwining</text>
+<text x="590.0" y="857.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Irreducible, Maschke, +3 more</text>
+<rect x="288.3" y="382.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#7CFFB2" stroke-width="2.2"/>
+<rect x="288.3" y="382.0" width="250" height="22" rx="10" fill="#7CFFB2" opacity="0.18"/>
+<text x="413.3" y="397.0" font-size="12" text-anchor="middle" fill="#7CFFB2" font-weight="700">5 modules &#183; eats 4 CT modules</text>
+<text x="413.3" y="422.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Character, FDRep, FinGroupCharZero</text>
+<text x="413.3" y="437.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Invariants, Tannaka</text>
+<rect x="465.0" y="522.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#7CFFB2" stroke-width="2.2"/>
+<rect x="465.0" y="522.0" width="250" height="22" rx="10" fill="#7CFFB2" opacity="0.18"/>
+<text x="590.0" y="537.0" font-size="12" text-anchor="middle" fill="#7CFFB2" font-weight="700">2 modules &#183; eats 3 CT modules</text>
+<text x="590.0" y="562.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coinduced, FiniteIndex</text>
+<rect x="465.0" y="662.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#7CFFB2" stroke-width="2.2"/>
+<rect x="465.0" y="662.0" width="250" height="22" rx="10" fill="#7CFFB2" opacity="0.18"/>
+<text x="590.0" y="677.0" font-size="12" text-anchor="middle" fill="#7CFFB2" font-weight="700">3 modules &#183; eats 2 CT modules</text>
+<text x="590.0" y="702.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coinvariants, Induced, Rep</text>
+<rect x="641.7" y="382.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#ff8fb0" stroke-width="2.2"/>
+<rect x="641.7" y="382.0" width="250" height="22" rx="10" fill="#ff8fb0" opacity="0.18"/>
+<text x="766.7" y="397.0" font-size="12" text-anchor="middle" fill="#ff8fb0" font-weight="700">1 module &#183; eats 4 CT modules</text>
+<text x="766.7" y="422.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Hom.FiniteCyclic</text>
+<rect x="465.0" y="242.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#ff8fb0" stroke-width="2.2"/>
+<rect x="465.0" y="242.0" width="250" height="22" rx="10" fill="#ff8fb0" opacity="0.18"/>
+<text x="590.0" y="257.0" font-size="12" text-anchor="middle" fill="#ff8fb0" font-weight="700">5 modules &#183; eats 7 CT modules</text>
+<text x="590.0" y="282.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coh.Basic, Coh.Shapiro, Hlgy.Basic</text>
+<text x="590.0" y="297.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Hlgy.Shapiro, Hom.Resolution</text>
+<rect x="465.0" y="102.0" width="250" height="96" rx="10" fill="#0f1730" stroke="#ff8fb0" stroke-width="2.2"/>
+<rect x="465.0" y="102.0" width="250" height="22" rx="10" fill="#ff8fb0" opacity="0.18"/>
+<text x="590.0" y="117.0" font-size="12" text-anchor="middle" fill="#ff8fb0" font-weight="700">9 modules &#183; eats 9 CT modules</text>
+<text x="590.0" y="142.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coh.FiniteCyclic</text>
+<text x="590.0" y="157.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coh.Functoriality, Coh.Hilbert90</text>
+<text x="590.0" y="172.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coh.LongExactSequence</text>
+<text x="590.0" y="187.0" font-size="11" text-anchor="middle" fill="#cdd6ea">Coh.LowDegree, +4 more</text>
+<text x="800" y="150" font-size="12.5" fill="#8b96b3" font-weight="700">The 9 CategoryTheory interface modules:</text>
+<text x="800" y="168.0" font-size="11" fill="#9fb0d0">&#183; Ab.Ext</text>
+<text x="800" y="183.0" font-size="11" fill="#9fb0d0">&#183; Ab.LeftDerived</text>
+<text x="800" y="198.0" font-size="11" fill="#9fb0d0">&#183; Action.Monoidal</text>
+<text x="800" y="213.0" font-size="11" fill="#9fb0d0">&#183; Elementwise</text>
+<text x="800" y="228.0" font-size="11" fill="#9fb0d0">&#183; ReflectsIso.Balanced</text>
+<text x="800" y="243.0" font-size="11" fill="#9fb0d0">&#183; Monoidal.Rigid.Braided</text>
+<text x="800" y="258.0" font-size="11" fill="#9fb0d0">&#183; Proj.Preserves</text>
+<text x="800" y="273.0" font-size="11" fill="#9fb0d0">&#183; Proj.Resolution</text>
+<text x="800" y="288.0" font-size="11" fill="#9fb0d0">&#183; Schur</text>
+<text x="60" y="894" font-size="11.5" fill="#6b7796">33 modules collapse to 7 bundles &#183; 7 cover arrows &#183; bottom bundle is the 8 pure modules (image = empty) &#183; top bundle eats all 9 CT modules</text>
+</svg>

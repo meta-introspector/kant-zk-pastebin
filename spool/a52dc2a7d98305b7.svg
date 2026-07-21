@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420" font-family="ui-sans-serif, system-ui, sans-serif">
+  <defs>
+    <radialGradient id="bgb" cx="50%" cy="35%" r="80%">
+      <stop offset="0%" stop-color="#1b2440"/>
+      <stop offset="100%" stop-color="#0a0f1f"/>
+    </radialGradient>
+    <marker id="arrf" markerWidth="11" markerHeight="11" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#4cc9f0"/>
+    </marker>
+    <marker id="arrb" markerWidth="11" markerHeight="11" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#ffd166"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="420" fill="url(#bgb)"/>
+  <text x="320" y="34" text-anchor="middle" fill="#e8ecf8" font-size="19" font-weight="600">
+    The NTT is a bijection: coefficients  ⇄  values on Dₖ
+  </text>
+  <text x="320" y="56" text-anchor="middle" fill="#8aa0c8" font-size="12">
+    polynomials of degree &lt; 2ᵏ   ≅   value vectors on the 2ᵏ-th roots of unity
+  </text>
+
+  <!-- left box: coefficient form -->
+  <rect x="40" y="100" width="200" height="230" rx="12" fill="#16203c" stroke="#33406b" stroke-width="1.5"/>
+  <text x="140" y="128" text-anchor="middle" fill="#cdd8f5" font-size="14" font-weight="600">coefficient form</text>
+  <text x="140" y="148" text-anchor="middle" fill="#7f93bd" font-size="11">p(X) = Σ aⱼ Xʲ ,  deg &lt; 2ᵏ</text>
+  <g fill="#9fe0ff" font-size="13" font-family="ui-monospace, monospace">
+    <text x="70" y="186">a₀</text><text x="70" y="214">a₁</text>
+    <text x="70" y="242">a₂</text><text x="70" y="270">⋮</text>
+    <text x="70" y="300">a₍₂ᵏ₋₁₎</text>
+  </g>
+  <g stroke="#33406b" stroke-width="1">
+    <rect x="120" y="172" width="90" height="22" rx="4" fill="#0e1730"/>
+    <rect x="120" y="200" width="90" height="22" rx="4" fill="#0e1730"/>
+    <rect x="120" y="228" width="90" height="22" rx="4" fill="#0e1730"/>
+    <rect x="120" y="282" width="90" height="22" rx="4" fill="#0e1730"/>
+  </g>
+
+  <!-- right box: evaluation form -->
+  <rect x="400" y="100" width="200" height="230" rx="12" fill="#16203c" stroke="#33406b" stroke-width="1.5"/>
+  <text x="500" y="128" text-anchor="middle" fill="#cdd8f5" font-size="14" font-weight="600">evaluation form</text>
+  <text x="500" y="148" text-anchor="middle" fill="#7f93bd" font-size="11">( p(ω⁰), p(ω¹), … , p(ω^{2ᵏ−1}) )</text>
+  <g fill="#ffe39f" font-size="13" font-family="ui-monospace, monospace">
+    <text x="430" y="186">p(ω⁰)</text><text x="430" y="214">p(ω¹)</text>
+    <text x="430" y="242">p(ω²)</text><text x="430" y="270">⋮</text>
+    <text x="430" y="300">p(ω^{2ᵏ−1})</text>
+  </g>
+
+  <!-- forward arrow: NTT (evaluate) -->
+  <path d="M250 165 C 310 150, 330 150, 390 165" fill="none" stroke="#4cc9f0" stroke-width="3" marker-end="url(#arrf)">
+    <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="3s" repeatCount="indefinite"/>
+  </path>
+  <text x="320" y="146" text-anchor="middle" fill="#4cc9f0" font-size="13" font-weight="600">NTT  (nttEval: evaluate)</text>
+
+  <!-- backward arrow: inverse NTT (interpolate) -->
+  <path d="M390 265 C 330 280, 310 280, 250 265" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrb)">
+    <animate attributeName="stroke-opacity" values="0.35;1;0.35" dur="3s" begin="1.5s" repeatCount="indefinite"/>
+  </path>
+  <text x="320" y="300" text-anchor="middle" fill="#ffd166" font-size="13" font-weight="600">iNTT  (interpolate)</text>
+
+  <!-- travelling dot forward -->
+  <circle r="5" fill="#4cc9f0">
+    <animateMotion dur="3s" repeatCount="indefinite" path="M250 165 C 310 150, 330 150, 390 165"/>
+  </circle>
+  <!-- travelling dot backward -->
+  <circle r="5" fill="#ffd166">
+    <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite" path="M390 265 C 330 280, 310 280, 250 265"/>
+  </circle>
+
+  <text x="320" y="372" text-anchor="middle" fill="#a9b8db" font-size="12">
+    injective: nttEval_injOn   •   surjective: nttEval_surjOn   ⟹   inverse exists &amp; is unique
+  </text>
+  <text x="320" y="396" text-anchor="middle" fill="#6f84ad" font-size="11">
+    Lean: eq_of_eval_eq_on_evalDomain, exists_interpolate  (NTTEval.lean)
+  </text>
+  <text x="320" y="414" text-anchor="middle" fill="#6f84ad" font-size="10">
+    This bijection is why a STARK prover can move freely between the two representations.
+  </text>
+</svg>

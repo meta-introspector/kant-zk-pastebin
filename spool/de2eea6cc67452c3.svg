@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720">
+  <defs><marker id="ah" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3a7"/></marker></defs>
+  <rect width="720" height="720" fill="#fafafa"/>
+  <line x1="660.000000" y1="360.000000" x2="587.013845" y2="556.124232" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="659.370848" y1="379.418945" x2="512.796049" y2="618.173135" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="657.486030" y1="398.756441" x2="422.690269" y2="653.376772" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="654.353453" y1="417.931379" x2="326.065853" y2="658.074611" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="649.986255" y1="436.863332" x2="232.969964" y2="631.778163" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="644.402754" y1="455.472894" x2="153.082867" y2="577.221777" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="637.626369" y1="473.682009" x2="94.711353" y2="500.078313" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="629.685522" y1="491.414303" x2="63.924988" y2="408.369277" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="620.613521" y1="508.595399" x2="63.924987" y2="311.630725" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="610.448416" y1="525.153235" x2="94.711352" y2="219.921689" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="599.232843" y1="541.018360" x2="153.082866" y2="142.778225" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="587.013845" y1="556.124232" x2="232.969962" y2="88.221838" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="573.842672" y1="570.407490" x2="326.065851" y2="61.925389" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="559.774568" y1="583.808226" x2="422.690267" y2="66.623228" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="544.868540" y1="596.270233" x2="512.796047" y2="101.826864" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="529.187109" y1="607.741240" x2="587.013843" y2="163.875767" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="512.796049" y1="618.173135" x2="637.626368" y2="246.317989" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="495.764109" y1="627.522161" x2="659.370848" y2="340.581052" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="478.162727" y1="635.749107" x2="649.986255" y2="436.863332" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="460.065730" y1="642.819465" x2="610.448416" y2="525.153235" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="441.549022" y1="648.703580" x2="544.868540" y2="596.270233" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="422.690269" y1="653.376772" x2="460.065730" y2="642.819465" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="403.568572" y1="656.819439" x2="364.857921" y2="659.960665" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="384.264133" y1="659.017143" x2="269.144978" y2="645.911463" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="364.857921" y1="659.960665" x2="182.879289" y2="602.132719" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="345.431334" y1="659.646048" x2="115.030902" y2="533.176617" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="326.065853" y1="658.074611" x2="72.654803" y2="446.213327" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="306.842703" y1="655.252945" x2="60.157329" y2="350.285434" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="287.842514" y1="651.192887" x2="78.837988" y2="255.367677" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="269.144978" y1="645.911463" x2="126.754334" y2="171.329760" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="250.828520" y1="639.430828" x2="198.923947" y2="106.910085" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="232.969964" y1="631.778163" x2="287.842512" y2="68.807114" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="215.644217" y1="622.985566" x2="384.264130" y2="60.982857" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="198.923949" y1="613.089916" x2="478.162725" y2="84.250892" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="182.879289" y1="602.132719" x2="559.774566" y2="136.191772" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="167.577535" y1="590.159933" x2="620.613520" y2="211.404599" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="153.082867" y1="577.221777" x2="654.353453" y2="302.068619" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="139.456082" y1="563.372516" x2="657.486030" y2="398.756441" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="126.754335" y1="548.670241" x2="629.685522" y2="491.414303" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="115.030902" y1="533.176617" x2="573.842672" y2="570.407490" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="104.334953" y1="516.956631" x2="495.764109" y2="627.522161" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="94.711353" y1="500.078313" x2="403.568572" y2="656.819439" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="86.200466" y1="482.612459" x2="306.842703" y2="655.252945" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="78.837989" y1="464.632325" x2="215.644217" y2="622.985566" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="72.654803" y1="446.213327" x2="139.456082" y2="563.372516" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="67.676843" y1="427.432720" x2="86.200466" y2="482.612459" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="63.924988" y1="408.369277" x2="61.414974" y2="389.102957" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="61.414974" y1="389.102957" x2="67.676842" y2="292.567282" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="60.157329" y1="369.714568" x2="104.334952" y2="203.043371" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="60.157329" y1="350.285434" x2="167.577533" y2="129.840068" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="61.414974" y1="330.897045" x2="250.828518" y2="80.569172" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="63.924987" y1="311.630725" x2="345.431332" y2="60.353952" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="67.676842" y1="292.567282" x2="441.549020" y2="71.296420" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="72.654802" y1="273.786675" x2="529.187107" y2="112.258759" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="78.837988" y1="255.367677" x2="599.232842" y2="178.981638" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="86.200465" y1="237.387543" x2="644.402753" y2="264.527104" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="94.711352" y1="219.921689" x2="660.000000" y2="360.000000" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="104.334952" y1="203.043371" x2="644.402754" y2="455.472894" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="115.030900" y1="186.823384" x2="599.232843" y2="541.018360" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="126.754334" y1="171.329760" x2="529.187109" y2="607.741240" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="139.456081" y1="156.627485" x2="441.549022" y2="648.703580" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="153.082866" y1="142.778225" x2="345.431334" y2="659.646048" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="167.577533" y1="129.840068" x2="250.828520" y2="639.430828" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="182.879287" y1="117.867282" x2="167.577535" y2="590.159933" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="198.923947" y1="106.910085" x2="104.334953" y2="516.956631" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="215.644215" y1="97.014435" x2="67.676843" y2="427.432720" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="232.969962" y1="88.221838" x2="61.414974" y2="330.897045" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="250.828518" y1="80.569172" x2="86.200465" y2="237.387543" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="269.144976" y1="74.088537" x2="139.456081" y2="156.627485" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="287.842512" y1="68.807114" x2="215.644215" y2="97.014435" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="306.842701" y1="64.747055" x2="306.842701" y2="64.747055" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="326.065851" y1="61.925389" x2="403.568570" y2="63.180560" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="345.431332" y1="60.353952" x2="495.764107" y2="92.477838" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="364.857919" y1="60.039335" x2="573.842670" y2="149.592509" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="384.264130" y1="60.982857" x2="629.685521" y2="228.585695" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="403.568570" y1="63.180560" x2="657.486030" y2="321.243557" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="422.690267" y1="66.623228" x2="654.353453" y2="417.931379" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="441.549020" y1="71.296420" x2="620.613521" y2="508.595399" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="460.065728" y1="77.180534" x2="559.774568" y2="583.808226" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="478.162725" y1="84.250892" x2="478.162727" y2="635.749107" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="495.764107" y1="92.477838" x2="384.264133" y2="659.017143" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="512.796047" y1="101.826864" x2="287.842514" y2="651.192887" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="529.187107" y1="112.258759" x2="198.923949" y2="613.089916" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="544.868538" y1="123.729766" x2="126.754335" y2="548.670241" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="559.774566" y1="136.191772" x2="78.837989" y2="464.632325" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="573.842670" y1="149.592509" x2="60.157329" y2="369.714568" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="587.013843" y1="163.875767" x2="72.654802" y2="273.786675" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="599.232842" y1="178.981638" x2="115.030900" y2="186.823384" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="610.448415" y1="194.846764" x2="182.879287" y2="117.867282" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="620.613520" y1="211.404599" x2="269.144976" y2="74.088537" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="629.685521" y1="228.585695" x2="364.857919" y2="60.039335" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="637.626368" y1="246.317989" x2="460.065728" y2="77.180534" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="644.402753" y1="264.527104" x2="544.868538" y2="123.729766" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="649.986255" y1="283.136666" x2="610.448415" y2="194.846764" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="654.353453" y1="302.068619" x2="649.986255" y2="283.136666" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="657.486030" y1="321.243557" x2="659.370848" y2="379.418945" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <line x1="659.370848" y1="340.581052" x2="637.626369" y2="473.682009" stroke="#3a7" stroke-width="1" marker-end="url(#ah)"/>
+  <circle cx="660.000000" cy="360.000000" r="3" fill="#222"/>
+  <circle cx="659.370848" cy="379.418945" r="3" fill="#222"/>
+  <circle cx="657.486030" cy="398.756441" r="3" fill="#222"/>
+  <circle cx="654.353453" cy="417.931379" r="3" fill="#222"/>
+  <circle cx="649.986255" cy="436.863332" r="3" fill="#222"/>
+  <circle cx="644.402754" cy="455.472894" r="3" fill="#222"/>
+  <circle cx="637.626369" cy="473.682009" r="3" fill="#222"/>
+  <circle cx="629.685522" cy="491.414303" r="3" fill="#222"/>
+  <circle cx="620.613521" cy="508.595399" r="3" fill="#222"/>
+  <circle cx="610.448416" cy="525.153235" r="3" fill="#222"/>
+  <circle cx="599.232843" cy="541.018360" r="3" fill="#222"/>
+  <circle cx="587.013845" cy="556.124232" r="3" fill="#222"/>
+  <circle cx="573.842672" cy="570.407490" r="3" fill="#222"/>
+  <circle cx="559.774568" cy="583.808226" r="3" fill="#222"/>
+  <circle cx="544.868540" cy="596.270233" r="3" fill="#222"/>
+  <circle cx="529.187109" cy="607.741240" r="3" fill="#222"/>
+  <circle cx="512.796049" cy="618.173135" r="3" fill="#222"/>
+  <circle cx="495.764109" cy="627.522161" r="3" fill="#222"/>
+  <circle cx="478.162727" cy="635.749107" r="3" fill="#222"/>
+  <circle cx="460.065730" cy="642.819465" r="3" fill="#222"/>
+  <circle cx="441.549022" cy="648.703580" r="3" fill="#222"/>
+  <circle cx="422.690269" cy="653.376772" r="3" fill="#222"/>
+  <circle cx="403.568572" cy="656.819439" r="3" fill="#222"/>
+  <circle cx="384.264133" cy="659.017143" r="3" fill="#222"/>
+  <circle cx="364.857921" cy="659.960665" r="3" fill="#222"/>
+  <circle cx="345.431334" cy="659.646048" r="3" fill="#222"/>
+  <circle cx="326.065853" cy="658.074611" r="3" fill="#222"/>
+  <circle cx="306.842703" cy="655.252945" r="3" fill="#222"/>
+  <circle cx="287.842514" cy="651.192887" r="3" fill="#222"/>
+  <circle cx="269.144978" cy="645.911463" r="3" fill="#222"/>
+  <circle cx="250.828520" cy="639.430828" r="3" fill="#222"/>
+  <circle cx="232.969964" cy="631.778163" r="3" fill="#222"/>
+  <circle cx="215.644217" cy="622.985566" r="3" fill="#222"/>
+  <circle cx="198.923949" cy="613.089916" r="3" fill="#222"/>
+  <circle cx="182.879289" cy="602.132719" r="3" fill="#222"/>
+  <circle cx="167.577535" cy="590.159933" r="3" fill="#222"/>
+  <circle cx="153.082867" cy="577.221777" r="3" fill="#222"/>
+  <circle cx="139.456082" cy="563.372516" r="3" fill="#222"/>
+  <circle cx="126.754335" cy="548.670241" r="3" fill="#222"/>
+  <circle cx="115.030902" cy="533.176617" r="3" fill="#222"/>
+  <circle cx="104.334953" cy="516.956631" r="3" fill="#222"/>
+  <circle cx="94.711353" cy="500.078313" r="3" fill="#222"/>
+  <circle cx="86.200466" cy="482.612459" r="3" fill="#222"/>
+  <circle cx="78.837989" cy="464.632325" r="3" fill="#222"/>
+  <circle cx="72.654803" cy="446.213327" r="3" fill="#222"/>
+  <circle cx="67.676843" cy="427.432720" r="3" fill="#222"/>
+  <circle cx="63.924988" cy="408.369277" r="3" fill="#222"/>
+  <circle cx="61.414974" cy="389.102957" r="3" fill="#222"/>
+  <circle cx="60.157329" cy="369.714568" r="3" fill="#222"/>
+  <circle cx="60.157329" cy="350.285434" r="3" fill="#222"/>
+  <circle cx="61.414974" cy="330.897045" r="3" fill="#222"/>
+  <circle cx="63.924987" cy="311.630725" r="3" fill="#222"/>
+  <circle cx="67.676842" cy="292.567282" r="3" fill="#222"/>
+  <circle cx="72.654802" cy="273.786675" r="3" fill="#222"/>
+  <circle cx="78.837988" cy="255.367677" r="3" fill="#222"/>
+  <circle cx="86.200465" cy="237.387543" r="3" fill="#222"/>
+  <circle cx="94.711352" cy="219.921689" r="3" fill="#222"/>
+  <circle cx="104.334952" cy="203.043371" r="3" fill="#222"/>
+  <circle cx="115.030900" cy="186.823384" r="3" fill="#222"/>
+  <circle cx="126.754334" cy="171.329760" r="3" fill="#222"/>
+  <circle cx="139.456081" cy="156.627485" r="3" fill="#222"/>
+  <circle cx="153.082866" cy="142.778225" r="3" fill="#222"/>
+  <circle cx="167.577533" cy="129.840068" r="3" fill="#222"/>
+  <circle cx="182.879287" cy="117.867282" r="3" fill="#222"/>
+  <circle cx="198.923947" cy="106.910085" r="3" fill="#222"/>
+  <circle cx="215.644215" cy="97.014435" r="3" fill="#222"/>
+  <circle cx="232.969962" cy="88.221838" r="3" fill="#222"/>
+  <circle cx="250.828518" cy="80.569172" r="3" fill="#222"/>
+  <circle cx="269.144976" cy="74.088537" r="3" fill="#222"/>
+  <circle cx="287.842512" cy="68.807114" r="3" fill="#222"/>
+  <circle cx="306.842701" cy="64.747055" r="3" fill="#222"/>
+  <circle cx="326.065851" cy="61.925389" r="3" fill="#222"/>
+  <circle cx="345.431332" cy="60.353952" r="3" fill="#222"/>
+  <circle cx="364.857919" cy="60.039335" r="3" fill="#222"/>
+  <circle cx="384.264130" cy="60.982857" r="3" fill="#222"/>
+  <circle cx="403.568570" cy="63.180560" r="3" fill="#222"/>
+  <circle cx="422.690267" cy="66.623228" r="3" fill="#222"/>
+  <circle cx="441.549020" cy="71.296420" r="3" fill="#222"/>
+  <circle cx="460.065728" cy="77.180534" r="3" fill="#222"/>
+  <circle cx="478.162725" cy="84.250892" r="3" fill="#222"/>
+  <circle cx="495.764107" cy="92.477838" r="3" fill="#222"/>
+  <circle cx="512.796047" cy="101.826864" r="3" fill="#222"/>
+  <circle cx="529.187107" cy="112.258759" r="3" fill="#222"/>
+  <circle cx="544.868538" cy="123.729766" r="3" fill="#222"/>
+  <circle cx="559.774566" cy="136.191772" r="3" fill="#222"/>
+  <circle cx="573.842670" cy="149.592509" r="3" fill="#222"/>
+  <circle cx="587.013843" cy="163.875767" r="3" fill="#222"/>
+  <circle cx="599.232842" cy="178.981638" r="3" fill="#222"/>
+  <circle cx="610.448415" cy="194.846764" r="3" fill="#222"/>
+  <circle cx="620.613520" cy="211.404599" r="3" fill="#222"/>
+  <circle cx="629.685521" cy="228.585695" r="3" fill="#222"/>
+  <circle cx="637.626368" cy="246.317989" r="3" fill="#222"/>
+  <circle cx="644.402753" cy="264.527104" r="3" fill="#222"/>
+  <circle cx="649.986255" cy="283.136666" r="3" fill="#222"/>
+  <circle cx="654.353453" cy="302.068619" r="3" fill="#222"/>
+  <circle cx="657.486030" cy="321.243557" r="3" fill="#222"/>
+  <circle cx="659.370848" cy="340.581052" r="3" fill="#222"/>
+</svg>

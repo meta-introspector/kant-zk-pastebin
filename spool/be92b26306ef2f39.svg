@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 900 540" width="900" height="540" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title>An animated tour of the DASL formalization in Lean 4</title>
+  <desc>A looping animated SVG touring the machine-checked DASL formalization:
+        CIDs, DRISL/CBOR encoding, content-addressed store and DAG,
+        the GC / sync / revoke operational semantics, and Church-Rosser confluence.</desc>
+
+  <!-- ============================ DEFS ============================ -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0"   stop-color="#0b1020"/>
+      <stop offset="0.55" stop-color="#0d1117"/>
+      <stop offset="1"   stop-color="#10172b"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"   stop-color="#38bdf8"/>
+      <stop offset="0.5" stop-color="#a78bfa"/>
+      <stop offset="1"   stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="node" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#0f172b"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <style>
+    .h   { font-size: 30px; font-weight: 700; fill: #e2e8f0; }
+    .sub { font-size: 16px; fill: #94a3b8; }
+    .cap { font-size: 15px; fill: #cbd5e1; }
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .code{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; fill: #7dd3fc; }
+    .tag { font-size: 12px; fill: #0b1020; font-weight: 700; }
+    .nl  { font-size: 13px; fill: #e2e8f0; }
+    .thm { font-family: ui-monospace, Menlo, monospace; font-size: 13px; fill: #a5f3fc; }
+    .ok  { font-size: 13px; fill: #34d399; }
+  </style>
+
+  <rect width="900" height="540" fill="url(#bg)"/>
+
+  <!-- faint grid -->
+  <g stroke="#1e293b" stroke-width="1" opacity="0.35">
+    <line x1="0" y1="135" x2="900" y2="135"/>
+    <line x1="0" y1="270" x2="900" y2="270"/>
+    <line x1="0" y1="405" x2="900" y2="405"/>
+  </g>
+
+  <!-- ===================== PERSISTENT CHROME ===================== -->
+  <g opacity="0.9">
+    <circle cx="34" cy="34" r="6" fill="#38bdf8"/>
+    <text x="50" y="39" class="mono" font-size="14" fill="#94a3b8">dasl · formalized in Lean 4</text>
+    <text x="866" y="39" text-anchor="end" class="mono" font-size="12" fill="#475569">an animated tour</text>
+  </g>
+
+  <!-- progress bar -->
+  <g>
+    <rect x="40" y="512" width="820" height="4" rx="2" fill="#1e293b"/>
+    <rect x="40" y="512" width="820" height="4" rx="2" fill="url(#title)">
+      <animate attributeName="width" values="0;820" dur="42s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+
+  <!-- =================================================================
+       SCENE 0  (0–6s)  TITLE
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0;0.0119;0.1310;0.1429;1" dur="42s" repeatCount="indefinite"/>
+    <circle cx="450" cy="240" r="190" fill="url(#halo)"/>
+    <text x="450" y="225" text-anchor="middle" class="mono" font-size="92" font-weight="800"
+          fill="url(#title)" filter="url(#glow)">DASL</text>
+    <text x="450" y="270" text-anchor="middle" class="sub" font-size="18">
+      a content-addressed data layer — proved correct
+    </text>
+    <rect x="300" y="300" width="300" height="2" fill="url(#title)">
+      <animate attributeName="width" values="0;300" dur="1.2s" begin="0s;42s" fill="freeze"/>
+      <animate attributeName="x" values="450;300" dur="1.2s" begin="0s;42s" fill="freeze"/>
+    </rect>
+    <text x="450" y="345" text-anchor="middle" class="cap" font-size="17">
+      CIDs · DRISL · canonical encoding · store &amp; DAG · GC / sync / revoke · confluence
+    </text>
+    <text x="450" y="400" text-anchor="middle" class="ok" font-size="15">
+      every claim machine-checked — no sorry, only standard axioms
+    </text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 1  (6–12s)  CIDs / CONTENT ADDRESSING
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0.1429;0.1548;0.2738;0.2857;1" dur="42s" repeatCount="indefinite"/>
+    <text x="60" y="95" class="h">① CIDs — content addressing</text>
+    <text x="60" y="125" class="sub">the address is computed from the bytes, so it <tspan fill="#a78bfa">determines</tspan> the value</text>
+
+    <!-- value -->
+    <g transform="translate(70,180)">
+      <rect width="150" height="86" rx="12" fill="url(#node)" stroke="#334155"/>
+      <text x="75" y="32" text-anchor="middle" class="nl" font-weight="700">value v</text>
+      <text x="75" y="58" text-anchor="middle" class="code">{ name, links }</text>
+    </g>
+    <line x1="225" y1="223" x2="305" y2="223" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="265" y="212" text-anchor="middle" class="code" font-size="11">encodeValue</text>
+
+    <!-- bytes -->
+    <g transform="translate(310,180)">
+      <rect width="150" height="86" rx="12" fill="url(#node)" stroke="#334155"/>
+      <text x="75" y="32" text-anchor="middle" class="nl" font-weight="700">canonical bytes</text>
+      <text x="75" y="58" text-anchor="middle" class="code">a1 64 ... (DRISL)</text>
+    </g>
+    <line x1="465" y1="223" x2="545" y2="223" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="505" y="212" text-anchor="middle" class="code" font-size="11">SHA-256</text>
+
+    <!-- CID -->
+    <g transform="translate(550,180)">
+      <rect width="280" height="86" rx="12" fill="url(#node)" stroke="#38bdf8" filter="url(#glow)"/>
+      <text x="140" y="32" text-anchor="middle" class="nl" font-weight="700" fill="#7dd3fc">CID</text>
+      <text x="140" y="58" text-anchor="middle" class="code" font-size="11">b · v1 · 0x71 · 0x12 · 32-byte digest</text>
+    </g>
+
+    <!-- round trip -->
+    <path d="M620,290 q-235,70 -470,0" fill="none" stroke="#34d399" stroke-width="2"
+          stroke-dasharray="6 6" marker-end="url(#arrow)"/>
+    <text x="385" y="345" text-anchor="middle" class="code" fill="#34d399" font-size="11">
+      decode ∘ encode = id   (round-trips, byte-for-byte canonical)
+    </text>
+
+    <text x="60" y="430" class="thm">address_injective · req_cid_roundtrip · req_cid_unique · req_cid_canonical</text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 2  (12–18s)  DRISL
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0.2857;0.2976;0.4167;0.4286;1" dur="42s" repeatCount="indefinite"/>
+    <text x="60" y="95" class="h">② DRISL — a deterministic CBOR profile</text>
+    <text x="60" y="125" class="sub">one canonical byte string per value — the unique <tspan fill="#a78bfa">shortest</tspan> form a reader accepts</text>
+
+    <!-- tag 42 chip -->
+    <g transform="translate(70,170)">
+      <rect width="160" height="60" rx="10" fill="#38bdf8"/>
+      <text x="80" y="28" text-anchor="middle" class="tag" font-size="14">Tag 42</text>
+      <text x="80" y="46" text-anchor="middle" class="tag" font-size="11">CID links</text>
+    </g>
+
+    <!-- accepted -->
+    <g transform="translate(260,160)">
+      <text x="0" y="14" class="cap" fill="#34d399">✓ accepted (canonical)</text>
+      <text x="0" y="40" class="code">minimal head encoding</text>
+      <text x="0" y="62" class="code">text-string map keys</text>
+      <text x="0" y="84" class="code">64-bit IEEE-754 floats</text>
+      <text x="0" y="106" class="code">true · false · null</text>
+    </g>
+
+    <!-- rejected -->
+    <g transform="translate(560,160)">
+      <text x="0" y="14" class="cap" fill="#f472b6">✗ rejected (non-canonical)</text>
+      <text x="0" y="40" class="code" fill="#fca5a5">non-minimal / padded heads</text>
+      <text x="0" y="62" class="code" fill="#fca5a5">indefinite-length + break</text>
+      <text x="0" y="84" class="code" fill="#fca5a5">half / single floats, tags ≠ 42</text>
+      <text x="0" y="106" class="code" fill="#fca5a5">non-string keys, other simples</text>
+    </g>
+
+    <line x1="70" y1="320" x2="830" y2="320" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="60" y="360" class="cap">same data ⇒ same bytes ⇒ same CID — determinism is a theorem, not a convention</text>
+    <text x="60" y="430" class="thm">encodeValue_injective · req_drisl_value_roundtrip · req_drisl_unique_minimal</text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 3  (18–24s)  STORE + DAG
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0.4286;0.4405;0.5595;0.5714;1" dur="42s" repeatCount="indefinite"/>
+    <text x="60" y="95" class="h">③ A content-addressed store &amp; DAG</text>
+    <text x="60" y="125" class="sub">every block filed under its own hash; a closed DAG has <tspan fill="#a78bfa">no dangling references</tspan></text>
+
+    <!-- DAG nodes -->
+    <g stroke="#38bdf8" stroke-width="2" fill="none" opacity="0.9">
+      <line x1="180" y1="200" x2="120" y2="300" marker-end="url(#arrowc)"/>
+      <line x1="200" y1="200" x2="320" y2="300" marker-end="url(#arrowc)"/>
+      <line x1="120" y1="340" x2="300" y2="410" marker-end="url(#arrowc)"/>
+      <line x1="330" y1="340" x2="320" y2="410" marker-end="url(#arrowc)"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="11" text-anchor="middle">
+      <g transform="translate(150,180)">
+        <circle r="26" fill="url(#node)" stroke="#38bdf8" stroke-width="2"/>
+        <text y="4" fill="#e2e8f0">root</text>
+      </g>
+      <g transform="translate(110,320)">
+        <circle r="24" fill="url(#node)" stroke="#475569"/><text y="4" fill="#cbd5e1">cid₁</text>
+      </g>
+      <g transform="translate(330,320)">
+        <circle r="24" fill="url(#node)" stroke="#475569"/><text y="4" fill="#cbd5e1">cid₂</text>
+      </g>
+      <g transform="translate(310,430)">
+        <circle r="24" fill="url(#node)" stroke="#475569"/><text y="4" fill="#cbd5e1">cid₃</text>
+      </g>
+    </g>
+
+    <!-- invariants panel -->
+    <g transform="translate(470,175)">
+      <rect width="370" height="230" rx="14" fill="#0f172b" stroke="#1e293b"/>
+      <text x="22" y="40" class="cap" fill="#7dd3fc">store laws &amp; invariants</text>
+      <text x="22" y="74"  class="code">get (put cid v) cid = v</text>
+      <text x="22" y="100" class="cap">— read-after-write</text>
+      <text x="22" y="134" class="code">WellAddressed</text>
+      <text x="22" y="160" class="cap">— each block under its content address</text>
+      <text x="22" y="194" class="code">Closed ⇒ every reachable cid present</text>
+      <text x="22" y="220" class="cap">— authenticated, no dangling links</text>
+    </g>
+
+    <text x="60" y="465" class="thm">get_put_self · insert_wellAddressed · retrieved_matches_address · closed_reachable_present</text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 4  (24–30s)  GC / SYNC / REVOKE
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0.5714;0.5833;0.7024;0.7143;1" dur="42s" repeatCount="indefinite"/>
+    <text x="60" y="95" class="h">④ Operational semantics — GC · sync · revoke</text>
+    <text x="60" y="125" class="sub">small-step relations, each with a <tspan fill="#a78bfa">strictly-decreasing measure</tspan> ⇒ termination + liveness</text>
+
+    <!-- three columns -->
+    <!-- GC -->
+    <g transform="translate(70,165)">
+      <rect width="240" height="230" rx="14" fill="#0f172b" stroke="#1e293b"/>
+      <text x="120" y="34" text-anchor="middle" class="cap" fill="#fbbf24">garbage collection</text>
+      <circle cx="70" cy="95" r="20" fill="url(#node)" stroke="#475569"/>
+      <circle cx="170" cy="95" r="20" fill="url(#node)" stroke="#475569"/>
+      <circle cx="120" cy="160" r="20" fill="url(#node)" stroke="#f87171" stroke-dasharray="4 3">
+        <animate attributeName="opacity" values="1;1;0.15;0.15;1" keyTimes="0;0.4;0.6;0.9;1"
+                 dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <text x="120" y="205" text-anchor="middle" class="code" font-size="11">drop unreachable</text>
+      <text x="120" y="225" text-anchor="middle" class="code" font-size="11" fill="#94a3b8">GCStep</text>
+    </g>
+
+    <!-- SYNC -->
+    <g transform="translate(330,165)">
+      <rect width="240" height="230" rx="14" fill="#0f172b" stroke="#1e293b"/>
+      <text x="120" y="34" text-anchor="middle" class="cap" fill="#34d399">synchronization</text>
+      <circle cx="70" cy="95" r="20" fill="url(#node)" stroke="#475569"/>
+      <circle cx="170" cy="95" r="20" fill="url(#node)" stroke="#34d399">
+        <animate attributeName="opacity" values="0.15;0.15;1;1;0.15" keyTimes="0;0.35;0.55;0.9;1"
+                 dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <line x1="90" y1="95" x2="150" y2="95" stroke="#34d399" stroke-width="2" marker-end="url(#arrow)"/>
+      <text x="120" y="160" text-anchor="middle" class="code" font-size="11">fetch a missing</text>
+      <text x="120" y="178" text-anchor="middle" class="code" font-size="11">reachable block</text>
+      <text x="120" y="225" text-anchor="middle" class="code" font-size="11" fill="#94a3b8">SyncStep</text>
+    </g>
+
+    <!-- REVOKE -->
+    <g transform="translate(590,165)">
+      <rect width="240" height="230" rx="14" fill="#0f172b" stroke="#1e293b"/>
+      <text x="120" y="34" text-anchor="middle" class="cap" fill="#f472b6">revocation</text>
+      <circle cx="120" cy="105" r="24" fill="url(#node)" stroke="#475569"/>
+      <text x="120" y="110" text-anchor="middle" class="code" font-size="11">authority</text>
+      <g stroke="#f472b6" stroke-width="3">
+        <line x1="103" y1="88" x2="137" y2="122">
+          <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.5;1" dur="3s" repeatCount="indefinite"/>
+        </line>
+        <line x1="137" y1="88" x2="103" y2="122">
+          <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4;0.5;1" dur="3s" repeatCount="indefinite"/>
+        </line>
+      </g>
+      <text x="120" y="180" text-anchor="middle" class="code" font-size="11">revoke root ⇒ every</text>
+      <text x="120" y="198" text-anchor="middle" class="code" font-size="11">capability below invalid</text>
+      <text x="120" y="225" text-anchor="middle" class="code" font-size="11" fill="#94a3b8">RevokeStep</text>
+    </g>
+
+    <text x="60" y="445" class="thm">gcStep_progress · syncStep_progress · revoked_root_invalidates · *_wellFounded</text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 5  (30–36s)  CONFLUENCE
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0;0"
+             keyTimes="0;0.7143;0.7262;0.8452;0.8571;1" dur="42s" repeatCount="indefinite"/>
+    <text x="60" y="95" class="h">⑤ Church–Rosser confluence</text>
+    <text x="60" y="125" class="sub">local confluence + termination ⇒ a <tspan fill="#a78bfa">unique, canonical normal form</tspan></text>
+
+    <!-- diamond -->
+    <g transform="translate(450,290)">
+      <g stroke="#38bdf8" stroke-width="2.5" fill="none">
+        <line x1="0" y1="-90" x2="-130" y2="0" marker-end="url(#arrowc)"/>
+        <line x1="0" y1="-90" x2="130" y2="0" marker-end="url(#arrowc)"/>
+        <line x1="-130" y1="0" x2="0" y2="90" stroke-dasharray="6 5" marker-end="url(#arrowc)"/>
+        <line x1="130" y1="0" x2="0" y2="90" stroke-dasharray="6 5" marker-end="url(#arrowc)"/>
+      </g>
+      <g text-anchor="middle" font-family="ui-monospace, monospace" font-size="13">
+        <g transform="translate(0,-90)"><circle r="26" fill="url(#node)" stroke="#a78bfa" stroke-width="2"/><text y="5" fill="#e2e8f0">s</text></g>
+        <g transform="translate(-130,0)"><circle r="24" fill="url(#node)" stroke="#475569"/><text y="5" fill="#cbd5e1">a</text></g>
+        <g transform="translate(130,0)"><circle r="24" fill="url(#node)" stroke="#475569"/><text y="5" fill="#cbd5e1">b</text></g>
+        <g transform="translate(0,90)"><circle r="28" fill="url(#node)" stroke="#34d399" stroke-width="2" filter="url(#glow)"/><text y="5" fill="#bbf7d0">s↓</text></g>
+      </g>
+    </g>
+
+    <text x="450" y="430" text-anchor="middle" class="cap">
+      any two reduction paths reconverge — gc / sync are their own canonical fixpoints
+    </text>
+    <text x="450" y="465" text-anchor="middle" class="thm">
+      gcStep_confluent · gc_is_unique_normal_form · syncFill_is_unique_normal_form
+    </text>
+  </g>
+
+  <!-- =================================================================
+       SCENE 6  (36–42s)  FINALE
+       ================================================================= -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;0"
+             keyTimes="0;0.8571;0.8690;0.9881;1" dur="42s" repeatCount="indefinite"/>
+    <circle cx="450" cy="250" r="200" fill="url(#halo)"/>
+    <text x="450" y="150" text-anchor="middle" class="h" font-size="34" fill="url(#title)" filter="url(#glow)">
+      the whole stack, proven
+    </text>
+    <g text-anchor="middle">
+      <text x="450" y="205" class="cap">CIDs &amp; DRISL are canonical, minimal, round-tripping</text>
+      <text x="450" y="235" class="cap">the store is well-addressed, closed, authenticated</text>
+      <text x="450" y="265" class="cap">GC · sync · revoke terminate and are confluent</text>
+      <text x="450" y="295" class="cap">capabilities revoke soundly across merge &amp; sync</text>
+    </g>
+    <g transform="translate(450,355)" text-anchor="middle">
+      <rect x="-185" y="-30" width="370" height="60" rx="14" fill="#0f172b" stroke="#34d399"/>
+      <text y="-2" class="ok" font-size="16">✓ 0 sorry — fully machine-checked</text>
+      <text y="20" class="mono" font-size="12" fill="#94a3b8">axioms: propext · Classical.choice · Quot.sound</text>
+    </g>
+    <text x="450" y="440" text-anchor="middle" class="mono" font-size="13" fill="#64748b">
+      Lean 4 · Mathlib · a tour by Aristotle
+    </text>
+  </g>
+</svg>

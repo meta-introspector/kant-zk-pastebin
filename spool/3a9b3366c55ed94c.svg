@@ -1,0 +1,422 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1340.000000' height='1776.500000' viewBox='0 0 1340.000000 1776.500000' font-family='ui-monospace, monospace'>
+<rect width='1340.000000' height='1776.500000' fill='#0b0f1a'/>
+<text x='670.000000' y='56' text-anchor='middle' font-size='30' font-weight='bold' fill='#ffd166'>THE CATHEDRAL, APPLIED TO THE PALACE</text>
+<text x='670.000000' y='86' text-anchor='middle' font-size='15' fill='#c9d1d9'>every module placed in a room — or shown it does not fit</text>
+<text x='670.000000' y='110' text-anchor='middle' font-size='13' fill='#7d8aa3'>347 modules · 115 placed in 16 rooms of 3 wings · 232 do not fit</text>
+<text x='670.000000' y='134' text-anchor='middle' font-size='12.5' fill='#ffd166'>I · THE PALACE — 115 modules with a door</text>
+<rect x='40.000000' y='150.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='40.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='190.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Question &amp; Ontology (TBox)</text>
+<circle cx='54.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckTBox</text>
+<circle cx='54.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>OntologyNetwork</text>
+<circle cx='54.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='64.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>WikiquoteTBox</text>
+<rect x='40.000000' y='282.000000' width='300.000000' height='236.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='282.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='40.000000' y='309.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='190.000000' y='302.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Manifestos (SVG / meme)</text>
+<circle cx='54.000000' cy='322.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='326.000000' font-size='11.5' fill='#c9d1d9'>AttachedFiles</text>
+<circle cx='54.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='54.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>AttachedFiles</text>
+<circle cx='54.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='54.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckLesson</text>
+<circle cx='54.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>Meme</text>
+<circle cx='54.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>Grothendieck</text>
+<circle cx='54.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckLesson</text>
+<circle cx='54.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='64.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>Meme</text>
+<rect x='40.000000' y='534.000000' width='300.000000' height='276.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='534.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='40.000000' y='561.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='190.000000' y='554.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Hopf family &amp; universal bundle</text>
+<circle cx='54.000000' cy='574.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='578.000000' font-size='11.5' fill='#c9d1d9'>Hopf</text>
+<circle cx='54.000000' cy='594.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='598.000000' font-size='11.5' fill='#c9d1d9'>HopfFamily</text>
+<circle cx='54.000000' cy='614.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='618.000000' font-size='11.5' fill='#c9d1d9'>HopfGeneral</text>
+<circle cx='54.000000' cy='634.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='638.000000' font-size='11.5' fill='#c9d1d9'>HopfOctonionConcrete</text>
+<circle cx='54.000000' cy='654.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='658.000000' font-size='11.5' fill='#c9d1d9'>HopfQuaternionConcrete</text>
+<circle cx='54.000000' cy='674.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='678.000000' font-size='11.5' fill='#c9d1d9'>HopfQuaternionic</text>
+<circle cx='54.000000' cy='694.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='698.000000' font-size='11.5' fill='#c9d1d9'>HopfTower</text>
+<circle cx='54.000000' cy='714.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='718.000000' font-size='11.5' fill='#c9d1d9'>HopfUniversal</text>
+<circle cx='54.000000' cy='734.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='738.000000' font-size='11.5' fill='#c9d1d9'>SphereInfContractible</text>
+<circle cx='54.000000' cy='754.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='758.000000' font-size='11.5' fill='#c9d1d9'>UnSphere</text>
+<circle cx='54.000000' cy='774.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='778.000000' font-size='11.5' fill='#c9d1d9'>UniversalBundleSummary</text>
+<rect x='40.000000' y='826.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='40.000000' y='826.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='40.000000' y='853.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='190.000000' y='846.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Conway Co₁ → Monster</text>
+<circle cx='54.000000' cy='866.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>Co1MonsterFusionRigidity</text>
+<circle cx='54.000000' cy='886.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>Co1ToMonsterFusion</text>
+<circle cx='54.000000' cy='906.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='64.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>GL42AltGroupOrder</text>
+<rect x='360.000000' y='150.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='360.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='510.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Reformulation layer</text>
+<circle cx='374.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>MathlibBridge</text>
+<circle cx='374.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>Reformulation</text>
+<circle cx='374.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='384.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>RewritingCalculus</text>
+<rect x='360.000000' y='282.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='282.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='360.000000' y='309.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='510.000000' y='302.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>FRACTRAN biome tree</text>
+<circle cx='374.000000' cy='322.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='326.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckFractran</text>
+<circle cx='374.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>IrrepBiomes</text>
+<circle cx='374.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>MycorrhizalChannel</text>
+<circle cx='374.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>SporeEnv</text>
+<circle cx='374.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>SymbioticExchange</text>
+<circle cx='374.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckFractran</text>
+<circle cx='374.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>IrrepBiomes</text>
+<circle cx='374.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>MycorrhizalChannel</text>
+<circle cx='374.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>SporeEnv</text>
+<circle cx='374.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='384.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>SymbioticExchange</text>
+<rect x='360.000000' y='554.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='554.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='360.000000' y='581.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='510.000000' y='574.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Spheres ≅ groups</text>
+<circle cx='374.000000' cy='594.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='598.000000' font-size='11.5' fill='#c9d1d9'>CP1IsS2</text>
+<circle cx='374.000000' cy='614.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='618.000000' font-size='11.5' fill='#c9d1d9'>CircleU1</text>
+<circle cx='374.000000' cy='634.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='638.000000' font-size='11.5' fill='#c9d1d9'>DivisionAlgebraSquares</text>
+<circle cx='374.000000' cy='654.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='658.000000' font-size='11.5' fill='#c9d1d9'>SU2</text>
+<rect x='360.000000' y='706.000000' width='300.000000' height='256.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='360.000000' y='706.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='360.000000' y='733.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='510.000000' y='726.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>The Monster</text>
+<circle cx='374.000000' cy='746.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='750.000000' font-size='11.5' fill='#c9d1d9'>KissingIrrepGap</text>
+<circle cx='374.000000' cy='766.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='770.000000' font-size='11.5' fill='#c9d1d9'>LeechKissingNumber</text>
+<circle cx='374.000000' cy='786.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='790.000000' font-size='11.5' fill='#c9d1d9'>MonsterCRT</text>
+<circle cx='374.000000' cy='806.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='810.000000' font-size='11.5' fill='#c9d1d9'>MonsterColumnSymmetry</text>
+<circle cx='374.000000' cy='826.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='830.000000' font-size='11.5' fill='#c9d1d9'>MonsterDefectZero</text>
+<circle cx='374.000000' cy='846.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='850.000000' font-size='11.5' fill='#c9d1d9'>MonsterHopfBott</text>
+<circle cx='374.000000' cy='866.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='870.000000' font-size='11.5' fill='#c9d1d9'>MonsterPrimeAddressSpace</text>
+<circle cx='374.000000' cy='886.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>MonsterPrimeDependency</text>
+<circle cx='374.000000' cy='906.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>MonsterSupersingular</text>
+<circle cx='374.000000' cy='926.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='384.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>MonsterValuationRank</text>
+<rect x='680.000000' y='150.000000' width='300.000000' height='176.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='680.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='830.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>The dialectic &amp; cycles</text>
+<circle cx='694.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>Dialectic</text>
+<circle cx='694.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>ExtendedCycle</text>
+<circle cx='694.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>Dialectic</text>
+<circle cx='694.000000' cy='250.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='254.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckConvergence</text>
+<circle cx='694.000000' cy='270.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='274.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckGraph</text>
+<circle cx='694.000000' cy='290.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='704.000000' y='294.000000' font-size='11.5' fill='#c9d1d9'>MathematiciansCycle</text>
+<rect x='680.000000' y='342.000000' width='300.000000' height='416.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='342.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='680.000000' y='369.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='830.000000' y='362.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Animations, limits, meaning</text>
+<circle cx='694.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>CollapseAnimation</text>
+<circle cx='694.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>Complexity</text>
+<circle cx='694.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>CollapseAnimation</text>
+<circle cx='694.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>Complexity</text>
+<circle cx='694.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckMaximality</text>
+<circle cx='694.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>LeechFrame</text>
+<circle cx='694.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>Ontology</text>
+<circle cx='694.000000' cy='522.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='526.000000' font-size='11.5' fill='#c9d1d9'>Parser</text>
+<circle cx='694.000000' cy='542.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='546.000000' font-size='11.5' fill='#c9d1d9'>Rendezvous</text>
+<circle cx='694.000000' cy='562.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='566.000000' font-size='11.5' fill='#c9d1d9'>RepToCatFunctor</text>
+<circle cx='694.000000' cy='582.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='586.000000' font-size='11.5' fill='#c9d1d9'>Sheaf</text>
+<circle cx='694.000000' cy='602.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='606.000000' font-size='11.5' fill='#c9d1d9'>GrothendieckMaximality</text>
+<circle cx='694.000000' cy='622.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='626.000000' font-size='11.5' fill='#c9d1d9'>LeechFrame</text>
+<circle cx='694.000000' cy='642.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='646.000000' font-size='11.5' fill='#c9d1d9'>Ontology</text>
+<circle cx='694.000000' cy='662.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='666.000000' font-size='11.5' fill='#c9d1d9'>Parser</text>
+<circle cx='694.000000' cy='682.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='686.000000' font-size='11.5' fill='#c9d1d9'>Rendezvous</text>
+<circle cx='694.000000' cy='702.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='706.000000' font-size='11.5' fill='#c9d1d9'>RepToCatFunctor</text>
+<circle cx='694.000000' cy='722.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='704.000000' y='726.000000' font-size='11.5' fill='#c9d1d9'>Sheaf</text>
+<rect x='680.000000' y='774.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='774.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='680.000000' y='801.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='830.000000' y='794.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Ogg's fifteen primes</text>
+<circle cx='694.000000' cy='814.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='818.000000' font-size='11.5' fill='#c9d1d9'>OggConductorFormula</text>
+<circle cx='694.000000' cy='834.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='838.000000' font-size='11.5' fill='#c9d1d9'>OggGeometricSpace</text>
+<circle cx='694.000000' cy='854.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='858.000000' font-size='11.5' fill='#c9d1d9'>S15OggBridge</text>
+<circle cx='694.000000' cy='874.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='878.000000' font-size='11.5' fill='#c9d1d9'>S15OggConnection</text>
+<rect x='680.000000' y='926.000000' width='300.000000' height='116.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='680.000000' y='926.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='680.000000' y='953.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='830.000000' y='946.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Planning (GOAP)</text>
+<circle cx='694.000000' cy='966.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>FixedPointBridge</text>
+<circle cx='694.000000' cy='986.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>GOAP</text>
+<circle cx='694.000000' cy='1006.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='704.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>GOAPMeta</text>
+<rect x='1000.000000' y='150.000000' width='300.000000' height='136.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='150.000000' width='300.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='1000.000000' y='177.000000' width='300.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='1150.000000' y='170.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#ffd166'>Sea, shadows, otherness</text>
+<circle cx='1014.000000' cy='190.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='194.000000' font-size='11.5' fill='#c9d1d9'>InferenceSea</text>
+<circle cx='1014.000000' cy='210.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='214.000000' font-size='11.5' fill='#c9d1d9'>InferenceSeaCrystal</text>
+<circle cx='1014.000000' cy='230.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='234.000000' font-size='11.5' fill='#c9d1d9'>Otherness</text>
+<circle cx='1014.000000' cy='250.000000' r='3' fill='#ffd166' opacity='0.8'/><text x='1024.000000' y='254.000000' font-size='11.5' fill='#c9d1d9'>ShadowSource</text>
+<rect x='1000.000000' y='302.000000' width='300.000000' height='356.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='302.000000' width='300.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='1000.000000' y='329.000000' width='300.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='1150.000000' y='322.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#7ee787'>Monster &amp; moonshine</text>
+<circle cx='1014.000000' cy='342.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='346.000000' font-size='11.5' fill='#c9d1d9'>MonsterTorus</text>
+<circle cx='1014.000000' cy='362.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='366.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='1014.000000' cy='382.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='386.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='1014.000000' cy='402.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='406.000000' font-size='11.5' fill='#c9d1d9'>TripleProjection</text>
+<circle cx='1014.000000' cy='422.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='426.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<circle cx='1014.000000' cy='442.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='446.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='1014.000000' cy='462.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='466.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='1014.000000' cy='482.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='486.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<circle cx='1014.000000' cy='502.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='506.000000' font-size='11.5' fill='#c9d1d9'>MonsterTorus</text>
+<circle cx='1014.000000' cy='522.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='526.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='1014.000000' cy='542.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='546.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='1014.000000' cy='562.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='566.000000' font-size='11.5' fill='#c9d1d9'>Octonionic</text>
+<circle cx='1014.000000' cy='582.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='586.000000' font-size='11.5' fill='#c9d1d9'>Moonshine</text>
+<circle cx='1014.000000' cy='602.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='606.000000' font-size='11.5' fill='#c9d1d9'>TripleProjection</text>
+<circle cx='1014.000000' cy='622.000000' r='3' fill='#7ee787' opacity='0.8'/><text x='1024.000000' y='626.000000' font-size='11.5' fill='#c9d1d9'>UmbralMoonshine</text>
+<rect x='1000.000000' y='674.000000' width='300.000000' height='156.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='674.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1000.000000' y='701.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1150.000000' y='694.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Octonions &amp; sedenions</text>
+<circle cx='1014.000000' cy='714.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='718.000000' font-size='11.5' fill='#c9d1d9'>MoufangOctonion</text>
+<circle cx='1014.000000' cy='734.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='738.000000' font-size='11.5' fill='#c9d1d9'>Octonions</text>
+<circle cx='1014.000000' cy='754.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='758.000000' font-size='11.5' fill='#c9d1d9'>SedenionFanoSplit</text>
+<circle cx='1014.000000' cy='774.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='778.000000' font-size='11.5' fill='#c9d1d9'>SedenionOctonionSubalgebras</text>
+<circle cx='1014.000000' cy='794.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='798.000000' font-size='11.5' fill='#c9d1d9'>SedenionZeroDivisors</text>
+<rect x='1000.000000' y='846.000000' width='300.000000' height='196.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1000.000000' y='846.000000' width='300.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1000.000000' y='873.000000' width='300.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1150.000000' y='866.000000' text-anchor='middle' font-size='12.5' font-weight='bold' fill='#79c0ff'>Physics / Standard Model</text>
+<circle cx='1014.000000' cy='886.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='890.000000' font-size='11.5' fill='#c9d1d9'>CSMatterAmplitude</text>
+<circle cx='1014.000000' cy='906.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='910.000000' font-size='11.5' fill='#c9d1d9'>ModularLifts</text>
+<circle cx='1014.000000' cy='926.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='930.000000' font-size='11.5' fill='#c9d1d9'>ReducedChern</text>
+<circle cx='1014.000000' cy='946.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='950.000000' font-size='11.5' fill='#c9d1d9'>SMHopfHierarchy</text>
+<circle cx='1014.000000' cy='966.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='970.000000' font-size='11.5' fill='#c9d1d9'>StandardModelQuotient</text>
+<circle cx='1014.000000' cy='986.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='990.000000' font-size='11.5' fill='#c9d1d9'>StandardModelShells</text>
+<circle cx='1014.000000' cy='1006.000000' r='3' fill='#79c0ff' opacity='0.8'/><text x='1024.000000' y='1010.000000' font-size='11.5' fill='#c9d1d9'>VerlindeHopf</text>
+<line x1='40.000000' y1='1076.000000' x2='1300.000000' y2='1076.000000' stroke='#26314a' stroke-width='1'/>
+<text x='670.000000' y='1098.000000' text-anchor='middle' font-size='18' font-weight='bold' fill='#f0883e'>II · THE ANNEX — 232 modules that do not fit</text>
+<text x='670.000000' y='1118.000000' text-anchor='middle' font-size='12' fill='#7d8aa3'>the palace had no room for these — grouped by thread</text>
+<text x='40.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1132.000000' font-size='10' fill='#c9d1d9'>BladeClassify</text>
+<text x='40.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1147.500000' font-size='10' fill='#c9d1d9'>Classification</text>
+<text x='40.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1163.000000' font-size='10' fill='#c9d1d9'>CliffordK</text>
+<text x='40.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1178.500000' font-size='10' fill='#c9d1d9'>Crystalline</text>
+<text x='40.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1194.000000' font-size='10' fill='#c9d1d9'>Examples</text>
+<text x='40.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1209.500000' font-size='10' fill='#c9d1d9'>NonHermitian</text>
+<text x='40.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1225.000000' font-size='10' fill='#c9d1d9'>SpectralReduction</text>
+<text x='40.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1240.500000' font-size='10' fill='#c9d1d9'>TenfoldWay</text>
+<text x='40.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1256.000000' font-size='10' fill='#c9d1d9'>DocumentField</text>
+<text x='40.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1271.500000' font-size='10' fill='#c9d1d9'>ExtractionReflection</text>
+<text x='40.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1287.000000' font-size='10' fill='#c9d1d9'>GradedAlgebra</text>
+<text x='40.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1302.500000' font-size='10' fill='#c9d1d9'>BulkBoundary</text>
+<text x='40.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>CliffordThread·</text><text x='120.800000' y='1318.000000' font-size='10' fill='#c9d1d9'>Main</text>
+<text x='40.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1333.500000' font-size='10' fill='#c9d1d9'>CoFibration</text>
+<text x='40.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1349.000000' font-size='10' fill='#c9d1d9'>CoFibrationDuality</text>
+<text x='40.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1364.500000' font-size='10' fill='#c9d1d9'>Descent</text>
+<text x='40.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1380.000000' font-size='10' fill='#c9d1d9'>DialecticMotive</text>
+<text x='40.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1395.500000' font-size='10' fill='#c9d1d9'>Fibration</text>
+<text x='40.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1411.000000' font-size='10' fill='#c9d1d9'>FunctorOfPoints</text>
+<text x='40.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1426.500000' font-size='10' fill='#c9d1d9'>GradedFusion</text>
+<text x='40.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1442.000000' font-size='10' fill='#c9d1d9'>CollapseExplained</text>
+<text x='40.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1457.500000' font-size='10' fill='#c9d1d9'>CollapseLego</text>
+<text x='40.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1473.000000' font-size='10' fill='#c9d1d9'>IsometricStacks</text>
+<text x='40.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1488.500000' font-size='10' fill='#c9d1d9'>MahjongCollapse</text>
+<text x='40.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1504.000000' font-size='10' fill='#c9d1d9'>MahjongCollapseRules</text>
+<text x='40.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1519.500000' font-size='10' fill='#c9d1d9'>MahjongGameService</text>
+<text x='40.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1535.000000' font-size='10' fill='#c9d1d9'>MahjongTileService</text>
+<text x='40.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1550.500000' font-size='10' fill='#c9d1d9'>MonsterDegreeSum</text>
+<text x='40.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>GrothThread·</text><text x='105.200000' y='1566.000000' font-size='10' fill='#c9d1d9'>WebtileAtlas</text>
+<text x='40.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1581.500000' font-size='10' fill='#c9d1d9'>GrothendieckInterrogation</text>
+<text x='40.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1597.000000' font-size='10' fill='#c9d1d9'>GrothendieckNext</text>
+<text x='40.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1612.500000' font-size='10' fill='#c9d1d9'>GrothendieckRing</text>
+<text x='40.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1628.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask10</text>
+<text x='40.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1643.500000' font-size='10' fill='#c9d1d9'>GrothendieckTask11</text>
+<text x='40.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1659.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask12</text>
+<text x='40.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1674.500000' font-size='10' fill='#c9d1d9'>GrothendieckTask13</text>
+<text x='40.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1690.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask2</text>
+<text x='40.000000' y='1705.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1705.500000' font-size='10' fill='#c9d1d9'>GrothendieckTask3</text>
+<text x='40.000000' y='1721.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='79.200000' y='1721.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask4</text>
+<text x='265.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1132.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask5</text>
+<text x='265.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1147.500000' font-size='10' fill='#c9d1d9'>GrothendieckTask6</text>
+<text x='265.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1163.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask7</text>
+<text x='265.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1178.500000' font-size='10' fill='#c9d1d9'>GrothendieckTask8</text>
+<text x='265.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1194.000000' font-size='10' fill='#c9d1d9'>GrothendieckTask9</text>
+<text x='265.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1209.500000' font-size='10' fill='#c9d1d9'>GrothendieckWikiTour</text>
+<text x='265.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>HopfThread·</text><text x='325.000000' y='1225.000000' font-size='10' fill='#c9d1d9'>AlternatingGroupSimple</text>
+<text x='265.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>HopfThread·</text><text x='325.000000' y='1240.500000' font-size='10' fill='#c9d1d9'>GL42AltGroupIso</text>
+<text x='265.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>HopfThread·</text><text x='325.000000' y='1256.000000' font-size='10' fill='#c9d1d9'>GL42AltGroupSimpleReduction</text>
+<text x='265.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>HopfThread·</text><text x='325.000000' y='1271.500000' font-size='10' fill='#c9d1d9'>MonsterFourFusions</text>
+<text x='265.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>HopfThread·</text><text x='325.000000' y='1287.000000' font-size='10' fill='#c9d1d9'>SedenionFinerInvariants</text>
+<text x='265.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1302.500000' font-size='10' fill='#c9d1d9'>AuditKernel</text>
+<text x='265.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1318.000000' font-size='10' fill='#c9d1d9'>MMIX</text>
+<text x='265.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1333.500000' font-size='10' fill='#c9d1d9'>MMIXBranch</text>
+<text x='265.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1349.000000' font-size='10' fill='#c9d1d9'>MMIXDouble</text>
+<text x='265.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1364.500000' font-size='10' fill='#c9d1d9'>MMIXFact</text>
+<text x='265.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1380.000000' font-size='10' fill='#c9d1d9'>MMIXFib</text>
+<text x='265.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1395.500000' font-size='10' fill='#c9d1d9'>MMIXLoop</text>
+<text x='265.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1411.000000' font-size='10' fill='#c9d1d9'>MMIXMul</text>
+<text x='265.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1426.500000' font-size='10' fill='#c9d1d9'>MMIXProg</text>
+<text x='265.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1442.000000' font-size='10' fill='#c9d1d9'>MMIXSim</text>
+<text x='265.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1457.500000' font-size='10' fill='#c9d1d9'>MMIXStep</text>
+<text x='265.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1473.000000' font-size='10' fill='#c9d1d9'>MMIXSum</text>
+<text x='265.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1488.500000' font-size='10' fill='#c9d1d9'>Main</text>
+<text x='265.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>MMIXThread·</text><text x='325.000000' y='1504.000000' font-size='10' fill='#c9d1d9'>Supersingular</text>
+<text x='265.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1519.500000' font-size='10' fill='#c9d1d9'>Main</text>
+<text x='265.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1535.000000' font-size='10' fill='#c9d1d9'>MemoryPalaceSvg</text>
+<text x='265.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='304.200000' y='1550.500000' font-size='10' fill='#c9d1d9'>MoarReasons</text>
+<text x='265.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1566.000000' font-size='10' fill='#c9d1d9'>FullTable</text>
+<text x='265.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1581.500000' font-size='10' fill='#c9d1d9'>GaussianPrimes</text>
+<text x='265.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1597.000000' font-size='10' fill='#c9d1d9'>Main</text>
+<text x='265.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1612.500000' font-size='10' fill='#c9d1d9'>McKayThompson</text>
+<text x='265.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1628.000000' font-size='10' fill='#c9d1d9'>MonsterCover</text>
+<text x='265.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1643.500000' font-size='10' fill='#c9d1d9'>MonsterCyclotomic</text>
+<text x='265.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1659.000000' font-size='10' fill='#c9d1d9'>OpenCVPatterns</text>
+<text x='265.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1674.500000' font-size='10' fill='#c9d1d9'>SortingBases</text>
+<text x='265.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>MoonThread·</text><text x='325.000000' y='1690.000000' font-size='10' fill='#c9d1d9'>TSeriesCheck</text>
+<text x='265.000000' y='1705.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='335.400000' y='1705.500000' font-size='10' fill='#c9d1d9'>Basic</text>
+<text x='265.000000' y='1721.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='335.400000' y='1721.000000' font-size='10' fill='#c9d1d9'>Basic</text>
+<text x='490.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1132.000000' font-size='10' fill='#c9d1d9'>Generated</text>
+<text x='490.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1147.500000' font-size='10' fill='#c9d1d9'>Rational</text>
+<text x='490.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1163.000000' font-size='10' fill='#c9d1d9'>Basic</text>
+<text x='490.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1178.500000' font-size='10' fill='#c9d1d9'>Basic</text>
+<text x='490.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1194.000000' font-size='10' fill='#c9d1d9'>DirichletLFunctions</text>
+<text x='490.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1209.500000' font-size='10' fill='#c9d1d9'>RiemannZeta</text>
+<text x='490.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1225.000000' font-size='10' fill='#c9d1d9'>Main</text>
+<text x='490.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1240.500000' font-size='10' fill='#c9d1d9'>LevelOne</text>
+<text x='490.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1256.000000' font-size='10' fill='#c9d1d9'>Cyclotomic</text>
+<text x='490.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1271.500000' font-size='10' fill='#c9d1d9'>CyclotomicGalois</text>
+<text x='490.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>NumberThread·</text><text x='560.400000' y='1287.000000' font-size='10' fill='#c9d1d9'>Quadratic</text>
+<text x='490.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1302.500000' font-size='10' fill='#c9d1d9'>OpFibration</text>
+<text x='490.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1318.000000' font-size='10' fill='#c9d1d9'>PrimeLemmaTree</text>
+<text x='490.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1333.500000' font-size='10' fill='#c9d1d9'>PrimeLemmaTreeSvg</text>
+<text x='490.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1349.000000' font-size='10' fill='#c9d1d9'>PrimeNumberView</text>
+<text x='490.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1364.500000' font-size='10' fill='#c9d1d9'>PrimeNumberViewSvg</text>
+<text x='490.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1380.000000' font-size='10' fill='#c9d1d9'>ReformulationInhabitants</text>
+<text x='490.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='529.200000' y='1395.500000' font-size='10' fill='#c9d1d9'>RisingSea</text>
+<text x='490.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1411.000000' font-size='10' fill='#c9d1d9'>ATLASGroups</text>
+<text x='490.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1426.500000' font-size='10' fill='#c9d1d9'>Agents</text>
+<text x='490.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1442.000000' font-size='10' fill='#c9d1d9'>Alternating</text>
+<text x='490.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1457.500000' font-size='10' fill='#c9d1d9'>AlternatingSimple</text>
+<text x='490.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1473.000000' font-size='10' fill='#c9d1d9'>ArcadeGovernance</text>
+<text x='490.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1488.500000' font-size='10' fill='#c9d1d9'>AtlasCharacterDegreeSheaf</text>
+<text x='490.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1504.000000' font-size='10' fill='#c9d1d9'>AtlasOrderSheaf</text>
+<text x='490.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1519.500000' font-size='10' fill='#c9d1d9'>AtlasPrimeDivisorSheaf</text>
+<text x='490.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1535.000000' font-size='10' fill='#c9d1d9'>AtlasSectionView</text>
+<text x='490.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1550.500000' font-size='10' fill='#c9d1d9'>AtlasSheaf</text>
+<text x='490.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1566.000000' font-size='10' fill='#c9d1d9'>BabyMonsterAtlas</text>
+<text x='490.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1581.500000' font-size='10' fill='#c9d1d9'>Basic</text>
+<text x='490.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1597.000000' font-size='10' fill='#c9d1d9'>BoardroomTopology</text>
+<text x='490.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1612.500000' font-size='10' fill='#c9d1d9'>Bootstrap</text>
+<text x='490.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1628.000000' font-size='10' fill='#c9d1d9'>BorcherdsProducts</text>
+<text x='490.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1643.500000' font-size='10' fill='#c9d1d9'>BottMoonshineExperiment</text>
+<text x='490.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1659.000000' font-size='10' fill='#c9d1d9'>BottNestedCarriage</text>
+<text x='490.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1674.500000' font-size='10' fill='#c9d1d9'>BottPeriodicity</text>
+<text x='490.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1690.000000' font-size='10' fill='#c9d1d9'>BulkBoundaryMapping</text>
+<text x='490.000000' y='1705.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1705.500000' font-size='10' fill='#c9d1d9'>CTblLibDifferences</text>
+<text x='490.000000' y='1721.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='570.800000' y='1721.000000' font-size='10' fill='#c9d1d9'>CambridgeAnomaly</text>
+<text x='715.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1132.000000' font-size='10' fill='#c9d1d9'>CategoricalSuccessor</text>
+<text x='715.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1147.500000' font-size='10' fill='#c9d1d9'>CelestialShell</text>
+<text x='715.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1163.000000' font-size='10' fill='#c9d1d9'>CliffordBase</text>
+<text x='715.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1178.500000' font-size='10' fill='#c9d1d9'>CliffordCl03</text>
+<text x='715.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1194.000000' font-size='10' fill='#c9d1d9'>CliffordCl04</text>
+<text x='715.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1209.500000' font-size='10' fill='#c9d1d9'>CliffordCl04Finite</text>
+<text x='715.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1225.000000' font-size='10' fill='#c9d1d9'>CliffordCl05</text>
+<text x='715.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1240.500000' font-size='10' fill='#c9d1d9'>CliffordCl05Finite</text>
+<text x='715.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1256.000000' font-size='10' fill='#c9d1d9'>CliffordMonster</text>
+<text x='715.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1271.500000' font-size='10' fill='#c9d1d9'>CliffordMonsterQExp</text>
+<text x='715.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1287.000000' font-size='10' fill='#c9d1d9'>Consensus</text>
+<text x='715.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1302.500000' font-size='10' fill='#c9d1d9'>ContentAddressing</text>
+<text x='715.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1318.000000' font-size='10' fill='#c9d1d9'>ContextFusion</text>
+<text x='715.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1333.500000' font-size='10' fill='#c9d1d9'>ContextWindow</text>
+<text x='715.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1349.000000' font-size='10' fill='#c9d1d9'>ContextWindowAlgebra</text>
+<text x='715.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1364.500000' font-size='10' fill='#c9d1d9'>CosmicSynthesis</text>
+<text x='715.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1380.000000' font-size='10' fill='#c9d1d9'>CrankToRamanujan</text>
+<text x='715.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1395.500000' font-size='10' fill='#c9d1d9'>Crankmining</text>
+<text x='715.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1411.000000' font-size='10' fill='#c9d1d9'>Cyclic</text>
+<text x='715.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1426.500000' font-size='10' fill='#c9d1d9'>DA51PrefixClassification</text>
+<text x='715.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1442.000000' font-size='10' fill='#c9d1d9'>DaoOrganism</text>
+<text x='715.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1457.500000' font-size='10' fill='#c9d1d9'>Dasein15</text>
+<text x='715.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1473.000000' font-size='10' fill='#c9d1d9'>EmojiNotation</text>
+<text x='715.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1488.500000' font-size='10' fill='#c9d1d9'>ExtruderTemplate</text>
+<text x='715.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1504.000000' font-size='10' fill='#c9d1d9'>FederalConstitution</text>
+<text x='715.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1519.500000' font-size='10' fill='#c9d1d9'>FiberCoherentHash</text>
+<text x='715.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1535.000000' font-size='10' fill='#c9d1d9'>FiberedUniverse</text>
+<text x='715.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1550.500000' font-size='10' fill='#c9d1d9'>FixedPointOntology</text>
+<text x='715.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1566.000000' font-size='10' fill='#c9d1d9'>FractranBBf</text>
+<text x='715.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1581.500000' font-size='10' fill='#c9d1d9'>FractranMes</text>
+<text x='715.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1597.000000' font-size='10' fill='#c9d1d9'>FractranMonster</text>
+<text x='715.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1612.500000' font-size='10' fill='#c9d1d9'>FractranVM</text>
+<text x='715.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1628.000000' font-size='10' fill='#c9d1d9'>FungalExtruder</text>
+<text x='715.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1643.500000' font-size='10' fill='#c9d1d9'>Gearbox</text>
+<text x='715.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1659.000000' font-size='10' fill='#c9d1d9'>GoalBearingNames</text>
+<text x='715.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1674.500000' font-size='10' fill='#c9d1d9'>GolayTower</text>
+<text x='715.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1690.000000' font-size='10' fill='#c9d1d9'>GovernanceInvariant</text>
+<text x='715.000000' y='1705.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1705.500000' font-size='10' fill='#c9d1d9'>GradedFiberedUniverse</text>
+<text x='715.000000' y='1721.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='795.800000' y='1721.000000' font-size='10' fill='#c9d1d9'>GradedGenerator</text>
+<text x='940.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1132.000000' font-size='10' fill='#c9d1d9'>GriessAlgebraAxes</text>
+<text x='940.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1147.500000' font-size='10' fill='#c9d1d9'>GriessAlgebraWiki</text>
+<text x='940.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1163.000000' font-size='10' fill='#c9d1d9'>GödelMoonshine</text>
+<text x='940.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1178.500000' font-size='10' fill='#c9d1d9'>HaradaNortonAtlas</text>
+<text x='940.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1194.000000' font-size='10' fill='#c9d1d9'>HarmonicFunctor</text>
+<text x='940.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1209.500000' font-size='10' fill='#c9d1d9'>HarmonicSequencer</text>
+<text x='940.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1225.000000' font-size='10' fill='#c9d1d9'>HeroMonsterSynthesis</text>
+<text x='940.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1240.500000' font-size='10' fill='#c9d1d9'>HistoricalFunctor</text>
+<text x='940.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1256.000000' font-size='10' fill='#c9d1d9'>HistoricalProjection</text>
+<text x='940.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1271.500000' font-size='10' fill='#c9d1d9'>HubGeometry</text>
+<text x='940.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1287.000000' font-size='10' fill='#c9d1d9'>HyphaCore</text>
+<text x='940.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1302.500000' font-size='10' fill='#c9d1d9'>IPLDMonsterSchema</text>
+<text x='940.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1318.000000' font-size='10' fill='#c9d1d9'>InvolutionTest2E6</text>
+<text x='940.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1333.500000' font-size='10' fill='#c9d1d9'>JitterDynamics</text>
+<text x='940.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1349.000000' font-size='10' fill='#c9d1d9'>JourneyUniversalBridge</text>
+<text x='940.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1364.500000' font-size='10' fill='#c9d1d9'>KTheoryMeta</text>
+<text x='940.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1380.000000' font-size='10' fill='#c9d1d9'>KernelGovernance</text>
+<text x='940.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1395.500000' font-size='10' fill='#c9d1d9'>LandingInstruction</text>
+<text x='940.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1411.000000' font-size='10' fill='#c9d1d9'>LangAgentSecurity</text>
+<text x='940.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1426.500000' font-size='10' fill='#c9d1d9'>LatticeInvariants</text>
+<text x='940.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1442.000000' font-size='10' fill='#c9d1d9'>LeechAutomorphisms</text>
+<text x='940.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1457.500000' font-size='10' fill='#c9d1d9'>LeechLatticeAxes</text>
+<text x='940.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1473.000000' font-size='10' fill='#c9d1d9'>McKayThompsonAtlas</text>
+<text x='940.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1488.500000' font-size='10' fill='#c9d1d9'>MetaCoqKernel</text>
+<text x='940.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1504.000000' font-size='10' fill='#c9d1d9'>MetamemeConvergence</text>
+<text x='940.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1519.500000' font-size='10' fill='#c9d1d9'>MetamemeGenesis</text>
+<text x='940.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1535.000000' font-size='10' fill='#c9d1d9'>MinimalViableSelfRef</text>
+<text x='940.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1550.500000' font-size='10' fill='#c9d1d9'>ModularDerivationEngine</text>
+<text x='940.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1566.000000' font-size='10' fill='#c9d1d9'>ModularFormCore</text>
+<text x='940.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1581.500000' font-size='10' fill='#c9d1d9'>MonodromyTower</text>
+<text x='940.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1597.000000' font-size='10' fill='#c9d1d9'>MonsterCarriageTrain</text>
+<text x='940.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1612.500000' font-size='10' fill='#c9d1d9'>MonsterConjugacy</text>
+<text x='940.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1628.000000' font-size='10' fill='#c9d1d9'>MonsterMycology</text>
+<text x='940.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1643.500000' font-size='10' fill='#c9d1d9'>MonsterRepCategory</text>
+<text x='940.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1659.000000' font-size='10' fill='#c9d1d9'>MonsterWalkZKP</text>
+<text x='940.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1674.500000' font-size='10' fill='#c9d1d9'>MonstrousMoonshineSheaf</text>
+<text x='940.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1690.000000' font-size='10' fill='#c9d1d9'>MoonshineModule</text>
+<text x='940.000000' y='1705.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1705.500000' font-size='10' fill='#c9d1d9'>OODABridge</text>
+<text x='940.000000' y='1721.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1020.800000' y='1721.000000' font-size='10' fill='#c9d1d9'>OracleMonad</text>
+<text x='1165.000000' y='1132.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1132.000000' font-size='10' fill='#c9d1d9'>PSL</text>
+<text x='1165.000000' y='1147.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1147.500000' font-size='10' fill='#c9d1d9'>PadicEntropyDAG</text>
+<text x='1165.000000' y='1163.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1163.000000' font-size='10' fill='#c9d1d9'>PariahIntegration</text>
+<text x='1165.000000' y='1178.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1178.500000' font-size='10' fill='#c9d1d9'>PartialPropagation</text>
+<text x='1165.000000' y='1194.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1194.000000' font-size='10' fill='#c9d1d9'>PathHeroJourneyCongruence</text>
+<text x='1165.000000' y='1209.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1209.500000' font-size='10' fill='#c9d1d9'>QExpansionVerify</text>
+<text x='1165.000000' y='1225.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1225.000000' font-size='10' fill='#c9d1d9'>RamanujanCrankAPI</text>
+<text x='1165.000000' y='1240.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1240.500000' font-size='10' fill='#c9d1d9'>RamanujanCrankBridge</text>
+<text x='1165.000000' y='1256.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1256.000000' font-size='10' fill='#c9d1d9'>Reflection</text>
+<text x='1165.000000' y='1271.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1271.500000' font-size='10' fill='#c9d1d9'>Rho17ResourceLattice</text>
+<text x='1165.000000' y='1287.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1287.000000' font-size='10' fill='#c9d1d9'>SearchLayerSemantics</text>
+<text x='1165.000000' y='1302.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1302.500000' font-size='10' fill='#c9d1d9'>SectorMap</text>
+<text x='1165.000000' y='1318.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1318.000000' font-size='10' fill='#c9d1d9'>SelfModifyingContext</text>
+<text x='1165.000000' y='1333.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1333.500000' font-size='10' fill='#c9d1d9'>SelfPartition</text>
+<text x='1165.000000' y='1349.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1349.000000' font-size='10' fill='#c9d1d9'>SenateMonster</text>
+<text x='1165.000000' y='1364.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1364.500000' font-size='10' fill='#c9d1d9'>Session</text>
+<text x='1165.000000' y='1380.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1380.000000' font-size='10' fill='#c9d1d9'>SheafCondition</text>
+<text x='1165.000000' y='1395.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1395.500000' font-size='10' fill='#c9d1d9'>SheafTransport</text>
+<text x='1165.000000' y='1411.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1411.000000' font-size='10' fill='#c9d1d9'>Solfunmeme</text>
+<text x='1165.000000' y='1426.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1426.500000' font-size='10' fill='#c9d1d9'>SonnenlichtCore</text>
+<text x='1165.000000' y='1442.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1442.000000' font-size='10' fill='#c9d1d9'>Sporadic</text>
+<text x='1165.000000' y='1457.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1457.500000' font-size='10' fill='#c9d1d9'>SporeLifecycle</text>
+<text x='1165.000000' y='1473.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1473.000000' font-size='10' fill='#c9d1d9'>StarshipLaunch</text>
+<text x='1165.000000' y='1488.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1488.500000' font-size='10' fill='#c9d1d9'>SupersingularPrimes</text>
+<text x='1165.000000' y='1504.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1504.000000' font-size='10' fill='#c9d1d9'>SystemProfile</text>
+<text x='1165.000000' y='1519.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1519.500000' font-size='10' fill='#c9d1d9'>TentacleCore</text>
+<text x='1165.000000' y='1535.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1535.000000' font-size='10' fill='#c9d1d9'>ThompsonGroupAtlas</text>
+<text x='1165.000000' y='1550.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1550.500000' font-size='10' fill='#c9d1d9'>TowerComposition</text>
+<text x='1165.000000' y='1566.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1566.000000' font-size='10' fill='#c9d1d9'>TransportMorphism</text>
+<text x='1165.000000' y='1581.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1581.500000' font-size='10' fill='#c9d1d9'>TypedDMZ</text>
+<text x='1165.000000' y='1597.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1597.000000' font-size='10' fill='#c9d1d9'>UmbralHeckeOperators</text>
+<text x='1165.000000' y='1612.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1612.500000' font-size='10' fill='#c9d1d9'>UmweltGodelTrust</text>
+<text x='1165.000000' y='1628.000000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1628.000000' font-size='10' fill='#c9d1d9'>UnifiedIPLDMemory</text>
+<text x='1165.000000' y='1643.500000' font-size='9.5' fill='#7d8aa3'>SporadicThread·</text><text x='1245.800000' y='1643.500000' font-size='10' fill='#c9d1d9'>VibeRegister</text>
+<text x='1165.000000' y='1659.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='1204.200000' y='1659.000000' font-size='10' fill='#c9d1d9'>Unification</text>
+<text x='1165.000000' y='1674.500000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='1204.200000' y='1674.500000' font-size='10' fill='#c9d1d9'>VirtualGrothendieck</text>
+<text x='1165.000000' y='1690.000000' font-size='9.5' fill='#7d8aa3'>(root)·</text><text x='1204.200000' y='1690.000000' font-size='10' fill='#c9d1d9'>WhatWouldGrothendieckAsk</text>
+<text x='670.000000' y='1762.500000' text-anchor='middle' font-size='11.5' fill='#7d8aa3'>palaceTBox: item ⊑ room ⊑ wing ⊑ Palace, else item ⊑ DoesNotFit — proved satisfiable</text>
+</svg>

@@ -1,0 +1,128 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='960.000000' height='1000.000000' viewBox='0 0 960.000000 1000.000000'>
+  <rect x='0' y='0' width='960.000000' height='1000.000000' fill='#0c3b2e'/>
+  <rect x='10' y='10' width='940.000000' height='980.000000' rx='14' fill='none' stroke='#7fb39b' stroke-width='3'/>
+  <text x='480.000000' y='48' font-size='30' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>A PRIMITIVE ROOT GENERATES F_17^x</text>
+  <text x='480.000000' y='78' font-size='15' fill='#9cdcfe' text-anchor='middle' font-family='ui-monospace, monospace'>powers of 3 run through all 16 nonzero residues — the discrete-log clock</text>
+  <circle cx='480.000000' cy='170.000000' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='480.000000' y='123.800000' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=0</text>
+  <circle cx='602.458698' cy='194.358550' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='622.052090' y='152.055918' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=1</text>
+  <circle cx='706.274170' cy='263.725830' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='742.478037' y='232.521963' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=2</text>
+  <circle cx='775.641450' cy='367.541302' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='822.944082' y='352.947910' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=3</text>
+  <circle cx='800.000000' cy='490.000000' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='851.200000' y='495.000000' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=4</text>
+  <circle cx='775.641450' cy='612.458698' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='822.944082' y='637.052090' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=5</text>
+  <circle cx='706.274170' cy='716.274170' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='742.478037' y='757.478037' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=6</text>
+  <circle cx='602.458698' cy='785.641450' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='622.052090' y='837.944082' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=7</text>
+  <circle cx='480.000000' cy='810.000000' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='480.000000' y='866.200000' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=8</text>
+  <circle cx='357.541302' cy='785.641450' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='337.947910' y='837.944082' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=9</text>
+  <circle cx='253.725830' cy='716.274170' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='217.521963' y='757.478037' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=10</text>
+  <circle cx='184.358550' cy='612.458698' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='137.055918' y='637.052090' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=11</text>
+  <circle cx='160.000000' cy='490.000000' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='108.800000' y='495.000000' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=12</text>
+  <circle cx='184.358550' cy='367.541302' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='137.055918' y='352.947910' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=13</text>
+  <circle cx='253.725830' cy='263.725830' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='217.521963' y='232.521963' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=14</text>
+  <circle cx='357.541302' cy='194.358550' r='34' fill='none' stroke='#7fb39b' stroke-width='1' stroke-dasharray='2 5' opacity='0.55'/>
+  <text x='337.947910' y='152.055918' font-size='12' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>k=15</text>
+  <g>
+    <text x='480.000000' y='466.000000' font-size='20' font-weight='bold' fill='#5fd3a3' text-anchor='middle' font-family='ui-monospace, monospace'>×3 mod 17</text>
+    <text x='480.000000' y='494.000000' font-size='15' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>one step = multiply by 3</text>
+    <text x='480.000000' y='520.000000' font-size='14' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>F_17^x is cyclic, order 16</text>
+  </g>
+  <g>
+    <g transform='translate(480.000000,170.000000)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>1</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^0</text>
+    </g>
+    <g transform='translate(602.458698,194.358550)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>3</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^1</text>
+    </g>
+    <g transform='translate(706.274170,263.725830)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>9</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^2</text>
+    </g>
+    <g transform='translate(775.641450,367.541302)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>10</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^3</text>
+    </g>
+    <g transform='translate(800.000000,490.000000)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>13</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^4</text>
+    </g>
+    <g transform='translate(775.641450,612.458698)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>5</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^5</text>
+    </g>
+    <g transform='translate(706.274170,716.274170)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>15</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^6</text>
+    </g>
+    <g transform='translate(602.458698,785.641450)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>11</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^7</text>
+    </g>
+    <g transform='translate(480.000000,810.000000)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>16</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^8</text>
+    </g>
+    <g transform='translate(357.541302,785.641450)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>14</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^9</text>
+    </g>
+    <g transform='translate(253.725830,716.274170)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>8</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^10</text>
+    </g>
+    <g transform='translate(184.358550,612.458698)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>7</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^11</text>
+    </g>
+    <g transform='translate(160.000000,490.000000)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>4</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^12</text>
+    </g>
+    <g transform='translate(184.358550,367.541302)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>12</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^13</text>
+    </g>
+    <g transform='translate(253.725830,263.725830)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>2</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^14</text>
+    </g>
+    <g transform='translate(357.541302,194.358550)'>
+      <circle cx='0' cy='0' r='27' fill='#9cdcfe' opacity='0.95'/>
+      <text x='0' y='6' font-size='22' font-weight='bold' fill='#0c3b2e' text-anchor='middle' font-family='ui-monospace, monospace'>6</text>
+      <text x='0' y='-36' font-size='13' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>3^15</text>
+    </g>
+    <animateTransform attributeName='transform' attributeType='XML' type='rotate' calcMode='linear' dur='16s' repeatCount='indefinite' keyTimes='0.000000;0.025000;0.062500;0.087500;0.125000;0.150000;0.187500;0.212500;0.250000;0.275000;0.312500;0.337500;0.375000;0.400000;0.437500;0.462500;0.500000;0.525000;0.562500;0.587500;0.625000;0.650000;0.687500;0.712500;0.750000;0.775000;0.812500;0.837500;0.875000;0.900000;0.937500;0.962500;1.0' values='0.000000 480.000000 490.000000;22.500000 480.000000 490.000000;22.500000 480.000000 490.000000;45.000000 480.000000 490.000000;45.000000 480.000000 490.000000;67.500000 480.000000 490.000000;67.500000 480.000000 490.000000;90.000000 480.000000 490.000000;90.000000 480.000000 490.000000;112.500000 480.000000 490.000000;112.500000 480.000000 490.000000;135.000000 480.000000 490.000000;135.000000 480.000000 490.000000;157.500000 480.000000 490.000000;157.500000 480.000000 490.000000;180.000000 480.000000 490.000000;180.000000 480.000000 490.000000;202.500000 480.000000 490.000000;202.500000 480.000000 490.000000;225.000000 480.000000 490.000000;225.000000 480.000000 490.000000;247.500000 480.000000 490.000000;247.500000 480.000000 490.000000;270.000000 480.000000 490.000000;270.000000 480.000000 490.000000;292.500000 480.000000 490.000000;292.500000 480.000000 490.000000;315.000000 480.000000 490.000000;315.000000 480.000000 490.000000;337.500000 480.000000 490.000000;337.500000 480.000000 490.000000;360.000000 480.000000 490.000000;360.0 480.000000 490.000000'/>
+  </g>
+  <circle cx='130' cy='956.000000' r='11' fill='#9cdcfe'/>
+  <text x='150' y='960.000000' font-size='14' fill='#eef6f1' font-family='ui-monospace, monospace'>residue 3^k mod 17 (big) seated by its discrete log k — travels one seat per ×3</text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1276">
+<rect width="760" height="1276" fill="white"/>
+<title>Moonshine branching descent (animated)</title>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.142;0.142;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,84 200,110 200,110 200,136" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.142;0.142;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,84 200,110 560,110 560,136" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.214;0.214;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,180 200,206 200,206 200,232" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.214;0.214;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="560,180 560,206 200,206 200,232" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.285;0.285;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,276 200,302 200,302 200,328" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.357;0.357;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,372 200,398 200,398 200,424" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.428;0.428;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,468 200,494 200,494 200,520" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.500;0.500;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,564 200,590 200,590 200,616" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.571;0.571;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,660 200,686 200,686 200,712" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.642;0.642;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,756 200,782 200,782 200,808" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.714;0.714;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,852 200,878 200,878 200,904" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.785;0.785;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,948 200,974 200,974 200,1000" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.857;0.857;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,1044 200,1070 200,1070 200,1096" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.928;0.928;1" dur="13s" repeatCount="indefinite"/>
+<polyline points="200,1140 200,1166 200,1166 200,1192" fill="none" stroke="#1a202c" stroke-width="2"/>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.071;0.071;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="40" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="66" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 15  |  1618964990108856390</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.142;0.142;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="136" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="162" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 14  |  147178635464441490</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.142;0.142;1" dur="13s" repeatCount="indefinite"/>
+<rect x="400" y="136" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="560" y="162" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 14  |  70389782178645930</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.214;0.214;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="232" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="258" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 13  |  6399071107149630</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.285;0.285;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="328" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="354" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 12  |  3199535553574815</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.357;0.357;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="424" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="450" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 11  |  1066511851191605</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.428;0.428;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="520" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="546" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 10  |  213302370238321</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.500;0.500;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="616" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="642" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 9  |  30471767176903</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.571;0.571;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="712" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="738" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 8  |  2343982090531</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.642;0.642;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="808" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="834" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 7  |  137881299443</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.714;0.714;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="904" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="930" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 6  |  7256910497</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.785;0.785;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="1000" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="1026" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 5  |  250238293</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.857;0.857;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="1096" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="1122" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 4  |  8072203</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.928;0.928;1" dur="13s" repeatCount="indefinite"/>
+<rect x="40" y="1192" width="320" height="44" rx="8" fill="#2d3748" stroke="#4a5568" stroke-width="1.5"/>
+<text x="200" y="1218" text-anchor="middle" fill="white" font-family="Helvetica" font-size="11">grade 3  |  196883</text>
+</g>
+</svg>

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Octonion multiplication laboratory</title>
+  <desc id="desc">A six-panel visual atlas of the directed Fano plane, signed basis units, multiplication rules, a concrete failure of associativity, Moufang identity, and the octonionic Hopf fibration.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#090b24"/><stop offset=".55" stop-color="#17113a"/><stop offset="1" stop-color="#071b2d"/></linearGradient>
+    <linearGradient id="panel" x2="1" y2="1"><stop stop-color="#202654" stop-opacity=".94"/><stop offset="1" stop-color="#10152f" stop-opacity=".94"/></linearGradient>
+    <radialGradient id="orb"><stop stop-color="#fff"/><stop offset=".2" stop-color="#85f5ff"/><stop offset="1" stop-color="#8b5cf6"/></radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#65e6ff"/></marker>
+    <style>
+      .panel{fill:url(#panel);stroke:#665bd7;stroke-width:2}.h{font:700 25px system-ui,sans-serif;fill:#f8f7ff}.sub{font:15px system-ui,sans-serif;fill:#b9c5e8}.label{font:600 17px system-ui,sans-serif;fill:#ecf7ff}.math{font:italic 18px Georgia,serif;fill:#fff}.tiny{font:13px system-ui,sans-serif;fill:#c9d4ef}.cyan{stroke:#65e6ff}.pink{stroke:#ff77c8}.gold{stroke:#ffc857}.line{fill:none;stroke-width:3}.node{fill:url(#orb);stroke:#fff;stroke-width:1.5;filter:url(#glow)}
+    </style>
+  </defs>
+  <rect width="1400" height="1100" fill="url(#bg)"/>
+  <g opacity=".16" fill="#91e8ff"><circle cx="90" cy="90" r="2"/><circle cx="1280" cy="130" r="3"/><circle cx="630" cy="70" r="2"/><circle cx="1050" cy="1030" r="2"/><circle cx="330" cy="1020" r="3"/></g>
+  <text x="60" y="55" class="h" font-size="36">OCTONION MULTIPLICATION LAB</text>
+  <text x="60" y="82" class="sub">seven imaginary directions • sixteen signed basis units • nonassociative, but not lawless</text>
+
+  <!-- 1 directed Fano plane -->
+  <rect class="panel" x="40" y="110" width="420" height="400" rx="24"/>
+  <text class="h" x="65" y="148">1 · The directed Fano memory</text>
+  <text class="sub" x="65" y="174">Each oriented line says eᵢeⱼ = eₖ.</text>
+  <g transform="translate(250 330)">
+    <path class="line cyan" marker-end="url(#arrow)" d="M0-125L110 72L-110 72Z"/>
+    <circle class="line pink" cx="0" cy="24" r="67"/>
+    <path class="line gold" marker-end="url(#arrow)" d="M0-125L0 115"/>
+    <path class="line cyan" d="M-110 72L55-27"/><path class="line pink" d="M110 72L-55-27"/>
+    <g class="node"><circle cx="0" cy="-125" r="15"/><circle cx="110" cy="72" r="15"/><circle cx="-110" cy="72" r="15"/><circle cx="0" cy="115" r="15"/><circle cx="55" cy="-27" r="15"/><circle cx="-55" cy="-27" r="15"/><circle cx="0" cy="24" r="15"/></g>
+    <g class="label" text-anchor="middle"><text x="0" y="-120">1</text><text x="110" y="77">2</text><text x="-110" y="77">4</text><text x="0" y="120">6</text><text x="55" y="-22">3</text><text x="-55" y="-22">7</text><text x="0" y="29">5</text></g>
+  </g>
+  <text class="math" x="95" y="485">(1,2,4)  ⇒  e₁e₂=e₄,  e₂e₁=−e₄</text>
+
+  <!-- 2 signed basis loop -->
+  <rect class="panel" x="490" y="110" width="420" height="400" rx="24"/>
+  <text class="h" x="515" y="148">2 · The ±basis-unit loop</text>
+  <text class="sub" x="515" y="174">The table closes on {±1, ±e₁,…,±e₇}.</text>
+  <g transform="translate(700 325)">
+    <circle r="121" fill="none" stroke="#594fbc" stroke-width="24" opacity=".34"/>
+    <g fill="none" stroke="#65e6ff" stroke-width="2" opacity=".7"><path d="M0-121L86-86L121 0L86 86L0 121L-86 86L-121 0L-86-86Z"/><path d="M0-121L0 121M86-86L-86 86M121 0L-121 0M86 86L-86-86"/></g>
+    <g class="node"><circle cy="-121" r="13"/><circle cx="86" cy="-86" r="13"/><circle cx="121" r="13"/><circle cx="86" cy="86" r="13"/><circle cy="121" r="13"/><circle cx="-86" cy="86" r="13"/><circle cx="-121" r="13"/><circle cx="-86" cy="-86" r="13"/></g>
+    <g class="label" text-anchor="middle"><text y="-116">1</text><text x="86" y="-81">e₁</text><text x="121" y="5">e₂</text><text x="86" y="91">e₃</text><text y="126">−1</text><text x="-86" y="91">−e₁</text><text x="-121" y="5">−e₂</text><text x="-86" y="-81">−e₃</text></g>
+  </g>
+  <text class="math" x="555" y="478">eᵢ² = −1     and     eᵢeⱼ = −eⱼeᵢ</text>
+
+  <!-- 3 binary labels -->
+  <rect class="panel" x="940" y="110" width="420" height="400" rx="24"/>
+  <text class="h" x="965" y="148">3 · XOR finds the third point</text>
+  <text class="sub" x="965" y="174">A binary relabeling exposes the line geometry.</text>
+  <g transform="translate(980 213)">
+    <g fill="none" stroke="#766bd9" stroke-width="2"><path d="M35 35H235V235H35Z"/><path d="M35 35l70-55h200L235 35M235 235l70-55V-20M35 235l70-55h200"/></g>
+    <g class="node"><circle cx="35" cy="35" r="12"/><circle cx="235" cy="35" r="12"/><circle cx="35" cy="235" r="12"/><circle cx="235" cy="235" r="12"/><circle cx="105" cy="-20" r="12"/><circle cx="305" cy="-20" r="12"/><circle cx="105" cy="180" r="12"/><circle cx="305" cy="180" r="12"/></g>
+    <g class="tiny" text-anchor="middle"><text x="35" y="18">000</text><text x="235" y="18">001</text><text x="35" y="268">010</text><text x="235" y="268">011</text><text x="105" y="-38">100</text><text x="305" y="-38">101</text><text x="105" y="163">110</text><text x="305" y="163">111</text></g>
+  </g>
+  <rect x="995" y="443" width="310" height="42" rx="12" fill="#0b1029" stroke="#65e6ff"/>
+  <text class="math" x="1025" y="471">code(k) = code(i) XOR code(j)</text>
+
+  <!-- 4 associator -->
+  <rect class="panel" x="40" y="540" width="420" height="500" rx="24"/>
+  <text class="h" x="65" y="580">4 · Parentheses become physical</text>
+  <text class="sub" x="65" y="606">The same three factors split into opposite answers.</text>
+  <g transform="translate(65 655)">
+    <rect width="165" height="220" rx="18" fill="#111631" stroke="#ff77c8"/>
+    <rect x="195" width="165" height="220" rx="18" fill="#111631" stroke="#65e6ff"/>
+    <text class="math" x="18" y="38">(e₁e₂)e₃</text><text class="math" x="214" y="38">e₁(e₂e₃)</text>
+    <text class="tiny" x="28" y="80">e₁e₂ = e₄</text><text class="tiny" x="218" y="80">e₂e₃ = e₅</text>
+    <path d="M82 100v45" class="line pink" marker-end="url(#arrow)"/><path d="M277 100v45" class="line cyan" marker-end="url(#arrow)"/>
+    <text class="math" x="48" y="185" fill="#ff77c8">−e₆</text><text class="math" x="252" y="185" fill="#65e6ff">+e₆</text>
+  </g>
+  <text class="label" x="98" y="920">associator [e₁,e₂,e₃] = −2e₆</text>
+  <text class="sub" x="82" y="954">Octonions abandon associativity at dimension 8.</text>
+  <text class="sub" x="82" y="978">The failure is controlled: any two elements still</text>
+  <text class="sub" x="82" y="1002">generate an associative subalgebra.</text>
+
+  <!-- 5 Moufang -->
+  <rect class="panel" x="490" y="540" width="420" height="500" rx="24"/>
+  <text class="h" x="515" y="580">5 · Moufang repairs the motion</text>
+  <text class="sub" x="515" y="606">A surviving law lets repeated factors reassociate.</text>
+  <g transform="translate(700 770)">
+    <path d="M0-112C145-92 152 72 35 114C-86 158-165 21-91-75C-59-116-23-126 0-112Z" fill="none" stroke="#65e6ff" stroke-width="7" filter="url(#glow)"/>
+    <path d="M-91-75C-20-10 42-13 111 13" fill="none" stroke="#ff77c8" stroke-width="5" marker-end="url(#arrow)"/>
+    <g class="node"><circle cx="0" cy="-112" r="16"/><circle cx="111" cy="13" r="16"/><circle cx="35" cy="114" r="16"/><circle cx="-91" cy="-75" r="16"/></g>
+    <g class="label" text-anchor="middle"><text y="-106">x</text><text x="111" y="19">y</text><text x="35" y="120">x</text><text x="-91" y="-69">z</text></g>
+  </g>
+  <rect x="535" y="935" width="330" height="52" rx="14" fill="#0b1029" stroke="#ffc857"/>
+  <text class="math" x="558" y="968">x(y(xz)) = ((xy)x)z</text>
+  <text class="tiny" x="580" y="1013">verified for all 16 signed basis units</text>
+
+  <!-- 6 Hopf -->
+  <rect class="panel" x="940" y="540" width="420" height="500" rx="24"/>
+  <text class="h" x="965" y="580">6 · Algebra turns into a fibration</text>
+  <text class="sub" x="965" y="606">The octonionic rung is the last Hopf miracle.</text>
+  <g transform="translate(1150 760)">
+    <ellipse rx="150" ry="78" fill="none" stroke="#665bd7" stroke-width="18" opacity=".35"/>
+    <ellipse rx="130" ry="68" transform="rotate(55)" fill="none" stroke="#ff77c8" stroke-width="6"/>
+    <ellipse rx="130" ry="68" transform="rotate(-55)" fill="none" stroke="#65e6ff" stroke-width="6"/>
+    <circle r="42" fill="url(#orb)" opacity=".9" filter="url(#glow)"/>
+  </g>
+  <text class="math" x="1038" y="910">S⁷ ↪ S¹⁵ → S⁸</text>
+  <path d="M1010 950H1290" stroke="#665bd7" stroke-width="6"/>
+  <g class="node"><circle cx="1010" cy="950" r="10"/><circle cx="1103" cy="950" r="10"/><circle cx="1197" cy="950" r="10"/><circle cx="1290" cy="950" r="10"/></g>
+  <g class="tiny" text-anchor="middle"><text x="1010" y="978">ℝ</text><text x="1103" y="978">ℂ</text><text x="1197" y="978">ℍ</text><text x="1290" y="978">𝕆</text></g>
+  <text class="sub" x="1010" y="1010">dimensions 1, 2, 4, 8 — then division ends</text>
+
+  <text x="700" y="1080" text-anchor="middle" class="tiny">Lean-checked companion: RequestProject/Zoo.lean · colors encode orientation, not magnitude</text>
+</svg>

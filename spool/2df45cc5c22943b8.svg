@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="760" height="620" font-family="Georgia, 'Times New Roman', serif">
+  <title>The endpoint: 35 points on the discrete torus Z/5 x Z/7 (CRT), drawn and proved in Lean</title>
+  <rect width="760" height="620" fill="#0a0e17"/>
+  <text x="380" y="52" text-anchor="middle" font-size="28" fill="#7dffce">THE TORUS AT THE VANISHING POINT</text>
+  <text x="380" y="84" text-anchor="middle" font-size="17" fill="#9aa6bd">35 = 5·7 points, one per (k mod 5, k mod 7) class — CRT: ℤ/35 ≅ ℤ/5 × ℤ/7</text>
+  <g>
+    <animateTransform attributeName="transform" type="rotate" from="0 380.000000 330.000000" to="360 380.000000 330.000000" dur="40s" repeatCount="indefinite"/>
+    <circle cx="715.000000" cy="330.000000" r="6.250000" fill="#7fd4ff" opacity="0.650000"/>
+    <circle cx="472.467628" cy="382.122514" r="9.058165" fill="#a8f0b0" opacity="0.909215"/>
+    <circle cx="202.938127" cy="299.979079" r="7.759971" fill="#ffd98f" opacity="0.789382"/>
+    <circle cx="255.081338" cy="254.475136" r="5.618903" fill="#c8a6ff" opacity="0.591745"/>
+    <circle cx="427.714683" cy="305.728910" r="4.789159" fill="#ff9ec4" opacity="0.515153"/>
+    <circle cx="598.860511" cy="414.050973" r="5.872616" fill="#7dffce" opacity="0.615165"/>
+    <circle cx="472.467628" cy="516.929808" r="8.452887" fill="#ffb26b" opacity="0.853343"/>
+    <circle cx="108.979307" cy="412.701385" r="7.983599" fill="#7fd4ff" opacity="0.810025"/>
+    <circle cx="137.916606" cy="188.725123" r="5.004139" fill="#a8f0b0" opacity="0.534997"/>
+    <circle cx="447.631617" cy="158.526567" r="4.794821" fill="#ffd98f" opacity="0.515676"/>
+    <circle cx="534.407958" cy="292.593798" r="6.417952" fill="#c8a6ff" opacity="0.665503"/>
+    <circle cx="427.714683" cy="429.083493" r="7.374937" fill="#ff9ec4" opacity="0.753840"/>
+    <circle cx="202.938127" cy="468.081025" r="7.005202" fill="#7dffce" opacity="0.719711"/>
+    <circle cx="137.916606" cy="323.532417" r="4.398861" fill="#ffb26b" opacity="0.479126"/>
+    <circle cx="483.520693" cy="196.186348" r="3.444978" fill="#7fd4ff" opacity="0.391075"/>
+    <circle cx="679.231531" cy="262.596353" r="6.552639" fill="#a8f0b0" opacity="0.677936"/>
+    <circle cx="447.631617" cy="333.371488" r="8.459947" fill="#ffd98f" opacity="0.853995"/>
+    <circle cx="255.081338" cy="330.712461" r="7.217001" fill="#c8a6ff" opacity="0.739262"/>
+    <circle cx="255.081338" cy="329.287539" r="5.282999" fill="#ff9ec4" opacity="0.560738"/>
+    <circle cx="447.631617" cy="326.628512" r="4.040053" fill="#7dffce" opacity="0.446005"/>
+    <circle cx="679.231531" cy="397.403647" r="5.947361" fill="#ffb26b" opacity="0.622064"/>
+    <circle cx="483.520693" cy="463.813652" r="9.055022" fill="#7fd4ff" opacity="0.908925"/>
+    <circle cx="137.916606" cy="336.467583" r="8.101139" fill="#a8f0b0" opacity="0.820874"/>
+    <circle cx="202.938127" cy="191.918975" r="5.494798" fill="#ffd98f" opacity="0.580289"/>
+    <circle cx="427.714683" cy="230.916507" r="5.125063" fill="#c8a6ff" opacity="0.546160"/>
+    <circle cx="534.407958" cy="367.406202" r="6.082048" fill="#ff9ec4" opacity="0.634497"/>
+    <circle cx="447.631617" cy="501.473433" r="7.705179" fill="#7dffce" opacity="0.784324"/>
+    <circle cx="137.916606" cy="471.274877" r="7.495861" fill="#ffb26b" opacity="0.765003"/>
+    <circle cx="108.979307" cy="247.298615" r="4.516401" fill="#7fd4ff" opacity="0.489975"/>
+    <circle cx="472.467628" cy="143.070192" r="4.047113" fill="#a8f0b0" opacity="0.446657"/>
+    <circle cx="598.860511" cy="245.949027" r="6.627384" fill="#ffd98f" opacity="0.684835"/>
+    <circle cx="427.714683" cy="354.271090" r="7.710841" fill="#c8a6ff" opacity="0.784847"/>
+    <circle cx="255.081338" cy="405.524864" r="6.881097" fill="#ff9ec4" opacity="0.708255"/>
+    <circle cx="202.938127" cy="360.020921" r="4.740029" fill="#7dffce" opacity="0.510618"/>
+    <circle cx="472.467628" cy="277.877486" r="3.441835" fill="#ffb26b" opacity="0.390785"/>
+  </g>
+  <text x="380" y="592" text-anchor="middle" font-size="15" fill="#6b7793">proved: torusResidues_nodup, torusResidues_covers, torusResidues_length = 5·7</text>
+</svg>

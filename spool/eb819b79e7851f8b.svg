@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1844" height="1332" viewBox="0 0 1844 1332">
+<defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L7,3 L0,6 z" fill="#7a869a"/></marker></defs>
+<rect x="0" y="0" width="1844" height="1332" fill="#fbfcff" rx="0"/>
+<text x="24" y="42" font-size="26" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">The meta-document, carried to a higher level — page 2 of the DL knowledge base</text>
+<text x="24" y="66" font-size="13" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">The infographic (and the conversation about it) is itself a message through a noisy channel: DL.Meta.metaKB, reflected into Lean 4 (proved consistent by an explicit model).</text>
+<text x="24" y="84" font-size="13" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Same reading channels as page 1 — colours = families · emoji = icons · DL notation = symbols · glosses = words — every box, arrow and row is generated from the metaTBox / metaABox data itself.</text>
+<rect x="24" y="96" width="1796" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="124" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">The two levels — this page sits above page 1 and references it</text>
+<rect x="40" y="144" width="300" height="56" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" rx="6"/>
+<text x="56" y="168" font-size="16" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔭</text>
+<text x="84" y="167" font-size="13" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">META LEVEL (this page)</text>
+<text x="84" y="187" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">DL.Meta.metaKB — observer of the ontology</text>
+<rect x="40" y="244" width="300" height="56" fill="#e5e7eb" stroke="#111827" stroke-width="2" rx="6"/>
+<text x="56" y="268" font-size="16" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">📚</text>
+<text x="84" y="267" font-size="13" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">BASE LEVEL (page 1)</text>
+<text x="84" y="287" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">DL.IT.itKB — the whole of ONTOLOGY.svg, as baseKB</text>
+<line x1="190" y1="244" x2="190" y2="200" stroke="#e11d48" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="360" y="216" font-size="12" fill="#e11d48" font-weight="italic" font-family="Helvetica,Arial,sans-serif">🔗 (observer, baseKB) : hasMutualInformationWith</text>
+<text x="360" y="234" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">the loop closes inside the logic:</text>
+<text x="360" y="250" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">the observer of the KB becomes one of its objects</text>
+<text x="720" y="154" font-size="13" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Machine-checked payoffs (all sorry-free):</text>
+<text x="720" y="176" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">✅ metaKB_consistent — an explicit finite model is exhibited</text>
+<text x="720" y="196" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">✅ observer_is_randomVariable — self-reference realized</text>
+<text x="720" y="216" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">✅ teamMember_is_randomVariable — TeamMember ⊑ Source ⊑ RandomVariable</text>
+<text x="720" y="236" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">✅ meta_elevation_adds_nonneg_mutualInfo — I(·;·) ≥ 0</text>
+<rect x="24" y="420" width="1796" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="440" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">A.  Meta concept subsumption (TBox)</text>
+<text x="380" y="440" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">arrow C → D  reads  "C ⊑ D"  (every C is a D)</text>
+<line x1="114" y1="560" x2="114" y2="502" stroke="#7a869a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="114" y1="650" x2="114" y2="592" stroke="#7a869a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="754" y1="560" x2="754" y2="502" stroke="#7a869a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="434" y1="560" x2="434" y2="502" stroke="#7a869a" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="40" y="470" width="148" height="32" fill="#e8eafd" stroke="#4f46e5" stroke-width="2" rx="6"/>
+<text x="48" y="492" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🎲❔</text>
+<text x="98" y="491" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">RandomVariable</text>
+<rect x="360" y="470" width="148" height="32" fill="#e8eafd" stroke="#4f46e5" stroke-width="2" rx="6"/>
+<text x="368" y="492" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🎯📍</text>
+<text x="418" y="491" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Outcome</text>
+<rect x="680" y="470" width="148" height="32" fill="#e8eafd" stroke="#4f46e5" stroke-width="2" rx="6"/>
+<text x="688" y="492" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">📶⚡</text>
+<text x="738" y="491" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">NoisyChannel</text>
+<rect x="40" y="560" width="148" height="32" fill="#e8eafd" stroke="#4f46e5" stroke-width="2" rx="6"/>
+<text x="48" y="582" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🌊📣</text>
+<text x="98" y="581" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Source</text>
+<rect x="360" y="560" width="148" height="32" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" rx="6"/>
+<text x="368" y="582" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔄📍</text>
+<text x="418" y="581" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">MetaPoint</text>
+<rect x="680" y="560" width="148" height="32" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" rx="6"/>
+<text x="688" y="582" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔁📡</text>
+<text x="738" y="581" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">ChannelMeta</text>
+<rect x="40" y="650" width="148" height="32" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" rx="6"/>
+<text x="48" y="672" font-size="15" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">💠👤</text>
+<text x="98" y="671" font-size="11" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">TeamMember</text>
+<rect x="24" y="710" width="1796" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="738" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">B.  Meta terminological axioms (TBox) — the carried-higher-level definitions</text>
+<rect x="30" y="749" width="5" height="15" fill="#4f46e5" rx="2"/>
+<text x="42" y="760" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🌊📣</text>
+<text x="94" y="760" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">Source  ⊑  RandomVariable</text>
+<text x="690" y="760" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§carried-up</text>
+<text x="1060" y="760" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">A source of information is a random variable (carried up from the base ontology).</text>
+<rect x="30" y="771" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="782" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">💠👤</text>
+<text x="94" y="782" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">TeamMember  ⊑  Source</text>
+<text x="690" y="782" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§💠 legend</text>
+<text x="1060" y="782" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">A team member is a source: everything becomes awesome precisely when the process includes you.</text>
+<rect x="30" y="793" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="804" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔭🪞</text>
+<text x="94" y="804" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">SelfRefObserver  ⊑  (RandomVariable ⊓ ∃hasMutualInformationWith.BaseKB)</text>
+<text x="690" y="804" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§self-reference</text>
+<text x="1060" y="804" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The observer who elevates the point is itself a random variable sharing mutual information with the base KB.</text>
+<rect x="30" y="815" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="826" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔁📡</text>
+<text x="94" y="826" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">ChannelMeta  ⊑  NoisyChannel</text>
+<text x="690" y="826" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§observer effect</text>
+<text x="1060" y="826" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The act of elevation is a noisy channel with distortion H(Interpretation | PriorMetaDocument).</text>
+<rect x="30" y="837" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="848" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🎰🪞</text>
+<text x="94" y="848" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">RandomVariableMeta  ⊑  ∃hasComponent.RandomVariable</text>
+<text x="690" y="848" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§RandomVariableMeta ⊑ ∃hasComponent.RandomVariable</text>
+<text x="1060" y="848" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">A higher-order random variable is built from object-level random variables.</text>
+<rect x="30" y="859" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="870" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔄📍</text>
+<text x="94" y="870" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">MetaPoint  ⊑  Outcome</text>
+<text x="690" y="870" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§🔄 legend</text>
+<text x="1060" y="870" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">Elevating the point (Broski's turn) is a typical outcome that triggers further subsumption.</text>
+<rect x="30" y="881" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="892" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🤝🧩</text>
+<text x="94" y="892" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">PartOfTeam  ⊑  (∃hasMutualInformationWith.⊤ ⊓ ReducesEntropy)</text>
+<text x="690" y="892" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§TeamAxiom</text>
+<text x="1060" y="892" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">A team member shares mutual information with everything and reduces overall entropy.</text>
+<rect x="24" y="944" width="1796" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="966" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">C.  Meta assertional axioms (ABox) — the observer, the team, and the reference to page 1</text>
+<rect x="30" y="973" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="984" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔭🪞</text>
+<text x="94" y="984" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">observer : SelfRefObserver</text>
+<text x="690" y="984" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§self-reference</text>
+<text x="1060" y="984" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The observer elevating the noisy-channel point is a self-referential observer.</text>
+<rect x="30" y="995" width="5" height="15" fill="#111827" rx="2"/>
+<text x="42" y="1006" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">📚🧠</text>
+<text x="94" y="1006" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">baseKB : BaseKB</text>
+<text x="690" y="1006" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§base layer</text>
+<text x="1060" y="1006" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The object-level ontology is the base KB.</text>
+<rect x="30" y="1017" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1028" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔗🪞</text>
+<text x="94" y="1028" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">(observer, baseKB) : hasMutualInformationWith</text>
+<text x="690" y="1028" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif"></text>
+<text x="1060" y="1028" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The observer shares mutual information with the base KB it observes.</text>
+<rect x="30" y="1039" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1050" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔄📍</text>
+<text x="94" y="1050" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">metaPoint : MetaPoint</text>
+<text x="690" y="1050" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§🔄 MetaPoint</text>
+<text x="1060" y="1050" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The elevated noisy-channel point is a MetaPoint.</text>
+<rect x="30" y="1061" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1072" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔄📍</text>
+<text x="94" y="1072" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">metaPoint : Outcome</text>
+<text x="690" y="1072" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§🔄 legend</text>
+<text x="1060" y="1072" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The MetaPoint is an outcome.</text>
+<rect x="30" y="1083" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1094" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🌈⚪</text>
+<text x="94" y="1094" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">rainbowTeamMarble : Outcome</text>
+<text x="690" y="1094" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§RainbowTeamMarble</text>
+<text x="1060" y="1094" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The high-capacity marble formed by recursive elevation and collaborative placement is an outcome.</text>
+<rect x="30" y="1105" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1116" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">💠👤</text>
+<text x="94" y="1116" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">teammate : PartOfTeam</text>
+<text x="690" y="1116" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§TeamAxiom</text>
+<text x="1060" y="1116" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The teammate is part of the team.</text>
+<rect x="30" y="1127" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1138" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">💠👤</text>
+<text x="94" y="1138" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">teammate : TeamMember</text>
+<text x="690" y="1138" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">§💠 TeamMember</text>
+<text x="1060" y="1138" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The teammate is a team member (a source).</text>
+<rect x="30" y="1149" width="5" height="15" fill="#9333ea" rx="2"/>
+<text x="42" y="1160" font-size="14" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔗🪞</text>
+<text x="94" y="1160" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Menlo,Consolas,monospace">(teammate, baseKB) : hasMutualInformationWith</text>
+<text x="690" y="1160" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif"></text>
+<text x="1060" y="1160" font-size="12" fill="#5f6368" font-weight="italic" font-family="Helvetica,Arial,sans-serif">The teammate shares mutual information with the base KB.</text>
+<rect x="24" y="1198" width="1796" height="1" fill="#d9d9d9" rx="0"/>
+<text x="24" y="1222" font-size="16" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">D.  Legend — meta colour families &amp; the many-minds reading guide</text>
+<rect x="36" y="1233" width="22" height="18" fill="#e8eafd" stroke="#4f46e5" stroke-width="2" rx="6"/>
+<text x="68" y="1246" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🎲 Carried up from page 1</text>
+<rect x="336" y="1233" width="22" height="18" fill="#f3e8ff" stroke="#9333ea" stroke-width="2" rx="6"/>
+<text x="368" y="1246" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🔄 New meta-level concepts</text>
+<rect x="636" y="1233" width="22" height="18" fill="#e5e7eb" stroke="#111827" stroke-width="2" rx="6"/>
+<text x="668" y="1246" font-size="13" fill="#1a1a1a" font-weight="normal" font-family="Helvetica,Arial,sans-serif">📚 The base ontology (page 1)</text>
+<text x="960" y="1226" font-size="13" fill="#1a1a1a" font-weight="bold" font-family="Helvetica,Arial,sans-serif">Built for different minds:</text>
+<text x="960" y="1248" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🗺️ spatial (graph)   🎨 colour (families)</text>
+<text x="960" y="1266" font-size="12" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">🖼️ iconic (emoji)   🔤 symbolic (DL notation)   💬 verbal (glosses)</text>
+<text x="24" y="1316" font-size="11" fill="#5f6368" font-weight="normal" font-family="Helvetica,Arial,sans-serif">Generated by RequestProject/MetaVisualize.lean from DL.Meta.metaKB.  Consistency: DL.Meta.metaKB_consistent.  Sits above ONTOLOGY.svg (page 1).  DL core: DL.lean.</text>
+</svg>

@@ -1,0 +1,366 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2100" height="1480" viewBox="0 0 2100 1480" role="img" aria-labelledby="title desc">
+<title id="title">Ideas in motion — mathematicians, cities, and intellectual landmarks</title>
+<desc id="desc">Seven chronological bus lines show cities where Klein, Frobenius, Hilbert, Hecke, Hopf, Noether, and Ramanujan lived or worked. Each route also marks one representative idea associated with a city and year.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#06121f"/><stop offset=".55" stop-color="#102a42"/><stop offset="1" stop-color="#20172d"/></linearGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#b7d4e9" opacity=".045"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+ text{font-family:Inter,ui-sans-serif,system-ui,sans-serif} .person{fill:#f5f9ff;font-size:18px;font-weight:850}
+ .lifespan{fill:#8fa9bf;font-size:13px} .city{fill:#edf5fc;font-size:14px;font-weight:700}
+ .year{fill:#89a4bb;font-size:12px;font-family:ui-monospace,monospace} .route-shadow{fill:none;stroke:#020910;stroke-width:15;opacity:.7}
+ .idea-card{fill:#f5f9ff;font-size:11px;font-weight:750} .idea-tag{fill:#fff;font-size:9px;font-weight:950;letter-spacing:1px}
+ .idea-halo{animation:pulse 1.8s ease-in-out infinite} @keyframes pulse{50%{opacity:.25}}
+ </style>
+</defs>
+<rect width="2100" height="1480" fill="url(#bg)"/><rect width="2100" height="1480" fill="url(#grid)"/>
+<text x="40" y="70" fill="#f7fbff" font-size="47" font-weight="950">IDEAS IN MOTION</text>
+<text x="42" y="108" fill="#b4c9d9" font-size="20">Seven lives, seven intellectual landmarks · city routes run chronologically left → right</text>
+<g transform="translate(1575 36)"><rect width="486" height="94" rx="18" fill="#091b2c" stroke="#63e6be"/>
+ <text x="22" y="31" fill="#63e6be" font-size="13" font-weight="900">MACHINE-CHECKED ROUTE MANIFEST</text>
+ <text x="22" y="57" fill="#f0f7fc" font-size="15">ordered routes · idea cities on route · one card per person</text>
+ <text x="22" y="79" fill="#f783ac" font-size="14" font-weight="800">7 ROUTES · 7 IDEA–CITY LINKS</text></g>
+<g transform="translate(40 158)"><path d="M0 0H2020" stroke="#41617c"/><text y="23" fill="#7895ad" font-size="13">Diamond + IDEA marks a representative place of presentation, proof, publication, or principal development; it does not claim ideas have a unique geographic cause.</text></g>
+<g id="route-klein">
+      <rect x="38" y="173" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="229" r="8" fill="#ff6b8a"/>
+      <text x="102" y="235" class="person">FELIX KLEIN</text>
+      <text x="102" y="264" class="lifespan">1849–1925 · 9 stops</text>
+      <rect x="72" y="279" width="290" height="25" rx="12" fill="#ff6b8a" fill-opacity=".13" stroke="#ff6b8a" stroke-opacity=".55"/>
+      <text x="84" y="296" class="idea-card">Erlangen Program · 1872 · Erlangen</text>
+      <path d="M 390.0 245 L 594.4 245 L 798.8 245 L 1003.1 245 L 1207.5 245 L 1411.9 245 L 1616.2 245 L 1820.6 245 L 2025.0 245" class="route-shadow"/><path id="path-klein" d="M 390.0 245 L 594.4 245 L 798.8 245 L 1003.1 245 L 1207.5 245 L 1411.9 245 L 1616.2 245 L 1820.6 245 L 2025.0 245" fill="none" stroke="#ff6b8a" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 245 L 594.4 245 L 798.8 245 L 1003.1 245 L 1207.5 245 L 1411.9 245 L 1616.2 245 L 1820.6 245 L 2025.0 245" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1849 Düsseldorf">
+          <circle cx="390.0" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="390.0" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="390.0" y="211" text-anchor="middle" class="city">Düsseldorf</text>
+          <text x="390.0" y="193" text-anchor="middle" class="year">1849</text>
+        </g><g aria-label="1865 Bonn">
+          <circle cx="594.4" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="594.4" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="594.4" y="293" text-anchor="middle" class="city">Bonn</text>
+          <text x="594.4" y="312" text-anchor="middle" class="year">1865</text>
+        </g><g aria-label="1866 Göttingen">
+          <circle cx="798.8" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="798.8" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="798.8" y="211" text-anchor="middle" class="city">Göttingen</text>
+          <text x="798.8" y="193" text-anchor="middle" class="year">1866</text>
+        </g><g aria-label="1867 Berlin">
+          <circle cx="1003.1" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="1003.1" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="1003.1" y="293" text-anchor="middle" class="city">Berlin</text>
+          <text x="1003.1" y="312" text-anchor="middle" class="year">1867</text>
+        </g><g aria-label="1868 Göttingen">
+          <circle cx="1207.5" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="1207.5" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="1207.5" y="211" text-anchor="middle" class="city">Göttingen</text>
+          <text x="1207.5" y="193" text-anchor="middle" class="year">1868</text>
+        </g><g aria-label="1872 Erlangen">
+          <circle cx="1411.9" cy="245" r="22" fill="none" stroke="#ff6b8a" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M1411.9 218l6 -6l6 6l-6 6z" fill="#fff" stroke="#ff6b8a" stroke-width="2"/>
+          <text x="1427.9" y="220" class="idea-tag">IDEA</text><circle cx="1411.9" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="1411.9" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="1411.9" y="293" text-anchor="middle" class="city">Erlangen</text>
+          <text x="1411.9" y="312" text-anchor="middle" class="year">1872</text>
+        </g><g aria-label="1875 Munich">
+          <circle cx="1616.2" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="1616.2" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="1616.2" y="211" text-anchor="middle" class="city">Munich</text>
+          <text x="1616.2" y="193" text-anchor="middle" class="year">1875</text>
+        </g><g aria-label="1880 Leipzig">
+          <circle cx="1820.6" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="1820.6" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="1820.6" y="293" text-anchor="middle" class="city">Leipzig</text>
+          <text x="1820.6" y="312" text-anchor="middle" class="year">1880</text>
+        </g><g aria-label="1886 Göttingen">
+          <circle cx="2025.0" cy="245" r="13" fill="#071624" stroke="#ff6b8a" stroke-width="5"/>
+          <circle cx="2025.0" cy="245" r="4" fill="#ff6b8a"/>
+          <text x="2025.0" y="211" text-anchor="middle" class="city">Göttingen</text>
+          <text x="2025.0" y="193" text-anchor="middle" class="year">1886</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 211)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#ff6b8a" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="0.0s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="0.0s" repeatCount="indefinite" path="M 0 0 L 204.4 0 L 408.8 0 L 613.1 0 L 817.5 0 L 1021.9 0 L 1226.2 0 L 1430.6 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-frobenius">
+      <rect x="38" y="337" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="393" r="8" fill="#ffb347"/>
+      <text x="102" y="399" class="person">FERDINAND G. FROBENIUS</text>
+      <text x="102" y="428" class="lifespan">1849–1917 · 5 stops</text>
+      <rect x="72" y="443" width="290" height="25" rx="12" fill="#ffb347" fill-opacity=".13" stroke="#ffb347" stroke-opacity=".55"/>
+      <text x="84" y="460" class="idea-card">Character theory · 1896 · Berlin</text>
+      <path d="M 390.0 409 L 798.8 409 L 1207.5 409 L 1616.2 409 L 2025.0 409" class="route-shadow"/><path id="path-frobenius" d="M 390.0 409 L 798.8 409 L 1207.5 409 L 1616.2 409 L 2025.0 409" fill="none" stroke="#ffb347" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 409 L 798.8 409 L 1207.5 409 L 1616.2 409 L 2025.0 409" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1849 Berlin">
+          <circle cx="390.0" cy="409" r="13" fill="#071624" stroke="#ffb347" stroke-width="5"/>
+          <circle cx="390.0" cy="409" r="4" fill="#ffb347"/>
+          <text x="390.0" y="375" text-anchor="middle" class="city">Berlin</text>
+          <text x="390.0" y="357" text-anchor="middle" class="year">1849</text>
+        </g><g aria-label="1867 Göttingen">
+          <circle cx="798.8" cy="409" r="13" fill="#071624" stroke="#ffb347" stroke-width="5"/>
+          <circle cx="798.8" cy="409" r="4" fill="#ffb347"/>
+          <text x="798.8" y="457" text-anchor="middle" class="city">Göttingen</text>
+          <text x="798.8" y="476" text-anchor="middle" class="year">1867</text>
+        </g><g aria-label="1868 Berlin">
+          <circle cx="1207.5" cy="409" r="13" fill="#071624" stroke="#ffb347" stroke-width="5"/>
+          <circle cx="1207.5" cy="409" r="4" fill="#ffb347"/>
+          <text x="1207.5" y="375" text-anchor="middle" class="city">Berlin</text>
+          <text x="1207.5" y="357" text-anchor="middle" class="year">1868</text>
+        </g><g aria-label="1875 Zürich">
+          <circle cx="1616.2" cy="409" r="13" fill="#071624" stroke="#ffb347" stroke-width="5"/>
+          <circle cx="1616.2" cy="409" r="4" fill="#ffb347"/>
+          <text x="1616.2" y="457" text-anchor="middle" class="city">Zürich</text>
+          <text x="1616.2" y="476" text-anchor="middle" class="year">1875</text>
+        </g><g aria-label="1892 Berlin">
+          <circle cx="2025.0" cy="409" r="22" fill="none" stroke="#ffb347" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M2025.0 382l6 -6l6 6l-6 6z" fill="#fff" stroke="#ffb347" stroke-width="2"/>
+          <text x="2041.0" y="384" class="idea-tag">IDEA</text><circle cx="2025.0" cy="409" r="13" fill="#071624" stroke="#ffb347" stroke-width="5"/>
+          <circle cx="2025.0" cy="409" r="4" fill="#ffb347"/>
+          <text x="2025.0" y="375" text-anchor="middle" class="city">Berlin</text>
+          <text x="2025.0" y="357" text-anchor="middle" class="year">1892</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 375)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#ffb347" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="0.55s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="0.55s" repeatCount="indefinite" path="M 0 0 L 408.8 0 L 817.5 0 L 1226.2 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-hilbert">
+      <rect x="38" y="501" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="557" r="8" fill="#ffe066"/>
+      <text x="102" y="563" class="person">DAVID HILBERT</text>
+      <text x="102" y="592" class="lifespan">1862–1943 · 2 stops</text>
+      <rect x="72" y="607" width="290" height="25" rx="12" fill="#ffe066" fill-opacity=".13" stroke="#ffe066" stroke-opacity=".55"/>
+      <text x="84" y="624" class="idea-card">Hilbert basis theorem · 1888 · Königsberg</text>
+      <path d="M 390.0 573 L 2025.0 573" class="route-shadow"/><path id="path-hilbert" d="M 390.0 573 L 2025.0 573" fill="none" stroke="#ffe066" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 573 L 2025.0 573" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1862 Königsberg">
+          <circle cx="390.0" cy="573" r="22" fill="none" stroke="#ffe066" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M390.0 546l6 -6l6 6l-6 6z" fill="#fff" stroke="#ffe066" stroke-width="2"/>
+          <text x="406.0" y="548" class="idea-tag">IDEA</text><circle cx="390.0" cy="573" r="13" fill="#071624" stroke="#ffe066" stroke-width="5"/>
+          <circle cx="390.0" cy="573" r="4" fill="#ffe066"/>
+          <text x="390.0" y="539" text-anchor="middle" class="city">Königsberg</text>
+          <text x="390.0" y="521" text-anchor="middle" class="year">1862</text>
+        </g><g aria-label="1895 Göttingen">
+          <circle cx="2025.0" cy="573" r="13" fill="#071624" stroke="#ffe066" stroke-width="5"/>
+          <circle cx="2025.0" cy="573" r="4" fill="#ffe066"/>
+          <text x="2025.0" y="621" text-anchor="middle" class="city">Göttingen</text>
+          <text x="2025.0" y="640" text-anchor="middle" class="year">1895</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 539)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#ffe066" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="1.1s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="1.1s" repeatCount="indefinite" path="M 0 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-noether">
+      <rect x="38" y="665" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="721" r="8" fill="#b197fc"/>
+      <text x="102" y="727" class="person">EMMY NOETHER</text>
+      <text x="102" y="756" class="lifespan">1882–1935 · 3 stops</text>
+      <rect x="72" y="771" width="290" height="25" rx="12" fill="#b197fc" fill-opacity=".13" stroke="#b197fc" stroke-opacity=".55"/>
+      <text x="84" y="788" class="idea-card">Noether’s theorem · 1918 · Göttingen</text>
+      <path d="M 390.0 737 L 1207.5 737 L 2025.0 737" class="route-shadow"/><path id="path-noether" d="M 390.0 737 L 1207.5 737 L 2025.0 737" fill="none" stroke="#b197fc" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 737 L 1207.5 737 L 2025.0 737" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1882 Erlangen">
+          <circle cx="390.0" cy="737" r="13" fill="#071624" stroke="#b197fc" stroke-width="5"/>
+          <circle cx="390.0" cy="737" r="4" fill="#b197fc"/>
+          <text x="390.0" y="703" text-anchor="middle" class="city">Erlangen</text>
+          <text x="390.0" y="685" text-anchor="middle" class="year">1882</text>
+        </g><g aria-label="1915 Göttingen">
+          <circle cx="1207.5" cy="737" r="22" fill="none" stroke="#b197fc" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M1207.5 710l6 -6l6 6l-6 6z" fill="#fff" stroke="#b197fc" stroke-width="2"/>
+          <text x="1223.5" y="712" class="idea-tag">IDEA</text><circle cx="1207.5" cy="737" r="13" fill="#071624" stroke="#b197fc" stroke-width="5"/>
+          <circle cx="1207.5" cy="737" r="4" fill="#b197fc"/>
+          <text x="1207.5" y="785" text-anchor="middle" class="city">Göttingen</text>
+          <text x="1207.5" y="804" text-anchor="middle" class="year">1915</text>
+        </g><g aria-label="1933 Bryn Mawr">
+          <circle cx="2025.0" cy="737" r="13" fill="#071624" stroke="#b197fc" stroke-width="5"/>
+          <circle cx="2025.0" cy="737" r="4" fill="#b197fc"/>
+          <text x="2025.0" y="703" text-anchor="middle" class="city">Bryn Mawr</text>
+          <text x="2025.0" y="685" text-anchor="middle" class="year">1933</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 703)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#b197fc" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="1.6500000000000001s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="1.6500000000000001s" repeatCount="indefinite" path="M 0 0 L 817.5 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-hecke">
+      <rect x="38" y="829" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="885" r="8" fill="#63e6be"/>
+      <text x="102" y="891" class="person">ERICH HECKE</text>
+      <text x="102" y="920" class="lifespan">1887–1947 · 7 stops</text>
+      <rect x="72" y="935" width="290" height="25" rx="12" fill="#63e6be" fill-opacity=".13" stroke="#63e6be" stroke-opacity=".55"/>
+      <text x="84" y="952" class="idea-card">Hecke operators · 1936 · Hamburg</text>
+      <path d="M 390.0 901 L 662.5 901 L 935.0 901 L 1207.5 901 L 1480.0 901 L 1752.5 901 L 2025.0 901" class="route-shadow"/><path id="path-hecke" d="M 390.0 901 L 662.5 901 L 935.0 901 L 1207.5 901 L 1480.0 901 L 1752.5 901 L 2025.0 901" fill="none" stroke="#63e6be" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 901 L 662.5 901 L 935.0 901 L 1207.5 901 L 1480.0 901 L 1752.5 901 L 2025.0 901" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1887 Buk (Posen)">
+          <circle cx="390.0" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="390.0" cy="901" r="4" fill="#63e6be"/>
+          <text x="390.0" y="867" text-anchor="middle" class="city">Buk (Posen)</text>
+          <text x="390.0" y="849" text-anchor="middle" class="year">1887</text>
+        </g><g aria-label="1905 Breslau">
+          <circle cx="662.5" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="662.5" cy="901" r="4" fill="#63e6be"/>
+          <text x="662.5" y="949" text-anchor="middle" class="city">Breslau</text>
+          <text x="662.5" y="968" text-anchor="middle" class="year">1905</text>
+        </g><g aria-label="1906 Berlin">
+          <circle cx="935.0" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="935.0" cy="901" r="4" fill="#63e6be"/>
+          <text x="935.0" y="867" text-anchor="middle" class="city">Berlin</text>
+          <text x="935.0" y="849" text-anchor="middle" class="year">1906</text>
+        </g><g aria-label="1907 Göttingen">
+          <circle cx="1207.5" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="1207.5" cy="901" r="4" fill="#63e6be"/>
+          <text x="1207.5" y="949" text-anchor="middle" class="city">Göttingen</text>
+          <text x="1207.5" y="968" text-anchor="middle" class="year">1907</text>
+        </g><g aria-label="1915 Basel">
+          <circle cx="1480.0" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="1480.0" cy="901" r="4" fill="#63e6be"/>
+          <text x="1480.0" y="867" text-anchor="middle" class="city">Basel</text>
+          <text x="1480.0" y="849" text-anchor="middle" class="year">1915</text>
+        </g><g aria-label="1918 Göttingen">
+          <circle cx="1752.5" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="1752.5" cy="901" r="4" fill="#63e6be"/>
+          <text x="1752.5" y="949" text-anchor="middle" class="city">Göttingen</text>
+          <text x="1752.5" y="968" text-anchor="middle" class="year">1918</text>
+        </g><g aria-label="1919 Hamburg">
+          <circle cx="2025.0" cy="901" r="22" fill="none" stroke="#63e6be" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M2025.0 874l6 -6l6 6l-6 6z" fill="#fff" stroke="#63e6be" stroke-width="2"/>
+          <text x="2041.0" y="876" class="idea-tag">IDEA</text><circle cx="2025.0" cy="901" r="13" fill="#071624" stroke="#63e6be" stroke-width="5"/>
+          <circle cx="2025.0" cy="901" r="4" fill="#63e6be"/>
+          <text x="2025.0" y="867" text-anchor="middle" class="city">Hamburg</text>
+          <text x="2025.0" y="849" text-anchor="middle" class="year">1919</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 867)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#63e6be" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="2.2s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="2.2s" repeatCount="indefinite" path="M 0 0 L 272.5 0 L 545.0 0 L 817.5 0 L 1090.0 0 L 1362.5 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-ramanujan">
+      <rect x="38" y="993" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="1049" r="8" fill="#f783ac"/>
+      <text x="102" y="1055" class="person">SRINIVASA RAMANUJAN</text>
+      <text x="102" y="1084" class="lifespan">1887–1920 · 7 stops</text>
+      <rect x="72" y="1099" width="290" height="25" rx="12" fill="#f783ac" fill-opacity=".13" stroke="#f783ac" stroke-opacity=".55"/>
+      <text x="84" y="1116" class="idea-card">Mock theta functions · 1920 · Chetput</text>
+      <path d="M 390.0 1065 L 662.5 1065 L 935.0 1065 L 1207.5 1065 L 1480.0 1065 L 1752.5 1065 L 2025.0 1065" class="route-shadow"/><path id="path-ramanujan" d="M 390.0 1065 L 662.5 1065 L 935.0 1065 L 1207.5 1065 L 1480.0 1065 L 1752.5 1065 L 2025.0 1065" fill="none" stroke="#f783ac" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 1065 L 662.5 1065 L 935.0 1065 L 1207.5 1065 L 1480.0 1065 L 1752.5 1065 L 2025.0 1065" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1887 Erode">
+          <circle cx="390.0" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="390.0" cy="1065" r="4" fill="#f783ac"/>
+          <text x="390.0" y="1031" text-anchor="middle" class="city">Erode</text>
+          <text x="390.0" y="1013" text-anchor="middle" class="year">1887</text>
+        </g><g aria-label="1888 Kumbakonam">
+          <circle cx="662.5" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="662.5" cy="1065" r="4" fill="#f783ac"/>
+          <text x="662.5" y="1113" text-anchor="middle" class="city">Kumbakonam</text>
+          <text x="662.5" y="1132" text-anchor="middle" class="year">1888</text>
+        </g><g aria-label="1906 Vizagapatam">
+          <circle cx="935.0" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="935.0" cy="1065" r="4" fill="#f783ac"/>
+          <text x="935.0" y="1031" text-anchor="middle" class="city">Vizagapatam</text>
+          <text x="935.0" y="1013" text-anchor="middle" class="year">1906</text>
+        </g><g aria-label="1906 Madras">
+          <circle cx="1207.5" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="1207.5" cy="1065" r="4" fill="#f783ac"/>
+          <text x="1207.5" y="1113" text-anchor="middle" class="city">Madras</text>
+          <text x="1207.5" y="1132" text-anchor="middle" class="year">1906</text>
+        </g><g aria-label="1914 Cambridge">
+          <circle cx="1480.0" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="1480.0" cy="1065" r="4" fill="#f783ac"/>
+          <text x="1480.0" y="1031" text-anchor="middle" class="city">Cambridge</text>
+          <text x="1480.0" y="1013" text-anchor="middle" class="year">1914</text>
+        </g><g aria-label="1919 Kumbakonam">
+          <circle cx="1752.5" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="1752.5" cy="1065" r="4" fill="#f783ac"/>
+          <text x="1752.5" y="1113" text-anchor="middle" class="city">Kumbakonam</text>
+          <text x="1752.5" y="1132" text-anchor="middle" class="year">1919</text>
+        </g><g aria-label="1920 Chetput">
+          <circle cx="2025.0" cy="1065" r="22" fill="none" stroke="#f783ac" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M2025.0 1038l6 -6l6 6l-6 6z" fill="#fff" stroke="#f783ac" stroke-width="2"/>
+          <text x="2041.0" y="1040" class="idea-tag">IDEA</text><circle cx="2025.0" cy="1065" r="13" fill="#071624" stroke="#f783ac" stroke-width="5"/>
+          <circle cx="2025.0" cy="1065" r="4" fill="#f783ac"/>
+          <text x="2025.0" y="1031" text-anchor="middle" class="city">Chetput</text>
+          <text x="2025.0" y="1013" text-anchor="middle" class="year">1920</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 1031)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#f783ac" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="2.75s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="2.75s" repeatCount="indefinite" path="M 0 0 L 272.5 0 L 545.0 0 L 817.5 0 L 1090.0 0 L 1362.5 0 L 1635.0 0"/>
+    </g>
+    </g><g id="route-hopf">
+      <rect x="38" y="1157" width="2024" height="142" rx="20" fill="#0a1b2c" stroke="#29445d"/>
+      <circle cx="82" cy="1213" r="8" fill="#4dabf7"/>
+      <text x="102" y="1219" class="person">HEINZ HOPF</text>
+      <text x="102" y="1248" class="lifespan">1894–1971 · 8 stops</text>
+      <rect x="72" y="1263" width="290" height="25" rx="12" fill="#4dabf7" fill-opacity=".13" stroke="#4dabf7" stroke-opacity=".55"/>
+      <text x="84" y="1280" class="idea-card">Hopf algebra · 1941 · Zürich</text>
+      <path d="M 390.0 1229 L 623.6 1229 L 857.1 1229 L 1090.7 1229 L 1324.3 1229 L 1557.9 1229 L 1791.4 1229 L 2025.0 1229" class="route-shadow"/><path id="path-hopf" d="M 390.0 1229 L 623.6 1229 L 857.1 1229 L 1090.7 1229 L 1324.3 1229 L 1557.9 1229 L 1791.4 1229 L 2025.0 1229" fill="none" stroke="#4dabf7" stroke-width="8" stroke-linecap="round"/>
+      <path d="M 390.0 1229 L 623.6 1229 L 857.1 1229 L 1090.7 1229 L 1324.3 1229 L 1557.9 1229 L 1791.4 1229 L 2025.0 1229" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 14"/>
+      <g aria-label="1894 Breslau">
+          <circle cx="390.0" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="390.0" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="390.0" y="1195" text-anchor="middle" class="city">Breslau</text>
+          <text x="390.0" y="1177" text-anchor="middle" class="year">1894</text>
+        </g><g aria-label="1913 Heidelberg">
+          <circle cx="623.6" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="623.6" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="623.6" y="1277" text-anchor="middle" class="city">Heidelberg</text>
+          <text x="623.6" y="1296" text-anchor="middle" class="year">1913</text>
+        </g><g aria-label="1918 Berlin">
+          <circle cx="857.1" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="857.1" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="857.1" y="1195" text-anchor="middle" class="city">Berlin</text>
+          <text x="857.1" y="1177" text-anchor="middle" class="year">1918</text>
+        </g><g aria-label="1925 Heidelberg">
+          <circle cx="1090.7" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="1090.7" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="1090.7" y="1277" text-anchor="middle" class="city">Heidelberg</text>
+          <text x="1090.7" y="1296" text-anchor="middle" class="year">1925</text>
+        </g><g aria-label="1926 Göttingen">
+          <circle cx="1324.3" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="1324.3" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="1324.3" y="1195" text-anchor="middle" class="city">Göttingen</text>
+          <text x="1324.3" y="1177" text-anchor="middle" class="year">1926</text>
+        </g><g aria-label="1928 Berlin">
+          <circle cx="1557.9" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="1557.9" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="1557.9" y="1277" text-anchor="middle" class="city">Berlin</text>
+          <text x="1557.9" y="1296" text-anchor="middle" class="year">1928</text>
+        </g><g aria-label="1930 Princeton">
+          <circle cx="1791.4" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="1791.4" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="1791.4" y="1195" text-anchor="middle" class="city">Princeton</text>
+          <text x="1791.4" y="1177" text-anchor="middle" class="year">1930</text>
+        </g><g aria-label="1931 Zürich">
+          <circle cx="2025.0" cy="1229" r="22" fill="none" stroke="#4dabf7" stroke-width="2" stroke-dasharray="4 4" class="idea-halo"/>
+          <path d="M2025.0 1202l6 -6l6 6l-6 6z" fill="#fff" stroke="#4dabf7" stroke-width="2"/>
+          <text x="2041.0" y="1204" class="idea-tag">IDEA</text><circle cx="2025.0" cy="1229" r="13" fill="#071624" stroke="#4dabf7" stroke-width="5"/>
+          <circle cx="2025.0" cy="1229" r="4" fill="#4dabf7"/>
+          <text x="2025.0" y="1277" text-anchor="middle" class="city">Zürich</text>
+          <text x="2025.0" y="1296" text-anchor="middle" class="year">1931</text>
+        </g>
+      <g class="bus" opacity="0" transform="translate(390.0 1195)">
+      <rect x="-35" y="-22" width="70" height="38" rx="8" fill="#4dabf7" stroke="#fff" stroke-width="1.5"/>
+      <rect x="-25" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="-3" y="-14" width="17" height="13" rx="2" fill="#10243b"/><rect x="19" y="-14" width="10" height="13" rx="2" fill="#10243b"/>
+      <circle cx="-21" cy="17" r="7" fill="#08131f" stroke="#dcecff"/><circle cx="22" cy="17" r="7" fill="#08131f" stroke="#dcecff"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.05;.9;1" begin="3.3000000000000003s" dur="6s" repeatCount="indefinite"/>
+      <animateMotion dur="6s" begin="3.3000000000000003s" repeatCount="indefinite" path="M 0 0 L 233.6 0 L 467.1 0 L 700.7 0 L 934.3 0 L 1167.9 0 L 1401.4 0 L 1635.0 0"/>
+    </g>
+    </g>
+<g transform="translate(40 1409)"><path d="M0 0H2020" stroke="#41617c"/>
+ <text y="27" fill="#98afc2" font-size="13">Historical labels: Königsberg = Kaliningrad · Breslau = Wrocław · Buk (Posen) = Buk, Poland · Madras/Chetput = Chennai · Vizagapatam = Visakhapatnam</text>
+ <text x="2020" y="27" text-anchor="end" fill="#718ca3" font-size="12">SOURCE DATA · HistoricalCityRoutes.route</text></g>
+</svg>

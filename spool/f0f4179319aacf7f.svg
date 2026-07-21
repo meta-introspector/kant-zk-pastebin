@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1660" viewBox="0 0 1820 1660" font-family="Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="1820" height="1660" fill="#010409"/>
+<text x="910.0" y="46" fill="#e6edf3" font-size="30" font-weight="800" text-anchor="middle">The Hilbert-meme family tree</text>
+<text x="910.0" y="74" fill="#8b949e" font-size="15" text-anchor="middle">one running joke &#8212; Hilbert&#8217;s Grand Hotel &#8212; that mutated, generation by generation, into a p-adic cartography of the Monster</text>
+<text x="910.0" y="95" fill="#8b949e" font-size="13" text-anchor="middle">each box names the Lean file that backs it; each grey line is a machine-checked theorem justifying a visual claim</text>
+<g>
+<rect x="60" y="130" width="480" height="138" rx="11" fill="#0d1117" stroke="#bc8cff" stroke-width="2"/>
+<rect x="60" y="130" width="6" height="138" rx="3" fill="#bc8cff"/>
+<text x="78" y="154" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">SEED — Hilbert's Grand Hotel</text>
+<text x="78" y="172" fill="#bc8cff" font-family="monospace" font-size="12">RequestProject/Main.lean</text>
+<text x="78" y="194" fill="#8b949e" font-family="monospace" font-size="11.5">oneGuest : Option ℕ ≃ ℕ   (one new guest)</text>
+<text x="78" y="209" fill="#8b949e" font-family="monospace" font-size="11.5">oneBus : ℕ ⊕ ℕ ≃ ℕ   (a whole bus)</text>
+<text x="78" y="224" fill="#8b949e" font-family="monospace" font-size="11.5">infinitelyManyBuses : ℕ×ℕ ≃ ℕ</text>
+<text x="78" y="239" fill="#8b949e" font-family="monospace" font-size="11.5">reals_do_not_fit  (Cantor: the boundary)</text>
+</g>
+<g>
+<rect x="60" y="320" width="480" height="138" rx="11" fill="#0d1117" stroke="#bc8cff" stroke-width="2"/>
+<rect x="60" y="320" width="6" height="138" rx="3" fill="#bc8cff"/>
+<text x="78" y="344" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">sibling: the OTHER Hilbert — the space-filling curve</text>
+<text x="78" y="362" fill="#bc8cff" font-family="monospace" font-size="12">RequestProject/Main.lean</text>
+<text x="78" y="384" fill="#8b949e" font-family="monospace" font-size="11.5">hmap_bijective_order2/3  (Fin 4^k ≃ Fin 2^k × Fin 2^k)</text>
+<text x="78" y="399" fill="#8b949e" font-family="monospace" font-size="11.5">hilbert_curve_adjacent_order2/3  (a genuine curve)</text>
+<text x="78" y="414" fill="#8b949e" font-family="monospace" font-size="11.5">= infinitelyManyBuses, made geometric &amp; local</text>
+<text x="78" y="429" fill="#8b949e" font-family="monospace" font-size="11.5">→ hilbert-hotel-connection.svg, hilbert-curve-*.svg</text>
+</g>
+<g>
+<rect x="640" y="130" width="540" height="138" rx="11" fill="#0d1117" stroke="#f0883e" stroke-width="2"/>
+<rect x="640" y="130" width="6" height="138" rx="3" fill="#f0883e"/>
+<text x="658" y="154" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">HINGE — simplicity is irrelevant, finiteness is what matters</text>
+<text x="658" y="172" fill="#f0883e" font-family="monospace" font-size="12">RequestProject/Main.lean</text>
+<text x="658" y="194" fill="#8b949e" font-family="monospace" font-size="11.5">finite_simple_group_fits  (any finite group injects into ℕ)</text>
+<text x="658" y="209" fill="#8b949e" font-family="monospace" font-size="11.5">all_finite_simple_groups_fit ; zmod_prime_isSimpleAddGroup</text>
+<text x="658" y="224" fill="#8b949e" font-family="monospace" font-size="11.5">cyclicPrimeRoom_injective  (all ℤ/pℤ at once)</text>
+<text x="658" y="239" fill="#8b949e" font-family="monospace" font-size="11.5">→ finite-simple-groups-hotel.svg</text>
+</g>
+<g>
+<rect x="640" y="330" width="540" height="168" rx="11" fill="#0d1117" stroke="#f0883e" stroke-width="2"/>
+<rect x="640" y="330" width="6" height="168" rx="3" fill="#f0883e"/>
+<text x="658" y="354" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…up the classification, to the Monster M</text>
+<text x="658" y="372" fill="#f0883e" font-family="monospace" font-size="12">RequestProject/Main.lean  +  Sporadic.lean</text>
+<text x="658" y="394" fill="#8b949e" font-family="monospace" font-size="11.5">monsterOrder_factorization : |M| = 2^46·3^20·…·71</text>
+<text x="658" y="409" fill="#8b949e" font-family="monospace" font-size="11.5">monster_fits ; monster_seated  (M checks into ℕ)</text>
+<text x="658" y="424" fill="#8b949e" font-family="monospace" font-size="11.5">sporadic_group_fits ; all_sporadic_groups_fit  (all 26 + T)</text>
+<text x="658" y="439" fill="#8b949e" font-family="monospace" font-size="11.5">sporadicLcm_* (divisor scaffold, ≈ 9.47×10^59)</text>
+<text x="658" y="454" fill="#8b949e" font-family="monospace" font-size="11.5">→ finite-simple-groups-hotel-monster.svg,</text>
+<text x="658" y="469" fill="#8b949e" font-family="monospace" font-size="11.5">   sporadic-groups-hotel.svg, sporadic-scaffold-loglog.svg</text>
+</g>
+<g>
+<rect x="1280" y="230" width="480" height="138" rx="11" fill="#0d1117" stroke="#f0883e" stroke-width="2"/>
+<rect x="1280" y="230" width="6" height="138" rx="3" fill="#f0883e"/>
+<text x="1298" y="254" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the twenty prime buses 2–71 open the arithmetic</text>
+<text x="1298" y="272" fill="#f0883e" font-family="monospace" font-size="12">RequestProject/Main.lean</text>
+<text x="1298" y="294" fill="#8b949e" font-family="monospace" font-size="11.5">hotelPrimes = [2,3,5,…,71]  (hotelPrimes_length = 20)</text>
+<text x="1298" y="309" fill="#8b949e" font-family="monospace" font-size="11.5">prime_pow_room_inj  (distinct prime powers = distinct rooms)</text>
+<text x="1298" y="324" fill="#8b949e" font-family="monospace" font-size="11.5">primeRoom_injective  (bus p, seat n ↦ room p^(n+1))</text>
+<text x="1298" y="339" fill="#8b949e" font-family="monospace" font-size="11.5">→ anim-prime-hotel.svg</text>
+</g>
+<g>
+<rect x="610" y="560" width="620" height="154" rx="11" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<rect x="610" y="560" width="6" height="154" rx="3" fill="#e3b341"/>
+<text x="628" y="584" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">THE ENGINE — the p-adic trees (three facts, re-derived by every</text>
+<text x="628" y="600" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">picture below)</text>
+<text x="628" y="618" fill="#e3b341" font-family="monospace" font-size="12">RequestProject/Padic.lean</text>
+<text x="628" y="640" fill="#8b949e" font-family="monospace" font-size="11.5">padicArc_children_card  — each node forks into exactly p children</text>
+<text x="628" y="655" fill="#8b949e" font-family="monospace" font-size="11.5">padicNorm_prime_pow    — |p^k|_p = p^-k, radius shrinks ×1/p per tier</text>
+<text x="628" y="670" fill="#8b949e" font-family="monospace" font-size="11.5">padic_ultrametric / hotelPrimes_padic_ultrametric — balls nest, never overlap</text>
+<text x="628" y="685" fill="#8b949e" font-family="monospace" font-size="11.5">padicArc_nested, padicArc_eq_iff, padic_dvd_iff_le_val (self-similarity)</text>
+</g>
+<g>
+<rect x="40" y="760" width="520" height="108" rx="11" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<rect x="40" y="760" width="6" height="108" rx="3" fill="#e3b341"/>
+<text x="58" y="784" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">CAMERA ANGLES ON THE ENGINE</text>
+<text x="58" y="802" fill="#e3b341" font-family="monospace" font-size="12">same three facts, different rendering</text>
+<text x="58" y="824" fill="#8b949e" font-family="monospace" font-size="11.5">every view below re-derives the p-fold branch,</text>
+<text x="58" y="839" fill="#8b949e" font-family="monospace" font-size="11.5">the ×1/p radius, and the ultrametric non-overlap</text>
+</g>
+<g>
+<rect x="40" y="894" width="520" height="123" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="40" y="894" width="6" height="123" rx="3" fill="#3fb950"/>
+<text x="58" y="918" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the p-adic view of 2–71 (nested-circle fractal + 3-D wall)</text>
+<text x="58" y="936" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/Padic.lean</text>
+<text x="58" y="958" fill="#8b949e" font-family="monospace" font-size="11.5">padicArc_children_card, padicNorm_prime_pow,</text>
+<text x="58" y="973" fill="#8b949e" font-family="monospace" font-size="11.5">padic_ultrametric, padicArc_eq_iff, padicArc_nested</text>
+<text x="58" y="988" fill="#8b949e" font-family="monospace" font-size="11.5">→ padic-view-3d.svg, anim-padic-view.svg</text>
+</g>
+<g>
+<rect x="40" y="1043" width="520" height="138" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="40" y="1043" width="6" height="138" rx="3" fill="#3fb950"/>
+<text x="58" y="1067" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…as a travelling 3-D wave, and its per-prime ridges</text>
+<text x="58" y="1085" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicWave.lean</text>
+<text x="58" y="1107" fill="#8b949e" font-family="monospace" font-size="11.5">padic_wavelength : ridge of p has wavelength 1/p</text>
+<text x="58" y="1122" fill="#8b949e" font-family="monospace" font-size="11.5">padic_wavelength_tightens, padic_ridges_strictAnti,</text>
+<text x="58" y="1137" fill="#8b949e" font-family="monospace" font-size="11.5">padic_ridges_distinct, padicArc_children_strictMono</text>
+<text x="58" y="1152" fill="#8b949e" font-family="monospace" font-size="11.5">→ padic-wave-3d.svg, padic-ridges.svg (+ anims)</text>
+</g>
+<g>
+<rect x="40" y="1207" width="520" height="138" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="40" y="1207" width="6" height="138" rx="3" fill="#3fb950"/>
+<text x="58" y="1231" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…as a Lichtenberg high-voltage discharge</text>
+<text x="58" y="1249" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/Padic.lean</text>
+<text x="58" y="1271" fill="#8b949e" font-family="monospace" font-size="11.5">padicArc_children_card, padicArc_nested,</text>
+<text x="58" y="1286" fill="#8b949e" font-family="monospace" font-size="11.5">padicNorm_prime_pow, hotelPrimes_padic_ultrametric</text>
+<text x="58" y="1301" fill="#8b949e" font-family="monospace" font-size="11.5">(discharges really do branch ultrametrically)</text>
+<text x="58" y="1316" fill="#8b949e" font-family="monospace" font-size="11.5">→ lichtenberg-padic-tree.svg (+ anim)</text>
+</g>
+<g>
+<rect x="650" y="760" width="520" height="108" rx="11" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<rect x="650" y="760" width="6" height="108" rx="3" fill="#e3b341"/>
+<text x="668" y="784" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">POPULATION — seat the 26 sporadics in the trees</text>
+<text x="668" y="802" fill="#e3b341" font-family="monospace" font-size="12">one address per group across the 20 trees</text>
+<text x="668" y="824" fill="#8b949e" font-family="monospace" font-size="11.5">each |G| = ∏ p^v_p, so G sits at depth v_p(|G|)</text>
+<text x="668" y="839" fill="#8b949e" font-family="monospace" font-size="11.5">in every p-adic tree at once</text>
+</g>
+<g>
+<rect x="650" y="894" width="520" height="138" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="650" y="894" width="6" height="138" rx="3" fill="#3fb950"/>
+<text x="668" y="918" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the sporadic addresses &amp; their factors</text>
+<text x="668" y="936" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicSporadic.lean  +  PadicSporadicFactors.lean</text>
+<text x="668" y="958" fill="#8b949e" font-family="monospace" font-size="11.5">sitsAtDepth_iff_valuation, sporadic_addresses_exact</text>
+<text x="668" y="973" fill="#8b949e" font-family="monospace" font-size="11.5">fromAddress, sporadicOrders_fromAddress (rebuild |G|)</text>
+<text x="668" y="988" fill="#8b949e" font-family="monospace" font-size="11.5">factorListOf, monster_tallest_tower (2^46), bigOmega</text>
+<text x="668" y="1003" fill="#8b949e" font-family="monospace" font-size="11.5">→ padic-view-sporadics.svg, padic-sporadic-factors.svg</text>
+</g>
+<g>
+<rect x="650" y="1058" width="520" height="138" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="650" y="1058" width="6" height="138" rx="3" fill="#3fb950"/>
+<text x="668" y="1082" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the atlas function A : n ↦ (v_p(n))_p</text>
+<text x="668" y="1100" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicAtlas.lean</text>
+<text x="668" y="1122" fill="#8b949e" font-family="monospace" font-size="11.5">atlasVector = A ; atlas_generates_sporadics (predicts all 26)</text>
+<text x="668" y="1137" fill="#8b949e" font-family="monospace" font-size="11.5">atlas_injective_on_sporadics (faithful embedding)</text>
+<text x="668" y="1152" fill="#8b949e" font-family="monospace" font-size="11.5">monster_uniquely_deepest_at_two ; atlasEnvelope (surface)</text>
+<text x="668" y="1167" fill="#8b949e" font-family="monospace" font-size="11.5">→ atlas-function-A.svg</text>
+</g>
+<g>
+<rect x="650" y="1222" width="520" height="139" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="650" y="1222" width="6" height="139" rx="3" fill="#3fb950"/>
+<text x="668" y="1246" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…an analog at every point (A is surjective onto the</text>
+<text x="668" y="1262" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">surface)</text>
+<text x="668" y="1280" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicAtlasSurface.lean</text>
+<text x="668" y="1302" fill="#8b949e" font-family="monospace" font-size="11.5">atlasVector_fromAddress : A(fromAddress v) = v</text>
+<text x="668" y="1317" fill="#8b949e" font-family="monospace" font-size="11.5">analog_at_every_point, envelope_corner_has_analog</text>
+<text x="668" y="1332" fill="#8b949e" font-family="monospace" font-size="11.5">→ atlas-surface-filled.svg</text>
+</g>
+<g>
+<rect x="650" y="1383" width="520" height="123" rx="11" fill="#0d1117" stroke="#f85149" stroke-width="2"/>
+<rect x="650" y="1383" width="6" height="123" rx="3" fill="#f85149"/>
+<text x="668" y="1407" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the honest GAP that keeps the meme falsifiable</text>
+<text x="668" y="1425" fill="#f85149" font-family="monospace" font-size="12">RequestProject/PadicAtlas.lean</text>
+<text x="668" y="1447" fill="#8b949e" font-family="monospace" font-size="11.5">moonshine_coeff_escapes_atlas : 196884 = 196883+1</text>
+<text x="668" y="1462" fill="#8b949e" font-family="monospace" font-size="11.5">has factor 1823 ∉ hotelPrimes — not covered by A</text>
+<text x="668" y="1477" fill="#8b949e" font-family="monospace" font-size="11.5">(196883 = 47·59·71 does embed; 196884 does not)</text>
+</g>
+<g>
+<rect x="1260" y="760" width="520" height="108" rx="11" fill="#0d1117" stroke="#e3b341" stroke-width="2"/>
+<rect x="1260" y="760" width="6" height="108" rx="3" fill="#e3b341"/>
+<text x="1278" y="784" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">AESTHETIC ESCALATION — same theorems, wilder rendering</text>
+<text x="1278" y="802" fill="#e3b341" font-family="monospace" font-size="12">tree → bushy tree → discharge → lightning storm</text>
+<text x="1278" y="824" fill="#8b949e" font-family="monospace" font-size="11.5">every stage keeps section height v_p(|G|), a p-fold</text>
+<text x="1278" y="839" fill="#8b949e" font-family="monospace" font-size="11.5">fork per tier, reach ×1/p, and rebuilds |G|</text>
+</g>
+<g>
+<rect x="1260" y="894" width="520" height="123" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="1260" y="894" width="6" height="123" rx="3" fill="#3fb950"/>
+<text x="1278" y="918" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">the Monster tree (root 71, widest at 2) + 194 irreps</text>
+<text x="1278" y="936" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/MonsterTree.lean  +  MonsterIrreps.lean</text>
+<text x="1278" y="958" fill="#8b949e" font-family="monospace" font-size="11.5">monsterTree_root, monsterTree_widest_at_two, _prod</text>
+<text x="1278" y="973" fill="#8b949e" font-family="monospace" font-size="11.5">monster_irrep_sum_of_squares : Σ d_i^2 = |M| (194 irreps)</text>
+<text x="1278" y="988" fill="#8b949e" font-family="monospace" font-size="11.5">→ monster-tree.svg, monster-irreps-evolution.svg</text>
+</g>
+<g>
+<rect x="1260" y="1043" width="520" height="123" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="1260" y="1043" width="6" height="123" rx="3" fill="#3fb950"/>
+<text x="1278" y="1067" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">one p-adic strike per prime, per sporadic</text>
+<text x="1278" y="1085" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicSporadic.lean</text>
+<text x="1278" y="1107" fill="#8b949e" font-family="monospace" font-size="11.5">sitsAtDepth_iff_valuation, padicArc_children_card,</text>
+<text x="1278" y="1122" fill="#8b949e" font-family="monospace" font-size="11.5">padicNorm_prime_pow, fromAddress</text>
+<text x="1278" y="1137" fill="#8b949e" font-family="monospace" font-size="11.5">→ sporadic-padic-strikes.svg (+ anim)</text>
+</g>
+<g>
+<rect x="1260" y="1192" width="520" height="108" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="1260" y="1192" width="6" height="108" rx="3" fill="#3fb950"/>
+<text x="1278" y="1216" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…stacked into one bushy tree (71 down to 2, crown = 2^46)</text>
+<text x="1278" y="1234" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicSporadic.lean</text>
+<text x="1278" y="1256" fill="#8b949e" font-family="monospace" font-size="11.5">sporadic_addresses_exact, padicArc_children_card, fromAddress</text>
+<text x="1278" y="1271" fill="#8b949e" font-family="monospace" font-size="11.5">→ prime-tree.svg, prime-tree-grove.svg (+ anim)</text>
+</g>
+<g>
+<rect x="1260" y="1326" width="520" height="123" rx="11" fill="#0d1117" stroke="#3fb950" stroke-width="2"/>
+<rect x="1260" y="1326" width="6" height="123" rx="3" fill="#3fb950"/>
+<text x="1278" y="1350" fill="#e6edf3" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700">…now make them STRIKE — a lightning storm</text>
+<text x="1278" y="1368" fill="#3fb950" font-family="monospace" font-size="12">RequestProject/PadicSporadic.lean</text>
+<text x="1278" y="1390" fill="#8b949e" font-family="monospace" font-size="11.5">same tree geometry, animated as real bolts:</text>
+<text x="1278" y="1405" fill="#8b949e" font-family="monospace" font-size="11.5">leader races out, flash, flicker, fade, strike again</text>
+<text x="1278" y="1420" fill="#8b949e" font-family="monospace" font-size="11.5">→ anim-lightning-monster.svg, anim-lightning-grove.svg</text>
+</g>
+<path d="M 300.0 268.0 C 300.0 294.0, 300.0 294.0, 300.0 320.0" fill="none" stroke="#bc8cff" stroke-width="2"></path>
+<path d="M 540.0 199.0 C 590.0 199.0, 590.0 199.0, 640.0 199.0" fill="none" stroke="#f0883e" stroke-width="2"></path>
+<path d="M 910.0 268.0 C 910.0 299.0, 910.0 299.0, 910.0 330.0" fill="none" stroke="#f0883e" stroke-width="2"></path>
+<path d="M 1180.0 199.0 C 1230.0 199.0, 1230.0 299.0, 1280.0 299.0" fill="none" stroke="#f0883e" stroke-width="2"></path>
+<path d="M 910.0 498.0 C 910.0 529.0, 920.0 529.0, 920.0 560.0" fill="none" stroke="#e3b341" stroke-width="2"></path>
+<path d="M 1520.0 368.0 C 1520.0 464.0, 920.0 464.0, 920.0 560.0" fill="none" stroke="#e3b341" stroke-width="2"></path>
+<path d="M 920.0 714.0 C 920.0 737.0, 300.0 737.0, 300.0 760.0" fill="none" stroke="#e3b341" stroke-width="2"></path>
+<path d="M 920.0 714.0 C 920.0 737.0, 910.0 737.0, 910.0 760.0" fill="none" stroke="#e3b341" stroke-width="2"></path>
+<path d="M 920.0 714.0 C 920.0 737.0, 1520.0 737.0, 1520.0 760.0" fill="none" stroke="#e3b341" stroke-width="2"></path>
+<path d="M 300.0 868.0 C 300.0 881.0, 300.0 881.0, 300.0 894.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 300.0 1017.0 C 300.0 1030.0, 300.0 1030.0, 300.0 1043.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 300.0 1181.0 C 300.0 1194.0, 300.0 1194.0, 300.0 1207.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 910.0 868.0 C 910.0 881.0, 910.0 881.0, 910.0 894.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 910.0 1032.0 C 910.0 1045.0, 910.0 1045.0, 910.0 1058.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 910.0 1196.0 C 910.0 1209.0, 910.0 1209.0, 910.0 1222.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 910.0 1361.0 C 910.0 1372.0, 910.0 1372.0, 910.0 1383.0" fill="none" stroke="#f85149" stroke-width="2" stroke-dasharray="6 5"></path>
+<path d="M 1520.0 868.0 C 1520.0 881.0, 1520.0 881.0, 1520.0 894.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 1520.0 1017.0 C 1520.0 1030.0, 1520.0 1030.0, 1520.0 1043.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 1520.0 1166.0 C 1520.0 1179.0, 1520.0 1179.0, 1520.0 1192.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 1520.0 1300.0 C 1520.0 1313.0, 1520.0 1313.0, 1520.0 1326.0" fill="none" stroke="#484f58" stroke-width="2"></path>
+<path d="M 910.0 1032.0 C 910.0 1037.5, 1520.0 1037.5, 1520.0 1043.0" fill="none" stroke="#484f58" stroke-width="2" stroke-dasharray="6 5"></path>
+<rect x="40" y="1542" width="1740" height="92" rx="10" fill="#0d1117" stroke="#30363d"/>
+<text x="56" y="1568" fill="#e6edf3" font-size="14" font-weight="700">Legend</text>
+<rect x="56" y="1583" width="16" height="16" rx="4" fill="#bc8cff"/>
+<text x="80" y="1596" fill="#8b949e" font-size="12.5">seed / the two Hilberts (Main.lean)</text>
+<rect x="56" y="1607" width="16" height="16" rx="4" fill="#f0883e"/>
+<text x="80" y="1620" fill="#8b949e" font-size="12.5">the hinge: finiteness → all finite simple groups → M</text>
+<rect x="616" y="1583" width="16" height="16" rx="4" fill="#e3b341"/>
+<text x="640" y="1596" fill="#8b949e" font-size="12.5">the p-adic engine &amp; its three facts (Padic.lean)</text>
+<rect x="616" y="1607" width="16" height="16" rx="4" fill="#3fb950"/>
+<text x="640" y="1620" fill="#8b949e" font-size="12.5">a rendered SVG in this folder</text>
+<rect x="1176" y="1583" width="16" height="16" rx="4" fill="#f85149"/>
+<text x="1200" y="1596" fill="#8b949e" font-size="12.5">the honest gap (196884's factor 1823 escapes A)</text>
+<text x="1790" y="1644" fill="#8b949e" font-size="11" text-anchor="end">generated by svg/make_family_tree.py — every theorem name checked against RequestProject/*.lean</text>
+</svg>

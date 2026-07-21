@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760.000000" height="520.000000" viewBox="0 0 760.000000 520.000000">
+  <rect width="760.000000" height="520.000000" fill="#02120a"/>
+  <text x="380.000000" y="30" fill="#9dffb0" font-size="16" font-family="monospace" text-anchor="middle">Region size vs transitive-reduction fraction</text>
+  <text x="380.000000" y="49" fill="#5fae74" font-size="11" font-family="monospace" text-anchor="middle">Pearson -0.85   ·   Spearman -0.98   (bigger region ⇒ thinner Hasse skeleton)</text>
+  <line x1="80.000000" y1="60.000000" x2="80.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="80.000000" y="456.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="middle">1e2.40</text>
+  <line x1="220.000000" y1="60.000000" x2="220.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="220.000000" y="456.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="middle">1e2.93</text>
+  <line x1="360.000000" y1="60.000000" x2="360.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="360.000000" y="456.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="middle">1e3.45</text>
+  <line x1="500.000000" y1="60.000000" x2="500.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="500.000000" y="456.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="middle">1e3.98</text>
+  <line x1="640.000000" y1="60.000000" x2="640.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="640.000000" y="456.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="middle">1e4.50</text>
+  <line x1="80.000000" y1="440.000000" x2="640.000000" y2="440.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="72.000000" y="444.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="end">18%</text>
+  <line x1="80.000000" y1="345.000000" x2="640.000000" y2="345.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="72.000000" y="349.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="end">25%</text>
+  <line x1="80.000000" y1="250.000000" x2="640.000000" y2="250.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="72.000000" y="254.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="end">32%</text>
+  <line x1="80.000000" y1="155.000000" x2="640.000000" y2="155.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="72.000000" y="159.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="end">39%</text>
+  <line x1="80.000000" y1="60.000000" x2="640.000000" y2="60.000000" stroke="#0e5a0e" stroke-width="0.5"/>
+  <text x="72.000000" y="64.000000" fill="#6fbf85" font-size="9" font-family="monospace" text-anchor="end">46%</text>
+  <line x1="80.000000" y1="204.055693" x2="640.000000" y2="440.000000" stroke="#ffd11a" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <circle cx="492.111825" cy="330.265559" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="499.111825" y="333.265559" fill="#cfeecf" font-size="8" font-family="monospace">Algebra</text>
+  <circle cx="605.933070" cy="400.862184" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="612.933070" y="403.862184" fill="#cfeecf" font-size="8" font-family="monospace">Analysis</text>
+  <circle cx="508.925978" cy="344.183587" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="515.925978" y="347.183587" fill="#cfeecf" font-size="8" font-family="monospace">Topology</text>
+  <circle cx="486.791147" cy="294.563416" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="493.791147" y="297.563416" fill="#cfeecf" font-size="8" font-family="monospace">NumberTheory</text>
+  <circle cx="482.005026" cy="302.200805" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="489.005026" y="305.200805" fill="#cfeecf" font-size="8" font-family="monospace">LinearAlgebra</text>
+  <circle cx="122.322285" cy="180.978274" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="129.322285" y="183.978274" fill="#cfeecf" font-size="8" font-family="monospace">CategoryTheory</text>
+  <circle cx="326.913588" cy="193.534737" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="333.913588" y="196.534737" fill="#cfeecf" font-size="8" font-family="monospace">Combinatorics</text>
+  <circle cx="442.799433" cy="288.191227" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="449.799433" y="291.191227" fill="#cfeecf" font-size="8" font-family="monospace">SetTheory</text>
+  <circle cx="136.176043" cy="87.637488" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="143.176043" y="90.637488" fill="#cfeecf" font-size="8" font-family="monospace">Order</text>
+  <circle cx="525.668234" cy="334.168888" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="532.668234" y="337.168888" fill="#cfeecf" font-size="8" font-family="monospace">GroupTheory</text>
+  <circle cx="440.279476" cy="288.137560" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="447.279476" y="291.137560" fill="#cfeecf" font-size="8" font-family="monospace">RingTheory</text>
+  <circle cx="419.201452" cy="281.510599" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="426.201452" y="284.510599" fill="#cfeecf" font-size="8" font-family="monospace">FieldTheory</text>
+  <circle cx="605.864243" cy="400.783295" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="612.864243" y="403.783295" fill="#cfeecf" font-size="8" font-family="monospace">MeasureTheory</text>
+  <circle cx="541.927376" cy="388.983037" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="548.927376" y="391.983037" fill="#cfeecf" font-size="8" font-family="monospace">AlgebraicGeometry</text>
+  <circle cx="513.196178" cy="358.396252" r="4.5" fill="#39ff14" fill-opacity="0.85"/>
+  <text x="520.196178" y="361.396252" fill="#cfeecf" font-size="8" font-family="monospace">AlgebraicTopology</text>
+</svg>

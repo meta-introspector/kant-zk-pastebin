@@ -1,0 +1,165 @@
+<svg viewBox="0 0 340 244" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Helvetica,sans-serif">
+<rect width="340" height="244" fill="#0b0f1a"/>
+<text x="12" y="19" fill="#dfe5f3" font-size="10.5" font-weight="700">Ring families on the norm paraboloid</text>
+<text x="12" y="31" fill="#8b93ad" font-size="6.5">each constant-norm shell a²+b² = N is one D₄ orbit (height = N), revealed in order of growing norm</text>
+<line x1="30.0" y1="196.0" x2="30.0" y2="72.0" stroke="#39405a" stroke-width="0.9"/>
+<polygon points="28.0,72.0 32.0,72.0 30.0,67.0" fill="#39405a"/>
+<text x="30.0" y="64.0" fill="#8b93ad" font-size="6.5" text-anchor="middle">N</text>
+<ellipse cx="120.0" cy="196.0" rx="2.5" ry="1" fill="none" stroke="#1b2030" stroke-width="0.6"/>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.0590;0.0800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="191.27" x2="103.03" y2="191.27" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="193.27" fill="#dfe5f3" font-size="6" text-anchor="end">2</text>
+<ellipse cx="120.0" cy="191.27" rx="16.97" ry="6.79" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="108.00" cy="186.47" r="3" fill="#ffcc44" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="196.07" r="3" fill="#ffcc44" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="186.47" r="3" fill="#ffcc44" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="196.07" r="3" fill="#ffcc44" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="191.27" rx="16.97" ry="6.79" fill="none" stroke="#ffcc44" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.0600;0.0720;0.1200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1590;0.1800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="184.16" x2="93.17" y2="184.16" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="186.16" fill="#dfe5f3" font-size="6" text-anchor="end">5</text>
+<ellipse cx="120.0" cy="184.16" rx="26.83" ry="10.73" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="96.00" cy="179.36" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="96.00" cy="188.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="174.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="193.76" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="174.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="193.76" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="179.36" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="188.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="184.16" rx="26.83" ry="10.73" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.1600;0.1720;0.2200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2590;0.2800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="174.69" x2="84.00" y2="174.69" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="176.69" fill="#dfe5f3" font-size="6" text-anchor="end">9</text>
+<ellipse cx="120.0" cy="174.69" rx="36.00" ry="14.40" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="84.00" cy="174.69" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="120.00" cy="160.29" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="120.00" cy="189.09" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="156.00" cy="174.69" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="174.69" rx="36.00" ry="14.40" fill="none" stroke="#56b6ff" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.2600;0.2720;0.3200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3590;0.3800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="165.22" x2="76.73" y2="165.22" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="167.22" fill="#dfe5f3" font-size="6" text-anchor="end">13</text>
+<ellipse cx="120.0" cy="165.22" rx="43.27" ry="17.31" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="84.00" cy="155.62" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="84.00" cy="174.82" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="96.00" cy="150.82" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="96.00" cy="179.62" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="150.82" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="179.62" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="156.00" cy="155.62" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="156.00" cy="174.82" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="165.22" rx="43.27" ry="17.31" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.3600;0.3720;0.4200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4590;0.4800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="155.76" x2="70.52" y2="155.76" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="157.76" fill="#dfe5f3" font-size="6" text-anchor="end">17</text>
+<ellipse cx="120.0" cy="155.76" rx="49.48" ry="19.79" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="72.00" cy="150.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="72.00" cy="160.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="136.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="174.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="136.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="174.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="168.00" cy="150.96" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="168.00" cy="160.56" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="155.76" rx="49.48" ry="19.79" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.4600;0.4720;0.5200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5590;0.5800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="127.35" x2="55.38" y2="127.35" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="129.35" fill="#dfe5f3" font-size="6" text-anchor="end">29</text>
+<ellipse cx="120.0" cy="127.35" rx="64.62" ry="25.85" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="60.00" cy="117.75" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="60.00" cy="136.95" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="96.00" cy="103.35" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="96.00" cy="151.35" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="103.35" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="144.00" cy="151.35" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="180.00" cy="117.75" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="180.00" cy="136.95" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="127.35" rx="64.62" ry="25.85" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.5600;0.5720;0.6200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6590;0.6800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="108.41" x2="47.01" y2="108.41" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="110.41" fill="#dfe5f3" font-size="6" text-anchor="end">37</text>
+<ellipse cx="120.0" cy="108.41" rx="72.99" ry="29.20" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="48.00" cy="103.61" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="48.00" cy="113.21" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="79.61" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="108.00" cy="137.21" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="79.61" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="132.00" cy="137.21" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="192.00" cy="103.61" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="192.00" cy="113.21" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="108.41" rx="72.99" ry="29.20" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.6600;0.6720;0.7200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7590;0.7800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="98.94" x2="43.16" y2="98.94" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="100.94" fill="#dfe5f3" font-size="6" text-anchor="end">41</text>
+<ellipse cx="120.0" cy="98.94" rx="76.84" ry="30.73" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="60.00" cy="79.74" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="60.00" cy="118.14" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="72.00" cy="74.94" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="72.00" cy="122.94" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="168.00" cy="74.94" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="168.00" cy="122.94" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="180.00" cy="79.74" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="180.00" cy="118.14" r="3" fill="#ff5c8a" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="98.94" rx="76.84" ry="30.73" fill="none" stroke="#ff5c8a" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.7600;0.7720;0.8200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8590;0.8800;1" dur="20.0s" repeatCount="indefinite"/>
+<line x1="30.0" y1="80.00" x2="36.00" y2="80.00" stroke="#1b2030" stroke-width="0.4" stroke-dasharray="1 2"/>
+<text x="26.0" y="82.00" fill="#dfe5f3" font-size="6" text-anchor="end">49</text>
+<ellipse cx="120.0" cy="80.00" rx="84.00" ry="33.60" fill="none" stroke="#9b7bff" stroke-width="0.7" stroke-opacity="0.55"/>
+<circle cx="36.00" cy="80.00" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="120.00" cy="46.40" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="120.00" cy="113.60" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+<circle cx="204.00" cy="80.00" r="3" fill="#56b6ff" stroke="#0b0f1a" stroke-width="0.6"/>
+</g>
+<ellipse cx="120.0" cy="80.00" rx="84.00" ry="33.60" fill="none" stroke="#56b6ff" stroke-width="2.2" opacity="0"><animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.8600;0.8720;0.9200;1" dur="20.0s" repeatCount="indefinite"/></ellipse>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.0600;0.0750;0.1450;0.1600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ffcc44" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 2 · 4 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">ramified  2 = (1+i)(1−i) · 1/9 shells · 4 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.1600;0.1750;0.2450;0.2600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 5 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 2/9 shells · 12 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.2600;0.2750;0.3450;0.3600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#56b6ff" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 9 · 4 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">inert  p ≡ 3 (mod 4), on an axis · 3/9 shells · 16 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.3600;0.3750;0.4450;0.4600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 13 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 4/9 shells · 24 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.4600;0.4750;0.5450;0.5600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 17 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 5/9 shells · 32 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.5600;0.5750;0.6450;0.6600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 29 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 6/9 shells · 40 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.6600;0.6750;0.7450;0.7600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 37 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 7/9 shells · 48 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.7600;0.7750;0.8450;0.8600;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#ff5c8a" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 41 · 8 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">split  p ≡ 1 (mod 4), off-axis · 8/9 shells · 56 primes so far</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.8600;0.8750;0.9850;1.0000;1" dur="20.0s" repeatCount="indefinite"/><text x="120.0" y="48" fill="#56b6ff" font-size="9" font-weight="700" text-anchor="middle">▶ shell N = 49 · 4 primes</text><text x="120.0" y="58" fill="#8b93ad" font-size="6.2" text-anchor="middle">inert  p ≡ 3 (mod 4), on an axis · 9/9 shells · 60 primes so far</text></g>
+<text x="234.0" y="50" fill="#dfe5f3" font-size="8.5" font-weight="700">family table</text>
+<text x="234.0" y="59" fill="#8b93ad" font-size="5.8">each shell as it switches on</text>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.0590;0.0800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="70.6" r="3" fill="#ffcc44"/><text x="244.0" y="73.0" fill="#dfe5f3" font-size="7" font-weight="700">N = 2 · 4 pts</text><text x="244.0" y="80.8" fill="#ffcc44" font-size="5.8">ramified · e.g. 1+i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1590;0.1800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="87.2" r="3" fill="#ff5c8a"/><text x="244.0" y="89.6" fill="#dfe5f3" font-size="7" font-weight="700">N = 5 · 8 pts</text><text x="244.0" y="97.4" fill="#ff5c8a" font-size="5.8">split · e.g. 1+2i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2590;0.2800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="103.8" r="3" fill="#56b6ff"/><text x="244.0" y="106.2" fill="#dfe5f3" font-size="7" font-weight="700">N = 9 · 4 pts</text><text x="244.0" y="114.0" fill="#56b6ff" font-size="5.8">inert · e.g. 3</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3590;0.3800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="120.4" r="3" fill="#ff5c8a"/><text x="244.0" y="122.8" fill="#dfe5f3" font-size="7" font-weight="700">N = 13 · 8 pts</text><text x="244.0" y="130.6" fill="#ff5c8a" font-size="5.8">split · e.g. 2+3i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4590;0.4800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="137.0" r="3" fill="#ff5c8a"/><text x="244.0" y="139.4" fill="#dfe5f3" font-size="7" font-weight="700">N = 17 · 8 pts</text><text x="244.0" y="147.2" fill="#ff5c8a" font-size="5.8">split · e.g. 1+4i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5590;0.5800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="153.6" r="3" fill="#ff5c8a"/><text x="244.0" y="156.0" fill="#dfe5f3" font-size="7" font-weight="700">N = 29 · 8 pts</text><text x="244.0" y="163.8" fill="#ff5c8a" font-size="5.8">split · e.g. 2+5i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6590;0.6800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="170.2" r="3" fill="#ff5c8a"/><text x="244.0" y="172.6" fill="#dfe5f3" font-size="7" font-weight="700">N = 37 · 8 pts</text><text x="244.0" y="180.4" fill="#ff5c8a" font-size="5.8">split · e.g. 1+6i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7590;0.7800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="186.8" r="3" fill="#ff5c8a"/><text x="244.0" y="189.2" fill="#dfe5f3" font-size="7" font-weight="700">N = 41 · 8 pts</text><text x="244.0" y="197.0" fill="#ff5c8a" font-size="5.8">split · e.g. 4+5i</text></g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8590;0.8800;1" dur="20.0s" repeatCount="indefinite"/><circle cx="237.0" cy="203.4" r="3" fill="#56b6ff"/><text x="244.0" y="205.8" fill="#dfe5f3" font-size="7" font-weight="700">N = 49 · 4 pts</text><text x="244.0" y="213.6" fill="#56b6ff" font-size="5.8">inert · e.g. 7</text></g>
+<line x1="12.0" y1="228.0" x2="214.0" y2="228.0" stroke="#2a3146" stroke-width="2"/>
+<line x1="24.1" y1="225.0" x2="24.1" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="24.1" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">2</text>
+<line x1="44.3" y1="225.0" x2="44.3" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="44.3" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">5</text>
+<line x1="64.5" y1="225.0" x2="64.5" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="64.5" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">9</text>
+<line x1="84.7" y1="225.0" x2="84.7" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="84.7" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">13</text>
+<line x1="104.9" y1="225.0" x2="104.9" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="104.9" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">17</text>
+<line x1="125.1" y1="225.0" x2="125.1" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="125.1" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">29</text>
+<line x1="145.3" y1="225.0" x2="145.3" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="145.3" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">37</text>
+<line x1="165.5" y1="225.0" x2="165.5" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="165.5" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">41</text>
+<line x1="185.7" y1="225.0" x2="185.7" y2="231.0" stroke="#8b93ad" stroke-width="0.6"/>
+<text x="185.7" y="238.0" fill="#8b93ad" font-size="4.6" text-anchor="middle">49</text>
+<line x1="12.0" y1="228.0" x2="12.0" y2="228.0" stroke="#9b7bff" stroke-width="2.6"><animate attributeName="x2" values="12.0;214.0" keyTimes="0;1" dur="20.0s" repeatCount="indefinite"/></line>
+<circle cx="12.0" cy="228.0" r="3" fill="#dfe5f3"><animate attributeName="cx" values="12.0;214.0" keyTimes="0;1" dur="20.0s" repeatCount="indefinite"/></circle>
+<text x="219.0" y="231.0" fill="#8b93ad" font-size="6">time →</text>
+</svg>

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="bg" cx="55%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="#13294f"/>
+      <stop offset="100%" stop-color="#04060f"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="40" y="70" font-family="Georgia,serif" font-size="46" fill="#ff3df0" filter="url(#glow)">BEAT THE VAULT — Gödel's Incompleteness Game</text>
+  <text x="40" y="108" font-family="monospace" font-size="20" fill="#9fd8ff">Encode a brainrot phrase whose Gödel number beats the seal. Logic ported from machine-checked Lean.</text>
+  <g id="palm" transform="rotate(0 880 300)">
+    <circle cx="880" cy="300" r="110" fill="#ffd34d" fill-opacity="0.9" filter="url(#glow)"/>
+    <text x="880" y="330" text-anchor="middle" font-size="110">✋</text>
+  </g>
+  <text x="880" y="460" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#7CFFB2">Rotor.apply_comp drives this spin</text>
+  <text id="target" x="40" y="180" font-family="monospace" font-size="24" fill="#ffd34d">sealed threshold: 512</text>
+  <text id="code" x="40" y="220" font-family="monospace" font-size="24" fill="#39e7ff">your Gödel code: —</text>
+  <text id="verdict" x="40" y="270" font-family="Georgia,serif" font-size="30" fill="#ff8df0">Awaiting your brainrot…</text>
+  <foreignObject x="40" y="300" width="760" height="220">
+    <xhtml:body style="margin:0;font-family:monospace;color:#e9f6ff;background:transparent">
+      <xhtml:input id="phrase" placeholder="e.g. this vault is incomplete" style="width:700px;font-size:24px;padding:10px;border-radius:8px;border:2px solid #39e7ff;background:#06122a;color:#e9f6ff"/>
+      <xhtml:div style="margin-top:12px">
+        <xhtml:button onclick="attempt()" style="font-size:24px;padding:10px 22px;border-radius:8px;border:none;background:#ff3df0;color:#fff;cursor:pointer">SLAP!</xhtml:button>
+        <xhtml:button onclick="tryPreset('this vault is incomplete')" style="font-size:18px;margin-left:10px;padding:10px 16px;border-radius:8px;border:none;background:#11406a;color:#cfe8ff;cursor:pointer">preset: this vault is incomplete</xhtml:button>
+        <xhtml:button onclick="tryPreset('principia mathematica brainrot')" style="font-size:18px;margin-left:10px;padding:10px 16px;border-radius:8px;border:none;background:#11406a;color:#cfe8ff;cursor:pointer">preset: principia mathematica brainrot</xhtml:button>
+      </xhtml:div>
+    </xhtml:body>
+  </foreignObject>
+  <text x="40" y="600" font-family="monospace" font-size="18" fill="#7CFFB2">verified core: encodeBrainrot · encode_unbounded · vault_always_incomplete · Rotor.apply_comp · Rotor.slapStep_unit</text>
+  <text x="40" y="628" font-family="monospace" font-size="18" fill="#9fd8ff">always winnable: codes are unbounded, so some phrase always beats any finite seal. ∎</text>
+  <text id="crosscheck" x="40" y="656" font-family="monospace" font-size="18" fill="#9fd8ff">cross-check: running…</text>
+  <script type="text/javascript"><![CDATA[
+
+// === ported from Lean: primes (RequestProject.GodelBrainrot) ===
+var PRIMES = [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47];
+
+// === ported from Lean: encodeBrainrot (product of prime powers) ===
+// acc *= primes.getD(i,2) ^ (length of token i)   -- BigInt for exactness
+function encodeBrainrot(tokens) {
+  var acc = 1n;
+  for (var i = 0; i < tokens.length; i++) {
+    var base = BigInt(i < PRIMES.length ? PRIMES[i] : 2);
+    var len  = BigInt(tokens[i].length);
+    acc = acc * (base ** len);
+  }
+  return acc;
+}
+
+// === ported from Lean: Rotor.comp / Rotor.apply (RequestProject.Clifford) ===
+// even subalgebra of Cl(2,0): geometric product and vector action
+function rotorComp(a, b) {
+  return { c: a.c*b.c - a.s*b.s, s: a.c*b.s + a.s*b.c };
+}
+function rotorApply(r, v) {
+  return { x: r.c*v.x - r.s*v.y, y: r.s*v.x + r.c*v.y };
+}
+// 3-4-5 unit rotor. NOTE: 0.6 / 0.8 are IEEE doubles, not the exact rationals
+// 3/5, 4/5 that Rotor.slapStep_unit reasons about; the cross-check harness
+// therefore tests the rotor *formula* on exact integer vectors and verifies this
+// step stays on the unit circle to tolerance (Rotor.comp_norm2 + slapStep_unit).
+var SLAP_STEP = { c: 0.6, s: 0.8 };
+
+var target = 512n;          // starting sealed threshold (ramanujan code)
+var spinning = false;
+
+function setText(id, t) { document.getElementById(id).textContent = t; }
+
+function spinPalm() {
+  // accumulate rotor steps -> rotate the palm; apply_comp guarantees this equals
+  // composing the individual rotations.
+  var r = { c: 1, s: 0 };
+  var palm = document.getElementById('palm');
+  var t0 = null;
+  function frame(ts) {
+    if (t0 === null) t0 = ts;
+    r = rotorComp(r, SLAP_STEP);
+    var ang = Math.atan2(r.s, r.c) * 180 / Math.PI;
+    palm.setAttribute('transform', 'rotate(' + ang.toFixed(1) + ' 880 300)');
+    if (ts - t0 < 1100) { requestAnimationFrame(frame); }
+    else { palm.setAttribute('transform', 'rotate(0 880 300)'); spinning = false; }
+  }
+  spinning = true;
+  requestAnimationFrame(frame);
+}
+
+function attempt() {
+  var raw = document.getElementById('phrase').value || '';
+  var tokens = raw.split(' ').filter(function (t) { return t.length > 0; });
+  if (tokens.length === 0) { setText('verdict', 'Type a brainrot phrase first.'); return; }
+  var code = encodeBrainrot(tokens);
+  setText('code', 'your Gödel code: ' + code.toString());
+  if (code > target) {
+    setText('verdict', 'VAULT BREACHED! Gödel slaps. (encode_unbounded ensures this)');
+    if (!spinning) spinPalm();
+    target = code;            // new record to beat; still beatable: vault_always_incomplete
+    setText('target', 'sealed threshold: ' + target.toString());
+  } else {
+    setText('verdict', 'Too small — the seal holds. Make a longer / cleverer phrase.');
+  }
+}
+
+function tryPreset(s) { document.getElementById('phrase').value = s; attempt(); }
+
+
+// ============================================================================
+// Differential test harness — JS port vs. machine-checked Lean oracle.
+// Golden inputs AND expected outputs are emitted from RequestProject.CrossCheck;
+// the expected values are the genuine outputs of the verified Lean definitions.
+// ============================================================================
+var GOLDEN_ENC = [
+    {t:["this","vault","is","incomplete"],e:"27456594202800"},
+    {t:["principia","mathematica","brainrot"],e:"35429400000000"},
+    {t:["ramanujan"],e:"512"},
+    {t:["godel","slap","whitehead"],e:"5062500000"},
+    {t:["this_system","cannot","prove","its_own","consistency"],e:"1096259371842215612908800000"},
+    {t:["a"],e:"2"},
+    {t:["ab","abc"],e:"108"},
+    {t:["x","yy","zzz","wwww"],e:"5402250"}
+  ];
+var GOLDEN_COMP = [
+    {a:{c:3,s:4},b:{c:5,s:6},ec:-9,es:38},
+    {a:{c:1,s:0},b:{c:7,s:2},ec:7,es:2},
+    {a:{c:-2,s:3},b:{c:4,s:-1},ec:-5,es:14},
+    {a:{c:10,s:-7},b:{c:-3,s:8},ec:26,es:101}
+  ];
+var GOLDEN_APPLY = [
+    {r:{c:3,s:4},v:{x:2,y:5},ex:-14,ey:23},
+    {r:{c:1,s:0},v:{x:9,y:-4},ex:9,ey:-4},
+    {r:{c:-2,s:3},v:{x:6,y:7},ex:-33,ey:4},
+    {r:{c:5,s:-1},v:{x:-3,y:8},ex:-7,ey:43}
+  ];
+
+function runCrossCheck() {
+  var fails = [];
+  // encodeBrainrot: exact BigInt comparison
+  for (var i = 0; i < GOLDEN_ENC.length; i++) {
+    var g = GOLDEN_ENC[i];
+    var got = encodeBrainrot(g.t).toString();
+    if (got !== g.e) fails.push('enc#' + i + ': got ' + got + ' want ' + g.e);
+  }
+  // rotorComp: exact integer comparison
+  for (var j = 0; j < GOLDEN_COMP.length; j++) {
+    var h = GOLDEN_COMP[j];
+    var rc = rotorComp(h.a, h.b);
+    if (rc.c !== h.ec || rc.s !== h.es)
+      fails.push('comp#' + j + ': got (' + rc.c + ',' + rc.s + ') want (' + h.ec + ',' + h.es + ')');
+  }
+  // rotorApply: exact integer comparison
+  for (var k = 0; k < GOLDEN_APPLY.length; k++) {
+    var a = GOLDEN_APPLY[k];
+    var rv = rotorApply(a.r, a.v);
+    if (rv.x !== a.ex || rv.y !== a.ey)
+      fails.push('apply#' + k + ': got (' + rv.x + ',' + rv.y + ') want (' + a.ex + ',' + a.ey + ')');
+  }
+  // actual 3-4-5 step is genuinely floating point: check it stays on the unit
+  // circle (Rotor.slapStep_unit + Rotor.comp_norm2 ⇒ norm is preserved).
+  var r = { c: 1, s: 0 };
+  for (var m = 0; m < 64; m++) { r = rotorComp(r, SLAP_STEP); }
+  var nrm = r.c * r.c + r.s * r.s;
+  if (Math.abs(nrm - 1) > 1e-9) fails.push('slap-norm drift: ' + nrm);
+  return fails;
+}
+
+function reportCrossCheck(id) {
+  var fails = runCrossCheck();
+  var el = document.getElementById(id);
+  if (!el) return fails;
+  if (fails.length === 0) {
+    el.textContent = 'cross-check: PASS — JS port matches verified Lean on all '
+      + (GOLDEN_ENC.length + GOLDEN_COMP.length + GOLDEN_APPLY.length)
+      + ' golden vectors + unit-norm.';
+    el.setAttribute('fill', '#7CFFB2');
+  } else {
+    el.textContent = 'cross-check: FAIL — ' + fails.join(' | ');
+    el.setAttribute('fill', '#ff5d5d');
+  }
+  return fails;
+}
+
+reportCrossCheck('crosscheck');
+  ]]></script>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1120.000000' height='720.000000' viewBox='0 0 1120.000000 720.000000'>
+  <rect x='0' y='0' width='1120.000000' height='720.000000' fill='#0c3b2e'/>
+  <rect x='10' y='10' width='1100.000000' height='700.000000' rx='14' fill='none' stroke='#7fb39b' stroke-width='3'/>
+  <circle cx='66.000000' cy='52.000000' r='12.000000' fill='#5fd3a3' opacity='0.9'/>
+  <circle cx='90.000000' cy='52.000000' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <circle cx='78.000000' cy='72.784610' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <circle cx='54.000000' cy='72.784610' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <circle cx='42.000000' cy='52.000000' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <circle cx='54.000000' cy='31.215390' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <circle cx='78.000000' cy='31.215390' r='12.000000' fill='none' stroke='#5fd3a3' stroke-width='1.5' opacity='0.8'/>
+  <text x='560.000000' y='54' font-size='30' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>THE LEECH LATTICE Λ₂₄  ·  KISSING NUMBER ≥ 196560</text>
+  <text x='560.000000' y='86' font-size='15' fill='#5fd3a3' text-anchor='middle' font-family='ui-monospace, monospace'>196560 distinct norm-4 vectors, assembled from three disjoint shape families — a proved lower bound</text>
+  <rect x='90.000000' y='150.000000' width='320.000000' height='210.000000' rx='12' fill='rgba(255,255,255,0.03)' stroke='#ffcf6b' stroke-width='2'/>
+  <text x='250.000000' y='190.000000' font-size='30' font-weight='bold' fill='#ffcf6b' text-anchor='middle' font-family='ui-monospace, monospace'>(±4², 0²²)</text>
+  <text x='250.000000' y='224.000000' font-size='14' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>shape S1  ·  maxAbs = 4</text>
+  <text x='250.000000' y='288.000000' font-size='46' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>1104</text>
+  <text x='250.000000' y='318.000000' font-size='13' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>|S1| vectors of norm 4</text>
+  <circle cx='124.000000' cy='184.000000' r='11' fill='#ffcf6b'>
+    <animate attributeName='opacity' values='0.35;1;0.35' dur='3s' begin='0.000000s' repeatCount='indefinite'/>
+  </circle>
+  <rect x='436.000000' y='150.000000' width='320.000000' height='210.000000' rx='12' fill='rgba(255,255,255,0.03)' stroke='#9cdcfe' stroke-width='2'/>
+  <text x='596.000000' y='190.000000' font-size='30' font-weight='bold' fill='#9cdcfe' text-anchor='middle' font-family='ui-monospace, monospace'>(±2⁸, 0¹⁶)</text>
+  <text x='596.000000' y='224.000000' font-size='14' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>shape S2  ·  maxAbs = 2</text>
+  <text x='596.000000' y='288.000000' font-size='46' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>97152</text>
+  <text x='596.000000' y='318.000000' font-size='13' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>|S2| vectors of norm 4</text>
+  <circle cx='470.000000' cy='184.000000' r='11' fill='#9cdcfe'>
+    <animate attributeName='opacity' values='0.35;1;0.35' dur='3s' begin='0.600000s' repeatCount='indefinite'/>
+  </circle>
+  <rect x='782.000000' y='150.000000' width='320.000000' height='210.000000' rx='12' fill='rgba(255,255,255,0.03)' stroke='#f3a6c0' stroke-width='2'/>
+  <text x='942.000000' y='190.000000' font-size='30' font-weight='bold' fill='#f3a6c0' text-anchor='middle' font-family='ui-monospace, monospace'>(∓3, ±1²³)</text>
+  <text x='942.000000' y='224.000000' font-size='14' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>shape S3  ·  maxAbs = 3</text>
+  <text x='942.000000' y='288.000000' font-size='46' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>98304</text>
+  <text x='942.000000' y='318.000000' font-size='13' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>|S3| vectors of norm 4</text>
+  <circle cx='816.000000' cy='184.000000' r='11' fill='#f3a6c0'>
+    <animate attributeName='opacity' values='0.35;1;0.35' dur='3s' begin='1.200000s' repeatCount='indefinite'/>
+  </circle>
+  <rect x='90.000000' y='470.000000' width='940.000000' height='64.000000' rx='4' fill='none' stroke='#7fb39b' stroke-width='1.5' stroke-dasharray='3 5'/>
+  <rect x='90.000000' y='470.000000' width='5.279609' height='64.000000' rx='4' fill='#ffcf6b' opacity='0.92'>
+    <animate attributeName='width' values='0;5.279609;5.279609;5.279609;5.279609' keyTimes='0;0.20;0.50;0.80;1' dur='10s' repeatCount='indefinite'/>
+  </rect>
+  <rect x='95.279609' y='470.000000' width='464.605617' height='64.000000' rx='4' fill='#9cdcfe' opacity='0.92'>
+    <animate attributeName='width' values='0;0;464.605617;464.605617;464.605617' keyTimes='0;0.20;0.50;0.80;1' dur='10s' repeatCount='indefinite'/>
+  </rect>
+  <rect x='559.885226' y='470.000000' width='470.114774' height='64.000000' rx='4' fill='#f3a6c0' opacity='0.92'>
+    <animate attributeName='width' values='0;0;0;470.114774;470.114774' keyTimes='0;0.20;0.50;0.80;1' dur='10s' repeatCount='indefinite'/>
+  </rect>
+  <text x='90.000000' y='558.000000' font-size='13' fill='#7fb39b' font-family='ui-monospace, monospace'>one bar = 196560 minimal vectors, split by shape (widths ∝ counts; S1 is a thin sliver)</text>
+  <text x='205.000000' y='610.000000' font-size='38.000000' font-weight='bold' fill='#ffcf6b' text-anchor='middle' font-family='ui-monospace, monospace'>1104</text>
+  <text x='335.000000' y='610.000000' font-size='34.000000' font-weight='bold' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>+</text>
+  <text x='470.000000' y='610.000000' font-size='38.000000' font-weight='bold' fill='#9cdcfe' text-anchor='middle' font-family='ui-monospace, monospace'>97152</text>
+  <text x='610.000000' y='610.000000' font-size='34.000000' font-weight='bold' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>+</text>
+  <text x='745.000000' y='610.000000' font-size='38.000000' font-weight='bold' fill='#f3a6c0' text-anchor='middle' font-family='ui-monospace, monospace'>98304</text>
+  <text x='875.000000' y='610.000000' font-size='34.000000' font-weight='bold' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>=</text>
+  <text x='1005.000000' y='610.000000' font-size='40.000000' font-weight='bold' fill='#eef6f1' text-anchor='middle' font-family='ui-monospace, monospace'>196560</text>
+  <text x='560.000000' y='640.000000' font-size='13' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>|S1| + |S2| + |S3| = |S1 ∪ S2 ∪ S3|   (disjoint: three distinct maxAbs gauges 4, 2, 3)</text>
+  <text x='560.000000' y='696.000000' font-size='12.5' fill='#7fb39b' text-anchor='middle' font-family='ui-monospace, monospace'>verified: S1_card = 1104 · S2_card = 97152 · S3_card = 98304 · minVectors_card = 196560 · leech_kissing_lower_bound (every vector ∈ leechSubgroup, sqNorm = 32)</text>
+</svg>

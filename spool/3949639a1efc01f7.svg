@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="660" font-family="sans-serif">
+  <rect width="920" height="660" fill="#0b1020"/>
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#e8ecff">The Ascent: any theory of everything stops short at step n</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#9fb0e0">self-reflective &amp; self-modifying &#8212; the drawing grows a smaller copy of itself, then resets</text>
+  <circle cx="460" cy="350" r="14" fill="#ffd166">
+    <animate attributeName="r" values="10;18;10" dur="2.4s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.6;1;0.6" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <text x="460" y="354" text-anchor="middle" font-size="9" fill="#0b1020" font-weight="bold">core</text>
+  <text x="460" y="384" text-anchor="middle" font-size="11" fill="#ffd166">the invariant that survives every rewrite</text>
+  <g id="ascent-stack"></g>
+  <rect x="20" y="612" width="880" height="34" rx="6" fill="#161d33" stroke="#2a3557"/>
+  <text id="readout" x="32" y="634" font-size="12" fill="#7ee0d0" font-family="monospace">self-count: booting...</text>
+  <script type="application/ecmascript"><![CDATA[
+var svg = document.documentElement;
+var stack = document.getElementById('ascent-stack');
+var readout = document.getElementById('readout');
+var NS = 'http://www.w3.org/2000/svg';
+var level = 1;
+var CAP = 9;
+function frame(n){
+  var g = document.createElementNS(NS,'g');
+  var s = Math.pow(0.82, n);
+  var w = 640*s, h = 400*s;
+  var x = 460 - w/2, y = 350 - h/2;
+  var hue = 200 + n*16;
+  var r = document.createElementNS(NS,'rect');
+  r.setAttribute('x', x.toFixed(1)); r.setAttribute('y', y.toFixed(1));
+  r.setAttribute('width', w.toFixed(1)); r.setAttribute('height', h.toFixed(1));
+  r.setAttribute('rx','8'); r.setAttribute('fill','none');
+  r.setAttribute('stroke','hsl('+hue+',70%,62%)');
+  r.setAttribute('stroke-width', (2.4*s).toFixed(2));
+  r.setAttribute('opacity','0');
+  g.appendChild(r);
+  var t = document.createElementNS(NS,'text');
+  t.setAttribute('x', (x+8).toFixed(1)); t.setAttribute('y', (y+16*s+6).toFixed(1));
+  t.setAttribute('fill','hsl('+hue+',80%,80%)');
+  t.setAttribute('font-size',(13*s).toFixed(1));
+  t.setAttribute('font-family','monospace');
+  t.textContent = 'level n='+n+'  (holds a smaller copy of itself)';
+  g.appendChild(t);
+  var an = document.createElementNS(NS,'animate');
+  an.setAttribute('attributeName','opacity');
+  an.setAttribute('from','0'); an.setAttribute('to','1');
+  an.setAttribute('dur','0.55s'); an.setAttribute('fill','freeze');
+  r.appendChild(an); an.beginElement();
+  stack.appendChild(g);
+}
+function step(){
+  if(level <= CAP){ frame(level); level++; }
+  else {
+    while(stack.firstChild) stack.removeChild(stack.firstChild);
+    level = 1;
+  }
+  var count = svg.getElementsByTagName('*').length;
+  readout.textContent = 'self-count: '+count+' nodes  |  depth n = '+(level-1)+
+    '  |  a theory that swallows itself becomes its own object at step n -- so it stops, then climbs again';
+  setTimeout(step, 1050);
+}
+step();
+  ]]></script>
+</svg>

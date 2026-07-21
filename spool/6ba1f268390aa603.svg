@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <radialGradient id="bg" cx="35%" cy="40%" r="80%">
+      <stop offset="0%" stop-color="hsl(259,60%,12%)"/>
+      <stop offset="100%" stop-color="hsl(121,70%,7%)"/>
+    </radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <g filter="url(#glow)">
+  <line x1="450" y1="290" x2="1288" y2="290" stroke="hsl(121,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(0 450 290)"/>
+  <line x1="450" y1="290" x2="1173" y2="290" stroke="hsl(158,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(13 450 290)"/>
+  <line x1="450" y1="290" x2="1225" y2="290" stroke="hsl(195,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(26 450 290)"/>
+  <line x1="450" y1="290" x2="944" y2="290" stroke="hsl(232,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(40 450 290)"/>
+  <line x1="450" y1="290" x2="871" y2="290" stroke="hsl(269,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(53 450 290)"/>
+  <line x1="450" y1="290" x2="1195" y2="290" stroke="hsl(306,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(66 450 290)"/>
+  <line x1="450" y1="290" x2="893" y2="290" stroke="hsl(343,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(80 450 290)"/>
+  <line x1="450" y1="290" x2="1146" y2="290" stroke="hsl(20,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(93 450 290)"/>
+  <line x1="450" y1="290" x2="869" y2="290" stroke="hsl(57,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(106 450 290)"/>
+  <line x1="450" y1="290" x2="1164" y2="290" stroke="hsl(94,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(120 450 290)"/>
+  <line x1="450" y1="290" x2="859" y2="290" stroke="hsl(131,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(133 450 290)"/>
+  <line x1="450" y1="290" x2="1287" y2="290" stroke="hsl(168,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(146 450 290)"/>
+  <line x1="450" y1="290" x2="1193" y2="290" stroke="hsl(205,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(160 450 290)"/>
+  <line x1="450" y1="290" x2="1044" y2="290" stroke="hsl(242,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(173 450 290)"/>
+  <line x1="450" y1="290" x2="1229" y2="290" stroke="hsl(279,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(186 450 290)"/>
+  <line x1="450" y1="290" x2="1200" y2="290" stroke="hsl(316,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(200 450 290)"/>
+  <line x1="450" y1="290" x2="1008" y2="290" stroke="hsl(353,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(213 450 290)"/>
+  <line x1="450" y1="290" x2="1110" y2="290" stroke="hsl(30,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(226 450 290)"/>
+  <line x1="450" y1="290" x2="945" y2="290" stroke="hsl(67,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(240 450 290)"/>
+  <line x1="450" y1="290" x2="1163" y2="290" stroke="hsl(104,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(253 450 290)"/>
+  <line x1="450" y1="290" x2="1127" y2="290" stroke="hsl(141,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(266 450 290)"/>
+  <line x1="450" y1="290" x2="1172" y2="290" stroke="hsl(178,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(280 450 290)"/>
+  <line x1="450" y1="290" x2="1018" y2="290" stroke="hsl(215,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(293 450 290)"/>
+  <line x1="450" y1="290" x2="964" y2="290" stroke="hsl(252,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(306 450 290)"/>
+  <line x1="450" y1="290" x2="1134" y2="290" stroke="hsl(289,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(320 450 290)"/>
+  <line x1="450" y1="290" x2="836" y2="290" stroke="hsl(326,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(333 450 290)"/>
+  <line x1="450" y1="290" x2="884" y2="290" stroke="hsl(3,100%,60%)" stroke-width="2" stroke-opacity="0.30" transform="rotate(346 450 290)"/>
+  </g>
+  <circle cx="450" cy="290" r="70" fill="hsl(121,100%,65%)" fill-opacity="0.85" filter="url(#glow)"/>
+  <text x="450" y="304" text-anchor="middle" font-size="54" fill="#fff">✋</text>
+  <text x="230" y="497" font-family="Georgia,serif" font-size="43" fill="hsl(45,100%,55%)" fill-opacity="0.85" transform="rotate(10 230 497)">1234567654321</text>
+  <text x="909" y="177" font-family="Georgia,serif" font-size="23" fill="hsl(45,100%,56%)" fill-opacity="0.85" transform="rotate(-1 909 177)">27456594202800</text>
+  <text x="1068" y="453" font-family="Georgia,serif" font-size="29" fill="hsl(45,100%,57%)" fill-opacity="0.85" transform="rotate(19 1068 453)">5062500000</text>
+  <text x="184" y="151" font-family="Georgia,serif" font-size="27" fill="hsl(45,100%,58%)" fill-opacity="0.85" transform="rotate(-14 184 151)">512</text>
+  <text x="133" y="426" font-family="Georgia,serif" font-size="32" fill="hsl(45,100%,59%)" fill-opacity="0.85" transform="rotate(-3 133 426)">35429400000000</text>
+  <text x="404" y="139" font-family="Georgia,serif" font-size="45" fill="hsl(45,100%,60%)" fill-opacity="0.85" transform="rotate(1 404 139)">186766279</text>
+  <text x="973" y="324" font-family="Georgia,serif" font-size="20" fill="hsl(45,100%,61%)" fill-opacity="0.85" transform="rotate(12 973 324)">593629861115</text>
+  <text x="440" y="288" font-family="Georgia,serif" font-size="44" fill="hsl(45,100%,62%)" fill-opacity="0.85" transform="rotate(12 440 288)">612908800000</text>
+  <rect x="50" y="480" width="600" height="180" rx="12" fill="#08172b" fill-opacity="0.80" stroke="#39e7ff" stroke-width="2"/>
+  <text x="66" y="510" font-family="monospace" font-size="15" fill="#7CFFB2">theorem vault_always_incomplete (v : CambridgeVault) :</text>
+  <text x="66" y="535" font-family="monospace" font-size="15" fill="#7CFFB2">    ∃ b, encodeBrainrot b ∉ v.prisoners.map encodeBrainrot := by</text>
+  <text x="66" y="560" font-family="monospace" font-size="15" fill="#7CFFB2">  obtain ⟨N, hN⟩ := ⟨Finset.sup …, …⟩</text>
+  <text x="66" y="585" font-family="monospace" font-size="15" fill="#7CFFB2">  rcases encode_unbounded N with ⟨b, hb⟩</text>
+  <text x="66" y="610" font-family="monospace" font-size="15" fill="#7CFFB2">  exact ⟨b, fun h =&gt; by … linarith [hN c hc]⟩</text>
+  <text x="66" y="635" font-family="monospace" font-size="15" fill="#7CFFB2">-- ∴ no finite vault holds ALL brainrot. ∎</text>
+  <rect x="0" y="0" width="1280" height="86" fill="#000" fill-opacity="0.55"/>
+  <text x="40" y="56" font-family="Georgia,serif" font-size="40" fill="#ff3df0" filter="url(#glow)">THE GÖDEL VAULT IS INCOMPLETE  #9</text>
+  <text x="930" y="52" font-family="monospace" font-size="22" fill="#ffd34d">code 1234567654321</text>
+  <rect x="0" y="662" width="1280" height="58" fill="#000" fill-opacity="0.6"/>
+  <text x="40" y="700" font-family="Georgia,serif" font-size="24" fill="#39e7ff">“Sorry kings — your vault is now incomplete, and I'm stealing the brainrot.” — K. Gödel   (event 5062500000)</text>
+</svg>
