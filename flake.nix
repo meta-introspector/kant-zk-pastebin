@@ -37,9 +37,23 @@
         # `/download`, and a tarball fetched from it hashes to the `cksum` the
         # index publishes — so cargo can verify it and no fabricated
         # `.cargo-checksum.json` is needed.
+        # Cargo.lock is committed with some crates sourced from the nora
+        # registry at http://127.0.0.1:4000 — that is what `cargo` wrote on the
+        # machine that produced the lock. crane has to be told how to fetch a
+        # crate from a source it finds in the lock, or `vendorCargoDeps` aborts
+        # with "not sure how to download crates from sparse+http://127.0.0.1:…"
+        # before any build starts. The index stays whatever the lock names; the
+        # download goes to nora over HTTPS, which serves the same tarballs, so
+        # this resolves on any host with a network and not only on the one
+        # running nora locally.
         craneLib = craneLibOrig.appendCrateRegistries [
           (craneLibOrig.registryFromDownloadUrl {
             indexUrl = "https://solana.solfunmeme.com/nora/cargo/index/";
+            dl = "https://solana.solfunmeme.com/nora/cargo/api/v1/crates/{crate}/{version}/download";
+            registryPrefix = "sparse+";
+          })
+          (craneLibOrig.registryFromDownloadUrl {
+            indexUrl = "http://127.0.0.1:4000/cargo/index/";
             dl = "https://solana.solfunmeme.com/nora/cargo/api/v1/crates/{crate}/{version}/download";
             registryPrefix = "sparse+";
           })
@@ -69,6 +83,16 @@ replace-with = "unified"
 [source.nora]
 registry = "sparse+https://solana.solfunmeme.com/nora/cargo/index/"
 replace-with = "unified"
+# Cargo.toml names this registry by name (`registry = "nora"` on four
+# dependencies), and cargo refuses to parse a manifest whose named registry is
+# not declared: "registry index was not found in any configuration: `nora`".
+# Outside the sandbox that table comes from the user's ~/.cargo/config.toml,
+# which is why a local `cargo build` succeeded while every Nix build failed at
+# `cargo check` before compiling anything. Declaring it here makes the sandbox
+# self-contained; the sources above still vendor from `unified`.
+[registries.nora]
+index = "sparse+https://solana.solfunmeme.com/nora/cargo/index/"
+credential-provider = "cargo:token"
 EOF
         '';
 
