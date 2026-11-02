@@ -3178,7 +3178,8 @@ pub async fn api_search(req: HttpRequest) -> Result<HttpResponse> {
     let search_service_url = env::var("SEARCH_SERVICE_URL")
         .unwrap_or_else(|_| "http://localhost:8086".to_string());
 
-    let url = format!("{}/search?q={}&limit={}", search_service_url, urlencoding::encode(&q), limit);
+    let encoded_q = urlencoding::encode(&q);
+    let url = format!("{}/search?q={}&limit={}", search_service_url, encoded_q, limit);
 
     let client = reqwest::Client::new();
     let response = match client.get(&url).send().await {
@@ -3205,7 +3206,8 @@ pub async fn api_search(req: HttpRequest) -> Result<HttpResponse> {
 
     let results = json.get("results")
         .and_then(|v| v.as_array())
-        .unwrap_or(&Vec::new());
+        .cloned()
+        .unwrap_or_default();
 
     let mut search_results: Vec<SearchResult> = Vec::new();
     for result in results {
@@ -3216,7 +3218,7 @@ pub async fn api_search(req: HttpRequest) -> Result<HttpResponse> {
         let size = result.get("size").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
 
         search_results.push(SearchResult {
-            id,
+            id: id.clone(),
             title,
             description,
             keywords: Vec::new(),
@@ -6870,7 +6872,7 @@ pub async fn cid_search(pool: web::Data<deadpool_postgres::Pool>, req: actix_web
             "witness": row.get::<_, Option<String>>(5).unwrap_or_default(),
             "ipfs_cid": row.get::<_, Option<String>>(6).unwrap_or_default(),
             "timestamp": row.get::<_, Option<String>>(7).unwrap_or_default(),
-            "size": row.get::<_, i64>(8).unwrap_or(0),
+            "size": row.get::<_, Option<i64>>(8).unwrap_or_default(),
             "uucp_path": row.get::<_, Option<String>>(9).unwrap_or_default(),
         }));
     }
