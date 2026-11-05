@@ -61,13 +61,13 @@ pub async fn search_postgres(pool: &Pool, query: &str, limit: usize) -> Vec<Sear
         results.push(SearchResult {
             id: row.get::<_, Option<String>>(0).unwrap_or_default(),
             title: row.get::<_, Option<String>>(1).unwrap_or_default(),
-            description: row.get::<_, Option<String>>(2).unwrap_or_default(),
+            description: Some(row.get::<_, Option<String>>(2).unwrap_or_default()),
             keywords: row.get::<_, Option<Vec<String>>>(3).unwrap_or_default(),
             match_type: "postgres-fts".to_string(),
             excerpt: String::new(),
             url: format!("/paste/{}", row.get::<_, Option<String>>(0).unwrap_or_default()),
             timestamp: row.get::<_, Option<String>>(9).unwrap_or_default(),
-            size: row.get::<_, i64>(10).unwrap_or(0) as usize,
+            size: row.get::<_, i64>(10) as usize,
             source: Some("postgres".to_string()),
             file_path: None,
         });
@@ -94,28 +94,35 @@ pub async fn search_cid(pool: &Pool, cid: &str) -> Option<SearchResult> {
     Some(SearchResult {
         id: row.get::<_, Option<String>>(0).unwrap_or_default(),
         title: row.get::<_, Option<String>>(1).unwrap_or_default(),
-        description: row.get::<_, Option<String>>(2).unwrap_or_default(),
+        description: Some(row.get::<_, Option<String>>(2).unwrap_or_default()),
         keywords: row.get::<_, Option<Vec<String>>>(3).unwrap_or_default(),
         match_type: "cid".to_string(),
         excerpt: String::new(),
         url: format!("/paste/{}", row.get::<_, Option<String>>(0).unwrap_or_default()),
         timestamp: row.get::<_, Option<String>>(7).unwrap_or_default(),
-        size: row.get::<_, i64>(8).unwrap_or(0) as usize,
+        size: row.get::<_, i64>(8) as usize,
         source: Some("postgres".to_string()),
-        file_path: Some(row.get::<_, Option<String>>(9).unwrap_or_default().unwrap_or_default()),
+        file_path: Some(row.get::<_, Option<String>>(9).unwrap_or_default().unwrap_or("".to_string())),
     })
 }
 
 /// List all tags with counts.
 pub async fn list_tags(pool: &Pool, limit: usize) -> Vec<(String, i64)> {
-    let client = pool.get().await.ok()?;
+    let client = match pool.get().await {
+        Ok(c) => c,
+        Err(_) => return Vec::new(),
+    };
 
-    let rows = client
+    let rows = match client
         .query(
             "SELECT tag, count(*) FROM paste_tags GROUP BY tag ORDER BY count DESC LIMIT $1",
             &[&(limit as i64)],
         )
-        .await.ok()?;
+        .await
+    {
+        Ok(r) => r,
+        Err(_) => return Vec::new(),
+    };
 
     rows.iter().map(|r| (r.get::<_, String>(0), r.get::<_, i64>(1))).collect()
 }
