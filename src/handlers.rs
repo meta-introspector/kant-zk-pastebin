@@ -770,10 +770,10 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
 
     let reply_to_str = paste.reply_to.as_deref().unwrap_or("");
     let section =
-        erdfa_publish::sheaf::Section::new(content.as_bytes(), erdfa_publish::sheaf::Encoding::Raw);
+        crate::sheaf::Section::new(content.as_bytes(), crate::sheaf::Encoding::Raw);
     let paste_content = format!("--- {} ---\nTitle: {}\nDescription: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: {}\n{}\n\n{}\n\n{}\n",
         id, title, description, keywords.join(", "), local_cid, witness, ipfs_cid.as_deref().unwrap_or(""), dasl_cid, reply_to_str,
-        erdfa_publish::sheaf::sheaf_header(&section),
+        crate::sheaf::sheaf_header(&section),
         content, section.to_rdfa());
     // Persist the paste first. `create_new` refuses to overwrite another
     // paste with the same filename (same-second collision).
@@ -1090,7 +1090,13 @@ pub async fn get_paste(
             };
 
             let pipelight_tile = if pipelight::is_pipelight_config(body) {
-                pipelight::render_tile_html(&id, &base_path)
+                // Names come from the paste so the tile can offer one Run per
+                // pipeline; the API re-checks each against its allowlist.
+                pipelight::render_tile_html(
+                    &id,
+                    &base_path,
+                    &pipelight::pipeline_names(body),
+                )
             } else {
                 String::new()
             };
@@ -4012,7 +4018,7 @@ async fn create_chunked_paste(
     let witness = hex::encode(hash);
     let dasl_cid = crate::dasl::dasl_cid(content.as_bytes());
     let section =
-        erdfa_publish::sheaf::Section::new(content.as_bytes(), erdfa_publish::sheaf::Encoding::Raw);
+        crate::sheaf::Section::new(content.as_bytes(), crate::sheaf::Encoding::Raw);
     let paste_content = format!(
         "--- {} ---\nTitle: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: \n{}\n\n{}\n\n{}\n",
         id,
@@ -4022,7 +4028,7 @@ async fn create_chunked_paste(
         witness,
         "",
         dasl_cid,
-        erdfa_publish::sheaf::sheaf_header(&section),
+        crate::sheaf::sheaf_header(&section),
         content,
         section.to_rdfa()
     );
@@ -6879,6 +6885,119 @@ pub async fn cid_search(pool: web::Data<deadpool_postgres::Pool>, req: actix_web
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "query": q,
+        "count": results.len(),
+        "results": results,
+    })))
+}
+
+/// GET /api/search/ipfs?name=<name>&cid=<cid> — Search pastes by author/name with IPFS CID
+/// Supports searching pastes by author name (in title/description) that contain IPFS CIDs
+pub async fn search_ipfs_by_name(pool: web::Data<deadpool_postgres::Pool>, req: actix_web::HttpRequest) -> ActixResult<HttpResponse> {
+    let query = req.query_string();
+    let q = query.split('=').nth(1).unwrap_or("").to_string();
+
+    // Extract name and cid parameters from query string
+    let mut name = String::new();
+    let mut cid = String::new();
+    
+    for param in query.split('&') {
+        if let Some((key, value)) = param.split_once('=') {
+            match key {
+                "name" => name = urlencoding::decode(value).unwrap_or_else(|_| value.into()).to_string(),
+                "cid" => cid = urlencoding::decode(value).unwrap_or_else(|_| value.into()).to_string(),
+                _ => {}
+            }
+        }
+    }
+
+    if name.is_empty() && cid.is_empty() {
+        return Ok(HttpResponse::Ok().json(serde_json::json!({
+            "query": q,
+            "count": 0,
+            "results": Vec::<serde_json::Value>::new(),
+            "message": "Please provide either 'name' or 'cid' parameter (or both)",
+        })));
+    }
+
+    let client = match pool.get().await {
+        Ok(c) => c,
+        Err(e) => return Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e.to_string()}))),
+    };
+
+    // Search by name in title/description AND optionally by IPFS CID
+    let mut query_string = String::new();
+    // Owned values, not `&str`: the LIKE patterns are built in the loop, and a
+    // borrow of those temporaries would end before the query runs. The refs
+    // tokio-postgres wants are taken once, just below.
+    let mut params: Vec<String> = Vec::new();
+
+    if !name.is_empty() && !cid.is_empty() {
+        query_string = r#"
+            SELECT id, title, description, cid_v0, cid_v1, witness, ipfs_cid,
+                   timestamp, size, uucp_path
+            FROM pastes
+            WHERE (title ILIKE $1 OR description ILIKE $1)
+              AND ipfs_cid = $2
+            ORDER BY timestamp DESC
+            LIMIT 100
+            "#.to_string();
+        params.push(format!("%{}%", name));
+        params.push(cid.to_string());
+    } else if !name.is_empty() {
+        query_string = r#"
+            SELECT id, title, description, cid_v0, cid_v1, witness, ipfs_cid,
+                   timestamp, size, uucp_path
+            FROM pastes
+            WHERE (title ILIKE $1 OR description ILIKE $1)
+              AND ipfs_cid IS NOT NULL AND ipfs_cid != ''
+            ORDER BY timestamp DESC
+            LIMIT 100
+            "#.to_string();
+        params.push(format!("%{}%", name));
+    } else if !cid.is_empty() {
+        query_string = r#"
+            SELECT id, title, description, cid_v0, cid_v1, witness, ipfs_cid,
+                   timestamp, size, uucp_path
+            FROM pastes
+            WHERE ipfs_cid = $1
+            ORDER BY timestamp DESC
+            LIMIT 100
+            "#.to_string();
+        params.push(cid.to_string());
+    }
+
+    let param_refs: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = params
+        .iter()
+        .map(|p| p as &(dyn tokio_postgres::types::ToSql + Sync))
+        .collect();
+    let rows = match client
+        .query(&query_string, &param_refs)
+        .await
+    {
+        Ok(r) => r,
+        Err(e) => return Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e.to_string()}))),
+    };
+
+    let mut results: Vec<serde_json::Value> = Vec::new();
+    for row in rows {
+        results.push(serde_json::json!({
+            "id": row.get::<_, Option<String>>(0).unwrap_or_default(),
+            "title": row.get::<_, Option<String>>(1).unwrap_or_default(),
+            "description": row.get::<_, Option<String>>(2).unwrap_or_default(),
+            "cid": row.get::<_, Option<String>>(3).unwrap_or_default(),
+            "cid_v1": row.get::<_, Option<String>>(4).unwrap_or_default(),
+            "witness": row.get::<_, Option<String>>(5).unwrap_or_default(),
+            "ipfs_cid": row.get::<_, Option<String>>(6).unwrap_or_default(),
+            "timestamp": row.get::<_, Option<String>>(7).unwrap_or_default(),
+            "size": row.get::<_, Option<i64>>(8).unwrap_or_default(),
+            "uucp_path": row.get::<_, Option<String>>(9).unwrap_or_default(),
+        }));
+    }
+
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "query": q,
+        "name": name,
+        "cid": cid,
         "count": results.len(),
         "results": results,
     })))

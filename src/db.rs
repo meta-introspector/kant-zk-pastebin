@@ -25,13 +25,11 @@ pub async fn search_postgres(pool: &Pool, query: &str, limit: usize) -> Vec<Sear
         Err(_) => return Vec::new(),
     };
 
-    // Plainto_tsquery for OR-style matching across words
-    let ts_query = query.split_whitespace().collect::<Vec<_>>().join(" | ");
-    let ts_query = if ts_query.is_empty() {
-        "''".to_string()
-    } else {
-        format!("plainto_tsquery('english', '{}')", ts_query.replace("'", "''"))
-    };
+    // The raw words go in as $1 and the database does the parsing. The earlier
+    // version built a `plainto_tsquery(...)` call into a string that no
+    // placeholder consumed: the format! argument went unused (a compile error),
+    // and had it compiled the query would have searched for that literal text.
+    let ts_query = query.split_whitespace().collect::<Vec<_>>().join(" ");
 
     let rows = match client
         .query(
@@ -42,13 +40,12 @@ pub async fn search_postgres(pool: &Pool, query: &str, limit: usize) -> Vec<Sear
                        p.timestamp, p.size, p.da51_addr,
                        p.orbifold_x, p.orbifold_y, p.orbifold_z,
                        p.reply_to, p.root_id,
-                       ts_rank_cd(p.search_vector, to_tsquery($1)) AS rank
+                       ts_rank_cd(p.search_vector, plainto_tsquery('english', $1)) AS rank
                 FROM pastes p
-                WHERE p.search_vector @@ to_tsquery($1)
+                WHERE p.search_vector @@ plainto_tsquery('english', $1)
                 ORDER BY rank DESC
                 LIMIT $2
-            "#,
-            ts_query
+            "#
         ),
         &[&ts_query, &(limit as i64)]
     ).await {
@@ -102,7 +99,10 @@ pub async fn search_cid(pool: &Pool, cid: &str) -> Option<SearchResult> {
         timestamp: row.get::<_, Option<String>>(7).unwrap_or_default(),
         size: row.get::<_, i64>(8) as usize,
         source: Some("postgres".to_string()),
-        file_path: Some(row.get::<_, Option<String>>(9).unwrap_or_default().unwrap_or("".to_string())),
+        // One `unwrap_or_default` turns Option<String> into String; the second
+        // one here was left over from before the outer `Some` was added, and
+        // String has no such method, so this line did not compile.
+        file_path: Some(row.get::<_, Option<String>>(9).unwrap_or_default()),
     })
 }
 

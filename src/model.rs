@@ -312,4 +312,7 @@ pub enum MeshMessageKind {
     PasteSync,
     AvatarSync,
     RelayPing,
+    /// A task/post assignment to a port, forwarded between relays so a peer
+    /// that never held portd's registry can still route to the same socket.
+    PortRoute,
 }

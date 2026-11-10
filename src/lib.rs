@@ -17,6 +17,11 @@ pub mod libp2p_frames;
 pub mod libp2p_transport;
 pub mod mcp_server;
 pub mod model;
+// handlers.rs renders paste sections as sheaf sections; the implementation is
+// here rather than in the erdfa-publish crate because that crate is not on this
+// machine's registry mirror (see Cargo.toml).
+pub mod sheaf;
+pub mod ports;
 pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;

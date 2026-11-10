@@ -29,6 +29,8 @@ mod tagging;
 mod tiles;
 mod view;
 mod db;
+mod ports;
+mod blackboards;
 
 mod archive;
 mod archive_store;
@@ -638,14 +640,25 @@ async fn main() -> std::io::Result<()> {
     );
 
     // Initialize Postgres connection pool
-    let pg_config = deadpool_postgres::Config::new()
-        .host(env::var("PG_HOST").unwrap_or_else(|_| "localhost".to_string()))
-        .port(env::var("PG_PORT").unwrap_or_else(|_| "5432".to_string()))
-        .user(env::var("PG_USER").unwrap_or_else(|_| "mdupont".to_string()))
-        .dbname(env::var("PG_DB").unwrap_or_else(|_| "postgres".to_string()))
-        .manager(deadpool_postgres::ManagerConfig {
-            recycling_method: deadpool_postgres::RecyclingMethod::Fast,
-        });
+    // These are fields on `deadpool_postgres::Config`, not builder methods —
+    // there is no `.host(..)`/`.port(..)` chain, so the fluent form below is
+    // what makes this compile. Port is a u16: a bad PG_PORT falls back rather
+    // than panicking, since the pool already reports a real error on connect.
+    let mut pg_config = deadpool_postgres::Config::new();
+    pg_config.host = Some(env::var("PG_HOST").unwrap_or_else(|_| "localhost".to_string()));
+    pg_config.port = Some(
+        env::var("PG_PORT")
+            .ok()
+            .and_then(|p| p.parse().ok())
+            .unwrap_or(5432),
+    );
+    pg_config.user = Some(env::var("PG_USER").unwrap_or_else(|_| "mdupont".to_string()));
+    pg_config.dbname = Some(env::var("PG_DB").unwrap_or_else(|_| "postgres".to_string()));
+    // `manager` is an Option<ManagerConfig>, not a plain struct field.
+    pg_config.manager = Some(deadpool_postgres::ManagerConfig {
+        recycling_method: deadpool_postgres::RecyclingMethod::Fast,
+        ..Default::default()
+    });
     let pg_pool = pg_config.create_pool(Some(deadpool_postgres::Runtime::Tokio1), tokio_postgres::NoTls)
         .expect("Failed to create postgres pool");
     let pg_pool = web::Data::new(pg_pool);
@@ -687,6 +700,8 @@ async fn main() -> std::io::Result<()> {
             )
             .route("/thread/{id}", web::get().to(handlers::get_thread))
             .route("/api/thread/{id}", web::get().to(handlers::api_thread))
+            .route("/api/blackboards/health", web::get().to(blackboards::blackboards_health))
+            .route("/api/blackboards/tasks", web::post().to(blackboards::create_task_handler))
             .route("/upload", web::post().to(upload_handler::upload_file))
             .route("/file/{id}", web::get().to(handlers::get_file))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
@@ -701,6 +716,11 @@ async fn main() -> std::io::Result<()> {
                 web::post().to(mesh::handlers::announce),
             )
             .route("/svg2anim/{id}", web::get().to(svg_anim::svg2anim))
+            .route("/blackboard/{wing}/{room}/{board}", web::get().to(blackboards::blackboard_tile))
+            .route("/blackboard/status", web::get().to(blackboards::blackboard_tile_status))
+            .route("/blackboard/health", web::get().to(blackboards::blackboard_health))
+            .route("/blackboard/start", web::post().to(blackboards::blackboard_tile_start))
+            .route("/blackboard/stop", web::post().to(blackboards::blackboard_tile_stop))
             .route("/gallery", web::get().to(gallery::gallery))
             .route("/gallery/img/{qid}", web::get().to(handlers::gallery_image))
             .route("/render/{filename}", web::get().to(gallery::render_file))
@@ -816,7 +836,26 @@ async fn main() -> std::io::Result<()> {
             .route("/tile/task-attachments", web::get().to(handlers::task_attachments_tile))
             .route("/tile/task-attachments/status", web::get().to(handlers::task_attachments_tile_status))
             .route("/tile/task-attachments/add", web::post().to(handlers::task_attachments_add))
+            // Ports: portd's registry as a tile, as IPFS posts, and as relay
+            // routes. `/api/ports/assignments` is declared before
+            // `/api/ports/{name}` so the literal path wins the match.
+            .route("/tile/ports", web::get().to(ports::handlers::tile))
+            .route(
+                "/tile/ports/{name}",
+                web::get().to(ports::handlers::address_page),
+            )
+            .route("/api/ports", web::get().to(ports::handlers::list))
+            .route("/api/ports/assignments", web::get().to(ports::handlers::assignments))
+            .route("/api/ports/{name}", web::get().to(ports::handlers::get))
+            .route("/api/ports/{name}/tile", web::get().to(ports::handlers::tile_json))
+            .route(
+                "/api/ports/{name}/assignments",
+                web::get().to(ports::handlers::assignments_for_port),
+            )
+            .route("/api/ports/{name}/share", web::post().to(ports::handlers::share))
+            .route("/api/ports/{name}/assign", web::post().to(ports::handlers::assign))
             .route("/api/cid-search", web::get().to(handlers::cid_search))
+            .route("/api/search/ipfs", web::get().to(handlers::search_ipfs_by_name))
             .route("/api/ipld/cid/{cid}", web::get().to(handlers::ipld_cid))
             .route("/api/ipld/resolve/{cid}", web::get().to(handlers::ipld_resolve))
             .route("/tile/sparql-query", web::get().to(handlers::sparql_query_tile))

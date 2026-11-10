@@ -22,9 +22,9 @@ data-encoding = "2"
 ciborium = "0.2"
 serde_bytes = "0.11"
 dirs-next = "2"
-rust-unixfs = { version = "*", registry = "nora" }
-ipld-dagpb = { version = "0.2.2", registry = "nora" }
-quick-protobuf = { version = "0.8", registry = "nora" }
+rust-unixfs = { version = "*" }
+ipld-dagpb = { version = "0.2.2" }
+quick-protobuf = { version = "0.8" }
 ipld-core = "0.4.1"
 multibase = "0.9"
 actix-multipart = "0.7"
@@ -38,7 +38,12 @@ uuid = { version = "1", features = ["v4"] }
 futures-util = "0.3"
 utoipa = { version = "4", features = ["actix_extras"] }
 utoipa-swagger-ui = { version = "6", features = ["actix-web"] }
-erdfa-publish = { version = "*", registry = "nora" }
+# erdfa-publish is not served by this machine's registry mirror
+# (http://127.0.0.1:4000/cargo/index/er/df/erdfa-publish returns 404 while the
+# same index serves `serde`), so nothing here may depend on it: src/handlers.rs
+# uses the local src/sheaf.rs, which is the same Section/Encoding/sheaf_header
+# implementation. tools/freeze_chats.rs still needs the crate and is kept out of
+# src/bin/ so `cargo build` does not fail on a dependency nobody can fetch.
 clap = { version = "4", features = ["derive"] }
 walkdir = "2"
 libloading = "0.8"
@@ -82,10 +87,10 @@ tokio = { version = "1", features = ["full"] }
 name = "kant-pastebin"
 path = "src/main.rs"
 
-[[bin]]
-name = "freeze-chats"
-path = "src/bin/freeze_chats.rs"
-
+# freeze-chats is not a build target: it is the one consumer of `erdfa-publish`,
+# which this registry mirror does not serve (see the dependency comment above),
+# so listing it made every `cargo build` fail with E0433. The source is kept at
+# tools/freeze_chats.rs; put this block back when the crate resolves again.
 [[bin]]
 name = "multi-reindex"
 path = "src/bin/multi_reindex.rs"

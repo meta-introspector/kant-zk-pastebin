@@ -1,3 +1,14 @@
+// freeze-chats: kiro-cli chat JSON -> eRDFa CBOR shards.
+//
+// Not built by default. This tool is the only consumer of the `erdfa-publish`
+// crate, and this machine's registry mirror does not serve it
+// (http://127.0.0.1:4000/cargo/index/er/df/erdfa-publish -> 404, while the same
+// index serves `serde`). Left in src/bin/ it made `cargo build` fail for every
+// target with E0433 on `erdfa_publish`. It lives here rather than being deleted
+// so it returns the moment the crate does: add
+// `erdfa-publish = { version = "0.1" }` to Cargo.toml and move this file back to
+// src/bin/. Its shard format is the crate's, so reimplementing it locally would
+// be a second definition of a wire format, not a fix.
 use clap::Parser;
 use erdfa_publish::{Component, Shard, ShardSet};
 use serde_json::Value;
