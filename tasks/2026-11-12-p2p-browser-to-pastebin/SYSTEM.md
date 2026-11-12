@@ -1,0 +1,245 @@
+# Task: 2026-11-12-p2p-browser-to-pastebin
+
+- **Name:** 2026-11-12-p2p-browser-to-pastebin
+- **Priority:** P0
+- **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
+- **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
+- **Status:** OPEN — ladder written, nothing of it executed
+- **Opened:** 2026-11-12
+
+**Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
+have the bytes they share land in / come back from the **pastebin on localhost**
+— end to end, through every rung we ship on: localhost → chroot → Cloudflare →
+GitHub Actions, with the whole flow driven by **gui2proof** (scripted browsers,
+screenshots, `result.json`) and only then committed, tested and merged.
+
+The larger goal this serves — merge the p2p pieces into one Rust node and prove
+its properties in Lean — stays parked behind this. Running first, proofs after.
+
+## Where things stand (2026-11-12, this host)
+
+Proven, and safe to build on:
+
+| fact | how it was shown |
+|---|---|
+| `kant-p2p-relay.service` + `kant-p2p-node.service` active, enabled, `NRestarts=0` | `systemctl is-active` / `show` after `make p2p-deploy` |
+| relay answers on the public origin at `/kant-relay` | CLI `post` + `lines` over `/dns4/solana.solfunmeme.com/tcp/443/tls/x-parity-ws/%2Fkant-relay` (nginx TLS → ws relay → circuit → node) |
+| node serves the real store | status reports `{"blocks":36582}` on `/mnt/data3/kant/ipfs` |
+| CLI round-trip | `scripts/p2p-smoke.sh` green (~25 s): relay, circuit rooms, block fetch byte-compare, `sync`×2, offline `sync`, refusals |
+| conformance | `kant-p2p/testdata/conformance.tsv` (16 records) agreed by Rust and Lean |
+| Lean | `lake build` in `kant-p2p-lean/`, 31 jobs, no `sorry` |
+| pastebin itself | `kant-pastebin` active on `127.0.0.1:8090` |
+
+Not proven, and each one is a gate below:
+
+- **No browser has ever talked to the Rust node.** `web/p2p.html` is written
+  against the ws room relay (`server/relay.mjs` semantics); `kant-p2p-wasm` has
+  no browser transport test against a deployed relay.
+- **Nothing is committed.** `kant-p2p/`, `kant-p2p-cli/`, `kant-p2p-lean/`,
+  `kant-p2p-wasm/`, `scripts/p2p-*.{sh,mjs}` and the `Makefile` change are all
+  worktree state on `feature/archive-select` (ahead 4, 11 files already modified).
+- The node advertises its circuit as `/ip4/127.0.0.1/tcp/4101/…` — libp2p derives
+  the reservation address from the relay's observed address, and behind nginx
+  that is loopback. Reachable address is the public one; the *advertised* one is
+  not.
+- `scripts/p2p-deploy-check.mjs` and `scripts/kant-file-e2e.mjs` hardcode
+  Playwright at `/home/mdupont/projects/arist/gui2lean4/node_modules/playwright`,
+  which does not exist on this host today. gui2proof has to be made runnable
+  before G5 can mean anything.
+- `systemctl reload nginx` is broken here independent of this work: `ExecReload`
+  tests a nix-store conf whose `pastebin-deploy.conf` is gone. Reload with
+  `nginx -c /etc/nginx-sm-merged/nginx.conf -s reload` (what `deploy/install.sh`
+  does).
+
+## The two orders, kept straight
+
+The operator ladder as dictated: **commit+test → localhost → chroot →
+Cloudflare → gui2proof → prove browser↔pastebin chat**. The contributor ladder
+as dictated: **submit → browser → Cloudflare → Actions → chroot → commit+test →
+merge**. These are the same rungs, ordered differently — the operator walks the
+cheap local ones first, the contributor walks the public ones first — so the
+gates below are written once (G0–G7) and the two sequences are just views of
+them. `chroot` appears twice on purpose: once as a fast local rung, once as the
+last gate before merge, because chroot is where a deployment actually lands.
+
+## Gates
+
+- [ ] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
+- [ ] **G1** Localhost rung: two browsers chat through the Rust relay on loopback
+- [ ] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store
+- [ ] **G3** Chroot rung: the same round-trip against `/mnt/data2/chroot-v2`
+- [ ] **G4** Cloudflare rung: browser via the CF twin, still talking to the local pastebin
+- [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
+- [ ] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF
+- [ ] **G7** Contributor ladder: one entrypoint per rung, documented
+- [ ] **G8** Final: commit, test, merge — and re-run G6 from `main`
+
+---
+
+## G0 — Commit the p2p tree first
+
+**Why.** Every later gate should name a SHA. Today `git status` mixes the p2p
+work with ten other modified files, so "it passed on my machine" cannot be
+reproduced by anyone.
+
+**Action.** Separate the p2p change set from the unrelated modifications (do not
+sweep `src/db.rs`, `src/handlers.rs`, `src/ipfs*.rs` etc. into it), commit on a
+branch off the current tip, and push. Include `kant-p2p/{src,tests,testdata}`,
+`kant-p2p-cli`, `kant-p2p-lean`, `kant-p2p-wasm`, `scripts/p2p-*`, the
+`deploy/` dir, the `Makefile` target and the README.
+
+**Verify.** From a clean clone at that SHA:
+`cargo test -p kant-p2p` and
+`cargo test --manifest-path kant-p2p-cli/Cargo.toml` pass;
+`lake build` in `kant-p2p-lean/` finishes with no `sorry`;
+`bash scripts/p2p-smoke.sh` exits 0.
+
+## G1 — Localhost rung (browser chat through the Rust relay)
+
+**Why.** This is the rung that has never run: `web/p2p.html` against libp2p
+rather than the ws room relay. Keep it on loopback so nothing else can be blamed.
+
+**Action.** Start relay (`--listen /ip4/127.0.0.1/tcp/4101`) and node, serve
+`web/` same-origin (pastebin on `:8090` already serves it), and make
+`web/p2p.html` connect through `kant-p2p-wasm` — websocket to the relay's ws
+listener on `127.0.0.1:4102`, then a circuit room. Two tabs, two peers: A says a
+line, B sees it, B says one back, A sees it.
+
+**Verify.** `node web/p2p-page-test.mjs` (extended for the libp2p path) exits 0,
+and manually: two tabs on `http://127.0.0.1:8090/p2p.html`, join the same room,
+each sees the other's line within a poll interval. No console errors.
+
+## G2 — Browser bytes land in the pastebin store (the "end to end" claim)
+
+**Why.** Chat alone is a websocket. The requirement is that the browser's shared
+bytes are the pastebin's bytes.
+
+**Action.** Browser publishes an artifact (text + a ≥ 1 MiB file, so it exercises
+chunking) → the Rust node takes the blocks → the pastebin HTTP API serves them
+back (`/ipfs/<cid>` or the paste API, whichever the store already exposes) → a
+second peer fetches the same bytes through the browser and byte-compares.
+
+**Verify.** For a fixed payload, the CID the browser computes equals the CID the
+node reports and equals `ipfs add --cid-version=1 --raw-leaves` on the same
+bytes (kubo 0.40.1 contract already used by `scripts/p2p-browser-check.mjs`);
+`curl` of the pastebin URL returns the identical sha256. Second peer's saved
+bytes have the same sha256.
+
+## G3 — Chroot rung
+
+**Why.** `deploy.sh`/`deploy-beta.sh` already carry a chroot step
+(`/mnt/data2/chroot-v2/bin/kant-pastebin-beta`), so this rung exists in the
+shipping path and must not be the first time it is exercised.
+
+**Action.** Install the same commit's binary into the chroot, run the chrooted
+pastebin on its own port, and repeat G2 against it: browser on the host, relay on
+the host, pastebin inside the chroot.
+
+**Verify.** Same CID/sha256 equality as G2 with the chrooted pastebin as the
+server, and `chroot-v2`'s log shows the fetch. If the chroot pastebin needs the
+host relay, that dial direction must be written down — a chroot that can only
+reach itself is not a rung.
+
+## G4 — Cloudflare rung
+
+**Why.** The public story is the CF twin (`kant-relay-v1`, Durable Object) plus
+Pages serving `web/`. The node already dials a public relay over outbound wss, so
+"browser on CF ↔ pastebin on localhost" is reachable — but only if the node keeps
+its reservation through the CF relay rather than the systemd one.
+
+**Action.** Deploy the same `web/` to Pages (`pages.yml`), point the page at the
+CF relay, and have the local node reserve a circuit through it. Then repeat G2
+with the browser on the CF origin.
+
+**Verify.** The browser (CF origin) publishes; the local pastebin serves the same
+sha256 back through the circuit. Also record what the node advertises in this
+configuration — if it still says `127.0.0.1`, say so in the doc rather than
+claiming the address works.
+
+**Known constraint.** Actions quota (#216) has forced `workflow_dispatch`-only on
+some paths; a CF deploy that needs CI is not available until that is resolved.
+
+## G5 — GitHub Actions rung
+
+**Why.** Users test in Actions before chroot/merge, so CI has to run the thing we
+just proved by hand.
+
+**Action.** Add a workflow (or extend `nix-build.yml`) that runs
+`cargo test -p kant-p2p`, the CLI tests, the conformance script, builds
+`kant-p2p-wasm`, and runs the headless browser check against a locally spawned
+relay + pastebin. Upload screenshots and `result.json` as artifacts.
+
+**Verify.** A red run is red when the CID assertion is broken (flip one byte in
+the fixture) and green otherwise; artifacts contain the browser output. Green
+without the browser step does not count.
+
+## G6 — gui2proof
+
+**Why.** The user-facing proof is a GUI walkthrough, not a curl. gui2proof is the
+Playwright-over-Xvfb harness already used in `scripts/kant-file-e2e.mjs`: two
+visible browsers, every step screenshotted.
+
+**Action.** Make the harness runnable on this host first (the hardcoded
+`arist/gui2lean4/node_modules/playwright` path is dead — resolve Playwright the
+way the repo's other checks do, or vendor it). Then write the chat proof: A joins,
+B joins by link, A says a line, B sees it, A drops a file, B fetches and
+byte-compares, the pastebin serves the CID. Run it against localhost and against
+the CF origin; archive to `data/gui2proof/p2p-chat-{local,cf}/`.
+
+**Verify.** Each run leaves `result.json` with every step `ok:true`, screenshots
+per step, and a non-zero exit on any failed step.
+
+## G7 — Contributor ladder
+
+**Why.** The request is not just that we can do this, but that a user can: submit
+a change, test it in the browser, then CF, then Actions, then chroot, then we
+commit, test and merge.
+
+**Action.** Write the ladder in one place (README section or `docs/WASM_P2P_AND_CI_2026-10-01.md`
+follow-up) with exactly one command per rung, the preview URL each rung yields,
+and what a submitter must not have to know (peer ids, ports, nginx layout). Link
+the G1/G3/G4/G5 entrypoints rather than describing them twice.
+
+**Verify.** A person who has not read this task follows the doc from a clean
+clone to a green browser check without asking a question. Any step that needs a
+root-only file is named as such.
+
+## G8 — Commit, test, merge
+
+**Action.** With G1–G7 green at a known SHA, run the full suite, merge to `main`,
+and land through the deployment path (`deploy.sh` for the pastebin,
+`make p2p-deploy` for the relay/node). Re-run G6 from `main` afterwards — the
+merged tree is what users get.
+
+**Verify.** `main` at that SHA: `scripts/p2p-smoke.sh` green, `scripts/p2p-conformance.sh`
+green, gui2proof `result.json` all `ok:true`, both units active+enabled with a
+flat `NRestarts`, and the pastebin and p2p routes both 200 through nginx.
+
+---
+
+## Rules for whoever picks this up
+
+- **A rung passes only when the browser did the thing.** A curl proving the relay
+  works says nothing about `web/p2p.html`, and that gap is the whole task.
+- **Do not skip G0 to save time.** Every later gate's evidence is a SHA; without
+  it, "green on localhost" and "green in chroot" may be different code.
+- **CID equality is the end-to-end assertion**, not "the file arrived". Compare
+  against the kubo contract, not against what our own browser computed twice.
+- **`502` from `/kant-relay` on a plain GET is success** (upstream refusing a
+  non-websocket handshake), not a failure. `404` means the route is missing.
+- **Do not fix the node's loopback advertisement by hand-editing config** — it is
+  derived from the relay's observed address, so it needs a code change. File it
+  rather than papering over it in the doc.
+- Nothing here needs a credential. If a rung turns out to, stop and file it.
+
+## Provenance
+
+Written 2026-11-12 from this session's deployed state (relay/node units, nginx
+route at `/kant-relay`, `make p2p-deploy`, 36 582 blocks, CLI post/lines over the
+public wss address), `kant-p2p/README.md`, `scripts/p2p-smoke.sh`,
+`scripts/p2p-browser-check.mjs`, `scripts/p2p-deploy-check.mjs`,
+`scripts/kant-file-e2e.mjs`, `web/p2p.html`, `docs/WASM_P2P_AND_CI_2026-10-01.md`
+§5–6, `deploy.sh`'s chroot step, and `.github/workflows/{pages,nix-build,kant-cli}.yml`.
+The two negative checks are reproducible as of writing: no browser transport test
+targets the Rust relay, and the Playwright path those scripts import does not
+exist on this host.
