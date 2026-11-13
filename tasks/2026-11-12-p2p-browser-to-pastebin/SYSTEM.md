@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — ladder written, nothing of it executed
+- **Status:** OPEN — G0 done (`b6e0d59e`); G1 next
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -64,7 +64,7 @@ last gate before merge, because chroot is where a deployment actually lands.
 
 ## Gates
 
-- [ ] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
+- [x] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
 - [ ] **G1** Localhost rung: two browsers chat through the Rust relay on loopback
 - [ ] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store
 - [ ] **G3** Chroot rung: the same round-trip against `/mnt/data2/chroot-v2`
@@ -93,6 +93,20 @@ branch off the current tip, and push. Include `kant-p2p/{src,tests,testdata}`,
 `cargo test --manifest-path kant-p2p-cli/Cargo.toml` pass;
 `lake build` in `kant-p2p-lean/` finishes with no `sorry`;
 `bash scripts/p2p-smoke.sh` exits 0.
+
+**Done 2026-11-12.** `b6e0d59e` on `feature/p2p-rust-node` (on top of the task
+commit), 45 files: `kant-p2p/`, `kant-p2p-cli/`, `kant-p2p-lean/`,
+`kant-p2p-wasm/`, `scripts/{fetch-p2p-deps,p2p-conformance,p2p-smoke}.sh`, the
+`Makefile` target and only the p2p hunk of `.gitignore`. The ten unrelated
+modified files and the eleven `ipfs_*`/`search*` paths stayed uncommitted, as
+intended. The crates have no path dependency outside `kant-p2p*`, so the commit
+stands on its own.
+
+Verified in a fresh worktree at that SHA (`/mnt/data3/kant/p2p-clean`), not in
+the dirty tree: 27 lib tests, 3 circuit tests, 2 conformance tests (including
+the Lean↔Rust cross-check, 95 s) all pass; the CLI builds; `scripts/p2p-smoke.sh`
+reports `ok: relay, circuit rooms, block fetch, idempotent sync and both
+refusals`.
 
 ## G1 — Localhost rung (browser chat through the Rust relay)
 
