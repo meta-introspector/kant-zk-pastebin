@@ -12,6 +12,7 @@ export const kantp2p_peer_id: (a: number) => [number, number];
 export const kantp2p_probe_dial: (a: number, b: number, c: number) => any;
 export const kantp2p_probe_reserve: (a: number, b: number, c: number) => any;
 export const kantp2p_provide_block: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+export const kantp2p_push_block: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
 export const kantp2p_room_lines: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
 export const kantp2p_room_local_lines: (a: number, b: number, c: number, d: number) => any;
 export const kantp2p_room_local_post: (a: number, b: number, c: number, d: number, e: number) => any;

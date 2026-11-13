@@ -83,6 +83,15 @@ pub async fn build_node(key: Keypair, relay: Option<Multiaddr>) -> Result<Swarm<
 pub async fn build_relay(key: Keypair, relaxed_limits: bool) -> Result<Swarm<RelayBehaviour>> {
     let peer_id = key.public().to_peer_id();
     let mut relay_config = relay::Config::default();
+    // libp2p's defaults cap a circuit at 128 KiB and two minutes, which is
+    // sized for control traffic. A paste block is 256 KiB by contract (the
+    // chunk size `ipfs add --cid-version=1 --raw-leaves` uses), so the default
+    // silently cuts a browser's publish in half: the stream dies mid-request
+    // with "IO error on outbound stream". These are DoS guards, not protocol
+    // limits, so raise them to something a file transfer fits in and keep the
+    // per-circuit accounting.
+    relay_config.max_circuit_bytes = 64 * 1024 * 1024;
+    relay_config.max_circuit_duration = Duration::from_secs(30 * 60);
     if relaxed_limits {
         // The production defaults allow one reservation per minute per IP and
         // one circuit per minute per IP. Every browser behind one NAT shares

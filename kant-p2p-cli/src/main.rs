@@ -98,6 +98,27 @@ enum Command {
         #[arg(long, default_value = "info")]
         log: String,
     },
+    /// Give one block to a peer: it verifies the hash before writing, so a
+    /// successful push means the bytes are in *that* store under that CID.
+    Push {
+        #[arg(long, env = "KANT_P2P_IDENTITY", default_value = "/var/lib/kant-p2p/identity.key")]
+        identity: PathBuf,
+        #[arg(long, env = "KANT_P2P_RELAY")]
+        relay: Option<String>,
+        #[arg(long, conflicts_with = "relay")]
+        addr: Option<String>,
+        #[arg(long)]
+        peer: Option<String>,
+        /// The file whose bytes are the block.
+        #[arg(long)]
+        file: PathBuf,
+        #[arg(long = "cid", required = true)]
+        cid: String,
+        #[arg(long, default_value_t = 60)]
+        timeout: u64,
+        #[arg(long, default_value = "info")]
+        log: String,
+    },
     /// Post lines into a room on a peer. The mailbox stores them unparsed.
     Post {
         #[arg(long, env = "KANT_P2P_IDENTITY", default_value = "/var/lib/kant-p2p/identity.key")]
@@ -238,6 +259,31 @@ async fn main() -> Result<()> {
                     }
                 }
             }
+        }
+        Command::Push { identity, relay, addr, peer, file, cid, timeout, log } => {
+            init_log(&log);
+            let handle = start_node(
+                NodeConfig {
+                    identity,
+                    listen: Vec::new(),
+                    relay: relay.as_ref().and_then(|r| parse_addr(r).ok()),
+                    external: Vec::new(),
+                },
+                Arc::new(kant_p2p::MemoryStore::new()),
+            )
+            .await?;
+            if relay.is_some() {
+                handle.wait_for_circuit(Duration::from_secs(20)).await.map_err(anyhow::Error::msg)?;
+            }
+            let (target, dial) = target_of(addr, relay, peer)?;
+            let data = std::fs::read(&file)?;
+            let bytes = data.len();
+            let cid = parse_cid(&cid).map_err(anyhow::Error::msg)?;
+            let name = cid.to_string();
+            let _ = timeout;
+            handle.push(target, dial, cid, data).await.map_err(anyhow::Error::msg)?;
+            println!("{}", serde_json::json!({ "pushed": name, "bytes": bytes }));
+            Ok(())
         }
         Command::Fetch { identity, relay, addr, peer, cids, store, timeout, log } => {
             init_log(&log);

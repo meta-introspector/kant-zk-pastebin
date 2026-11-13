@@ -51,6 +51,13 @@ export class KantP2p {
      */
     provide_block(cid: string, data: Uint8Array): void;
     /**
+     * Give a block to `peer` (default: the constructor's peer) over the
+     * circuit. Their store verifies the multihash, so this resolves only when
+     * the bytes are on the far side under that CID — which is what makes a
+     * browser publish land in the pastebin's own store.
+     */
+    push_block(cid: string, data: Uint8Array, peer?: string | null): Promise<void>;
+    /**
      * Everything posted to `room` on `peer` after `since` (a line count, the
      * same cursor `room_post` returns). Polling this is the whole read path.
      */
@@ -107,6 +114,7 @@ export interface InitOutput {
     readonly kantp2p_probe_dial: (a: number, b: number, c: number) => any;
     readonly kantp2p_probe_reserve: (a: number, b: number, c: number) => any;
     readonly kantp2p_provide_block: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+    readonly kantp2p_push_block: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
     readonly kantp2p_room_lines: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
     readonly kantp2p_room_local_lines: (a: number, b: number, c: number, d: number) => any;
     readonly kantp2p_room_local_post: (a: number, b: number, c: number, d: number, e: number) => any;

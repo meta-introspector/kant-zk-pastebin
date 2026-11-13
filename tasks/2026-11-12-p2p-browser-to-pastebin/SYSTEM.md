@@ -263,6 +263,50 @@ bytes (kubo 0.40.1 contract already used by `scripts/p2p-browser-check.mjs`);
 `curl` of the pastebin URL returns the identical sha256. Second peer's saved
 bytes have the same sha256.
 
+**In progress 2026-11-13 — blocked on the transport, diagnosed.** Everything on
+both sides exists now:
+
+- `/kant/block/1` gained a *push*: `BlockRequest { cid, data: Option<..> }` and
+  `BlockResponse { .., stored: bool }`, both `#[serde(default)]` so a fetch from
+  an older peer still decodes. `answer()` routes a request with `data` through
+  `store.put`, which verifies the multihash, so a wrong block never reaches the
+  disk.
+- `Command::Push` + `NodeHandle::push` (dial-if-needed, same shape as
+  `send_room`), `push_block` in `kant-p2p-wasm`, and `kant-p2p push --file
+  --cid` in the CLI for testing without a browser.
+- `pastebin-wasm` gained `wasm_unixfs_root_block`, so a page can build a chunked
+  file's dag-pb root itself; `web/p2p-wasm.html` publishes a file as its leaves
+  plus that root, and shows the pastebin URL it will be readable at.
+- The relay was capping circuits at libp2p's 128 KiB default
+  (`max_circuit_bytes`) and 2 minutes; raised to 64 MiB / 30 min in
+  `build_relay`, since a paste block is 256 KiB by contract. Rebuilt and
+  reinstalled (`install.sh`), relay + node restarted.
+
+**The blocker.** A pushed block above roughly 2–4 KiB fails with
+`IO error on outbound stream: Eof { name: "map", expect: Small(1) }` — and it
+fails *after* the node has stored the block: the node's own counters go
+`requests: 1 → 5`, `blocks: 36587 → 36591` while every push in the browser
+reported failure. It reproduces with the native CLI at 4 KiB, so it is not the
+wasm or the page.
+
+Cause, read off the two crates:
+
+- `libp2p-request-response/src/handler.rs:191` half-closes the stream
+  (`stream.close().await`) after writing the request, *then* reads the response.
+- `libp2p-relay/src/copy_future.rs:147-151` treats that EOF as "source finished"
+  and closes the destination, which cuts the reply path.
+
+So a big request loses the race and a small one wins it — a `request_response`
+protocol with a large *request* cannot be relied on over a circuit. Fetching is
+the mirror image (tiny request, large response) and that is why blocks have
+fetched over circuits all along without anyone noticing.
+
+**Next step (the fix).** Give the push its own streaming protocol —
+`/kant/put/1`: the client writes a header plus bytes and only then reads a
+one-byte ack, so nothing is half-closed before the answer. That removes the
+race instead of tuning around it, and `request_response` stays for the small
+fetches it suits. Not implemented yet.
+
 ## G3 — Chroot rung
 
 **Why.** `deploy.sh`/`deploy-beta.sh` already carry a chroot step

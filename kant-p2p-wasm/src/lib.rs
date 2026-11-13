@@ -219,6 +219,28 @@ impl KantP2p {
         serde_json::to_string(&response).map_err(js_err)
     }
 
+    /// Give a block to `peer` (default: the constructor's peer) over the
+    /// circuit. Their store verifies the multihash, so this resolves only when
+    /// the bytes are on the far side under that CID — which is what makes a
+    /// browser publish land in the pastebin's own store.
+    pub async fn push_block(
+        &self,
+        cid: String,
+        data: Vec<u8>,
+        peer: Option<String>,
+    ) -> Result<(), JsValue> {
+        let handle = self.handle.as_ref().ok_or_else(|| js_err("call start() first"))?;
+        let (target, addr) = self.target(peer)?;
+        handle
+            .wait_for_circuit(std::time::Duration::from_secs(20))
+            .await
+            .map_err(js_err)?;
+        handle
+            .push(target, addr, parse_cid(&cid)?, data)
+            .await
+            .map_err(js_err)
+    }
+
     /// Hand a block to the node so it can serve it. Verified like any other
     /// write: bytes that do not hash to the CID are refused.
     pub fn provide_block(&self, cid: String, data: Vec<u8>) -> Result<(), JsValue> {

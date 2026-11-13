@@ -30,6 +30,20 @@ pub const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BlockRequest {
     pub cid: String,
+    /// Present only when the sender is *giving* a block rather than asking for
+    /// one. Defaulted so a fetch from an older peer still decodes.
+    #[serde(default)]
+    pub data: Option<Vec<u8>>,
+}
+
+impl BlockRequest {
+    pub fn get(cid: impl ToString) -> Self {
+        Self { cid: cid.to_string(), data: None }
+    }
+
+    pub fn put(cid: impl ToString, data: Vec<u8>) -> Self {
+        Self { cid: cid.to_string(), data: Some(data) }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -39,19 +53,28 @@ pub struct BlockResponse {
     /// perfectly good answer and is kept distinct from an error.
     pub data: Option<Vec<u8>>,
     pub error: Option<String>,
+    /// The answer to a `put`: the block was verified and written. Kept apart
+    /// from `data` so a pushed block is not echoed back over the wire.
+    #[serde(default)]
+    pub stored: bool,
 }
 
 impl BlockResponse {
     pub fn have(cid: &str, data: Vec<u8>) -> Self {
-        Self { cid: cid.to_string(), data: Some(data), error: None }
+        Self { cid: cid.to_string(), data: Some(data), error: None, stored: false }
     }
 
     pub fn missing(cid: &str) -> Self {
-        Self { cid: cid.to_string(), data: None, error: None }
+        Self { cid: cid.to_string(), data: None, error: None, stored: false }
     }
 
     pub fn failed(cid: &str, error: impl Into<String>) -> Self {
-        Self { cid: cid.to_string(), data: None, error: Some(error.into()) }
+        Self { cid: cid.to_string(), data: None, error: Some(error.into()), stored: false }
+    }
+
+    /// A push that the receiving store accepted after verifying the hash.
+    pub fn stored(cid: &str) -> Self {
+        Self { cid: cid.to_string(), data: None, error: None, stored: true }
     }
 }
 

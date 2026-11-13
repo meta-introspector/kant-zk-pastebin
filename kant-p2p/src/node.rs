@@ -73,6 +73,15 @@ pub enum Command {
         since: u64,
         reply: oneshot::Sender<Result<RoomResponse, String>>,
     },
+    /// Give a block to `peer`: it verifies the hash before writing, so a wrong
+    /// block is refused there and never reaches the disk.
+    Push {
+        peer: PeerId,
+        addr: Multiaddr,
+        cid: Cid,
+        data: Vec<u8>,
+        reply: PushReply,
+    },
     /// Read or write this node's *own* mailbox. A node that hosts a room must
     /// be able to answer for it locally: there is no route from a peer to
     /// itself, and the alternative — posting to a peer just to read it back —
@@ -194,6 +203,18 @@ impl NodeHandle {
     /// Ask `peer` for a block over `addr` (a direct address, or a `/p2p-circuit`
     /// address through the relay). Returns the bytes only after they hash to
     /// `cid`, and stores them if they do.
+    /// Hand `data` to `peer` as the block named by `cid`. The peer's store
+    /// verifies the multihash, so this returns Ok only when the bytes are now
+    /// on the far side under that name.
+    pub async fn push(&self, peer: PeerId, addr: Multiaddr, cid: Cid, data: Vec<u8>) -> Result<(), String> {
+        let (tx, rx) = oneshot::channel();
+        self.tx
+            .clone()
+            .try_send(Command::Push { peer, addr, cid, data, reply: tx })
+            .map_err(|e| e.to_string())?;
+        rx.await.map_err(|e| e.to_string())?
+    }
+
     pub async fn fetch(&self, peer: PeerId, addr: Multiaddr, cid: Cid) -> Result<Vec<u8>, String> {
         let (tx, rx) = oneshot::channel();
         self.tx
@@ -210,6 +231,7 @@ struct Pending {
 }
 
 type RoomReply = oneshot::Sender<Result<RoomResponse, String>>;
+type PushReply = oneshot::Sender<Result<(), String>>;
 
 /// Run the swarm until the command channel closes. Never returns early: a
 /// node whose loop exits is a node whose listen addresses are dead while the
@@ -237,6 +259,11 @@ pub async fn run(
     // already existed.
     let mut pending_rooms: HashMap<OutboundRequestId, RoomReply> = HashMap::new();
     let mut dialing_rooms: HashMap<PeerId, Vec<(RoomRequest, RoomReply)>> = HashMap::new();
+    // And for a block we are *giving* rather than asking for: the reply carries
+    // only "stored" or why not, because echoing 16 MiB back would defeat the
+    // point of pushing it.
+    let mut pending_pushes: HashMap<OutboundRequestId, PushReply> = HashMap::new();
+    let mut dialing_pushes: HashMap<PeerId, Vec<(BlockRequest, PushReply)>> = HashMap::new();
 
     loop {
         futures::select! {
@@ -255,7 +282,13 @@ pub async fn run(
                         }
                     }
                     libp2p::request_response::Message::Response { request_id, response } => {
-                        if let Some(Pending { cid, reply }) = pending.remove(&request_id) {
+                        if let Some(reply) = pending_pushes.remove(&request_id) {
+                            let _ = reply.send(match (response.stored, response.error.clone()) {
+                                (true, _) => Ok(()),
+                                (false, Some(e)) => Err(format!("peer refused the block: {e}")),
+                                (false, None) => Err("peer did not store the block".to_string()),
+                            });
+                        } else if let Some(Pending { cid, reply }) = pending.remove(&request_id) {
                             match accept(&*store, &cid, response) {
                                 Ok(bytes) => {
                                     status.received += 1;
@@ -273,7 +306,9 @@ pub async fn run(
                 SwarmEvent::Behaviour(NodeBehaviourEvent::Blocks(
                     libp2p::request_response::Event::OutboundFailure { request_id, error, .. },
                 )) => {
-                    if let Some(Pending { reply, .. }) = pending.remove(&request_id) {
+                    if let Some(reply) = pending_pushes.remove(&request_id) {
+                        let _ = reply.send(Err(format!("push failed: {error}")));
+                    } else if let Some(Pending { reply, .. }) = pending.remove(&request_id) {
                         status.fetched_fail += 1;
                         let _ = reply.send(Err(format!("request failed: {error}")));
                     }
@@ -307,13 +342,17 @@ pub async fn run(
                 SwarmEvent::ConnectionEstablished { peer_id, num_established, .. } => {
                     status.connections = num_established.get();
                     if let Some((cid, reply)) = dialing.remove(&peer_id) {
-                        let request = BlockRequest { cid: cid.to_string() };
+                        let request = BlockRequest::get(&cid);
                         let id = swarm.behaviour_mut().blocks.send_request(&peer_id, request);
                         pending.insert(id, Pending { cid, reply });
                     }
                     for (request, reply) in dialing_rooms.remove(&peer_id).unwrap_or_default() {
                         let id = swarm.behaviour_mut().rooms.send_request(&peer_id, request);
                         pending_rooms.insert(id, reply);
+                    }
+                    for (request, reply) in dialing_pushes.remove(&peer_id).unwrap_or_default() {
+                        let id = swarm.behaviour_mut().blocks.send_request(&peer_id, request);
+                        pending_pushes.insert(id, reply);
                     }
                 }
                 SwarmEvent::ConnectionClosed { num_established, .. } => {
@@ -330,6 +369,9 @@ pub async fn run(
                             let _ = reply.send(Err(format!("dial {peer}: {error}")));
                         }
                         for (_, reply) in dialing_rooms.remove(&peer).unwrap_or_default() {
+                            let _ = reply.send(Err(format!("dial {peer}: {error}")));
+                        }
+                        for (_, reply) in dialing_pushes.remove(&peer).unwrap_or_default() {
                             let _ = reply.send(Err(format!("dial {peer}: {error}")));
                         }
                     }
@@ -356,9 +398,20 @@ pub async fn run(
                         let id = swarm
                             .behaviour_mut()
                             .blocks
-                            .send_request(&peer, BlockRequest { cid: cid.to_string() });
+                            .send_request(&peer, BlockRequest::get(&cid));
                         pending.insert(id, Pending { cid, reply });
                     }
+                }
+                Command::Push { peer, addr, cid, data, reply } => {
+                    send_push(
+                        &mut swarm,
+                        &peer,
+                        addr,
+                        BlockRequest::put(cid.to_string(), data),
+                        reply,
+                        &mut pending_pushes,
+                        &mut dialing_pushes,
+                    );
                 }
                 Command::Provide { cid, data, reply } => {
                     let result = store.put(&cid, &data);
@@ -408,6 +461,29 @@ fn send_room(
 ) {
     if swarm.is_connected(peer) {
         let id = swarm.behaviour_mut().rooms.send_request(peer, request);
+        pending.insert(id, reply);
+        return;
+    }
+    dialing.entry(*peer).or_default().push((request, reply));
+    if let Err(e) = swarm.dial(DialOpts::from(addr)) {
+        for (_, reply) in dialing.remove(peer).unwrap_or_default() {
+            let _ = reply.send(Err(format!("dial {peer}: {e}")));
+        }
+    }
+}
+
+/// The push twin of `send_room`: dial if needed, then hand the block over.
+fn send_push(
+    swarm: &mut Swarm<NodeBehaviour>,
+    peer: &PeerId,
+    addr: Multiaddr,
+    request: BlockRequest,
+    reply: PushReply,
+    pending: &mut HashMap<OutboundRequestId, PushReply>,
+    dialing: &mut HashMap<PeerId, Vec<(BlockRequest, PushReply)>>,
+) {
+    if swarm.is_connected(peer) {
+        let id = swarm.behaviour_mut().blocks.send_request(peer, request);
         pending.insert(id, reply);
         return;
     }
@@ -495,6 +571,15 @@ fn answer(store: &dyn BlockStore, request: &BlockRequest) -> BlockResponse {
         Ok(cid) => cid,
         Err(e) => return BlockResponse::failed(&request.cid, e),
     };
+    // A push is a write, and the store is what decides: `put` verifies the
+    // multihash, so bytes that do not hash to `cid` are refused here and never
+    // reach the disk.
+    if let Some(data) = &request.data {
+        return match store.put(&cid, data) {
+            Ok(()) => BlockResponse::stored(&request.cid),
+            Err(e) => BlockResponse::failed(&request.cid, e),
+        };
+    }
     match store.get(&cid) {
         Some(data) => BlockResponse::have(&request.cid, data),
         None => BlockResponse::missing(&request.cid),
@@ -559,14 +644,14 @@ mod tests {
         let cid = cid_of(b"present");
         store.put(&cid, b"present").unwrap();
 
-        let hit = answer(&store, &BlockRequest { cid: cid.to_string() });
+        let hit = answer(&store, &BlockRequest::get(&cid));
         assert_eq!(hit.data.unwrap(), b"present");
 
-        let miss = answer(&store, &BlockRequest { cid: cid_of(b"absent").to_string() });
+        let miss = answer(&store, &BlockRequest::get(&cid_of(b"absent")));
         assert!(miss.data.is_none());
         assert!(miss.error.is_none(), "a miss is not an error");
 
-        let bad = answer(&store, &BlockRequest { cid: "not-a-cid".into() });
+        let bad = answer(&store, &BlockRequest::get("not-a-cid"));
         assert!(bad.error.is_some());
     }
 

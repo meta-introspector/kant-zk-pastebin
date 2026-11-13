@@ -106,6 +106,15 @@ export class WasmRoom {
     return r;
   }
 
+  /**
+   * Give a block to `peer`. Their store verifies the multihash before writing,
+   * so this resolving means the bytes are now on the far side under `cid`.
+   */
+  async pushBlock(cid, bytes, peer = undefined) {
+    await this.node.push_block(cid, bytes, peer || undefined);
+    return cid;
+  }
+
   /** Fetch a block by CID, verified against the CID before it is returned. */
   async fetchBlock(cid, peer = undefined) {
     const bytes = await this.node.fetch_block(cid, peer || undefined);

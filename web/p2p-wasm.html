@@ -44,6 +44,17 @@
 </fieldset>
 
 <fieldset>
+  <legend>publish bytes into the peer's store</legend>
+  <div class="row">
+    <input type="file" id="pubfile">
+    <button id="publish">publish</button>
+    <label class="dim">pastebin <input id="pastebin" size="26" value="http://127.0.0.1:8090"></label>
+  </div>
+  <div class="row"><span id="pubstatus" class="dim">a file becomes its UnixFS blocks; each one is pushed over the circuit and hash-checked by the peer</span></div>
+  <div class="row dim" id="publink"></div>
+</fieldset>
+
+<fieldset>
   <legend>say</legend>
   <div class="row">
     <input id="say" size="52" placeholder="a line — it goes over the circuit, not HTTP">
@@ -56,9 +67,20 @@
 <script type="module">
 import { startNode, wasmReady } from "./kant-p2p-wasm.mjs";
 
+// The Rust core decides the CIDs and the UnixFS root block, so the browser and
+// the pastebin agree on the address without either one guessing.
+let pb = null;
+async function pastebinCore() {
+  pb ??= import("./pastebin_wasm.js").then(async (mod) => { await mod.default(); return mod; });
+  return pb;
+}
+
 const $ = (id) => document.getElementById(id);
 const setStatus = (text, cls = "dim") => { $("status").textContent = text; $("status").className = cls; };
 const chat = $("chat");
+// wasm-bindgen rejects with the JsValue (often a bare string), which has no
+// .message — showing `undefined` instead of the reason hides the bug.
+const errText = (e) => (e && e.message) ? e.message : String(e);
 let room = null;
 let cursor = 0;
 let polling = false;
@@ -84,7 +106,7 @@ function append(who, text, cls) {
 }
 
 // The wasm module is 4 MB; say so early rather than looking frozen.
-wasmReady().then(() => setStatus("wasm ready — press start node")).catch((e) => setStatus(`wasm failed: ${e.message}`, "err"));
+wasmReady().then(() => setStatus("wasm ready — press start node")).catch((e) => setStatus(`wasm failed: ${errText(e)}`, "err"));
 
 $("connect").onclick = async () => {
   $("connect").disabled = true;
@@ -106,7 +128,7 @@ $("connect").onclick = async () => {
     window.app = room; // for harnesses
     poll();
   } catch (e) {
-    setStatus(`start failed: ${e.message}`, "err");
+    setStatus(`start failed: ${errText(e)}`, "err");
   } finally {
     $("connect").disabled = false;
   }
@@ -140,7 +162,7 @@ async function poll() {
           setStatus(`read ${r.lines.length} line(s) ${peer ? `from ${peer.slice(0, 8)}…` : "locally"}`, "ok");
         }
       } catch (e) {
-        setStatus(`poll failed: ${e.message}`, "err");
+        setStatus(`poll failed: ${errText(e)}`, "err");
       }
       await new Promise((res) => setTimeout(res, 900));
     }
@@ -164,10 +186,44 @@ $("send").onclick = async () => {
     $("say").value = "";
     $("sendstatus").textContent = peer ? `delivered to ${peer.slice(0, 8)}… (cursor ${r.cursor})` : `stored locally (cursor ${r.cursor})`;
   } catch (e) {
-    $("sendstatus").textContent = `send failed: ${e.message}`;
+    $("sendstatus").textContent = `send failed: ${errText(e)}`;
   }
 };
 $("say").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").click(); });
+
+// G2 in the page: a file becomes its UnixFS blocks (raw leaves plus a dag-pb
+// root), each block is pushed to the peer over the circuit, and the pastebin
+// then serves the same bytes under the root CID from its own store.
+$("publish").onclick = async () => {
+  const file = $("pubfile").files[0];
+  const peer = $("peer").value.trim();
+  if (!room) return ($("pubstatus").textContent = "start the node first");
+  if (!file) return ($("pubstatus").textContent = "pick a file");
+  if (!peer) return ($("pubstatus").textContent = "enter the peer id of the node whose store should keep it");
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const core = await pastebinCore();
+    const plan = JSON.parse(core.wasm_unixfs_plan(bytes));
+    $("pubstatus").textContent = `plan: ${plan.leaves.length} block(s), ${bytes.length} bytes`;
+    let pushed = 0;
+    for (const leaf of plan.leaves) {
+      await room.pushBlock(leaf.cid, bytes.slice(leaf.offset, leaf.offset + leaf.size), peer);
+      pushed += 1;
+      $("pubstatus").textContent = `pushed ${pushed}/${plan.leaves.length} block(s)…`;
+    }
+    if (plan.chunked) {
+      await room.pushBlock(plan.root, core.wasm_unixfs_root_block(bytes), peer);
+      pushed += 1;
+    }
+    const url = `${$("pastebin").value.trim().replace(/\/$/, "")}/ipfs/${plan.root}`;
+    $("pubstatus").textContent = `stored at the peer: ${pushed} block(s), root ${plan.root.slice(0, 16)}…`;
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.textContent = url;
+    $("publink").replaceChildren(a);
+  } catch (e) {
+    $("pubstatus").textContent = `publish failed: ${errText(e)}`;
+  }
+};
 </script>
 </body>
 </html>

@@ -1,6 +1,20 @@
 /* tslint:disable */
 /* eslint-disable */
 
+/**
+ * Search a locally held paste corpus — KV, D1/SQLite rows, localStorage — and
+ * return the same JSON shape as the server's `/api/search`.
+ *
+ * Request: `{"q":"...","mode":"phrase|all|any","scope":"all|metadata|content",
+ * "limit":50,"docs":[{...}],"contents":{"<id>":"<body>"}}`. `docs` are the
+ * projections `Doc` accepts; `contents` is optional and only read for metadata
+ * misses. The answer is `{query, mode, scope, backend:"core", total, results}`.
+ *
+ * Postgres, Tantivy and SQL are unnecessary here: whatever the worker already
+ * has locally is the corpus.
+ */
+export function search_pastes(request_json: string): string;
+
 export function wasm_chunk_plan(size: number): Uint32Array;
 
 export function wasm_cid_identity(cid: string): Uint8Array;
@@ -27,10 +41,20 @@ export function wasm_unixfs_cid(bytes: Uint8Array): string;
  */
 export function wasm_unixfs_plan(bytes: Uint8Array): string;
 
+/**
+ * The UnixFS root block itself, so a browser can publish a chunked file
+ * without a server: the leaves are the file sliced, but the dag-pb root that
+ * links them is not something JS can invent and still be address-compatible.
+ * At or under one chunk kubo has no root block and the file *is* the leaf, so
+ * this returns the bytes unchanged.
+ */
+export function wasm_unixfs_root_block(bytes: Uint8Array): Uint8Array;
+
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
     readonly memory: WebAssembly.Memory;
+    readonly search_pastes: (a: number, b: number) => [number, number];
     readonly wasm_chunk_plan: (a: number) => [number, number, number, number];
     readonly wasm_cid_identity: (a: number, b: number) => [number, number, number, number];
     readonly wasm_cid_of_bytes: (a: number, b: number) => [number, number];
@@ -40,11 +64,12 @@ export interface InitOutput {
     readonly wasm_parse_kzcid_record: (a: number, b: number) => [number, number, number];
     readonly wasm_unixfs_cid: (a: number, b: number) => [number, number, number, number];
     readonly wasm_unixfs_plan: (a: number, b: number) => [number, number, number, number];
+    readonly wasm_unixfs_root_block: (a: number, b: number) => [number, number, number, number];
     readonly __wbindgen_externrefs: WebAssembly.Table;
-    readonly __externref_table_dealloc: (a: number) => void;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

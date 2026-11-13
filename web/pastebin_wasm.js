@@ -1,6 +1,35 @@
 /* @ts-self-types="./pastebin_wasm.d.ts" */
 
 /**
+ * Search a locally held paste corpus — KV, D1/SQLite rows, localStorage — and
+ * return the same JSON shape as the server's `/api/search`.
+ *
+ * Request: `{"q":"...","mode":"phrase|all|any","scope":"all|metadata|content",
+ * "limit":50,"docs":[{...}],"contents":{"<id>":"<body>"}}`. `docs` are the
+ * projections `Doc` accepts; `contents` is optional and only read for metadata
+ * misses. The answer is `{query, mode, scope, backend:"core", total, results}`.
+ *
+ * Postgres, Tantivy and SQL are unnecessary here: whatever the worker already
+ * has locally is the corpus.
+ * @param {string} request_json
+ * @returns {string}
+ */
+export function search_pastes(request_json) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(request_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.search_pastes(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
  * @param {number} size
  * @returns {Uint32Array}
  */
@@ -198,6 +227,27 @@ export function wasm_unixfs_plan(bytes) {
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
+}
+
+/**
+ * The UnixFS root block itself, so a browser can publish a chunked file
+ * without a server: the leaves are the file sliced, but the dag-pb root that
+ * links them is not something JS can invent and still be address-compatible.
+ * At or under one chunk kubo has no root block and the file *is* the leaf, so
+ * this returns the bytes unchanged.
+ * @param {Uint8Array} bytes
+ * @returns {Uint8Array}
+ */
+export function wasm_unixfs_root_block(bytes) {
+    const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.wasm_unixfs_root_block(ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v2;
 }
 function __wbg_get_imports() {
     const import0 = {
