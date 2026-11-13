@@ -64,9 +64,16 @@ const say = (m) => {
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 
 // 1.5 MiB, deterministic but not constant. The plan uses 256 KiB blocks, so
-// this is six leaves plus a root.
+// this is six leaves plus a root. PAYLOAD_SEED changes the bytes, so a rerun
+// against a store that already holds the last run's blocks cannot pass on those.
+const seed = Number(process.env.PAYLOAD_SEED ?? 7);
 const payload = Buffer.alloc(1_572_864);
-for (let i = 0; i < payload.length; i++) payload[i] = (i * 31 + 7) & 0xff;
+// Hashed blocks, not a repeating byte pattern: a pattern with a period that
+// divides 256 KiB makes every leaf the same block, so six pushes become one
+// block stored six times and the run proves much less than it looks like.
+for (let off = 0; off < payload.length; off += 32) {
+  createHash("sha256").update(`g2:${seed}:${off}`).digest().copy(payload, off);
+}
 const payloadSha = sha(payload);
 fs.writeFileSync(`${out}/payload.bin`, payload);
 
@@ -86,7 +93,7 @@ async function open(browser, tag) {
 }
 
 const browser = await chromium.launch({ headless: true });
-const result = { ok: false, steps: [], payload_sha256: payloadSha, node_peer: nodePeer };
+const result = { ok: false, steps: [], payload_sha256: payloadSha, payload_seed: seed, node_peer: nodePeer };
 try {
   const page = await open(browser, "P");
   await page.fill("#peer", nodePeer);

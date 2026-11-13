@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done; G3 (chroot) is next
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done; G4 (Cloudflare) is next and is blocked on the CF origin's 403
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -149,7 +149,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | 1 | commit, then test the commit | G0 | done `b6e0d59e` |
 | 2 | launch to localhost | G1 | done `d50c57cd` — two browsers chatted over a relay circuit |
 | 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | done — 1.5 MiB published, every block served back identical |
-| 4 | chroot | G3 | not started; runs after G2 |
+| 4 | chroot | G3 | done — same 7 blocks, inside `/mnt/data3/chroot` |
 | 5 | Cloudflare | G4 | not started; `/health` is 403 on the CF origin |
 | 6 | open it in gui2proof | G6 | harness restored, the proof itself is not written |
 | 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | the claim this task exists for |
@@ -163,7 +163,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | 2 | test it in the browser | G1/G2 | scripts exist (`web/p2p-wasm-e2e.mjs`), not one command |
 | 3 | test it in Cloudflare | G4 | blocked with G4 |
 | 4 | test it in GitHub Actions | G5 | not started |
-| 5 | test it in chroot | G3 | not started |
+| 5 | test it in chroot | G3 | done — `scripts/p2p-chroot-rung.sh` |
 | 6 | we commit and test | G8 | last |
 | 7 | merge | G8 | last |
 
@@ -178,7 +178,7 @@ thing we are trying to stop requiring.
 - [x] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
 - [x] **G1** Localhost rung: two browsers chat through the Rust relay on loopback (`web/p2p-wasm.html`, harness `web/p2p-wasm-e2e.mjs`)
 - [x] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store (`web/p2p-bytes-e2e.mjs`, `/kant/put/1`)
-- [ ] **G3** Chroot rung: the same round-trip against `/mnt/data2/chroot-v2`
+- [x] **G3** Chroot rung: the same round-trip against `/mnt/data3/chroot` (`scripts/p2p-chroot-rung.sh`)
 - [ ] **G4** Cloudflare rung: browser via the CF twin, still talking to the local pastebin
 - [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
 - [ ] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF
@@ -344,8 +344,10 @@ Evidence, 2026-11-13:
   → `ok: the browser's bytes are the pastebin's bytes, block for block`. A
   1.5 MiB file became 6 raw leaves plus a dag-pb root, all 7 pushed over the
   circuit; the pastebin served all 6 leaves (1 572 864 bytes reassembled,
-  sha256 `23e1a9ba…`, equal to the file the browser read) and the root block;
+  sha256 `527ac491…`, equal to the file the browser read) and the root block;
   a second browser fetched the root over libp2p and matched it byte for byte.
+  Re-run after the payload fix described under G3 — the first payload's six
+  leaves were all the same block.
 - G1 re-run after the behaviour change: still `ok: two browsers chatted through
   the wasm node over a relay circuit`.
 - Rust: 34 lib tests (7 new — framing at 256 KiB, an over-long length refused
@@ -374,6 +376,55 @@ the host, pastebin inside the chroot.
 server, and `chroot-v2`'s log shows the fetch. If the chroot pastebin needs the
 host relay, that dial direction must be written down — a chroot that can only
 reach itself is not a rung.
+
+**Done 2026-11-13.** `scripts/p2p-chroot-rung.sh start` installs this commit's
+`kant-p2p` and `kant-pastebin` into `/mnt/data3/chroot/usr/local/bin` and starts
+both *inside* the chroot with `/srv/g3-store`, `/srv/g3-spool` and
+`/srv/g3-identity.key` — the binary, the store, the identity and the logs all
+live under `/mnt/data3/chroot`. `… stop` kills them and unmounts.
+
+What is borrowed from the host, and has to be said out loud because it bounds
+what this rung proves:
+
+- `chroot` creates no network namespace, so the two dial directions are
+  **chroot node → host relay** (`127.0.0.1:4101`, outbound over the host's own
+  loopback) and **host browser → chroot pastebin HTTP** (`127.0.0.1:8093`).
+  A netns would need a veth and a route, which is a bigger rung than "the deploy
+  lands in a chroot".
+- read-only binds of `/lib64` and `/lib/x86_64-linux-gnu` (the binaries are
+  glibc-linked and the nix rootfs has no glibc), plus `/dev` and `/proc`.
+
+Evidence 2026-11-13 (payload seed 7, six *distinct* 256 KiB leaves):
+
+- `scripts/p2p-chroot-rung.sh start` → chroot peer `12D3KooWAeDK…kVaeb`, HTTP on
+  `127.0.0.1:8093`, node advertising
+  `["/kant/block/1","/kant/room/1","/kant/put/1"]`.
+- `node web/p2p-bytes-e2e.mjs http://127.0.0.1:8787 12D3KooWAeDK…kVaeb http://127.0.0.1:8093`
+  → `ok: the browser's bytes are the pastebin's bytes, block for block`: 7 blocks
+  published over the circuit, 6/6 leaves served back (1 572 864 bytes, sha256
+  `527ac491…`), the 308-byte root block identical, and a second browser's libp2p
+  read of it matching.
+- `find /mnt/data3/chroot/srv/g3-store/blocks -name '*.data'` → 7 files, so the
+  bytes are in the chroot's own filesystem and not the host's store.
+- The chroot node's status line, written inside the chroot, went from
+  `"blocks":0` to `"blocks":7`. The pastebin logs no access lines at all (it has
+  no `Logger` middleware), so the node's counter plus the store contents are the
+  chroot-side record of the fetch.
+
+**Two things running it caught.**
+
+1. 8091 is taken on this host by a `pipelight-api` whose `/health` is a cheerful
+   200. The first attempt health-checked that port, believed the stranger, and
+   reported a 404 for a block the chroot node had in fact stored — a false red
+   that would have been a false green in any check that only asked "did
+   something answer". The script now refuses an already-answering port, and only
+   accepts a `/health` whose body says `"service":"kant-pastebin"`.
+2. The harness payload was a repeating byte pattern whose period divides
+   256 KiB, so all six leaves were the *same* block: seven pushes, two blocks
+   stored, and `6/6 leaves` was one block fetched six times. The payload is now
+   `sha256("g2:<seed>:<offset>")` chunks, the chroot store holds seven, and both
+   G2 and G3 were re-run and re-recorded. The seed is also a knob
+   (`PAYLOAD_SEED`), so a rerun cannot pass on a previous run's blocks.
 
 ## G4 — Cloudflare rung
 

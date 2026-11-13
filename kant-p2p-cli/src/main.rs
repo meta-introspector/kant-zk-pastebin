@@ -201,7 +201,11 @@ async fn main() -> Result<()> {
                     "peer_id": peer.to_string(),
                     "identity": identity,
                     "circuit": circuit,
-                    "protocols": [kant_p2p::PROTOCOL_NAME, kant_p2p::ROOM_PROTOCOL_NAME],
+                    "protocols": [
+                        kant_p2p::PROTOCOL_NAME,
+                        kant_p2p::ROOM_PROTOCOL_NAME,
+                        kant_p2p::PUT_PROTOCOL_NAME,
+                    ],
                 }))?
             );
             Ok(())
@@ -242,7 +246,11 @@ async fn main() -> Result<()> {
                 serde_json::json!({
                     "peer_id": peer.to_string(),
                     "circuit": relay.as_ref().map(|r| circuit_dial_addr(r, peer).to_string()),
-                    "protocols": [kant_p2p::PROTOCOL_NAME, kant_p2p::ROOM_PROTOCOL_NAME],
+                    "protocols": [
+                        kant_p2p::PROTOCOL_NAME,
+                        kant_p2p::ROOM_PROTOCOL_NAME,
+                        kant_p2p::PUT_PROTOCOL_NAME,
+                    ],
                 })
             );
             let mut tick = tokio::time::interval(Duration::from_secs(60));
