@@ -626,7 +626,7 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
   capture is still what a bodyless `POST /api/run` runs. `GET /` submits a spec
   and renders the latest result; `/api/schema`, `/api/status`, `/api/runs`,
   `/api/runs/<run>` and `/artifacts/<run>/<file>` expose the rest. Committed in
-  the arist worktree as `87942dae2`.
+  the arist worktree as `87942dae2` (the engine) and `9fe2e99e9` (`when`).
 
   The chat proof is now also **`scripts/p2p-chat-gui.spec.json`**, and the same
   eleven claims run through the service:
@@ -653,11 +653,14 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
   exists, and it is what resolved for both runs; the script still tries
   `PLAYWRIGHT_MODULE`, then the repo's own `node_modules`, then that path, then a
   system Chromium, so a machine with only one of them works.
-- **The artifact contract is `gui2lean4-proof/v1`**, the same shape
-  `scripts/fileshare-capture.mjs` writes (`schema`, `variant`, `capturedAt`,
-  `url`, `mode`, `checks[]`, `artifacts{}` with sha256+bytes, `summary`), so the
-  same reader can compare these runs with older captures instead of this task
-  inventing a second format.
+- **Two artifact shapes, named for what they are.** The harness writes
+  `gui2lean4-proof/v1`, the contract `scripts/fileshare-capture.mjs` already
+  uses. The service writes `gui2proof/v1`, which keeps every field the service's
+  old `proof-manifest.json` had — `run`, `capturedAt`, `checks[]`,
+  `artifacts{file: {sha256, bytes}}`, `summary` — and adds `name`, `ok`, `log`
+  and `skipped`. An older reader still finds what it looked for, and the two
+  proofs of this task can be read side by side; they are not byte-identical
+  schemas, so they do not claim to be.
 
 **Two entrypoints, on purpose.** `scripts/p2p-chat-gui.mjs` stays: it is the
 fast local loop, it resolves Playwright itself, and it needs nothing running but
