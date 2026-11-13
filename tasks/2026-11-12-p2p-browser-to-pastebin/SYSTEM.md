@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 done (`b6e0d59e`); G1 next
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`; G2 blocked on a transport fix (see G2)
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -12,6 +12,12 @@ have the bytes they share land in / come back from the **pastebin on localhost**
 — end to end, through every rung we ship on: localhost → chroot → Cloudflare →
 GitHub Actions, with the whole flow driven by **gui2proof** (scripted browsers,
 screenshots, `result.json`) and only then committed, tested and merged.
+
+The same rungs exist for people who are not us: submit a change, test it in the
+browser, then Cloudflare, then GitHub Actions, then chroot — after which it is
+committed, tested and merged. Both orders are written out under
+[ladders](#the-ladders-in-the-order-they-were-dictated); the gates below are the
+same set seen from either side.
 
 The larger goal this serves — merge the p2p pieces into one Rust node and prove
 its properties in Lean — stays parked behind this. Running first, proofs after.
@@ -32,12 +38,11 @@ Proven, and safe to build on:
 
 Not proven, and each one is a gate below:
 
-- **No browser has ever talked to the Rust node.** `web/p2p.html` is written
-  against the ws room relay (`server/relay.mjs` semantics); `kant-p2p-wasm` has
-  no browser transport test against a deployed relay.
-- **Nothing is committed.** `kant-p2p/`, `kant-p2p-cli/`, `kant-p2p-lean/`,
-  `kant-p2p-wasm/`, `scripts/p2p-*.{sh,mjs}` and the `Makefile` change are all
-  worktree state on `feature/archive-select` (ahead 4, 11 files already modified).
+- ~~**No browser has ever talked to the Rust node.**~~ Answered by G1 on
+  2026-11-13 (`web/p2p-wasm-e2e.mjs`); `web/p2p.html` itself still speaks the JS
+  ws room relay, which is the remaining half of that gap.
+- ~~**Nothing is committed.**~~ Answered by G0 (`b6e0d59e`) and G1
+  (`d50c57cd`); the p2p tree is committed on `feature/p2p-rust-node`.
 - The node advertises its circuit as `/ip4/127.0.0.1/tcp/4101/…` — libp2p derives
   the reservation address from the relay's observed address, and behind nginx
   that is loopback. Reachable address is the public one; the *advertised* one is
@@ -131,16 +136,42 @@ Against that:
 This is the JS relay. It proves the browser and invite-link flow work locally, and
 it is the harness G1 will rerun with `kant-p2p` underneath instead.
 
-## The two orders, kept straight
+## The ladders, in the order they were dictated
 
-The operator ladder as dictated: **commit+test → localhost → chroot →
-Cloudflare → gui2proof → prove browser↔pastebin chat**. The contributor ladder
-as dictated: **submit → browser → Cloudflare → Actions → chroot → commit+test →
-merge**. These are the same rungs, ordered differently — the operator walks the
-cheap local ones first, the contributor walks the public ones first — so the
-gates below are written once (G0–G7) and the two sequences are just views of
-them. `chroot` appears twice on purpose: once as a fast local rung, once as the
-last gate before merge, because chroot is where a deployment actually lands.
+Two people walk these rungs. Same gates, different order — the operator proves
+locally before paying for the public rungs, the submitter proves publicly before
+anything is allowed near `main`. Each step names the gate that holds its evidence.
+
+### Operator ladder — what we run
+
+| # | step | gate | state |
+|---|---|---|---|
+| 1 | commit, then test the commit | G0 | done `b6e0d59e` |
+| 2 | launch to localhost | G1 | done `d50c57cd` — two browsers chatted over a relay circuit |
+| 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | **blocked**: push over a circuit dies above ~2 KiB (diagnosed) |
+| 4 | chroot | G3 | not started; runs after G2 |
+| 5 | Cloudflare | G4 | not started; `/health` is 403 on the CF origin |
+| 6 | open it in gui2proof | G6 | harness restored, the proof itself is not written |
+| 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | the claim this task exists for |
+| 8 | commit, test, merge | G8 | last |
+
+### Contributor ladder — what a user runs
+
+| # | step | gate | state |
+|---|---|---|---|
+| 1 | submit a change | G7 | no submission path yet (branch/PR shape undecided) |
+| 2 | test it in the browser | G1/G2 | scripts exist (`web/p2p-wasm-e2e.mjs`), not one command |
+| 3 | test it in Cloudflare | G4 | blocked with G4 |
+| 4 | test it in GitHub Actions | G5 | not started |
+| 5 | test it in chroot | G3 | not started |
+| 6 | we commit and test | G8 | last |
+| 7 | merge | G8 | last |
+
+`chroot` sits on both ladders, once as a cheap local rung and once as the last
+gate before merge, because chroot is where a deployment actually lands. G7 is the
+gate that turns the contributor ladder into one command per rung — until it
+exists, a submitter has to know peer ids, ports and nginx layout, which is the
+thing we are trying to stop requiring.
 
 ## Gates
 
