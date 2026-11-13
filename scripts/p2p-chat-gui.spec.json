@@ -28,6 +28,14 @@
       }
     },
     {
+      "name": "A dials RELAY when the submitter names one (an HTTPS origin cannot use ws://)",
+      "action": "fill",
+      "page": "A",
+      "selector": "#relay",
+      "value": "{{env.RELAY}}",
+      "when": "env.RELAY"
+    },
+    {
       "name": "A starts its node in a room of its own",
       "action": "fill",
       "page": "A",

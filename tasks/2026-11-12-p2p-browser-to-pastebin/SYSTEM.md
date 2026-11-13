@@ -637,11 +637,14 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
              "url": "http://127.0.0.1:8787/p2p-wasm.html"}'
   ```
 
-  That run (`run-2026-11-13T13-42-10-486Z-p2p-chat`) recorded **43 checks, 43
+  That run (`run-2026-11-13T13-45-25-130Z-p2p-chat`) recorded **43 checks, 43
   `ok:true`** — the extra checks are the per-leaf block fetches and the
   read-backs that a spec spells out where the bespoke harness looped — with
-  seven screenshots, `run.log` and the payload's sha256, archived in
-  `data/gui2proof/p2p-chat-service/`. It also fails honestly: the two runs
+  eight screenshots, `run.log` and the payload's sha256, archived in
+  `data/gui2proof/p2p-chat-service/`. One step is recorded under `skipped` — the
+  relay override, which only applies when `RELAY` is set — so the same spec runs
+  against a Cloudflare origin by setting that one variable and changing `url`,
+  without a second copy of the proof. It also fails honestly: the two runs
   before it stopped at a red step (`no page named "A"` — the engine required the
   page before `open` created it — then `reassembled 0 bytes` when the
   reassembly step sat ahead of the leaf loop), which is how a proof is supposed
