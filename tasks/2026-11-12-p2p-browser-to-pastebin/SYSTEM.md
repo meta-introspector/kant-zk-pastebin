@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done, G4 done through CF's edge (one commit each); G6 (gui2proof) is next
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done, G4 done through CF's edge, G6 done local + CF (one commit each); G5 (Actions) is next
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -151,8 +151,8 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | done — 1.5 MiB published, every block served back identical |
 | 4 | chroot | G3 | done — same 7 blocks, inside `/mnt/data3/chroot` |
 | 5 | Cloudflare | G4 | done via CF edge — page + relay tunnelled; Pages needs a token |
-| 6 | open it in gui2proof | G6 | harness restored, the proof itself is not written |
-| 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | the claim this task exists for |
+| 6 | open it in gui2proof | G6 | done — `scripts/p2p-chat-gui.mjs`, 11/11 steps local and on a CF origin |
+| 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | proven — two browsers chatted over a circuit and the bytes landed in the pastebin's store |
 | 8 | commit, test, merge | G8 | last |
 
 ### Contributor ladder — what a user runs
@@ -160,7 +160,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | # | step | gate | state |
 |---|---|---|---|
 | 1 | submit a change | G7 | no submission path yet (branch/PR shape undecided) |
-| 2 | test it in the browser | G1/G2 | scripts exist (`web/p2p-wasm-e2e.mjs`), not one command |
+| 2 | test it in the browser | G1/G2/G6 | `node scripts/p2p-chat-gui.mjs --node <peer id>` on loopback, all steps green |
 | 3 | test it in Cloudflare | G4 | same as above; still needs a CF token to be a deploy |
 | 4 | test it in GitHub Actions | G5 | not started |
 | 5 | test it in chroot | G3 | done — `scripts/p2p-chroot-rung.sh` |
@@ -181,7 +181,7 @@ thing we are trying to stop requiring.
 - [x] **G3** Chroot rung: the same round-trip against `/mnt/data3/chroot` (`scripts/p2p-chroot-rung.sh`)
 - [x] **G4** Cloudflare rung: page on a CF origin, relay carried by CF's edge, still talking to the local pastebin (`scripts/cf-relay-bridge.mjs`)
 - [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
-- [ ] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF
+- [x] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF (`scripts/p2p-chat-gui.mjs`, `data/gui2proof/p2p-chat-{local,cf}/`)
 - [ ] **G7** Contributor ladder: one entrypoint per rung, documented
 - [ ] **G8** Final: commit, test, merge — and re-run G6 from `main`
 
@@ -548,6 +548,89 @@ the CF origin; archive to `data/gui2proof/p2p-chat-{local,cf}/`.
 
 **Verify.** Each run leaves `result.json` with every step `ok:true`, screenshots
 per step, and a non-zero exit on any failed step.
+
+**Done 2026-11-13, local and CF.** `scripts/p2p-chat-gui.mjs`:
+
+```
+node scripts/p2p-chat-gui.mjs --node 12D3KooWN4feFzdz3T5V2SfKW3khtW2Dgkighwo6sxgY2Ho8dYGx \
+  --base http://127.0.0.1:8787 --label local
+```
+
+Both runs: **11 checks, 11 `ok:true`**, ten screenshots, `result.json`,
+`payload.bin` in `data/gui2proof/p2p-chat-local/` and `…-cf/`. The exit code is
+non-zero if any check fails, and the run stops at the first failure — a proof
+with a red step and a green tail is not a proof.
+
+The steps, in the order the script asserts them:
+
+1. **A loads the page** — `#status` says `wasm ready` (the 4 MB module loaded).
+2. **A joins the room** — A's own peer id appears and `#mycircuit` is no longer
+   `—`, i.e. the relay granted it a reservation. A wasm node cannot listen, so
+   without the circuit there is nothing to join.
+3. **A's join link carries the room and A's peer id** — the link's `room`,
+   `peer` and (when one is given) `relay` parameters are checked against A.
+4. **B joins by opening that link** — B's `#peer` and `#room` are read back out
+   of the page *after* navigating, so the link filled them, not the harness; B's
+   peer id must differ from A's.
+5. **A says a line** — typing into `#say` and clicking `#send`, then a
+   `stored locally` / `delivered to` cursor.
+6. **B sees A's line** — the text appears in B's `#chat`, which for B means it
+   crossed the circuit: B is a client and A's room lives in A's page.
+7. **B replies** / 8. **A sees B's reply** — the same, the other way.
+9. **A publishes a file into the store node's store** — 1.5 MiB, six distinct
+   leaves under a dag-pb root, `stored at the peer`.
+10. **The pastebin serves every block of that file** — each leaf fetched from
+    `/api/ipfs/block/{cid}` and compared with the payload's bytes at that offset,
+    the file reassembled from those leaves and compared with the page's sha256,
+    and the 308-byte root block compared with the digest the page computed.
+11. **B fetches the root block over the circuit** — over libp2p, not HTTP; the
+    bytes must equal what the pastebin serves.
+
+| run | page origin | relay | A / B peers | room | root | reassembled |
+|---|---|---|---|---|---|---|
+| local | `http://127.0.0.1:8787` | loopback ws (`127.0.0.1:4102`) | `12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx` / `12D3KooWM9RqGHZQMdkTNHcLdzGFQdVVE6ExgSpobGGhtdtr3nUA` | `gui2proof-225501` | `bafybeibckzggro5…` | 1 572 864 B, sha256 `3c5298188efa6299…` |
+| CF | `https://flood-cross-rack-pit.trycloudflare.com` | `wss` via `…trycloudflare.com` + `scripts/cf-relay-bridge.mjs` | `12D3KooWH7hjZBMEe8fWPvgV39h3HJuVZUtbVoLwZFJQdGUaAwct` / `12D3KooWDTUaU6WEtVXYRKrFZJk6KW48uYMQny2pyXveTC78v3bh` | `gui2proof-280044` | `bafybeic75fbo3qa…` | 1 572 864 B, sha256 `daf16d0eb948792d…` |
+
+The CF run's root block, fetched by B over the circuit, hashed to
+`5fe942edc01ebe9f…` and matched the block the pastebin served. Both tunnel
+hostnames are dead now — `trycloudflare` names are per-process and the tunnels
+were killed after the run; re-running the CF rung means starting two new ones
+(`cloudflared tunnel --url http://127.0.0.1:8787` and `…:4182` behind the
+bridge) and passing their hostnames as `--base` / `--relay`.
+
+**What changed in the page.** `web/p2p-wasm.html` now reads `?room=`, `?peer=`
+and `?relay=` from its URL on load, and shows a **join link** once its node is
+up. Without it "B joins by link" was not testable, and the alternative — telling
+B a 52-character peer id — is the thing a user gets wrong. The link carries the
+relay too, because a page served over HTTPS cannot dial `ws://`.
+
+**Findings.**
+
+- **The GUI2Proof service on `:9890` cannot run this proof.** It is a fixed
+  capture of the hosted Aristo deployment UI: `GET /` is a page with one *Run
+  proof capture again* button, `GET /api/status` is `{"running":null,
+  "latest":null}` (no capture has ever been recorded here), and a run writes
+  `artifacts/<run>/` for that one flow. There is no parameter for a URL, a
+  script or a selector, so pointing it at the chat page is not a small change.
+  `/gui2proof/` is `404`, not the 500 noted on 2026-11-12 — that 500 came from
+  the auth backend on `:3313` being down, which is not on this proof's path.
+- **The Playwright path is not dead here.** `/home/mdupont/.vibe/worktrees/arist-search-feat/gui2lean4/node_modules/playwright`
+  exists, and it is what resolved for both runs; the script still tries
+  `PLAYWRIGHT_MODULE`, then the repo's own `node_modules`, then that path, then a
+  system Chromium, so a machine with only one of them works.
+- **The artifact contract is `gui2lean4-proof/v1`**, the same shape
+  `scripts/fileshare-capture.mjs` writes (`schema`, `variant`, `capturedAt`,
+  `url`, `mode`, `checks[]`, `artifacts{}` with sha256+bytes, `summary`), so the
+  same reader can compare these runs with older captures instead of this task
+  inventing a second format.
+
+**What this does not say.** The screenshots are headless, so nobody watched the
+pixels; the two "browsers" are two contexts of one Chromium on one host, so this
+is not two machines; step 11 is the one place the harness reaches through
+`window.app` (`fetchBlock`) because the page has no control for fetching a block
+by CID — every other step is a click or a keystroke; and the store node is the
+host node (`36602` blocks, `/mnt/data3/kant/ipfs`), not the chroot one. The
+chroot store was proven by G3, not by this run.
 
 ## G7 — Contributor ladder
 

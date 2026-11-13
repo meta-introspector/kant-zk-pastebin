@@ -1,0 +1,147 @@
+{
+  "schema": "gui2lean4-proof/v1",
+  "variant": "p2p-chat",
+  "run": "2026-11-13T13-23-45-346Z",
+  "capturedAt": "2026-11-13T13:23:45.581Z",
+  "url": "http://127.0.0.1:8787/p2p-wasm.html",
+  "mode": "headless",
+  "label": "local",
+  "relay": "(page default)",
+  "node_peer": "12D3KooWN4feFzdz3T5V2SfKW3khtW2Dgkighwo6sxgY2Ho8dYGx",
+  "pastebin": "http://127.0.0.1:8090",
+  "room": "gui2proof-225501",
+  "payload_seed": 225501,
+  "payload_sha256": "3c5298188efa6299512a797bb6811c6a0682aa0f8373c898353df865d763fc45",
+  "checks": [
+    {
+      "name": "A loads the chat page",
+      "ok": true,
+      "detail": "wasm ready — press start node",
+      "ms": 132
+    },
+    {
+      "name": "A joins the room",
+      "ok": true,
+      "detail": "12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx",
+      "ms": 635
+    },
+    {
+      "name": "A's join link carries the room and A's peer id",
+      "ok": true,
+      "detail": "http://127.0.0.1:8787/p2p-wasm.html?room=gui2proof-225501&peer=12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+      "ms": 34
+    },
+    {
+      "name": "B joins by opening that link",
+      "ok": true,
+      "detail": "12D3KooWM9RqGHZQMdkTNHcLdzGFQdVVE6ExgSpobGGhtdtr3nUA",
+      "ms": 647
+    },
+    {
+      "name": "A says a line",
+      "ok": true,
+      "detail": "stored locally (cursor 1)",
+      "ms": 65
+    },
+    {
+      "name": "B sees A's line",
+      "ok": true,
+      "detail": "\"hello from A 225501\" in B's chat",
+      "ms": 860
+    },
+    {
+      "name": "B replies",
+      "ok": true,
+      "detail": "delivered to 12D3KooW… (cursor 2)",
+      "ms": 134
+    },
+    {
+      "name": "A sees B's reply",
+      "ok": true,
+      "detail": "\"hello from B 225501\" in A's chat",
+      "ms": 78
+    },
+    {
+      "name": "A publishes a file into the store node's store",
+      "ok": true,
+      "detail": "6 leaf block(s), root bafybeibckzggro5…",
+      "ms": 321
+    },
+    {
+      "name": "the pastebin serves every block of that file",
+      "ok": true,
+      "detail": "6/6 leaves + root (308 B), 1572864 bytes, sha 3c5298188efa6299…",
+      "ms": 26
+    },
+    {
+      "name": "B fetches the root block over the circuit",
+      "ok": true,
+      "detail": "308 B over libp2p, sha 22564c68bbbaf123… matches the pastebin",
+      "ms": 52
+    }
+  ],
+  "finishedAt": "2026-11-13T13:23:48.682Z",
+  "host_peer": "12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx",
+  "client_peer": "12D3KooWM9RqGHZQMdkTNHcLdzGFQdVVE6ExgSpobGGhtdtr3nUA",
+  "artifacts": {
+    "00-loads-A.png": {
+      "sha256": "ec1ed0c4f92fddeccde8e1a7aa028c63d936eaff10a1616b8f7364c883e5b21e",
+      "bytes": 66991
+    },
+    "01-joins-A.png": {
+      "sha256": "0a4fae6fa5aabf0cd2b012314122ee1411a01f918e05b64fe3548c451a7766ff",
+      "bytes": 101783
+    },
+    "02-join-link-A.png": {
+      "sha256": "d033b1e1be5fe20482b7a55653486e5e27efcfeb9d5664b5d9d4572253c647dc",
+      "bytes": 101787
+    },
+    "03-joined-by-link-B.png": {
+      "sha256": "5dd2712bec90b7196e8f6d62a7d6a60f15feee7bdf9729fa76f10993d480d491",
+      "bytes": 102291
+    },
+    "04-says-A.png": {
+      "sha256": "76939b899840c000605f6e8d98722c9ba54a38b4cf4516fa07579603c31f470a",
+      "bytes": 105032
+    },
+    "05-sees-a-B.png": {
+      "sha256": "afc0f23e7c17c4936afc6dd0398fa12f39369eaf5bc9cad5d49672c134ff3dca",
+      "bytes": 105005
+    },
+    "06-replies-B.png": {
+      "sha256": "c8d02e272c88c8310c6cdad56f15832afd27527dff48e6192f5fcc14f2af377a",
+      "bytes": 113203
+    },
+    "07-sees-b-A.png": {
+      "sha256": "bc2b1b9aa5325a612256c8edbe1b3e5bfb8a8a5e6b246fc2edb62a1900ff1ae8",
+      "bytes": 105880
+    },
+    "08-publishes-A.png": {
+      "sha256": "1274d61c9c5ea396e30b60c6a209e65838d1b713ceffd67d9fd45c8184ed2214",
+      "bytes": 119567
+    },
+    "10-fetches-root-B.png": {
+      "sha256": "c79f3383c99a75ca3771a7d4ae32a0db05ad3cf48040b57a383199073729535e",
+      "bytes": 112991
+    }
+  },
+  "summary": {
+    "passed": 11,
+    "total": 11,
+    "allPassed": true
+  },
+  "ok": true,
+  "log": [
+    "PASS  A loads the chat page — wasm ready — press start node",
+    "PASS  A joins the room — 12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx",
+    "PASS  A's join link carries the room and A's peer id — http://127.0.0.1:8787/p2p-wasm.html?room=gui2proof-225501&peer=12D3KooWRAkbJE2JS4s1YgWJMsxje7UzVe6LPwAAo64KRZALQpsx&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+    "PASS  B joins by opening that link — 12D3KooWM9RqGHZQMdkTNHcLdzGFQdVVE6ExgSpobGGhtdtr3nUA",
+    "PASS  A says a line — stored locally (cursor 1)",
+    "PASS  B sees A's line — \"hello from A 225501\" in B's chat",
+    "PASS  B replies — delivered to 12D3KooW… (cursor 2)",
+    "PASS  A sees B's reply — \"hello from B 225501\" in A's chat",
+    "PASS  A publishes a file into the store node's store — 6 leaf block(s), root bafybeibckzggro5…",
+    "PASS  the pastebin serves every block of that file — 6/6 leaves + root (308 B), 1572864 bytes, sha 3c5298188efa6299…",
+    "PASS  B fetches the root block over the circuit — 308 B over libp2p, sha 22564c68bbbaf123… matches the pastebin"
+  ]
+}

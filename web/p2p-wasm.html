@@ -41,6 +41,7 @@
   <div class="row dim">me: <span id="myid">not started</span></div>
   <div class="row dim">circuit: <span id="mycircuit">—</span></div>
   <div class="row"><span id="status" class="dim">starting wasm…</span></div>
+  <div class="row dim" id="joinlink"></div>
 </fieldset>
 
 <fieldset>
@@ -76,6 +77,18 @@ async function pastebinCore() {
 }
 
 const $ = (id) => document.getElementById(id);
+
+// A room is joined by a link: `?room=<name>&peer=<host id>&relay=<multiaddr>`.
+// Without this the second person has to be told a peer id and a room out of
+// band, and a peer id is exactly the kind of thing people mistype. The link
+// carries the relay too, because a page served over HTTPS cannot dial ws://.
+{
+  const link = new URLSearchParams(location.search);
+  for (const [param, id] of [["relay", "relay"], ["room", "room"], ["peer", "peer"]]) {
+    const v = link.get(param);
+    if (v) $(id).value = v;
+  }
+}
 const setStatus = (text, cls = "dim") => { $("status").textContent = text; $("status").className = cls; };
 const chat = $("chat");
 // wasm-bindgen rejects with the JsValue (often a bare string), which has no
@@ -126,6 +139,18 @@ $("connect").onclick = async () => {
       "ok",
     );
     window.app = room; // for harnesses
+    // The link that puts somebody else in this room as its client.
+    const join = new URL(location.href);
+    join.search = new URLSearchParams({
+      room: $("room").value.trim() || "kant-wasm",
+      peer: room.peerId,
+      relay: $("relay").value.trim(),
+    }).toString();
+    join.hash = "";
+    const a = document.createElement("a");
+    a.href = join.toString();
+    a.textContent = "join link — send this to whoever should join";
+    $("joinlink").replaceChildren(a);
     poll();
   } catch (e) {
     setStatus(`start failed: ${errText(e)}`, "err");
