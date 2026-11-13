@@ -430,6 +430,20 @@ chroot's `/srv/g3-store` went from **14 to 21** blocks (six leaves plus the root
 pastebin on 8090 answers **404** for the same CID — so none of this pass was
 served out of the host's store. Archived in `data/gui2proof/p2p-chat-chroot/`.
 
+**Redeployed, then re-proven against the new binary.** A stop/start at 14:15Z
+installed a different `kant-pastebin` (md5 `35677e5c`) than the run above
+(`cac2d6d3`): a watcher had rebuilt it at 14:13Z from a tree carrying 1260 lines
+of uncommitted changes in `src/`. The binary proves that itself — it contains
+strings that exist only in that diff (`block path has no parent`,
+`btn-reportbug`) — while reporting `git_commit` `4c0df01d`, so the deployed rung
+is HEAD *plus* working-tree state and is not reproducible from any commit. Rather
+than assume a rebuild is harmless, the proof was re-run against the deployed
+binary with seed `20261116`: **43/43 `ok:true`**, sha256 `e0cf595c…`, root
+`bafybeiawi63…`, chroot store 21 → 28 blocks, archived in
+`data/gui2proof/p2p-chat-chroot-redeploy/`. The binary's provenance is the open
+item: a clean build of HEAD in a scratch worktree — or committing the WIP — is
+what makes this rung's deploy reproducible.
+
 **Two things running it caught.**
 
 1. 8091 is taken on this host by a `pipelight-api` whose `/health` is a cheerful
