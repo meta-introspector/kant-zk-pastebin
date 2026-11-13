@@ -1,0 +1,36 @@
+# A serving node on a chroot server. It reads and writes the SAME flatfs
+# directory the pastebin serves over HTTP (/mnt/data3/kant/ipfs), so both paths
+# answer with the same bytes for a CID. Writes are temp-file-plus-rename and
+# content addressed, so the two processes cannot corrupt each other.
+#
+# The relay it dials is in /etc/kant-p2p/node.env (written by install.sh): the
+# relay runs on the same box, so this dials it over loopback and reserves a
+# circuit there. The address it advertises to the outside is the relay's public
+# one, so the loopback dial costs nothing but a round trip.
+[Unit]
+Description=Kant pastebin libp2p node (serves flatfs blocks over /kant/block/1)
+After=network-online.target kant-pastebin.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kant
+Group=kant
+Environment="IPFS_PATH=/mnt/data3/kant/ipfs"
+EnvironmentFile=/etc/kant-p2p/node.env
+ExecStart=/usr/local/bin/kant-p2p node \
+  --identity /var/lib/kant-p2p/identity.key \
+  --listen /ip4/0.0.0.0/tcp/4201 \
+  --store /mnt/data3/kant/ipfs \
+  --log info
+Restart=always
+RestartSec=10
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/mnt/data3/kant/ipfs /var/lib/kant-p2p
+
+[Install]
+WantedBy=multi-user.target

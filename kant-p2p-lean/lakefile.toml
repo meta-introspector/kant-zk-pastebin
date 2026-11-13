@@ -1,0 +1,24 @@
+name = "kantP2P"
+defaultTargets = ["KantP2P"]
+
+# Onboarding of the three external repositories (see ../p2p-DEPENDENCIES.md).
+# leanp2p is the libp2p implementation the proofs are stated against: its
+# `Multiformats.Cid` is the block key the Rust node serves, and
+# `Libp2p.Core.ProtocolId` is the id type the protocol constant is checked
+# against. Pinned by revision, never vendored: leanp2p is LGPL-3.0, so it is
+# fetched at build time rather than copied into this tree.
+[[require]]
+name = "leanp2p"
+git = "https://github.com/etheorem/leanp2p"
+rev = "f7ea7f1969a086f0ff0e77dc05e269d08cc42043"
+
+[[lean_lib]]
+name = "KantP2P"
+globs = ["KantP2P.+"]
+
+# `Main.lean` is the Lean half of the conformance check (see
+# `KantP2P/Conformance.lean`), run by `kant-p2p/tests/conformance.rs` as
+# `lake env lean --run Main.lean <corpus>`. It is deliberately not a
+# `[[lean_exe]]`: linking a native binary pulls leanp2p's C shims
+# (libsecp256k1, keccak-tiny, OpenSSL), which need vendoring and are not on the
+# path a wire-format check exercises. Interpreting the model needs neither.

@@ -93,6 +93,11 @@ restart:
 switch:
 	bash deploy.sh switch
 
+# The p2p relay and node are not part of deploy.sh (that builds and pushes the
+# pastebin); they are installed from their own templates.
+p2p-deploy:
+	bash kant-p2p/deploy/install.sh
+
 # ── System-Manager ──
 
 sm-update:

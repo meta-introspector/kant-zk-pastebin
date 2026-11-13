@@ -1,0 +1,24 @@
+# The Cloudflare side of the Kant libp2p node.
+#
+# There is no Durable Object here on purpose: a block request is answerable by
+# any isolate, and the node learns nothing worth persisting beyond its own
+# peer id (which is ephemeral unless a seed is configured). The relay, not the
+# Worker, is the meeting point.
+name = "kant-p2p-node"
+main = "worker.mjs"
+compatibility_date = "2026-01-31"
+
+# wasm-bindgen's bundler output is imported as a module; wrangler compiles it.
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = false
+
+[vars]
+# Public websocket address of the relay host, including its peer id.
+RELAY_ADDR = "/dns4/relay.example/tcp/443/tls/ws/p2p/12D3KooWRELAY"
+# Optional default peer, so GET /p2p/block/<cid> needs no ?peer=.
+PEER_ADDR = ""
+
+# P2P_WRITE_TOKEN is a secret: `wrangler secret put P2P_WRITE_TOKEN`.
+# Without it every PUT /p2p/block/<cid> is refused.

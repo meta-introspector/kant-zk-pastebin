@@ -1,0 +1,44 @@
+# The relay host. It forwards circuits and stores nothing: it never sees a
+# block and never learns a room secret.
+#
+# Install in a chroot/systemd host as:
+#   /etc/systemd/system/kant-p2p-relay.service
+# and set the public websocket address explicitly — a relay with no external
+# address refuses every reservation (rust-libp2p treats it as disabled), which
+# looks exactly like a client bug. The address lives in /etc/kant-p2p/relay.env
+# (written by install.sh) rather than here, because it carries this host's
+# domain and the relay's own peer id.
+#
+# Both listeners are loopback: the tcp one is for peers on this host and the ws
+# one is for nginx, which terminates TLS and is the only thing a browser talks
+# to. Nothing here needs the store.
+[Unit]
+Description=Kant libp2p relay (circuit v2, websocket for browsers/Workers)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kant-p2p
+Group=kant-p2p
+WorkingDirectory=/var/lib/kant-p2p
+EnvironmentFile=/etc/kant-p2p/relay.env
+ExecStart=/usr/local/bin/kant-p2p relay \
+  --identity /var/lib/kant-p2p/relay.key \
+  --listen /ip4/127.0.0.1/tcp/4101 \
+  --listen /ip4/127.0.0.1/tcp/4102/ws \
+  --external ${KANT_P2P_EXTERNAL} \
+  --log info
+Restart=always
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/kant-p2p
+# A relay needs a modest number of sockets, not a disk.
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
