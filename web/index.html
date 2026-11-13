@@ -230,6 +230,17 @@
   </div>
 
   <div class="card">
+    <h2 style="font-size:1rem;color:var(--hi);margin-top:0">Report a Bug</h2>
+    <p class="meta">Send your diagnostics run (the captured log) to the pastebin.
+       The paste is content-addressed and pinned to IPFS, so you get a permanent
+       link you can hand to somebody else.</p>
+    <input id="bugtitle" placeholder="a title" value="Bug Report" />
+    <textarea id="bugdesc" rows="3" placeholder="what happened"></textarea>
+    <button id="btn-reportbug">Report bug</button>
+    <div class="meta" id="bugmsg"></div>
+  </div>
+
+  <div class="card">
     <h2 style="font-size:1rem;color:var(--hi);margin-top:0">No server at all</h2>
     <p class="meta">Nothing to run, nothing to deploy: two people with any chat window
        between them copy one code each way and end up holding the same conversation.
@@ -1194,6 +1205,42 @@ $("btn-diagpage").onclick = () => {
   const r = currentReport();
   sessionStorage.setItem("kant-diag", D.renderReport(r));
   window.open("./diag.html", "_blank");
+};
+
+// Posting the diagnostics run to the pastebin as a bug report: it becomes an
+// ordinary content-addressed paste with an IPFS CID, so the receiver can
+// fetch it by CID even if the sender's device is gone.
+$("btn-reportbug").onclick = async () => {
+  const r = currentReport();
+  const title = $("bugtitle").value || "Bug Report";
+  const desc = $("bugdesc").value || "No description provided";
+  const log = D.reportText(r);
+  const body = `# Report Bug\n\n**Title:** ${title}\n\n**Description:** ${desc}\n\n---\n\nDiagnostics:\n${log}\n\n--- End ---\n`;
+  const btn = $("btn-reportbug");
+  btn.disabled = true;
+  btn.textContent = "posting…";
+  try {
+    const res = await fetch("/pastebin/report-bug", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, description: body }),
+    });
+    const j = await res.json();
+    if (res.ok) {
+      $("bugmsg").textContent =
+        `posted as ${j.id} — link: /paste/${j.id} (IPFS: ${j.ipfs_cid || "no cid"})`;
+      $("bugmsg").innerHTML =
+        `posted as <code>${K.escapeHtml(j.id)}</code> — ` +
+        `<a href="/paste/${K.escapeHtml(j.id)}">link</a> ` +
+        `(IPFS: <code>${K.escapeHtml(j.ipfs_cid || "no cid")}</code>)`;
+    } else {
+      $("bugmsg").textContent = `failed: ${j.error || res.status}`;
+    }
+  } catch (e) {
+    $("bugmsg").textContent = `failed: ${e.message || e}`;
+  }
+  btn.disabled = false;
+  btn.textContent = "Report bug";
 };
 
 // --------------------------------------------------------------- startup

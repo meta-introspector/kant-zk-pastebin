@@ -1,0 +1,60 @@
+name: Search and IPFS index sandbox
+
+# Exercises search (which needs no Postgres) and the spool-sourced /ipfs index
+# against a throwaway spool and a throwaway flatfs repo. Nothing here reads the
+# host's /mnt/data1/spool or /mnt/data1/ipfs, so the job is safe on any runner.
+on:
+  push:
+    paths:
+      - "src/search.rs"
+      - "src/search_core.rs"
+      - "src/ipfs_index.rs"
+      - "src/ipfs.rs"
+      - "src/db.rs"
+      - "src/view.rs"
+      - "src/handlers.rs"
+      - "src/main.rs"
+      - "src/model.rs"
+      - "tests/search_core.rs"
+      - "tests/ipfs_index.rs"
+      - "scripts/sandbox-ipfs-render.sh"
+      - ".github/workflows/ipfs-index-sandbox.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: meta-introspector/checkout@v4
+
+      - name: Install Nix
+        uses: meta-introspector/install-nix-action@v26
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Build with Nix
+        run: nix build
+
+      # Query semantics shared by every backend, plus the spool answers that
+      # replace the Postgres-only /api/cid-search and /api/search/ipfs.
+      - name: Search tests
+        run: nix develop --command cargo test --test search_core
+
+      # The index's own tests: source precedence, filtering, dedup, availability.
+      - name: IPFS index tests
+        run: nix develop --command cargo test --test ipfs_index
+
+      # The end-to-end check: seeded spool + seeded flatfs block, then curl
+      # assertions over /api/ipfs-index, /ipfs, /ipfs/{cid} and /paste/{id}.
+      - name: Run the IPFS sandbox
+        run: PASTEBIN_BIN=result/bin/kant-pastebin bash scripts/sandbox-ipfs-render.sh
+
+      - name: Keep the sandbox log on failure
+        if: failure()
+        uses: meta-introspector/upload-artifact@v4
+        with:
+          name: ipfs-sandbox-logs
+          path: /tmp/kant-sandbox.*
+          if-no-files-found: ignore

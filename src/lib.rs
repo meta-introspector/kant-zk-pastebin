@@ -4,10 +4,15 @@ pub mod archive;
 pub mod archive_store;
 pub mod archive_utils;
 pub mod dasl;
+pub mod db;
 pub mod git_mount;
 pub mod handlers;
 pub mod ipfs;
+pub mod ipfs_api;
 pub mod ipfs_daemon;
+pub mod ipfs_index;
+pub mod ipfs_node;
+pub mod ipfs_refs;
 pub mod ipfs_tile;
 pub mod task_attachments;
 // libp2p gossipsub transport for file chunks. `libp2p_frames` is the pure
@@ -26,6 +31,10 @@ pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;
 pub mod rename;
+// Search core is dependency-light on purpose: `pastebin-wasm` includes the
+// same file, so browser and server answers cannot drift apart.
+pub mod search;
+pub mod search_core;
 pub mod share;
 pub mod mesh;
 pub mod splitter;

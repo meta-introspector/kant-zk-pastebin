@@ -4,12 +4,12 @@ use crate::archive_utils::*;
 use crate::mesh::MeshState;
 use crate::model::{
     Avatar, Identity, MeshMessage, MeshMessageKind, MeshPeer, Paste, PasteIndex, Response,
-    SplitMode, SplitProfile, SplitProfileRequest, SplitUnit, ThreadPost,
+    ReportBug, SplitMode, SplitProfile, SplitProfileRequest, SplitUnit, ThreadPost,
 };
 use crate::plugins;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
-use crate::{ipfs, ipfs_daemon, plugin, storage, tagging, task_attachments, view};
+use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
 use ciborium;
@@ -351,6 +351,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/">🏠 Home</a>
 <a href="{base_path}/browse">📚 Browse</a>
 <a href="{base_path}/runner">🚀 Runner</a>
+<a href="{base_path}/ipfs">🧩 IPFS Index</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
@@ -375,6 +376,14 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <button type="button" onclick="preview()">👁️ Preview</button>
 <button type="button" onclick="sendToSplitter()">✂️ Split</button>
 </form>
+<div class="report-bug">
+<h2 style="font-size:1rem;color:var(--hi);margin:10px 0 0">Report a Bug</h2>
+<p style="font-size:.85rem;color:#7a7">Send your diagnostics run to the pastebin. The paste is content-addressed and pinned to IPFS, so you get a permanent link you can hand to somebody else.</p>
+<input type="text" id="bugtitle" placeholder="a title" value="Bug Report" style="width:100%;background:#111;color:#0f0;border:1px solid #0f0;padding:5px;margin-bottom:4px">
+<textarea id="bugdesc" rows="3" placeholder="what happened" style="width:100%;background:#111;color:#0f0;border:1px solid #0f0;padding:5px;margin-bottom:6px;font-family:monospace"></textarea>
+<button type="button" id="btn-reportbug">Report bug</button>
+<div id="bugmsg" style="margin-top:6px;font-size:.85rem;color:#7a7"></div>
+</div>
 <div id="result"></div>
 <br><a href="{base_path}/browse">📚 Browse</a> | <a href="{base_path}/openapi.json">📖 API</a> | <a href="{base_path}/swagger-ui/">🔧 Swagger</a>
 <div style="margin-top:20px;padding-top:10px;border-top:1px solid #0f0;font-size:0.8em;color:#080">kant-pastebin v{version} git:{git_commit} built:{build_time}</div>
@@ -400,6 +409,42 @@ function sendToSplitter() {{
   localStorage.setItem('splitter-text', content.value);
   window.open('{base_path}/splitter/', '_blank');
 }}
+
+function reportBug(e) {{
+  if (e && e.target && e.target.id !== 'btn-reportbug') return;
+  e?.preventDefault?.();
+  const btn = document.getElementById('btn-reportbug');
+  const msg = document.getElementById('bugmsg');
+  btn.disabled = true;
+  btn.textContent = '⏳ Posting...';
+  msg.textContent = '';
+  const data = {{
+    title: document.getElementById('bugtitle').value || 'Bug Report',
+    description: document.getElementById('bugdesc').value || 'No description provided'
+  }};
+  fetch(basePath + '/report-bug', {{
+    method: 'POST',
+    headers: {{'Content-Type': 'application/json'}},
+    body: JSON.stringify(data)
+  }})
+    .then(res => res.json())
+    .then(json => {{
+      if (json.id) {{
+        msg.innerHTML = 'posted as <code>' + json.id + '</code> — <a href="' + basePath + '/paste/' + json.id + '">link</a> (IPFS: <code>' + (json.ipfs_cid || 'no cid') + '</code>)';
+      }} else {{
+        msg.textContent = 'failed: ' + (json.error || 'unknown');
+      }}
+    }})
+    .catch(err => {{
+      msg.textContent = 'failed: ' + err.message;
+    }})
+    .finally(() => {{
+      btn.disabled = false;
+      btn.textContent = 'Report bug';
+    }});
+}}
+
+document.getElementById('btn-reportbug').onclick = reportBug;
 
 form.onsubmit = async (e) => {{
   e.preventDefault();
@@ -838,7 +883,157 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
     }))
 }
 
+/// POST /report-bug — Capture system state, recent tmux logs, and create an IPFS-persisted paste.
+/// Body: JSON { "title": "...", "description": "..." }
+/// Returns the created paste with IPFS CID.
+pub async fn report_bug(data: web::Json<ReportBug>) -> Result<HttpResponse> {
+    let title = data.title.clone().unwrap_or("Report Bug".to_string());
+    let description = data.description.clone().unwrap_or("No description provided".to_string());
+    // Gather recent tmux capture log paths from tmux.txt entries
+    let recent_logs = collect_recent_tmux_logs();
+    // Build content with title, description, and recent log entries
+    let content = format!(
+        "# Report Bug\n\n**Title:** {}\n\n**Description:** {}\n\n---\n\nRecent Tmux Log Files:\n{}\n\n--- End ---\n",
+        title, description, recent_logs
+    );
+    // Use existing paste creation path to persist the bug report
+    create_paste_inner(Paste { content: Some(content), cid: None, title: Some(title), description: Some(description), keywords: None, reply_to: None }).await
+}
+
+/// GET /report-bug — A standalone bug-report page with a form, the client log,
+/// and the p2p/mesh status. The form POSTs to /api/report-bug.
+pub async fn report_bug_page(
+    state: web::Data<Arc<MeshState>>,
+) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let recent_logs = collect_recent_tmux_logs();
+    let peers = state.get_peers();
+    let peer_json = serde_json::to_string_pretty(&peers).unwrap_or_else(|_| "[]".to_string());
+
+    let html = format!(
+        r#"<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Report a Bug — Kant Pastebin</title>
+<style>
+body{{font-family:monospace;max-width:800px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}}
+a{{color:#0ff;text-decoration:none}}
+textarea,input{{width:100%;background:#111;color:#0f0;border:1px solid #0f0;padding:8px;font-family:monospace;box-sizing:border-box;margin-bottom:8px}}
+textarea{{min-height:120px}}
+button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;font-weight:bold;margin-right:10px}}
+pre{{background:#111;border:1px solid #222;padding:10px;overflow:auto;max-height:40vh;color:#7a7}}
+.card{{background:#111;border:1px solid #1a5;border-radius:10px;padding:14px;margin:12px 0}}
+h2{{font-size:1rem;color:#0ff;margin-top:0}}
+.nav{{background:#111;padding:10px;margin-bottom:16px;border:1px solid #0f0}}
+.nav a{{margin-right:15px}}
+</style></head><body>
+<div class="nav">
+<a href="{base_path}/">🏠 Home</a>
+<a href="{base_path}/browse">📚 Browse</a>
+<a href="{base_path}/diag">🩺 Diagnostics</a>
+</div>
+<h1>🐞 Report a Bug</h1>
+<p>Send a bug report to the pastebin. It is content-addressed and pinned to IPFS, so you get a permanent link to hand to somebody else.</p>
+
+<div class="card">
+<h2>What happened</h2>
+<input type="text" id="bugtitle" placeholder="a title" value="Bug Report">
+<textarea id="bugdesc" placeholder="what happened"></textarea>
+<button type="button" id="btn-reportbug">Report bug</button>
+<div id="bugmsg" style="margin-top:8px;color:#7a7"></div>
+</div>
+
+<div class="card">
+<h2>Client log</h2>
+<p>Paste the browser-side diagnostics run here (copy it from the room's Diagnostics card, or the diagnostics page). It is appended to your report so nothing the network did is lost.</p>
+<textarea id="clientlog" placeholder="paste your diagnostics run here (optional)"></textarea>
+</div>
+
+<div class="card">
+<h2>Server diagnostics</h2>
+<pre id="serverdiag">loading…</pre>
+</div>
+
+<div class="card">
+<h2>P2P / mesh status</h2>
+<pre id="meshpeers">{peer_json}</pre>
+<p style="color:#7a7;font-size:.85rem">Reach this copy at: <span id="relaybase">(querying…)</span></p>
+</div>
+
+<div class="card">
+<h2>Recent tmux capture logs</h2>
+<pre>{recent_logs}</pre>
+</div>
+
+<script>
+const basePath = '{base_path}';
+function esc(s) {{ return String(s).replace(/[&<>]/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;'}})[c]); }}
+fetch(basePath + '/api/diagnostics').then(r => r.json()).then(j => {{
+  document.getElementById('serverdiag').textContent = JSON.stringify(j, null, 2);
+}}).catch(e => {{ document.getElementById('serverdiag').textContent = 'diagnostics unavailable: ' + e.message; }});
+fetch(basePath + '/api/mesh/peers').then(r => r.json()).then(j => {{
+  document.getElementById('relaybase').textContent = j.relay ? j.relay : (j.url ? j.url : 'see peers above');
+}}).catch(() => {{}});
+document.getElementById('btn-reportbug').onclick = () => {{
+  const btn = document.getElementById('btn-reportbug');
+  const msg = document.getElementById('bugmsg');
+  btn.disabled = true;
+  btn.textContent = '⏳ Posting...';
+  msg.textContent = '';
+  const clientlog = document.getElementById('clientlog').value;
+  const desc = document.getElementById('bugdesc').value || 'No description provided';
+  const description = desc + (clientlog ? '\n\n---\nEmbedded client log:\n' + clientlog : '');
+  fetch(basePath + '/api/report-bug', {{
+    method: 'POST',
+    headers: {{'Content-Type': 'application/json'}},
+    body: JSON.stringify({{
+      title: document.getElementById('bugtitle').value || 'Bug Report',
+      description: description
+    }})
+  }})
+    .then(res => res.json())
+    .then(json => {{
+      if (json.id) {{
+        msg.innerHTML = 'posted as <code>' + esc(json.id) + '</code> — <a href="' + basePath + '/paste/' + esc(json.id) + '">link</a> (IPFS: <code>' + esc(json.ipfs_cid || 'no cid') + '</code>)';
+      }} else {{ msg.textContent = 'failed: ' + (json.error || 'unknown'); }}
+    }})
+    .catch(err => {{ msg.textContent = 'failed: ' + err.message; }})
+    .finally(() => {{ btn.disabled = false; btn.textContent = 'Report bug'; }});
+}};
+</script>
+</body></html>"#
+    );
+
+    Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
+}
+
+/// Collect recent tmux capture log file paths for inclusion in bug reports.
+/// Scans common log directories referenced by tmux.txt capture entries.
+fn collect_recent_tmux_logs() -> String {
+    let log_dirs = [
+        "/mnt/data1/time-2026/02-february/21/kiro-session-recovery",
+        "/mnt/data1/git/solana.solfunmeme.com/nix/perf/capture/nix-perf-tmux-capture",
+        "/mnt/data1/tmp",
+    ];
+    let mut lines = Vec::new();
+    for dir in &log_dirs {
+        if let Ok(entries) = fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
+                    if name.contains("tmux") || name.contains("rescue") || name.contains("capture") {
+                        lines.push(format!("- {} (\"{}\")", name, path.display()));
+                    }
+                }
+            }
+        }
+    }
+    if lines.is_empty() {
+        lines.push("(no recent tmux capture logs found)".to_string());
+    }
+    lines.join("\n")
+}
+
 /// POST /upload - Upload file (multipart)
+
 /// Save-first: write file to disk immediately, then return.
 /// No NLP, no HTML extraction, no blocking calls in this handler.
 fn find_file_in_dir(dir: &str, id: &str, requested_ext: &str) -> Option<std::path::PathBuf> {
@@ -1066,10 +1261,22 @@ pub async fn get_paste(
             };
 
             let prev_link = prev_id
-                .map(|pid| format!(r#"<a href="{}/paste/{}">← Prev</a>"#, base_path, pid))
+                .map(|pid| {
+                    format!(
+                        r#"<a href="{}/paste/{}">← Prev</a>"#,
+                        html_escape(&base_path),
+                        html_escape(pid)
+                    )
+                })
                 .unwrap_or_else(|| "".to_string());
             let next_link = next_id
-                .map(|nid| format!(r#"<a href="{}/paste/{}">Next →</a>"#, base_path, nid))
+                .map(|nid| {
+                    format!(
+                        r#"<a href="{}/paste/{}">Next →</a>"#,
+                        html_escape(&base_path),
+                        html_escape(nid)
+                    )
+                })
                 .unwrap_or_else(|| "".to_string());
 
             let related_html = if !related.is_empty() {
@@ -1078,7 +1285,9 @@ pub async fn get_paste(
                     .map(|e| {
                         format!(
                             r#"<div style="padding:5px"><a href="{}/paste/{}">{}</a></div>"#,
-                            base_path, e.id, e.title
+                            html_escape(&base_path),
+                            html_escape(&e.id),
+                            html_escape(&e.title)
                         )
                     })
                     .collect();
@@ -1102,6 +1311,14 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // An approval paste is the question; the answer lives in the pipeline
+            // API, which is also what a run consults. Rendering here keeps the
+            // web tier a data server: these buttons call out, nothing runs here.
+            let approval_tile = match plugins::approval::parse(body) {
+                Some(req) => plugins::approval::render_tile_html(&id, &base_path, &req),
+                None => String::new(),
+            };
+
             let git2nora_tile = if plugins::git2nora::is_publishable_crate(body) {
                 plugins::git2nora::render_git2nora_tile_html(&id, &base_path)
             } else {
@@ -1120,6 +1337,7 @@ pub async fn get_paste(
                 reply_cmd: String,
                 body: String,
                 pipelight_tile: String,
+                approval_tile: String,
                 git2nora_tile: String,
                 related_html: String,
                 ipfs_cid: String,
@@ -1139,6 +1357,7 @@ pub async fn get_paste(
                 reply_cmd: reply_cmd.to_string(),
                 body: body.to_string(),
                 pipelight_tile: pipelight_tile.to_string(),
+                approval_tile: approval_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
                 related_html: related_html.to_string(),
                 ipfs_cid: ipfs_cid.unwrap_or_default().to_string(),
@@ -1173,7 +1392,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
 <button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
@@ -1184,13 +1403,14 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <a class="reply-btn" href="{bp}/paste/{id}/split">Split</a>
 
 <h3>Access Commands:</h3>
-<div class="cmd" onclick="navigator.clipboard.writeText('{ipfs_cmd}');this.style.borderColor='#0f0'">$ {ipfs_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText('{file_cmd}');this.style.borderColor='#0f0'">$ {file_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText('{curl_cmd}');this.style.borderColor='#0f0'">$ {curl_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText('{reply_cmd}');this.style.borderColor='#0f0'">$ {reply_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({ipfs_cmd_attr});this.style.borderColor='#0f0'">$ {ipfs_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</div>
 
 <h3>Content:</h3>
-<pre onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
+<pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
+{approval_tile}
 {pipelight_tile}
 {git2nora_tile}
 {related_html}
@@ -1208,11 +1428,11 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
   <button onclick="document.getElementById('qrModal').style.display='none'">Close</button>
 </div>
 <script>
-const ipfsCid = '{ipfs_cid}';
+const ipfsCid = {ipfs_cid_js};
 const pasteUrl = window.location.href;
-const currentPasteId = '{id}';
-const title = '{title}';
-console.log('[pastebin][debug] page id=' + currentPasteId + ' title=' + title + ' base_path={bp}');
+const currentPasteId = {id_js};
+const title = {title_js};
+console.log('[pastebin][debug] page id=' + currentPasteId + ' title=' + title + ' base_path=' + {bp_js});
 console.log('[pastebin][debug] pre present=', !!document.querySelector('pre'));
 console.log('[pastebin][debug] pre count=', document.querySelectorAll('pre').length);
 if (!document.querySelector('pre')) console.error('[pastebin][lint] missing <pre> content container');
@@ -1250,24 +1470,43 @@ function shareRDFa() {{
   alert('✅ RDFa URL copied:\\n\\n' + rdfaUrl);
 }}
 
+// Build the document handed to the preview iframe. A paste that is itself an
+// HTML document is previewed as one; anything else goes inside a <pre> with its
+// markup escaped, so text like "<b>" stays text.
+function buildPreviewDocument(text) {{
+  const looksLikeHtml = /^\s*(<!doctype\s+html|<html[\s>])/i.test(text);
+  if (looksLikeHtml) return text;
+  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">' +
+    '<pre style="white-space:pre-wrap;word-wrap:break-word;font-family:monospace;padding:20px;line-height:1.6">' +
+    escaped + '</pre></body>';
+}}
+
 function showPreview() {{
-  const content = document.querySelector('pre').innerHTML;
+  const pre = document.getElementById('content') || document.querySelector('pre');
   const modal = document.createElement('div');
   modal.className = 'preview-modal';
   modal.style.display = 'block';
-  
-  // Decode HTML entities
-  const decoded = document.createElement('textarea');
-  decoded.innerHTML = content;
-  const actualContent = decoded.value;
-  
-  // Add base styles for non-HTML content
-  const styledContent = actualContent.includes('<html') || actualContent.includes('<!DOCTYPE') 
-    ? actualContent 
-    : '<html><head><style>body{{font-family:sans-serif;padding:20px;line-height:1.6}}</style></head><body><pre style=\"white-space:pre-wrap;word-wrap:break-word\">' + actualContent + '</pre></body></html>';
-  
-  modal.innerHTML = '<button onclick=\"this.parentElement.remove()\" style=\"position:fixed;top:10px;right:10px;z-index:3000;padding:10px 20px;background:#f00;color:#fff;border:none;cursor:pointer\">✕ Close</button><iframe srcdoc=\"' + styledContent.replace(/"/g, '&quot;') + '\"></iframe>';
+
+  const close = document.createElement('button');
+  close.textContent = '✕ Close';
+  close.style.cssText = 'position:fixed;top:10px;right:10px;z-index:3000;padding:10px 20px;background:#f00;color:#fff;border:none;cursor:pointer';
+  close.onclick = function () {{ modal.remove(); }};
+
+  const frame = document.createElement('iframe');
+  // sandbox="" is the whole guard: no scripts, no same-origin access and no
+  // top-level navigation, so a pasted <script> cannot reach this page's
+  // storage or its fetch API. Never add allow-scripts/allow-same-origin.
+  frame.setAttribute('sandbox', '');
+  frame.setAttribute('title', 'Paste preview');
+  frame.srcdoc = buildPreviewDocument(pre ? pre.textContent : '');
+
+  modal.appendChild(close);
+  modal.appendChild(frame);
   document.body.appendChild(modal);
+  document.addEventListener('keydown', function onKey(e) {{
+    if (e.key === 'Escape') {{ modal.remove(); document.removeEventListener('keydown', onKey); }}
+  }});
 }}
 
 function toggleSidebar() {{
@@ -1323,20 +1562,31 @@ function bundleSelected() {{
   kant-pastebin v0.2.0 | built {build_time} | git {git_commit:<7} | <a href="{bp}/api/version" style="color:#0ff">API version</a>
 </div>
 </body></html>"#,
-                title = page.title,
-                bp = page.bp,
-                id = page.id,
+                // Every value below is spool text: titles, bodies and CIDs are
+                // attacker-controlled, so they are escaped for the context they
+                // land in (HTML text/attribute vs a JS literal).
+                title = html_escape(&page.title),
+                title_js = view::js_string(&page.title),
+                bp = html_escape(&page.bp),
+                bp_js = view::js_string(&page.bp),
+                id = html_escape(&page.id),
+                id_js = view::js_string(&page.id),
                 prev_link = page.prev_link,
                 next_link = page.next_link,
-                ipfs_cmd = page.ipfs_cmd,
-                file_cmd = page.file_cmd,
-                curl_cmd = page.curl_cmd,
-                reply_cmd = page.reply_cmd,
-                body = page.body,
+                ipfs_cmd = html_escape(&page.ipfs_cmd),
+                ipfs_cmd_attr = js_attr(&page.ipfs_cmd),
+                file_cmd = html_escape(&page.file_cmd),
+                file_cmd_attr = js_attr(&page.file_cmd),
+                curl_cmd = html_escape(&page.curl_cmd),
+                curl_cmd_attr = js_attr(&page.curl_cmd),
+                reply_cmd = html_escape(&page.reply_cmd),
+                reply_cmd_attr = js_attr(&page.reply_cmd),
+                body = html_escape(&page.body),
                 pipelight_tile = page.pipelight_tile,
+                approval_tile = page.approval_tile,
                 git2nora_tile = page.git2nora_tile,
                 related_html = page.related_html,
-                ipfs_cid = page.ipfs_cid,
+                ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 share_menu = page.share_menu,
                 share_script = page.share_script,
                 build_time = option_env!("BUILD_TIME").unwrap_or("unknown"),
@@ -1400,12 +1650,18 @@ function bundleSelected() {{
             } else if mime.starts_with("image/") {
                 format!(
                     r#"<img src="{}/file/{}" style="max-width:100%;border:1px solid #0f0" alt="{}">"#,
-                    base_path, id, title
+                    base_path,
+                    html_escape(&id),
+                    html_escape(&title)
                 )
             } else {
                 format!(
                     r#"<p>📎 <a href="{}/file/{}">{}</a> ({}, {} bytes)</p>"#,
-                    base_path, id, title, mime, size
+                    base_path,
+                    html_escape(&id),
+                    html_escape(&title),
+                    html_escape(&mime),
+                    html_escape(&size)
                 )
             };
 
@@ -1422,7 +1678,15 @@ function bundleSelected() {{
   kant-pastebin v0.2.0 | git: <a href="https://github.com/erdfa/kant-pastebin/commit/{}">{}</a> | built {} | <a href="{}/api/version">API version</a>
 </div>
 </body></html>"#,
-                title, base_path, base_path, base_path, id, title, cid, ipfs_cid, content_html,
+                html_escape(&title),
+                base_path,
+                base_path,
+                base_path,
+                html_escape(&id),
+                html_escape(&title),
+                html_escape(&cid),
+                html_escape(&ipfs_cid),
+                content_html,
                 git_commit, git_commit, build_time, base_path
             );
 
@@ -2938,7 +3202,7 @@ fn resolve_split_content(body: &serde_json::Value) -> std::result::Result<String
         })
 }
 
-fn read_paste_content(uucp_path: &str) -> Option<String> {
+pub(crate) fn read_paste_content(uucp_path: &str) -> Option<String> {
     let raw = fs::read_to_string(uucp_path).ok()?;
     // The format is:
     // --- id ---\n
@@ -3032,22 +3296,10 @@ fn excerpt_around(content: &str, query: &str, context: usize) -> String {
     }
 }
 
-#[derive(serde::Serialize)]
-pub struct SearchResult {
-    pub id: String,
-    pub title: String,
-    pub description: Option<String>,
-    pub keywords: Vec<String>,
-    pub match_type: String, // "metadata" | "content" | "doc"
-    pub excerpt: String,
-    pub url: String,
-    pub timestamp: String,
-    pub size: usize,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub source: Option<String>, // "paste" or "doc"
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub file_path: Option<String>, // for doc results, the filesystem path
-}
+// The hit type lives in `search_core` (no actix, no fs) so the same struct
+// serialises from the server, the Tantivy and Postgres backends and the wasm
+// build. Re-exported here because every existing call site says `handlers::`.
+pub use crate::search_core::SearchResult;
 
 /// GET /api/search?q=... - JSON search API, searches both metadata and paste content
 /// CLI usage: curl 'http://localhost:8090/api/search?q=CL(15,0,0)'
@@ -3104,71 +3356,19 @@ fn percent_decode(s: &str) -> String {
     String::from_utf8_lossy(&out).into_owned()
 }
 
-fn search_terms(query: &str) -> Vec<String> {
-    query
-        .split(|c: char| c.is_whitespace() || c == ',' || c == ';' || c == '|')
-        .map(|s| s.trim().to_lowercase())
-        .filter(|s| !s.is_empty())
-        .collect()
-}
+// Term splitting, matching and excerpting are shared with the wasm build.
+use crate::search_core::{best_excerpt, search_terms, terms_match, Mode};
 
-fn terms_match(content: &str, terms: &[String], mode: &str) -> bool {
-    if terms.is_empty() {
-        return false;
-    }
-    match mode {
-        "all" => terms.iter().all(|term| content.contains(term)),
-        "any" => terms.iter().any(|term| content.contains(term)),
-        _ => content.contains(&terms.join(" ")),
-    }
-}
-
-fn best_excerpt(content: &str, terms: &[String], context: usize) -> String {
-    if terms.is_empty() {
-        return content.chars().take(context * 2).collect();
-    }
-    let lower = content.to_lowercase();
-    let mut best_start = None;
-    let mut best_len = 0usize;
-    for term in terms {
-        let mut offset = 0usize;
-        while let Some(rel) = lower[offset..].find(term) {
-            let start = offset + rel;
-            let len = term.len();
-            if best_start.map_or(true, |old: usize| start < old) {
-                best_start = Some(start);
-                best_len = len;
-            }
-            offset = start + len.max(1);
-        }
-    }
-    if let Some(start) = best_start {
-        let char_start = content[..start].chars().count().saturating_sub(context);
-        let char_end = char_start + content[start..start + best_len].chars().count() + context;
-        let byte_start = content
-            .char_indices()
-            .nth(char_start)
-            .map(|(i, _)| i)
-            .unwrap_or(0);
-        let byte_end = content
-            .char_indices()
-            .nth(char_end)
-            .map(|(i, _)| i)
-            .unwrap_or(content.len());
-        let prefix = if char_start > 0 { "…" } else { "" };
-        let suffix = if byte_end < content.len() { "…" } else { "" };
-        format!("{}{}{}", prefix, &content[byte_start..byte_end], suffix)
-    } else {
-        content.chars().take(context * 2).collect()
-    }
-}
 
 /// GET /api/search?q=... - JSON search API, searches both metadata and paste content
 /// CLI usage: curl 'http://localhost:8090/api/search?q=CL(15,0,0)'
 /// Optional: &mode=phrase|all|any
 /// Optional: &scope=all|metadata|content
 /// Optional: &limit=N to control result count (default: 50)
-pub async fn api_search(req: HttpRequest) -> Result<HttpResponse> {
+pub async fn api_search(
+    req: HttpRequest,
+    pool: web::Data<deadpool_postgres::Pool>,
+) -> Result<HttpResponse> {
     let uri = req.uri().to_string();
     let q = parse_query_param(&uri, "q").unwrap_or_default();
     if q.is_empty() {
@@ -3179,76 +3379,39 @@ pub async fn api_search(req: HttpRequest) -> Result<HttpResponse> {
     }
 
     let limit = parse_query_param(&uri, "limit")
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(50);
+        .and_then(|s| s.parse::<usize>().ok())
+        .unwrap_or(50)
+        .clamp(1, 200);
+    let mode = Mode::parse(&parse_query_param(&uri, "mode").unwrap_or_else(|| "phrase".to_string()));
+    let scope =
+        crate::search_core::Scope::parse(&parse_query_param(&uri, "scope").unwrap_or_else(|| "all".to_string()));
 
-    let search_service_url = env::var("SEARCH_SERVICE_URL")
-        .unwrap_or_else(|_| "http://localhost:8086".to_string());
-
-    let encoded_q = urlencoding::encode(&q);
-    let url = format!("{}/search?q={}&limit={}", search_service_url, encoded_q, limit);
-
-    let client = reqwest::Client::new();
-    let response = match client.get(&url).send().await {
-        Ok(resp) => resp,
-        Err(e) => {
-            log::error!("Failed to call search service: {}", e);
-            return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
-                "error": "Search service unavailable",
-                "detail": e.to_string()
-            })));
-        }
+    // No external search service and no database are needed: the spool answers
+    // by default, and `SEARCH_BACKEND=tantivy|postgres` opts into an index that
+    // still degrades to the spool if it cannot answer.
+    let uucp_dir =
+        env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
+    let query = crate::search_core::Query {
+        text: q.clone(),
+        mode,
+        scope,
+        limit,
     };
-
-    let json: serde_json::Value = match response.json().await {
-        Ok(j) => j,
-        Err(e) => {
-            log::error!("Failed to parse search service response: {}", e);
-            return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
-                "error": "Invalid search service response",
-                "detail": e.to_string()
-            })));
-        }
-    };
-
-    let results = json.get("results")
-        .and_then(|v| v.as_array())
-        .cloned()
-        .unwrap_or_default();
-
-    let mut search_results: Vec<SearchResult> = Vec::new();
-    for result in results {
-        let id = result.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let title = result.get("title").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let description = result.get("description").and_then(|v| v.as_str()).map(|s| s.to_string());
-        let timestamp = result.get("timestamp").and_then(|v| v.as_str()).unwrap_or("").to_string();
-        let size = result.get("size").and_then(|v| v.as_u64()).unwrap_or(0) as usize;
-
-        search_results.push(SearchResult {
-            id: id.clone(),
-            title,
-            description,
-            keywords: Vec::new(),
-            match_type: "postgres-fts".to_string(),
-            excerpt: String::new(),
-            url: format!("/paste/{}", id),
-            timestamp,
-            size,
-            source: Some("postgres".to_string()),
-            file_path: None,
-        });
-    }
-
-    let mode = parse_query_param(&uri, "mode").unwrap_or_else(|| "phrase".to_string());
-    let scope = parse_query_param(&uri, "scope").unwrap_or_else(|| "all".to_string());
+    let outcome = crate::search::run(&uucp_dir, &query, pool.get_ref()).await;
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "query": &q,
-        "mode": mode,
-        "scope": scope,
-        "total": search_results.len(),
+        "mode": mode.as_str(),
+        "scope": scope.as_str(),
+        "backend": outcome.backend,
+        "fallback": outcome.fallback,
+        // The spool backend scans paste bodies; these say how much it read and
+        // whether the budget stopped it short.
+        "bodies_scanned": outcome.bodies_scanned,
+        "truncated": outcome.truncated,
+        "total": outcome.results.len(),
         "limit": limit,
-        "results": search_results,
+        "results": outcome.results,
     })))
 }
 
@@ -3266,6 +3429,7 @@ fn paste_search_results(
     };
     let search_q = raw_query.to_lowercase();
     let terms = search_terms(&search_q);
+    let mode_kind = Mode::parse(&mode);
     let entries = read_index_entries(&uucp_dir);
     let mut results: Vec<SearchResult> = Vec::new();
 
@@ -3280,7 +3444,7 @@ fn paste_search_results(
             entry.keywords.join(" ")
         )
         .to_lowercase();
-        let metadata_match = terms_match(&metadata, &terms, &mode);
+        let metadata_match = terms_match(&metadata, &terms, mode_kind);
         if scope == "metadata" && metadata_match {
             results.push(SearchResult {
                 id: entry.id.clone(),
@@ -3302,7 +3466,7 @@ fn paste_search_results(
         }
         if let Some(content) = read_paste_content(&entry.uucp_path) {
             let lower_content = content.to_lowercase();
-            let content_match = terms_match(&lower_content, &terms, &mode);
+            let content_match = terms_match(&lower_content, &terms, mode_kind);
             if metadata_match || content_match {
                 let excerpt = if content_match {
                     best_excerpt(&content, &terms, 80)
@@ -3504,7 +3668,7 @@ pre{{background:#111;padding:15px;border:1px solid #333;overflow-x:auto;white-sp
 code{{font-family:monospace}}
 .meta{{color:#888;font-size:0.9em}}
 </style></head><body>
-<div class="nav"><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/browse">📚 Browse</a> <a href="{base_path}/api/search">🔍 Search</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
+<div class="nav"><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/browse">📚 Browse</a> <a href="{base_path}/runner">🚀 Runner</a> <a href="{base_path}/api/search">🔍 Search</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
 <a href="{base_path}/tile/nginx-fronts">🌐 Fronts</a></div>
 <h1>📄 {}</h1>
 <p class="meta">📁 {} <span style="float:right">{}</span></p>
@@ -4336,6 +4500,78 @@ async fn create_chunk_line_store(title: &str, lines: &[String]) -> Result<Stored
 }
 
 /// GET /ipfs/{cid} - Proxy IPFS content (local flatfs only, no shell-out)
+/// Read `?q=` (aliases `name`, `cid`), `?limit=` and `?offset=` for the IPFS
+/// index. `offset` exists so a client can page through every reference: the
+/// CI/CD export has to walk all of them, and `limit` alone truncates.
+fn ipfs_index_params(req: &HttpRequest) -> (String, usize, usize) {
+    let mut q = String::new();
+    let mut limit = 100usize;
+    let mut offset = 0usize;
+    for pair in req.query_string().split('&').filter(|p| !p.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        let value = urlencoding::decode(value)
+            .unwrap_or_else(|_| value.into())
+            .to_string();
+        match key {
+            "q" | "name" | "cid" => q = value,
+            "limit" => limit = value.parse().unwrap_or(100),
+            "offset" => offset = value.parse().unwrap_or(0),
+            _ => {}
+        }
+    }
+    (q, offset, limit.clamp(1, 500))
+}
+
+/// GET /ipfs — pastes that carry an IPFS CID, with local block availability.
+///
+/// The Postgres-backed `/api/search/ipfs` returns 500 on a host without a
+/// database; this page answers from the spool (`index.jsonl` or the `.meta`
+/// sidecars) and resolves each CID against the local flatfs repo.
+pub async fn ipfs_index_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    let (q, _, limit) = ipfs_index_params(&req);
+    let index = ipfs_index::load(&spool, &q, limit);
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(view::render_ipfs_index(&index, &base_path, &q)))
+}
+
+/// GET /api/ipfs-index?q={query}&limit={n}&offset={n} — JSON form of `/ipfs`.
+pub async fn api_ipfs_index(req: HttpRequest) -> Result<HttpResponse> {
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    let (q, offset, limit) = ipfs_index_params(&req);
+    let index = ipfs_index::load_page(&spool, &q, offset, limit);
+    let results: Vec<serde_json::Value> = index
+        .posts
+        .iter()
+        .map(|p| {
+            serde_json::json!({
+                "id": p.id,
+                "title": p.title,
+                "ipfs_cid": p.ipfs_cid,
+                "cid": p.cid,
+                "timestamp": p.timestamp,
+                "size": p.size,
+                "available": p.available,
+                "block_bytes": p.block_bytes,
+                "url": format!("{}/paste/{}", env::var("BASE_PATH").unwrap_or_default(), p.id),
+            })
+        })
+        .collect();
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "query": q,
+        "source": index.source,
+        "scanned": index.scanned,
+        "matched": index.matched,
+        "available": index.available,
+        "offset": index.offset,
+        "limit": limit,
+        "count": results.len(),
+        "results": results,
+    })))
+}
+
 pub async fn ipfs_proxy(path: web::Path<String>) -> Result<HttpResponse> {
     let cid = path.into_inner();
 
@@ -4350,10 +4586,24 @@ pub async fn ipfs_proxy(path: web::Path<String>) -> Result<HttpResponse> {
             }
             _ => "application/octet-stream",
         };
-        return Ok(HttpResponse::Ok().content_type(ct).body(block));
+        let mut response = HttpResponse::Ok();
+        response.content_type(ct);
+        // Block bytes are attacker-controlled paste content. Served from this
+        // origin, an HTML block would otherwise run with the pastebin's
+        // cookies and fetch API; the CSP sandbox gives it an opaque origin.
+        response.insert_header(("X-Content-Type-Options", "nosniff"));
+        if ct.starts_with("text/html") {
+            response.insert_header((
+                "Content-Security-Policy",
+                "sandbox; default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'",
+            ));
+        }
+        return Ok(response.body(block));
     }
 
-    Ok(HttpResponse::NotFound().body(format!("IPFS CID not found: {}", cid)))
+    Ok(HttpResponse::NotFound()
+        .content_type("text/plain; charset=utf-8")
+        .body(format!("IPFS CID not found: {}", view::html_escape(&cid))))
 }
 
 /// GET /gallery - NFT gallery from enriched directory
@@ -5842,11 +6092,14 @@ fn parse_split_mode(value: &str) -> std::result::Result<SplitMode, String> {
 // ── Helpers ─────────────────────────────────────────────────────────
 
 fn html_escape(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&#39;")
+    view::html_escape(s)
+}
+
+/// A JS string literal escaped for a double-quoted HTML attribute, for
+/// `onclick="copy(<literal>)"`. The literal's own quotes must be entity-encoded
+/// or they would end the attribute before the browser decodes it.
+fn js_attr(s: &str) -> String {
+    html_escape(&view::js_string(s))
 }
 
 fn format_size(size: u64) -> String {
@@ -6420,7 +6673,12 @@ pub async fn api_git_reindex() -> Result<HttpResponse> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use actix_web::test;
+    // `actix_web::test` is both a module and a `#[test]`-shaped proc macro, and
+    // a plain `use actix_web::test;` imports both. Then a bare `#[test]`
+    // resolves to the macro, which requires an async fn, and every sync test in
+    // this module fails to compile with "the async keyword is missing".
+    // Import the module under a name that cannot shadow the attribute.
+    use actix_web::test as web_test;
     use std::sync::OnceLock;
 
     /// Serialises the tests that read or write process environment.
@@ -6461,7 +6719,7 @@ mod tests {
         let _guard = env_lock().lock().unwrap();
         let _base_url_env = EnvVarGuard::set("BASE_URL", None);
 
-        let req = test::TestRequest::default()
+        let req = web_test::TestRequest::default()
             .insert_header(("Host", "pastebin.xware.online"))
             .insert_header(("X-Forwarded-Host", "pastebin.xware.online"))
             .insert_header(("X-Forwarded-Proto", "https"))
@@ -6489,7 +6747,7 @@ mod tests {
         let _guard = env_lock().lock().unwrap();
         let _base_url_env = EnvVarGuard::set("BASE_URL", None);
 
-        let req = test::TestRequest::default()
+        let req = web_test::TestRequest::default()
             .insert_header(("Host", "pastebin.xware.online"))
             .insert_header(("X-Forwarded-Proto", "https"))
             .to_http_request();
@@ -6506,7 +6764,7 @@ mod tests {
         let _guard = env_lock().lock().unwrap();
         let _base_url_env = EnvVarGuard::set("BASE_URL", Some("https://public.example"));
 
-        let req = test::TestRequest::default()
+        let req = web_test::TestRequest::default()
             .insert_header(("Host", "internal.local"))
             .to_http_request();
 
@@ -6765,10 +7023,19 @@ pub async fn ipfs_tile_pin(path: web::Path<String>) -> ActixResult<HttpResponse>
 }
 
 /// GET /tile/ipfs/unpin/{cid} — Unpin a CID
+///
+/// The pin list lives in this process now, so unpin is a real operation. It
+/// drops the retention record only; the block stays until someone removes it.
 pub async fn ipfs_tile_unpin(path: web::Path<String>) -> ActixResult<HttpResponse> {
     let cid = path.into_inner();
-    // Note: unpin not implemented in ipfs_daemon yet
-    Ok(HttpResponse::Ok().json(serde_json::json!({"unpinned": false, "note": "unpin not implemented"})))
+    match crate::ipfs_daemon::unpin_cid(&cid) {
+        Ok(true) => Ok(HttpResponse::Ok().json(serde_json::json!({"unpinned": true, "cid": cid}))),
+        Ok(false) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "unpinned": false,
+            "note": "that CID was not pinned"
+        }))),
+        Err(e) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e}))),
+    }
 }
 
 /// GET /tile/ipfs/peers — List connected IPFS peers
@@ -6843,9 +7110,22 @@ pub async fn cid_search(pool: web::Data<deadpool_postgres::Pool>, req: actix_web
         })));
     }
 
+    let spool =
+        env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
     let client = match pool.get().await {
         Ok(c) => c,
-        Err(e) => return Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e.to_string()}))),
+        // No database configured: answer from the spool catalogue rather than
+        // failing the query. Postgres is an accelerator, not a requirement.
+        Err(e) => {
+            let results = crate::search::cid_search_spool(&spool, &q, 100);
+            return Ok(HttpResponse::Ok().json(serde_json::json!({
+                "query": q,
+                "backend": "spool",
+                "fallback": format!("postgres: {}", e),
+                "count": results.len(),
+                "results": results,
+            })));
+        }
     };
 
     // Search by CID (cid_v0, cid_v1, ipfs_cid) or title/description match
@@ -6886,6 +7166,7 @@ pub async fn cid_search(pool: web::Data<deadpool_postgres::Pool>, req: actix_web
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "query": q,
+        "backend": "postgres",
         "count": results.len(),
         "results": results,
     })))
@@ -6920,9 +7201,20 @@ pub async fn search_ipfs_by_name(pool: web::Data<deadpool_postgres::Pool>, req: 
         })));
     }
 
+    let spool =
+        env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
     let client = match pool.get().await {
         Ok(c) => c,
-        Err(e) => return Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e.to_string()}))),
+        Err(e) => {
+            let results = crate::search::ipfs_name_search_spool(&spool, &name, &cid, 100);
+            return Ok(HttpResponse::Ok().json(serde_json::json!({
+                "query": q,
+                "backend": "spool",
+                "fallback": format!("postgres: {}", e),
+                "count": results.len(),
+                "results": results,
+            })));
+        }
     };
 
     // Search by name in title/description AND optionally by IPFS CID
@@ -6999,6 +7291,7 @@ pub async fn search_ipfs_by_name(pool: web::Data<deadpool_postgres::Pool>, req: 
         "query": q,
         "name": name,
         "cid": cid,
+        "backend": "postgres",
         "count": results.len(),
         "results": results,
     })))
@@ -7116,12 +7409,12 @@ pub async fn sparql_query_tile() -> ActixResult<HttpResponse> {
       results.innerHTML = '<strong>' + data.count + ' results for "' + data.query + '":</strong><br><br>' +
         data.results.map(r => `
           <div class="cid-result">
-            <strong>ID:</strong> <span style="font-family:monospace">${r.id}</span><br>
-            <strong>CID:</strong> <a class="cid-link" href="/ipfs/${r.cid}" target="_blank">${r.cid}</a><br>
-            ${r.ipfs_cid ? '<strong>IPFS CID:</strong> <a class="cid-link" href="/ipfs/${r.ipfs_cid}" target="_blank">${r.ipfs_cid}</a><br>' : ''}
-            <strong>Title:</strong> ${r.title}<br>
-            <strong>Description:</strong> ${r.description}<br>
-            <strong><a href="/paste/${r.id}" target="_blank">View Paste</a></strong>
+            <strong>ID:</strong> <span style="font-family:monospace">${{r.id}}</span><br>
+            <strong>CID:</strong> <a class="cid-link" href="/ipfs/${{r.cid}}" target="_blank">${{r.cid}}</a><br>
+            ${{r.ipfs_cid ? '<strong>IPFS CID:</strong> <a class="cid-link" href="/ipfs/${{r.ipfs_cid}}" target="_blank">${{r.ipfs_cid}}</a><br>' : ''}}
+            <strong>Title:</strong> ${{r.title}}<br>
+            <strong>Description:</strong> ${{r.description}}<br>
+            <strong><a href="/paste/${{r.id}}" target="_blank">View Paste</a></strong>
           </div>
         `).join('');
     }} else {{
@@ -7207,8 +7500,8 @@ pub async fn ipld_query_tile() -> ActixResult<HttpResponse> {
       '<strong>Resolved Chain (' + data.resolved + ' steps):</strong><br><br>' +
       data.chain.map((c, i) => `
         <div class="chain-step">
-          Step ${i + 1}: <a class="chain-link" href="/ipfs/${c}" target="_blank">${c}</a><br>
-          <a href="/paste/${c}" target="_blank">View as Paste</a>
+          Step ${{i + 1}}: <a class="chain-link" href="/ipfs/${{c}}" target="_blank">${{c}}</a><br>
+          <a href="/paste/${{c}}" target="_blank">View as Paste</a>
         </div>
       `).join('');
   }}
@@ -7398,6 +7691,7 @@ pub async fn nginx_fronts_tile() -> ActixResult<HttpResponse> {
     Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
 }
 
+
 /// GET /runner — the pastebin runner page: launch and watch task-runner tasks,
 /// pipelight pipelines, and gui2proof proof captures from one place.
 ///
@@ -7450,6 +7744,16 @@ pre{background:#000;border:1px solid #333;padding:10px;overflow:auto;max-height:
 <p class="msg">Launch tasks, pipelines and proof captures — every button calls an
 API; nothing runs in the web tier. Task runs are wrapped in tmux + asciinema
 (the pane below is the live view).</p>
+
+<section>
+<h2>🗓 Plan <button id="plan-refresh">↻ schedule</button>
+<button id="plan-consult" title="task-runner planner --dry-run — consults the oracle, changes nothing">🧭 Consult planner</button>
+<button id="plan-pipeline" title="pipelight planner: sync-task-graph → oracle-status → planner-dry-run">▶ Planner pipeline</button></h2>
+<div class="msg" id="plan-msg">loading schedule…</div>
+<div class="msg" id="plan-next"></div>
+<table id="plan-table"><thead><tr><th>#</th><th>task</th><th>priority</th><th>actions</th></tr></thead><tbody></tbody></table>
+<pre id="plan-out">(planner output appears here)</pre>
+</section>
 
 <section>
 <h2>📋 Tasks <button id="tasks-refresh">↻ refresh</button>
@@ -7648,7 +7952,70 @@ $('proof-run').onclick=function(){
 };
 $('proof-refresh').onclick=loadProof;
 
-loadTasks(); loadPipelines(); loadProof();
+/* ---------- plan (task-runner schedule + planner) ---------- */
+var planData = [];
+function loadPlan(){
+  fetch(runnerApi+'/api/schedule?limit=25').then(function(r){return r.text();}).then(function(t){
+    var d; try{ d=JSON.parse(t); }catch(e){ throw new Error('not JSON: '+t.slice(0,150)); }
+    if (d.error){ $('plan-msg').innerHTML='<span class="err">❌ '+esc(d.error)+'</span>'; return; }
+    planData = d.schedule||[];
+    $('plan-table').querySelector('tbody').innerHTML = planData.map(function(p){
+      return '<tr data-name="'+esc(p.name)+'"><td>'+esc(p.order)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.priority||'')+'</td>'
+        + '<td><button data-pact="start">▶ Run</button> <button data-pact="dry">🧪 Dry</button> <button data-pact="watch">👁</button></td></tr>';
+    }).join('') || '<tr><td colspan="4">(empty schedule)</td></tr>';
+    $('plan-msg').textContent = 'top ' + planData.length + ' by task-runner schedule (priority × dependencies)';
+  }).catch(function(e){ $('plan-msg').innerHTML='<span class="err">❌ '+esc(e.message)+' — runner-api unreachable (nginx /pastebin/runner-api/ + noc-task-manager.service)</span>'; });
+}
+$('plan-refresh').onclick = loadPlan;
+function startNamed(name, dry, b){
+  if (b) b.disabled = true;
+  post(runnerApi+'/api/start',{name:name, dry_run:!!dry})
+    .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error('HTTP '+r.status+' — '+t); return t; }); })
+    .then(function(t){
+      $('watch-pane').textContent = t;
+      var d; try{ d=JSON.parse(t); }catch(e){}
+      if (d && d.run_id) watchTask(name);
+      loadTasks();
+    })
+    .catch(function(e){ $('watch-pane').innerHTML = '<span class="err">❌ '+esc(e.message)+'</span>'; })
+    .then(function(){ if (b) b.disabled = false; });
+}
+$('plan-table').addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('button') : null; if(!b||b.disabled) return;
+  var tr = b.closest('tr'); if(!tr) return;
+  var act = b.getAttribute('data-pact');
+  if (act==='watch'){ watchTask(tr.getAttribute('data-name')); return; }
+  startNamed(tr.getAttribute('data-name'), act==='dry', b);
+});
+$('plan-consult').onclick = function(){
+  var b=this; b.disabled=true; $('plan-out').textContent='🧭 consulting the oracle… (task-runner planner --dry-run)';
+  fetch(runnerApi+'/api/planner/dry-run').then(function(r){return r.text();}).then(function(t){
+    var d; try{ d=JSON.parse(t); }catch(e){ throw new Error('not JSON: '+t.slice(0,150)); }
+    if (d.error){ $('plan-out').innerHTML='<span class="err">❌ '+esc(d.error)+'</span>'; return; }
+    $('plan-out').textContent = d.output || '(no output)';
+    if (d.next_task){
+      var known = planData.some(function(p){ return p.name===d.next_task; });
+      $('plan-next').innerHTML = known
+        ? '🎯 planner picks <b>'+esc(d.next_task)+'</b> — <button data-next="'+esc(d.next_task)+'">▶ Run it</button>'
+        : '🎯 planner picks <b>'+esc(d.next_task)+'</b> — not in this tasks dir (planner reads dasl-planning\'s graph)';
+    } else { $('plan-next').textContent=''; }
+  }).catch(function(e){ $('plan-out').innerHTML='<span class="err">❌ '+esc(e.message)+' — runner-api unreachable</span>'; })
+    .then(function(){ b.disabled=false; });
+};
+$('plan-next').addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('button[data-next]') : null; if(!b||b.disabled) return;
+  startNamed(b.getAttribute('data-next'), false, b);
+});
+$('plan-pipeline').onclick = function(){
+  var b=this; b.disabled=true;
+  fetch(pipeApi+'/pipelines/planner/run',{method:'POST'})
+    .then(function(r){return r.text().then(function(t){ if(!r.ok) throw new Error('HTTP '+r.status+' — '+t.trim()); return t; });})
+    .then(function(){ $('pl-out').textContent='started planner …'; plPoll('planner',0); $('pl-out').scrollIntoView({behavior:'smooth'}); })
+    .catch(function(e){ $('pl-out').innerHTML='<span class="err">❌ '+esc(e.message)+'</span>'; })
+    .then(function(){ b.disabled=false; });
+};
+
+loadTasks(); loadPipelines(); loadProof(); loadPlan();
 })();
 </script>
 </body></html>

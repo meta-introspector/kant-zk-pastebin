@@ -1,0 +1,220 @@
+name: IPFS refs CI/CD
+
+# The four things this pipeline does, each as one job:
+#   build    compile the service with Nix, run the library/index/search tests,
+#            and (opt-in) ship the binary to R2.
+#   refs     export every paste that carries an IPFS CID from the running
+#            service, then verify availability and fail below a threshold.
+#   pin      ask the pastebin's own IPFS node to mirror the referenced CIDs
+#            (opt-in; the node fetches missing children from public gateways,
+#            verifies each block, then pins — no kubo).
+#   publish  upload refs.json + verify.json to Cloudflare R2, and to KV when a
+#            namespace id is configured.
+#
+# Every step is `bash scripts/ipfs-refs.sh <command>` with no GitHub-only
+# logic, so the identical pipeline runs inside a chroot jail:
+#
+#   IPFS_REFS_SOURCE=/spool/index.jsonl bash scripts/ipfs-refs.sh all
+#
+# Required repository secrets (all optional; jobs skip when unset):
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   publish, and build's R2 ship
+#   IPFS_WRITE_TOKEN                              token for the node's block API
+# Optional repository variables:
+#   PASTEBIN_INDEX_URL     default https://solana.solfunmeme.com/pastebin/api/ipfs-index
+#   MIN_AVAILABLE_PCT      default 85
+#   KANT_SHIP_TO_R2        "true" to upload the built binary
+#   CF_R2_BUCKET / CF_R2_KEY / CF_KV_NAMESPACE_ID  see scripts/ipfs-refs.sh
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  schedule:
+    # Daily check that the references still resolve: a block that disappears
+    # from every peer is otherwise only noticed by whoever opens the paste.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      pin:
+        description: Pin CIDs the kubo node is missing
+        type: boolean
+        default: false
+      publish:
+        description: Publish the ref index to Cloudflare
+        type: boolean
+        default: false
+
+concurrency:
+  group: ipfs-refs-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test the service
+    runs-on: ubuntu-latest
+    # Job-level so the ship step can test it: a step's `if` sees only
+    # workflow/job env, never the env block of the step it guards.
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Checkout code
+        uses: meta-introspector/checkout@v4
+
+      - name: Install Nix
+        uses: meta-introspector/install-nix-action@v26
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - name: Build with Nix
+        run: nix build
+
+      - name: Library tests
+        run: nix develop --command cargo test --lib
+
+      - name: Index and search tests
+        run: nix develop --command cargo test --test ipfs_index --test search_core
+
+      - name: Upload binary
+        uses: meta-introspector/upload-artifact@v4
+        with:
+          name: kant-pastebin-${{ github.sha }}
+          path: result/bin/kant-pastebin
+
+      - name: Ship binary to R2
+        if: vars.KANT_SHIP_TO_R2 == 'true' && env.CF_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler r2 object put \
+            "${{ vars.CF_BIN_BUCKET || 'kant-pastebin-binaries' }}/kant-pastebin/${{ github.sha }}/kant-pastebin" \
+            --file result/bin/kant-pastebin --remote
+
+  refs:
+    name: Export and verify references
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.verify.outputs.total }}
+      available: ${{ steps.verify.outputs.available }}
+      verdict: ${{ steps.verify.outputs.verdict }}
+    steps:
+      - name: Checkout code
+        uses: meta-introspector/checkout@v4
+
+      # Pages /api/ipfs-index at 500 rows a request, so the export covers the
+      # whole catalogue rather than the first page.
+      - name: Export refs
+        env:
+          PASTEBIN_INDEX_URL: ${{ vars.PASTEBIN_INDEX_URL || 'https://solana.solfunmeme.com/pastebin/api/ipfs-index' }}
+        run: bash scripts/ipfs-refs.sh export
+
+      - name: Verify refs
+        id: verify
+        env:
+          MIN_AVAILABLE_PCT: ${{ vars.MIN_AVAILABLE_PCT || '85' }}
+        run: |
+          bash scripts/ipfs-refs.sh verify
+          echo "total=$(jq -r .total build/ipfs-refs/verify.json)" >> "$GITHUB_OUTPUT"
+          echo "available=$(jq -r .available build/ipfs-refs/verify.json)" >> "$GITHUB_OUTPUT"
+          echo "verdict=$(jq -r .verdict build/ipfs-refs/verify.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Summarise
+        if: always()
+        run: |
+          {
+            echo "### IPFS references"
+            echo
+            jq -r '"| field | value |\n|---|---|", (. | to_entries[] | "| \(.key) | \(.value) |")' \
+              build/ipfs-refs/verify.json 2>/dev/null || echo "_no verify report_"
+            echo
+            echo "Missing blocks: \`\$(wc -l < build/ipfs-refs/missing.txt 2>/dev/null || echo 0)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload ref index
+        uses: meta-introspector/upload-artifact@v4
+        with:
+          name: ipfs-refs
+          path: build/ipfs-refs/
+
+  pin:
+    name: Pin missing blocks
+    needs: refs
+    if: |
+      (github.event_name == 'workflow_dispatch' && inputs.pin) ||
+      (github.event_name == 'schedule' && vars.KANT_IPFS_PIN_ON_SCHEDULE == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: meta-introspector/checkout@v4
+
+      - name: Download ref index
+        uses: actions/download-artifact@v4
+        with:
+          name: ipfs-refs
+          path: build/ipfs-refs
+
+      - name: Pin
+        env:
+          # The node is the pastebin itself; there is no daemon to reach. The
+          # script mirrors through POST {PASTEBIN_API}/api/ipfs/mirror.
+          PASTEBIN_API: ${{ vars.PASTEBIN_API || 'https://solana.solfunmeme.com/pastebin' }}
+          IPFS_WRITE_TOKEN: ${{ secrets.IPFS_WRITE_TOKEN }}
+          PIN_LIMIT: ${{ vars.PIN_LIMIT || '0' }}
+          PIN_BATCH: ${{ vars.PIN_BATCH || '50' }}
+        run: |
+          if [ -z "$IPFS_WRITE_TOKEN" ]; then
+            echo "::warning::IPFS_WRITE_TOKEN is not set; skipping pin"
+            exit 0
+          fi
+          bash scripts/ipfs-refs.sh pin
+
+      - name: Summarise
+        if: always()
+        run: |
+          jq -r '"pinned \(.pinned), already \(.already_pinned), fetched \(.fetched_blocks) blocks (\(.fetched_bytes) bytes), failed \(.failed | length)"' \
+            build/ipfs-refs/pin-report.json 2>/dev/null >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload pin report
+        if: always()
+        uses: meta-introspector/upload-artifact@v4
+        with:
+          name: ipfs-pin-report
+          path: |
+            build/ipfs-refs/pin-report.json
+            build/ipfs-refs/pin-failed.txt
+            build/ipfs-refs/unpinned.txt
+          if-no-files-found: ignore
+
+  publish:
+    name: Publish to Cloudflare
+    needs: refs
+    if: |
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: meta-introspector/checkout@v4
+
+      - name: Download ref index
+        uses: actions/download-artifact@v4
+        with:
+          name: ipfs-refs
+          path: build/ipfs-refs
+
+      - name: Publish
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_R2_BUCKET: ${{ vars.CF_R2_BUCKET || 'kant-ipfs-refs' }}
+          CF_KV_NAMESPACE_ID: ${{ vars.CF_KV_NAMESPACE_ID }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN is not set; skipping publish"
+            exit 0
+          fi
+          bash scripts/ipfs-refs.sh publish

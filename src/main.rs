@@ -13,7 +13,11 @@ mod svg_anim;
 mod gallery;
 mod handlers;
 mod ipfs;
+mod ipfs_api;
 mod ipfs_daemon;
+mod ipfs_index;
+mod ipfs_node;
+mod ipfs_refs;
 mod task_attachments;
 mod ipfs_tile;
 mod mesh;
@@ -21,6 +25,8 @@ mod model;
 mod plugin;
 mod plugins;
 mod rename;
+mod search;
+mod search_core;
 mod share;
 mod sheaf;
 mod storage;
@@ -61,6 +67,8 @@ enum Commands {
     TestShareMenu,
     RenameAllmPastes(RenameAllmPastesArgs),
     Archive(ArchiveArgs),
+    /// Copy the IPFS references of another spool catalogue into this spool.
+    ImportRefs(ImportRefsArgs),
 }
 
 #[derive(Parser)]
@@ -100,6 +108,23 @@ struct RenameAllmPastesArgs {
     rename_files: bool,
     #[arg(long)]
     limit: Option<usize>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct ImportRefsArgs {
+    /// Source `index.jsonl` to read references from.
+    source: String,
+    /// Spool directory to write into (defaults to $UUCP_SPOOL).
+    #[arg(long)]
+    spool: Option<String>,
+    /// Maximum number of rows to add.
+    #[arg(long, default_value_t = 50_000)]
+    limit: usize,
+    /// Report what would be added without writing anything.
+    #[arg(long)]
+    dry_run: bool,
     #[arg(long)]
     json: bool,
 }
@@ -182,8 +207,50 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
             run_archive_cli(args)?;
             Ok(true)
         }
+        Some(Commands::ImportRefs(args)) => {
+            run_import_refs_cli(args)?;
+            Ok(true)
+        }
         None => Ok(false),
     }
+}
+
+fn run_import_refs_cli(args: ImportRefsArgs) -> Result<(), String> {
+    let spool = args
+        .spool
+        .clone()
+        .or_else(|| env::var("UUCP_SPOOL").ok())
+        .ok_or_else(|| "no destination spool: pass --spool or set UUCP_SPOOL".to_string())?;
+    let report = ipfs_refs::import_refs(&args.source, &spool, args.limit, args.dry_run)
+        .map_err(|error| format!("import {} into {}: {error}", args.source, spool))?;
+
+    if args.json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "source": args.source,
+                "spool": spool,
+                "dry_run": report.dry_run,
+                "scanned": report.scanned,
+                "added": report.added,
+                "already_present": report.already_present,
+                "without_cid": report.without_cid,
+                "invalid": report.invalid,
+            })
+        );
+    } else {
+        println!(
+            "{}: scanned {} | added {} | already present {} | no cid {} | invalid {}{}",
+            spool,
+            report.scanned,
+            report.added,
+            report.already_present,
+            report.without_cid,
+            report.invalid,
+            if report.dry_run { " (dry run)" } else { "" },
+        );
+    }
+    Ok(())
 }
 
 fn run_split_cli(args: SplitArgs) -> Result<(), String> {
@@ -586,8 +653,18 @@ async fn main() -> std::io::Result<()> {
     log::info!("🚀 Starting kant-pastebin microservice on {}", bind);
     // Initialize persistent archive sessions
     handlers::load_archive_sessions();
-    // Initialize Tantivy search index
-    tantivy_search::initialize_search_index().ok();
+    // Initialize the Tantivy index. The default (spool) search backend needs no
+    // index at all; when SEARCH_BACKEND=tantivy the index is rebuilt once in the
+    // background so a cold start does not block on the whole spool.
+    if tantivy_search::initialize_search_index().is_ok()
+        && search::Backend::from_env() == search::Backend::Tantivy
+    {
+        let spool = uucp_dir.clone();
+        std::thread::spawn(move || match tantivy_search::reindex_spool(&spool) {
+            Ok(()) => log::info!("🔎 tantivy index rebuilt from {}", spool),
+            Err(error) => log::warn!("🔎 tantivy reindex failed: {}", error),
+        });
+    }
     // Initialize plugin registry
     let mut registry = plugin::PluginRegistry::new();
     registry.register(Box::new(plugins::screenshot::ScreenshotPlugin::new()));
@@ -705,7 +782,23 @@ async fn main() -> std::io::Result<()> {
             .route("/api/blackboards/tasks", web::post().to(blackboards::create_task_handler))
             .route("/upload", web::post().to(upload_handler::upload_file))
             .route("/file/{id}", web::get().to(handlers::get_file))
+            // Pastes that carry an IPFS CID, answered from the spool rather
+            // than the (unconfigured) Postgres-backed /api/search/ipfs.
+            .route("/ipfs", web::get().to(handlers::ipfs_index_page))
+            .route("/api/ipfs-index", web::get().to(handlers::api_ipfs_index))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
+            // The node's block API: this node is the store, so CI and peers
+            // push blocks here instead of to a kubo daemon.
+            .route("/api/ipfs/stats", web::get().to(ipfs_api::stats))
+            .route("/api/ipfs/pins", web::get().to(ipfs_api::pins))
+            .route("/api/ipfs/pin/{cid}", web::post().to(ipfs_api::pin))
+            .route("/api/ipfs/unpin/{cid}", web::post().to(ipfs_api::unpin))
+            .route("/api/ipfs/mirror", web::post().to(ipfs_api::mirror))
+            .service(
+                web::resource("/api/ipfs/block/{cid}")
+                    .route(web::get().to(ipfs_api::block_get))
+                    .route(web::put().to(ipfs_api::block_put)),
+            )
             .route("/api/mesh/peers", web::get().to(mesh::handlers::list_peers))
             .route("/api/mesh/ping", web::post().to(mesh::handlers::receive_ping))
             .route(
@@ -808,6 +901,8 @@ async fn main() -> std::io::Result<()> {
             .route("/health", web::get().to(handlers::health_check))
             .route("/api/version", web::get().to(handlers::api_version))
             .route("/api/diagnostics", web::get().to(handlers::api_diagnostics))
+            .route("/report-bug", web::get().to(handlers::report_bug_page))
+            .route("/api/report-bug", web::post().to(handlers::report_bug))
             .route("/git-browse", web::get().to(handlers::git_browse))
             .route(
                 "/git-browse/{mount_id}",

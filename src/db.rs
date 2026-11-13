@@ -63,8 +63,11 @@ pub async fn search_postgres(pool: &Pool, query: &str, limit: usize) -> Vec<Sear
             match_type: "postgres-fts".to_string(),
             excerpt: String::new(),
             url: format!("/paste/{}", row.get::<_, Option<String>>(0).unwrap_or_default()),
-            timestamp: row.get::<_, Option<String>>(9).unwrap_or_default(),
-            size: row.get::<_, i64>(10) as usize,
+            // Column order above: 8 = timestamp, 9 = size, 10 = da51_addr.
+            // Reading 9 as the timestamp and 10 as an i64 panicked on every
+            // row, because da51_addr is nullable text.
+            timestamp: row.get::<_, Option<String>>(8).unwrap_or_default(),
+            size: row.get::<_, Option<i64>>(9).unwrap_or_default() as usize,
             source: Some("postgres".to_string()),
             file_path: None,
         });

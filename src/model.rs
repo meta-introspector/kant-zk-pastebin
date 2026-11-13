@@ -3,6 +3,12 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 #[derive(Deserialize, ToSchema)]
+pub struct ReportBug {
+    pub title: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
 pub struct Paste {
     pub content: Option<String>,
     pub cid: Option<String>,
@@ -24,21 +30,39 @@ pub struct Response {
     pub reply_to: Option<String>,
 }
 
+/// One `index.jsonl` row.
+///
+/// Only `id` is required: an older index line (or a hand-written one) without
+/// `ngrams`/`root`/`filename` still identifies a paste, and refusing the whole
+/// line over a missing optional field made a partial catalogue look empty.
 #[derive(Serialize, Deserialize, Clone, Default)]
 pub struct PasteIndex {
     pub id: String,
+    #[serde(default)]
     pub title: String,
+    #[serde(default)]
     pub description: Option<String>,
+    #[serde(default)]
     pub keywords: Vec<String>,
+    #[serde(default)]
     pub cid: String,
+    #[serde(default)]
     pub witness: String,
+    #[serde(default)]
     pub timestamp: String,
+    #[serde(default)]
     pub filename: String,
+    #[serde(default)]
     pub ngrams: Vec<(String, usize)>,
+    #[serde(default)]
     pub ipfs_cid: Option<String>,
+    #[serde(default)]
     pub reply_to: Option<String>,
+    #[serde(default)]
     pub size: usize,
+    #[serde(default)]
     pub uucp_path: String,
+    #[serde(default)]
     pub root: Option<String>,
 }
 
