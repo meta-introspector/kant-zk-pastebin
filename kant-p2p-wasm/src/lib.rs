@@ -17,12 +17,31 @@ use std::sync::Arc;
 
 use js_sys::{Reflect, Uint8Array};
 use kant_p2p::node::circuit_dial_addr;
+use kant_p2p::room::RoomRequest;
 use kant_p2p::store::parse_cid;
 use kant_p2p::{wasm_node, BlockStore, MemoryStore, NodeHandle};
 use wasm_bindgen::prelude::*;
 
 fn js_err(e: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&e.to_string())
+}
+
+impl KantP2p {
+    /// Resolve who to talk to: the explicit peer, else the configured one, on
+    /// its circuit address through the relay.
+    fn target(
+        &self,
+        peer: Option<String>,
+    ) -> Result<(kant_p2p::libp2p::PeerId, kant_p2p::libp2p::Multiaddr), JsValue> {
+        let relay = self.relay.as_ref().ok_or_else(|| js_err("no relay configured"))?;
+        let target: kant_p2p::libp2p::PeerId = match peer {
+            Some(text) => text
+                .parse()
+                .map_err(|e| js_err(format!("not a peer id: {e}")))?,
+            None => self.target.ok_or_else(|| js_err("no peer configured"))?,
+        };
+        Ok((target, circuit_dial_addr(relay, target)))
+    }
 }
 
 fn field(config: &JsValue, name: &str) -> Option<JsValue> {
@@ -131,6 +150,73 @@ impl KantP2p {
             .fetch(target, circuit_dial_addr(relay, target), cid)
             .await
             .map_err(js_err)
+    }
+
+    /// Append `lines` to `room` on `peer` (default: the constructor's peer),
+    /// reached through the relay circuit. The room lives on that peer, not on
+    /// the relay: the relay only carries the connection, so there is nothing
+    /// to trust in the middle and nothing stored there to leak.
+    ///
+    /// Returns the responder's `RoomResponse` as JSON:
+    /// `{cursor, lines: [], accepted, truncated, error}`.
+    pub async fn room_post(
+        &self,
+        room: String,
+        lines: Vec<String>,
+        peer: Option<String>,
+    ) -> Result<String, JsValue> {
+        let handle = self.handle.as_ref().ok_or_else(|| js_err("call start() first"))?;
+        let (target, addr) = self.target(peer)?;
+        handle
+            .wait_for_circuit(std::time::Duration::from_secs(20))
+            .await
+            .map_err(js_err)?;
+        let response = handle.post(target, addr, room, lines).await.map_err(js_err)?;
+        serde_json::to_string(&response).map_err(js_err)
+    }
+
+    /// Everything posted to `room` on `peer` after `since` (a line count, the
+    /// same cursor `room_post` returns). Polling this is the whole read path.
+    pub async fn room_lines(
+        &self,
+        room: String,
+        since: u32,
+        peer: Option<String>,
+    ) -> Result<String, JsValue> {
+        let handle = self.handle.as_ref().ok_or_else(|| js_err("call start() first"))?;
+        let (target, addr) = self.target(peer)?;
+        handle
+            .wait_for_circuit(std::time::Duration::from_secs(20))
+            .await
+            .map_err(js_err)?;
+        let response = handle
+            .lines(target, addr, room, since as u64)
+            .await
+            .map_err(js_err)?;
+        serde_json::to_string(&response).map_err(js_err)
+    }
+
+    /// Append lines to a room *this* node hosts. A tab that hosts a room has
+    /// no route to itself, so this is how its own lines enter the same mailbox
+    /// a peer's `room_post` reaches.
+    pub async fn room_local_post(&self, room: String, lines: Vec<String>) -> Result<String, JsValue> {
+        let handle = self.handle.as_ref().ok_or_else(|| js_err("call start() first"))?;
+        let response = handle
+            .local_room(RoomRequest::Post { room, lines })
+            .await
+            .map_err(js_err)?;
+        serde_json::to_string(&response).map_err(js_err)
+    }
+
+    /// Read a room this node hosts, from a cursor. No network hop: the mailbox
+    /// is already in this process.
+    pub async fn room_local_lines(&self, room: String, since: u32) -> Result<String, JsValue> {
+        let handle = self.handle.as_ref().ok_or_else(|| js_err("call start() first"))?;
+        let response = handle
+            .local_room(RoomRequest::Fetch { room, since: since as u64 })
+            .await
+            .map_err(js_err)?;
+        serde_json::to_string(&response).map_err(js_err)
     }
 
     /// Hand a block to the node so it can serve it. Verified like any other

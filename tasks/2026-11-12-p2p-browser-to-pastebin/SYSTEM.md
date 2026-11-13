@@ -145,7 +145,7 @@ last gate before merge, because chroot is where a deployment actually lands.
 ## Gates
 
 - [x] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
-- [ ] **G1** Localhost rung: two browsers chat through the Rust relay on loopback
+- [x] **G1** Localhost rung: two browsers chat through the Rust relay on loopback (`web/p2p-wasm.html`, harness `web/p2p-wasm-e2e.mjs`)
 - [ ] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store
 - [ ] **G3** Chroot rung: the same round-trip against `/mnt/data2/chroot-v2`
 - [ ] **G4** Cloudflare rung: browser via the CF twin, still talking to the local pastebin
@@ -214,6 +214,38 @@ line, B sees it, B says one back, A sees it.
 **Verify.** `node web/p2p-page-test.mjs` (extended for the libp2p path) exits 0,
 and manually: two tabs on `http://127.0.0.1:8090/p2p.html`, join the same room,
 each sees the other's line within a poll interval. No console errors.
+
+**Done (2026-11-13).** What it took, and what it proved:
+
+- `kant-p2p-wasm` exported only the block protocol, so the page had no way to
+  reach a room. Added `room_post` / `room_lines`, plus
+  `room_local_post` / `room_local_lines`: a node has no route to itself, and a
+  tab that *hosts* a room must write and read its own mailbox. That needed a new
+  `Command::LocalRoom` and `NodeHandle::local_room` in `kant-p2p/src/node.rs`,
+  handled by the same `room::apply` a remote request reaches — so a local read
+  and a remote read cannot disagree.
+- `kant-p2p-wasm/build-web.sh` builds the browser bundle reproducibly (cargo →
+  wasm32-unknown-unknown → wasm-bindgen `--target web`). The crate pins
+  `wasm-bindgen = "=0.2.108"`, and the CLI on this machine is 0.2.129, which
+  refuses a 0.2.108 core ("different bindgen format"), so the matching CLI was
+  built from the cached crate sources: `cargo install wasm-bindgen-cli
+  --version 0.2.108 --root /tmp/wbg --offline` and passed via `WASM_BINDGEN=`.
+- The bundle is `web/p2p-wasm/` (4.1 MB), loaded by `web/kant-p2p-wasm.mjs`, used
+  by `web/p2p-wasm.html`. Serve `web/` on `:8787` and the page talks to the
+  relay's ws listener on `127.0.0.1:4102`.
+- **Topology, decided here:** rooms live on a peer, the relay only carries the
+  connection. So the two-tab demo is host + client, not two symmetric peers:
+  A starts with the peer box empty and hosts; B enters A's peer id, posts into
+  A's room and polls it. Both transcripts showed both lines, each marked as its
+  own or the peer's.
+- Evidence: `node web/p2p-wasm-e2e.mjs http://127.0.0.1:8787` →
+  `ok: two browsers chatted through the wasm node over a relay circuit`, with
+  both directions checked separately and screenshots in `/tmp/kant-wasm-e2e/`.
+  Rust side unchanged and green: 27 lib + 3 circuit + 2 conformance tests.
+- Still open on this rung: `web/p2p.html` itself keeps the JS `RelayClient`; the
+  wasm path has its own page. Pointing the artifact page at the wasm room needs
+  the room line format the page already uses (JSON records), which is the first
+  half of G2.
 
 ## G2 — Browser bytes land in the pastebin store (the "end to end" claim)
 

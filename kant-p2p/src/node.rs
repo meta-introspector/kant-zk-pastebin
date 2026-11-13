@@ -73,6 +73,14 @@ pub enum Command {
         since: u64,
         reply: oneshot::Sender<Result<RoomResponse, String>>,
     },
+    /// Read or write this node's *own* mailbox. A node that hosts a room must
+    /// be able to answer for it locally: there is no route from a peer to
+    /// itself, and the alternative — posting to a peer just to read it back —
+    /// would store the line somewhere else and call that the same room.
+    LocalRoom {
+        request: RoomRequest,
+        reply: oneshot::Sender<Result<RoomResponse, String>>,
+    },
     Status {
         reply: oneshot::Sender<Status>,
     },
@@ -151,6 +159,18 @@ impl NodeHandle {
         self.tx
             .clone()
             .try_send(Command::Post { peer, addr, room, lines, reply: tx })
+            .map_err(|e| e.to_string())?;
+        rx.await.map_err(|e| e.to_string())?
+    }
+
+    /// Append to, or poll, a room this node hosts, without a network round
+    /// trip. `room::apply` is the same handler a remote request reaches, so a
+    /// local reader and a remote one cannot disagree about the mailbox.
+    pub async fn local_room(&self, request: RoomRequest) -> Result<RoomResponse, String> {
+        let (tx, rx) = oneshot::channel();
+        self.tx
+            .clone()
+            .try_send(Command::LocalRoom { request, reply: tx })
             .map_err(|e| e.to_string())?;
         rx.await.map_err(|e| e.to_string())?
     }
@@ -355,6 +375,14 @@ pub async fn run(
                     status.polled += 1;
                     let request = RoomRequest::Fetch { room, since };
                     send_room(&mut swarm, &peer, addr, request, reply, &mut pending_rooms, &mut dialing_rooms);
+                }
+                Command::LocalRoom { request, reply } => {
+                    // The same handler a remote peer's request reaches, so a
+                    // local read and a remote read see one mailbox.
+                    if let RoomRequest::Fetch { .. } = request {
+                        status.polled += 1;
+                    }
+                    let _ = reply.send(Ok(room::apply(&mut rooms, request)));
                 }
                 Command::Status { reply } => {
                     status.blocks = store.len();

@@ -1,0 +1,173 @@
+<!doctype html>
+<!-- The chat page whose transport is the Rust node compiled to wasm.
+     Every line here travels: browser tab → libp2p websocket → relay circuit →
+     other browser tab. No HTTP room endpoint, no relay-side storage. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="kant-logo.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kant p2p — wasm node, relay circuit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: ui-monospace, monospace; margin: 0 auto; max-width: 56rem; padding: 1rem; background: #0d1117; color: #c9d1d9; }
+  h1 { font-size: 1.1rem; }
+  fieldset { border: 1px solid #30363d; border-radius: 6px; margin: 0 0 1rem; }
+  legend { padding: 0 .4rem; color: #8b949e; }
+  input, button { font: inherit; background: #161b22; color: inherit; border: 1px solid #30363d; border-radius: 4px; padding: .25rem .5rem; }
+  input { min-width: 14rem; } button { cursor: pointer; } button:hover { border-color: #8b949e; }
+  .row { margin: .35rem 0; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .dim { color: #8b949e; } .ok { color: #3fb950; } .err { color: #f85149; }
+  #chat { background: #010409; border: 1px solid #30363d; border-radius: 6px; padding: .5rem; min-height: 12rem; max-height: 26rem; overflow-y: auto; font-size: .85rem; }
+  #chat .line { padding: .1rem 0; overflow-wrap: anywhere; }
+  #chat .mine { color: #79c0ff; }
+  #chat .theirs { color: #3fb950; }
+  #chat .at { color: #6e7681; }
+</style>
+</head>
+<body>
+<h1>kant p2p — the Rust node in the page, chatting over a relay circuit</h1>
+
+<fieldset>
+  <legend>node</legend>
+  <div class="row">
+    <label>relay <input id="relay" size="46" value="/ip4/127.0.0.1/tcp/4102/ws/p2p/12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN"></label>
+    <button id="connect">start node</button>
+  </div>
+  <div class="row">
+    <label>room <input id="room" size="14" value="kant-wasm"></label>
+    <label>peer <input id="peer" size="46" placeholder="the other tab's peer id"></label>
+  </div>
+  <div class="row dim">me: <span id="myid">not started</span></div>
+  <div class="row dim">circuit: <span id="mycircuit">—</span></div>
+  <div class="row"><span id="status" class="dim">starting wasm…</span></div>
+</fieldset>
+
+<fieldset>
+  <legend>say</legend>
+  <div class="row">
+    <input id="say" size="52" placeholder="a line — it goes over the circuit, not HTTP">
+    <button id="send">send</button>
+    <span id="sendstatus" class="dim"></span>
+  </div>
+  <div id="chat"><span class="dim">nothing said yet</span></div>
+</fieldset>
+
+<script type="module">
+import { startNode, wasmReady } from "./kant-p2p-wasm.mjs";
+
+const $ = (id) => document.getElementById(id);
+const setStatus = (text, cls = "dim") => { $("status").textContent = text; $("status").className = cls; };
+const chat = $("chat");
+let room = null;
+let cursor = 0;
+let polling = false;
+let empty = true;
+
+// A room line is opaque to the node, so the page carries the sender in it:
+// `<peer id> <text>`. Reading a room back then says who spoke, and this tab
+// recognises its own lines instead of showing them twice.
+const TAG = /^(\S+) (.*)$/s;
+
+function append(who, text, cls) {
+  if (empty) { chat.textContent = ""; empty = false; }
+  const line = document.createElement("div");
+  line.className = `line ${cls}`;
+  const at = document.createElement("span");
+  at.className = "at";
+  at.textContent = `${new Date().toLocaleTimeString()} `;
+  const body = document.createElement("span");
+  body.textContent = `${who}: ${text}`;
+  line.append(at, body);
+  chat.append(line);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// The wasm module is 4 MB; say so early rather than looking frozen.
+wasmReady().then(() => setStatus("wasm ready — press start node")).catch((e) => setStatus(`wasm failed: ${e.message}`, "err"));
+
+$("connect").onclick = async () => {
+  $("connect").disabled = true;
+  try {
+    setStatus("starting node…");
+    room = await startNode({
+      relay: $("relay").value.trim(),
+      timeoutMs: 25000,
+      log: (m) => setStatus(m),
+    });
+    $("myid").textContent = room.peerId;
+    $("mycircuit").textContent = room.circuitAddress;
+    setStatus(
+      $("peer").value.trim()
+        ? `joined as a client of ${$("peer").value.trim().slice(0, 8)}…`
+        : "joined as the host — leave peer empty to keep this room here, or paste the other tab's peer id",
+      "ok",
+    );
+    window.app = room; // for harnesses
+    poll();
+  } catch (e) {
+    setStatus(`start failed: ${e.message}`, "err");
+  } finally {
+    $("connect").disabled = false;
+  }
+};
+
+// One room, one mailbox, on the node that hosts it.
+//
+// With no peer named this tab *is* the host: it writes its own lines into its
+// own mailbox (a node has no route to itself) and reads them back locally.
+// With a peer named this tab is a client: every post and poll is a libp2p
+// request over the relay circuit, and the room stays on the host. Either way
+// there is no HTTP endpoint and the relay stores nothing.
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    while (room) {
+      const peer = $("peer").value.trim();
+      const name = $("room").value.trim() || "kant-wasm";
+      try {
+        const r = peer ? await room.lines(name, cursor, peer) : await room.hostLines(name, cursor);
+        for (const line of r.lines) {
+          const m = TAG.exec(line);
+          const who = m ? m[1] : "";
+          const body = m ? m[2] : line;
+          const mine = who === room.peerId;
+          append(mine ? "me" : (who.slice(0, 8) || "peer"), body, mine ? "mine" : "theirs");
+        }
+        cursor = r.cursor;
+        if (r.lines.length) {
+          setStatus(`read ${r.lines.length} line(s) ${peer ? `from ${peer.slice(0, 8)}…` : "locally"}`, "ok");
+        }
+      } catch (e) {
+        setStatus(`poll failed: ${e.message}`, "err");
+      }
+      await new Promise((res) => setTimeout(res, 900));
+    }
+  } finally { polling = false; }
+}
+
+$("send").onclick = async () => {
+  const text = $("say").value.trim();
+  const peer = $("peer").value.trim();
+  const name = $("room").value.trim() || "kant-wasm";
+  if (!room) return ($("sendstatus").textContent = "start the node first");
+  if (!text) return;
+  try {
+    $("sendstatus").textContent = "sending…";
+    // A host's line comes back from its own mailbox, so appending it here too
+    // would show it twice. A client's line is stored on the host and never
+    // read back by this tab, so it has to be shown on a confirmed delivery.
+    const line = `${room.peerId} ${text}`;
+    const r = peer ? await room.post(name, [line], peer) : await room.hostPost(name, [line]);
+    if (peer) append("me", text, "mine");
+    $("say").value = "";
+    $("sendstatus").textContent = peer ? `delivered to ${peer.slice(0, 8)}… (cursor ${r.cursor})` : `stored locally (cursor ${r.cursor})`;
+  } catch (e) {
+    $("sendstatus").textContent = `send failed: ${e.message}`;
+  }
+};
+$("say").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").click(); });
+</script>
+</body>
+</html>
