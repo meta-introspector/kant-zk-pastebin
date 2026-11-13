@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done, G4 done through CF's edge, G6 done local + CF (one commit each); G5 (Actions) is next
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done and re-proven stepwise through gui2proof, G4 done through CF's edge, G6 done local + CF (one commit each); G5 (Actions) is next
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -410,6 +410,25 @@ Evidence 2026-11-13 (payload seed 7, six *distinct* 256 KiB leaves):
   `"blocks":0` to `"blocks":7`. The pastebin logs no access lines at all (it has
   no `Logger` middleware), so the node's counter plus the store contents are the
   chroot-side record of the fetch.
+
+**Stepped through again 2026-11-13, from gui2proof.** The same spec the other
+rungs use, aimed at the chroot by two `env` overrides rather than a second copy —
+`PASTEBIN_URL=http://127.0.0.1:8093` and `NODE_PEER=<the chroot peer>` — with
+payload seed `20261115`, so the replay could not pass on the seven blocks the
+first G3 run had already left in the chroot. It ran as a **stepwise session**
+(`run-2026-11-13T14-12-56-925Z-p2p-chat`): one HTTP call per step, each step's
+checks and screenshot read before the next was kicked off, 38 steps →
+**43 checks, 43 `ok:true`** (the `each` step expands to six leaf fetches; the
+relay step reads `skipped` because this rung's page is plain http). 1 572 864
+bytes, sha256 `5058541…`, root `bafybeigtupp33…`, six distinct leaves, and B — a
+second browser — fetched the 308-byte root block over the circuit from the
+chroot's own peer.
+
+The store says where the bytes are, which is the whole point of this rung: the
+chroot's `/srv/g3-store` went from **14 to 21** blocks (six leaves plus the root),
+`/api/ipfs/block/<root>` answers **200 with 308 bytes on 8093**, and the host
+pastebin on 8090 answers **404** for the same CID — so none of this pass was
+served out of the host's store. Archived in `data/gui2proof/p2p-chat-chroot/`.
 
 **Two things running it caught.**
 

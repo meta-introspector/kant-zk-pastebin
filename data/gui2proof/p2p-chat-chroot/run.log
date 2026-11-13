@@ -1,0 +1,45 @@
+[2026-11-13T14:12:56.925Z] run run-2026-11-13T14-12-56-925Z-p2p-chat: p2p-chat → http://127.0.0.1:8787/p2p-wasm.html
+[2026-11-13T14:12:56.925Z] PASS  make the payload — {"length":1572864,"sha256":"505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5"}
+[2026-11-13T14:12:56.925Z] PASS  A loads the chat page — http://127.0.0.1:8787/p2p-wasm.html
+[2026-11-13T14:12:56.925Z] SKIP  A dials RELAY when the submitter names one (an HTTPS origin cannot use ws://) (env.RELAY is not set)
+[2026-11-13T14:12:56.925Z] PASS  A starts its node in a room of its own
+[2026-11-13T14:12:56.925Z] PASS  A clicks #connect
+[2026-11-13T14:12:56.925Z] PASS  A's node has an identity — #myid is not "not started"
+[2026-11-13T14:12:56.925Z] PASS  A holds a relay circuit (a wasm node cannot listen) — #mycircuit is not "—"
+[2026-11-13T14:12:56.925Z] PASS  A's identity is read back — 12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT
+[2026-11-13T14:12:56.925Z] PASS  A publishes a join link — http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN
+[2026-11-13T14:12:56.925Z] PASS  the join link names this room and A's peer id — {"room":"chroot-stepwise","peer":"12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT"}
+[2026-11-13T14:12:56.925Z] PASS  B joins by opening that link — http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN
+[2026-11-13T14:12:56.925Z] PASS  the link filled B's peer id — 12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT
+[2026-11-13T14:12:56.925Z] PASS  the link filled B's room — chroot-stepwise
+[2026-11-13T14:12:56.925Z] PASS  B's page was filled by the link, not the harness — {"peer":"12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT","room":"chroot-stepwise"}
+[2026-11-13T14:12:56.925Z] PASS  B clicks #connect
+[2026-11-13T14:12:56.925Z] PASS  B's node joins as a client with a circuit — #myid is not "not started"
+[2026-11-13T14:12:56.925Z] PASS  B's identity is read back — 12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb
+[2026-11-13T14:12:56.925Z] PASS  B's identity differs from A's — 12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb
+[2026-11-13T14:12:56.925Z] PASS  A says a line
+[2026-11-13T14:12:56.925Z] PASS  A clicks #send
+[2026-11-13T14:12:56.925Z] PASS  A's line is stored in A's room — "stored locally" in #sendstatus
+[2026-11-13T14:12:56.925Z] PASS  B sees A's line (it crossed the circuit) — "hello from A 20261115" in #chat
+[2026-11-13T14:12:56.925Z] PASS  B replies
+[2026-11-13T14:12:56.925Z] PASS  B clicks #send
+[2026-11-13T14:12:56.925Z] PASS  B's reply is delivered to A's room — "delivered to" in #sendstatus
+[2026-11-13T14:12:56.925Z] PASS  A sees B's reply — "hello from B 20261115" in #chat
+[2026-11-13T14:12:56.925Z] PASS  A points publish at the store node and the pastebin
+[2026-11-13T14:12:56.925Z] PASS  A fills #pastebin
+[2026-11-13T14:12:56.925Z] PASS  A chooses #pubfile — payload.bin
+[2026-11-13T14:12:56.925Z] PASS  A clicks #publish
+[2026-11-13T14:12:56.925Z] PASS  A publishes the file into the store node's store — "stored at the peer" in #pubstatus
+[2026-11-13T14:12:56.925Z] PASS  the page names a root and planned its leaves — {"root":"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe","plan":{"root":"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe","size":1572864,"chunk_size":262144,"chunked":true,"leaves":[{"index":0,"cid":"bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e","size":262144,"offset":0},{"index":1,"cid":"bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea","size":262144,"offset":262144},{"index":2,"cid":"bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli","size":262144,"offset":524288},{"index":3,"cid":"bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4","size":262144,"offset":786432},{"index":4,"cid":"bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu","size":262144,"offset":1048576},{"index":5,"cid":"bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce","size":262144,"offset":1310720}]},"rootSha":"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"}
+[2026-11-13T14:12:56.925Z] PASS  the plan is a chunked file whose leaves are distinct blocks — {"leaves":6,"distinct":6,"root":"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe"}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[0].0 — {"cid":"bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[1].0 — {"cid":"bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[2].0 — {"cid":"bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[3].0 — {"cid":"bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[4].0 — {"cid":"bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block[5].0 — {"cid":"bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce","bytes":262144}
+[2026-11-13T14:12:56.925Z] PASS  the pastebin serves every leaf block — 6 iteration(s)
+[2026-11-13T14:12:56.925Z] PASS  the file reassembled from the pastebin's blocks is the page's file — {"fileBytes":1572864,"sha256":"505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5","rootBytes":308,"rootSha":"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"}
+[2026-11-13T14:12:56.925Z] PASS  B fills #peer
+[2026-11-13T14:12:56.925Z] PASS  B fetches the root block over the circuit — {"length":308,"peer":"12D3KooWAeDK279G79aLtcT5p2naPCeHLYrVYRRe5CrTGVckVaeb","sha256":"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"}
+[2026-11-13T14:12:56.925Z] PASS  what B fetched is what the pastebin serves — {"bytes":308,"sha256":"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"}
