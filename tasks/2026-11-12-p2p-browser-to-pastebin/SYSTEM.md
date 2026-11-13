@@ -77,6 +77,35 @@ stack from the Rust node, and on this origin it is not in play at all. That is
 the gap G1 exists to close, and it is a G4 blocker as well: a CF deployment that
 403s `/health` can never be discovered as a relay.
 
+### GUI2Proof is back (2026-11-12)
+
+This is the capture service the ladder means by "open it in the gui2proof". It
+was dead twice over:
+
+- `/etc/systemd/system/gui2proof.service` had
+  `WorkingDirectory=/mnt/data1/time-2026/05-may/07/arist`, which no longer exists,
+  so it died with `MODULE_NOT_FOUND` and had restarted **13,934** times. The only
+  surviving implementation is
+  `/home/mdupont/.vibe/worktrees/arist-search-feat` (`aristotle-manager` @
+  `0285a4eab`, gui2lean4 tracked); forgejo `:3000` refuses connections, so there
+  is nothing to re-clone. Unit repointed there, `WorkingDirectory` backed up to
+  `gui2proof.service.bak-gone-workdir`.
+- `services.d/gui2proof.conf` existed but **no server block included it**, so
+  `/gui2proof/` 404'd even with the app up. Include added to the
+  `solana.solfunmeme.com` :443 vhost (config backed up first), `nginx -t` clean,
+  reloaded.
+
+State now: unit `active`, 0 restarts, `127.0.0.1:9890` serves the UI,
+`/api/status` → `{"running":null,"latest":null}`, Playwright 1.63.0 installed and
+launching (Chromium 153.0.8010.12). `/gui2proof/` returns **500**, but from the
+shared gate, not from this app: `auth_request` calls `127.0.0.1:3313` and nothing
+listens there (`twitter-tracker.service` down); `/tracker/` 500s identically.
+The proof submission endpoint the capture posts to, `127.0.0.1:9876`, is also
+down — so a run today records artifacts but cannot submit a manifest.
+
+To capture the Kant page rather than the default Aristo URL:
+`GUI2LEAN4_BASE_URL=https://kant.cicada71.net/` then `POST /api/run`.
+
 ## The two orders, kept straight
 
 The operator ladder as dictated: **commit+test → localhost → chroot →
