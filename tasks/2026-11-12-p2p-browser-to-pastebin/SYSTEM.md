@@ -106,6 +106,31 @@ down — so a run today records artifacts but cannot submit a manifest.
 To capture the Kant page rather than the default Aristo URL:
 `GUI2LEAN4_BASE_URL=https://kant.cicada71.net/` then `POST /api/run`.
 
+### Local harness, no Cloudflare in the way (2026-11-13)
+
+`node server/relay.mjs --port 8787 --static web` serves the app and its own relay
+from one origin, so the CF origin and the dead `kant-relay` host stop mattering.
+Against that:
+
+- Two **independent browser contexts** (separate storage, separate sockets — the
+  "second device" case, not two tabs) chat both ways: A starts a room, reads the
+  invite link `#kz invite:origin:room…` from the UI, B pastes it, A sends, B
+  receives, B replies, A receives. Harness: `/tmp/kant-chat-e2e.mjs` (Playwright,
+  screenshots and `report.json` under `/tmp/kant-chat-e2e/`). It is not committed
+  yet because it needs a `playwright` dependency the repo does not declare.
+- Relay counters after the run: `{"rooms":1,"lines":8,"sockets":0}`.
+- **Bug found and fixed by looking at the screenshots** (`web/index.html`):
+  `whenHtml()` returned a whole `<span class="at">…</span>` while
+  `PR.lineHtml()` wraps `when` in that same span and escapes it, so the
+  transcript rendered `you <span class="at" title="…">19:43:05 just now</span>`
+  as literal text, in one 196 px-tall line with no timestamp. The page tests
+  passed throughout because they only assert the substring `class="at"`. Now
+  `whenText()` returns text; `web/page-test.mjs` 88/88 and `web/pretty-test.mjs`
+  48/48 still pass, and the transcript reads `Today / you 19:43:52 just now …`.
+
+This is the JS relay. It proves the browser and invite-link flow work locally, and
+it is the harness G1 will rerun with `kant-p2p` underneath instead.
+
 ## The two orders, kept straight
 
 The operator ladder as dictated: **commit+test → localhost → chroot →

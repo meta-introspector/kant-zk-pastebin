@@ -487,13 +487,13 @@ function avatarHtmlFor(peer) {
  *  for the reader whose zone it happens to match. The zone is stated once per
  *  render, the exact instant is on the hover, and an untimed line says so
  *  rather than showing a time nobody claimed. */
-function whenHtml(m) {
-  if (m.at === null) {
-    return `<span class="at" title="this peer did not timestamp the line">·</span>`;
-  }
+// PR.lineHtml owns the <span class="at"> wrapper and escapes what it is given,
+// so this returns text, not markup: returning a span here renders the tags
+// literally, the line grows to fit them, and the timestamp is gone.
+function whenText(m) {
+  if (m.at === null) return "·";
   const rel = PR.relTime(m.at);
-  return `<span class="at" title="${PR.escAttr(PR.isoAt(m.at))}">` +
-    `${PR.esc(PR.clockAt(m.at))}${rel ? ` ${PR.esc(rel)}` : ""}</span>`;
+  return `${PR.clockAt(m.at)}${rel ? ` ${rel}` : ""}`;
 }
 
 function renderChat() {
@@ -528,7 +528,7 @@ function renderChat() {
       html.push(PR.lineHtml({
         who: m.sender === node.self ? "you" : node.displayName(m.sender),
         avatar: avatarHtmlFor(m.sender),
-        when: whenHtml(m),
+        when: whenText(m),
         text: `${quoted ? `${quoted} ` : ""}${N.msgText(m)}`,
         title: m.at === null ? "this peer did not timestamp the line" : PR.isoAt(m.at),
         grouped,
