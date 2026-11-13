@@ -38,11 +38,16 @@ log() { echo "[$(date -u +%H:%M:%SZ)] $*"; }
 die() { echo "error: $*" >&2; exit 1; }
 
 # A bind mount that is already mounted stays as it is; one that is not gets made.
+# Every mount this script makes is recorded, because `stop` must unmount exactly
+# those: a mountpoint at one of these paths may have been there before the rung
+# ran, and unmounting someone else's mount because it happens to sit at our path
+# is how a cleanup step breaks the thing it was tidying.
 bind_ro() { # host_path chroot_subpath
   local src="$1" dst="$CHROOT$2"
   mkdir -p "$dst"
   if ! mountpoint -q "$dst"; then
     mount --bind -o ro "$src" "$dst"
+    echo "$2" >> "$RUN/mounted"
     log "bound $src → $dst (ro)"
   fi
 }
@@ -51,21 +56,49 @@ bind_rw() {
   mkdir -p "$dst"
   if ! mountpoint -q "$dst"; then
     mount --bind "$src" "$dst"
+    echo "$2" >> "$RUN/mounted"
     log "bound $src → $dst"
   fi
 }
 
 unmount_all() {
-  for m in /dev /proc /lib64 /lib/x86_64-linux-gnu; do
-    if mountpoint -q "$CHROOT$m"; then umount "$CHROOT$m" && log "unmounted $m"; fi
+  [ -f "$RUN/mounted" ] || return 0
+  # Reverse order, so a mount nested under another goes first.
+  tac "$RUN/mounted" | while read -r m; do
+    [ -n "$m" ] || continue
+    if ! mountpoint -q "$CHROOT$m"; then
+      log "$m was already unmounted"
+      continue
+    fi
+    if umount "$CHROOT$m" 2>/dev/null; then
+      log "unmounted $m"
+    else
+      log "could not unmount $m (still in use) — left mounted"
+      echo "$m" >> "$RUN/mounted.busy"
+    fi
   done
+  cp "$RUN/mounted.busy" "$RUN/mounted" 2>/dev/null || rm -f "$RUN/mounted"
+  rm -f "$RUN/mounted.busy"
 }
 
 stop() {
   for name in node pastebin; do
     if [ -f "$RUN/$name.pid" ]; then
       pid=$(cat "$RUN/$name.pid")
-      if kill -0 "$pid" 2>/dev/null; then kill "$pid" && log "stopped $name ($pid)"; fi
+      if kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" && log "stopped $name ($pid)"
+        # Wait for it to actually exit: unmounting a bind the process still has
+        # open fails with "target is busy", and a cleanup that half-works is
+        # worse than one that waits two seconds.
+        for _ in $(seq 1 20); do
+          kill -0 "$pid" 2>/dev/null || break
+          sleep 0.25
+        done
+        if kill -0 "$pid" 2>/dev/null; then
+          kill -9 "$pid" 2>/dev/null && log "$name ($pid) ignored SIGTERM, killed"
+          sleep 0.5
+        fi
+      fi
       rm -f "$RUN/$name.pid"
     fi
   done
