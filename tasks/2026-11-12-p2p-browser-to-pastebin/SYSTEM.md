@@ -51,6 +51,32 @@ Not proven, and each one is a gate below:
   `nginx -c /etc/nginx-sm-merged/nginx.conf -s reload` (what `deploy/install.sh`
   does).
 
+### What the deployed site does today (checked 2026-11-12)
+
+`https://kant.cicada71.net/#ff810f291f187b808a0183f83c0466874573ef5c4c6d7d9ed430c6f7d710f605`,
+opened in a real Chromium (headful on Xvfb — headless is stopped by the CF
+managed challenge, `403 Just a moment…`):
+
+- The app loads: *"Kant — a private room you share with one link"*, onboarding
+  step one, `Start a room` / `Join with a link`.
+- **The fragment is not a room.** `ff810f29…` is `witness "hello"` — sha256 of
+  the string `hello` — the specification's example share link, quoted in
+  `web/kant.config`, `web/test.mjs`, `web/docs/SITE-CARD.md`. There is no paste
+  behind it, so there is nothing for the page to open; staying on step one is
+  correct behaviour for this URL.
+- **The deployment has no relay.** The page itself says: *"No relay: two tabs of
+  THIS browser will find each other, but a second browser or a second device
+  will not."* Its origin probe `GET /health` and its `GET /kant.config` both came
+  back `403` (the worker answers `/health` 200 by itself, so that 403 is
+  Cloudflare in front, not the app). `kant-relay.cicada71.net` still does not
+  resolve — the relay-dead host from `tasks/2026-10-02-pastebin-invite-dead-relay`,
+  which is why `kant.config` deliberately leaves `relay =` empty.
+
+So the JS web relay (`server/relay.mjs`, `server/worker.js`) is a different
+stack from the Rust node, and on this origin it is not in play at all. That is
+the gap G1 exists to close, and it is a G4 blocker as well: a CF deployment that
+403s `/health` can never be discovered as a relay.
+
 ## The two orders, kept straight
 
 The operator ladder as dictated: **commit+test → localhost → chroot →
@@ -113,6 +139,18 @@ refusals`.
 **Why.** This is the rung that has never run: `web/p2p.html` against libp2p
 rather than the ws room relay. Keep it on loopback so nothing else can be blamed.
 
+**The gap (stated precisely, 2026-11-12).** The browser client and the Rust node
+speak different protocols, so this rung is a bridge, not a re-run:
+
+| side | what it speaks |
+|---|---|
+| `web/kant-p2p.mjs` → `RelayClient` | HTTP: `POST /room/<id>`, `GET /room/<id>?cursor=N`, plus WS `/ws/<id>` — the `server/relay.mjs` / `server/worker.js` protocol |
+| `kant-p2p` relay + node | libp2p request/response: `/kant/room/1` and `/kant/block/1`, over tcp/quic/websocket; no HTTP surface at all |
+| `kant-p2p/src/wasm_node.rs` | already builds a browser libp2p node on `websocket-websys`; nothing wires it into `web/p2p.html` |
+
+So "the web relay works" (the JS one) proves nothing about the Rust one, and the
+reverse. G1 closes that gap on loopback, where nothing else can be blamed.
+
 **Action.** Start relay (`--listen /ip4/127.0.0.1/tcp/4101`) and node, serve
 `web/` same-origin (pastebin on `:8090` already serves it), and make
 `web/p2p.html` connect through `kant-p2p-wasm` — websocket to the relay's ws
@@ -169,6 +207,12 @@ with the browser on the CF origin.
 sha256 back through the circuit. Also record what the node advertises in this
 configuration — if it still says `127.0.0.1`, say so in the doc rather than
 claiming the address works.
+
+**Blocker found 2026-11-12.** On `kant.cicada71.net` the client's own `GET /health`
+and `GET /kant.config` both return `403`, and the page concludes *"No relay"*.
+`server/worker.js` answers `/health` 200 itself, so the 403 is Cloudflare in
+front of it. Until those two paths are reachable by a real browser, no client
+will ever discover a CF-hosted relay — gate this rung on that first.
 
 **Known constraint.** Actions quota (#216) has forced `workflow_dispatch`-only on
 some paths; a CF deploy that needs CI is not available until that is resolved.
