@@ -682,6 +682,7 @@ async fn main() -> std::io::Result<()> {
             .service(SwaggerUi::new("/swagger-ui/{_:.*}").url("/openapi.json", openapi.clone()))
             .route("/", web::get().to(handlers::index))
             .route("/browse", web::get().to(handlers::browse))
+            .route("/runner", web::get().to(handlers::runner_page))
             .route("/threads", web::get().to(handlers::threads))
             .route("/paste", web::post().to(handlers::create_paste))
             .route("/paste-form", web::post().to(handlers::create_paste_form))

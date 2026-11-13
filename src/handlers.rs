@@ -350,6 +350,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <div class="nav">
 <a href="{base_path}/">🏠 Home</a>
 <a href="{base_path}/browse">📚 Browse</a>
+<a href="{base_path}/runner">🚀 Runner</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
@@ -7397,3 +7398,265 @@ pub async fn nginx_fronts_tile() -> ActixResult<HttpResponse> {
     Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
 }
 
+/// GET /runner — the pastebin runner page: launch and watch task-runner tasks,
+/// pipelight pipelines, and gui2proof proof captures from one place.
+///
+/// Browser-calls-API only (the pipelight tile's rule): the page fetches
+///   - `<base>/runner-api/…`  → NOC Task Manager (tmux + asciinema capture),
+///   - `<base>/pipeline-api/…` → pipelight job API,
+///   - `<base>/gui2proof-api/…` → gui2proof run/status/artifacts (the
+///     webm/gif recording system).
+/// The web tier serves this HTML and spawns nothing.
+const RUNNER_PAGE_HTML: &str = r##"<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Runner — Kant Pastebin</title>
+<style>
+body{font-family:monospace;max-width:1100px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}
+a{color:#0ff;text-decoration:none}
+.nav{background:#111;padding:10px;margin-bottom:20px;border:1px solid #0f0}
+.nav a{margin-right:15px}
+section{border:1px solid #333;background:#111;padding:15px;margin-bottom:20px;border-radius:8px}
+h2{color:#0ff;margin:0 0 10px 0;font-size:1.1em}
+h3{color:#8f8;margin:14px 0 6px 0;font-size:.95em}
+button{background:#0f0;color:#000;border:none;padding:5px 12px;cursor:pointer;font-weight:bold;font-family:monospace;margin-right:6px}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.secondary{background:#333;color:#0f0}
+input[type=text],input:not([type]){background:#000;color:#0f0;border:1px solid #0f0;padding:5px;font-family:monospace}
+#task-filter{width:260px}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #333;padding:5px 8px;text-align:left;vertical-align:middle}
+th{color:#0ff}
+.small{color:#888;font-size:.85em}
+pre{background:#000;border:1px solid #333;padding:10px;overflow:auto;max-height:340px;color:#8f8;white-space:pre-wrap;word-break:break-all}
+.msg{color:#888;font-size:.9em;margin:6px 0}
+.st{color:#888;font-size:.85em}
+.st-done,.st-running{color:#0f0}
+.st-failed{color:#f55}
+.st-blocked{color:#fa0}
+.pl-row{padding:6px 0;border-bottom:1px solid #222}
+.arts{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px}
+.arts div{background:#000;border:1px solid #333;padding:8px}
+.err{color:#f55}
+</style></head><body>
+<div class="nav">
+<a href="__BASE__/">🏠 Home</a>
+<a href="__BASE__/browse">📚 Browse</a>
+<a href="__BASE__/runner">🚀 Runner</a>
+<a href="__BASE__/gallery">🖼️ Gallery</a>
+<a href="__BASE__/tile/task-attachments">📋 Tasks</a>
+</div>
+<h1>🚀 Runner</h1>
+<p class="msg">Launch tasks, pipelines and proof captures — every button calls an
+API; nothing runs in the web tier. Task runs are wrapped in tmux + asciinema
+(the pane below is the live view).</p>
+
+<section>
+<h2>📋 Tasks <button id="tasks-refresh">↻ refresh</button>
+<input type="text" id="task-filter" placeholder="filter tasks…"></h2>
+<div class="msg" id="tasks-msg">loading…</div>
+<table id="tasks-table"><thead><tr><th>task</th><th>status</th><th>last run</th><th>actions</th></tr></thead><tbody></tbody></table>
+<h3>🎬 Live capture <button class="secondary" id="watch-close">⏹ close</button></h3>
+<pre id="watch-pane">(watch — press 👁 on a task)</pre>
+<h3>📡 Telemetry <button class="secondary" id="telemetry-btn">↻ reload</button></h3>
+<pre id="telemetry-pane">(no events yet)</pre>
+</section>
+
+<section>
+<h2>🔷 Pipelines <button id="pl-refresh">↻ refresh</button></h2>
+<div class="msg" id="pl-rows">loading…</div>
+<pre id="pl-out">(pipeline output appears here)</pre>
+</section>
+
+<section>
+<h2>🎬 GUI2Proof <button id="proof-run">▶ Run proof capture</button>
+<button class="secondary" id="proof-refresh">↻ status</button></h2>
+<div class="msg">spec path (resolved by the gui2proof service):</div>
+<input type="text" id="proof-spec" style="width:100%;background:#000;color:#0f0;border:1px solid #0f0;padding:5px;font-family:monospace" value="/mnt/data1/kant/pastebin/scripts/p2p-chat-gui.spec.json">
+<div class="msg" id="proof-msg"></div>
+<div id="proof-artifacts"></div>
+<pre id="proof-status">(status)</pre>
+</section>
+
+<script>
+(function(){
+var bp = '__BASE__'.replace(/\/$/,'');
+var runnerApi = bp + '/runner-api';
+var pipeApi = bp + '/pipeline-api';
+var proofApi = bp + '/gui2proof-api';
+function $(id){return document.getElementById(id);}
+function esc(s){var d=document.createElement('div'); d.textContent = (s===null||s===undefined)?'':String(s); return d.innerHTML;}
+function post(url, body){ return fetch(url, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify(body||{})}); }
+
+/* ---------- tasks ---------- */
+var tasksData = [];
+function taskRow(t){
+  var last = (t.runs && t.runs.length) ? t.runs[0] : null;
+  var lastTxt = last ? (last.run_id + ' · ' + (last.capture_status||'')) : '—';
+  var st = t.status || 'open';
+  return '<tr data-name="'+esc(t.name)+'">'
+    + '<td>'+esc(t.name)+'</td>'
+    + '<td><span class="st st-'+esc(st)+'">'+esc(st)+'</span></td>'
+    + '<td class="small">'+esc(lastTxt)+'</td>'
+    + '<td>'
+    + '<button data-act="start" title="task-runner run --mode oneshot">▶ Run</button>'
+    + '<button data-act="dry" title="task-runner run --dry-run">🧪 Dry</button>'
+    + '<button data-act="stop" title="kill tmux session + capture">⏹</button>'
+    + '<button data-act="watch" title="live tmux pane (SSE)">👁</button>'
+    + '</td></tr>';
+}
+function renderTasks(){
+  var q = ($('task-filter').value||'').toLowerCase();
+  var rows = tasksData.filter(function(t){ return !q || t.name.toLowerCase().indexOf(q)>=0; });
+  var html = rows.map(taskRow).join('');
+  $('tasks-table').querySelector('tbody').innerHTML = html || '<tr><td colspan="4">(no match)</td></tr>';
+  $('tasks-msg').textContent = tasksData.length + ' tasks' + (q ? (' · showing ' + rows.length) : '');
+}
+function loadTasks(){
+  fetch(runnerApi+'/api/tasks').then(function(r){return r.text();}).then(function(t){
+    var d; try{ d=JSON.parse(t); }catch(e){ throw new Error('not JSON: '+t.slice(0,150)); }
+    if (d.error) { $('tasks-msg').innerHTML = '<span class="err">❌ '+esc(d.error)+'</span>'; return; }
+    tasksData = d; renderTasks();
+  }).catch(function(e){ $('tasks-msg').innerHTML = '<span class="err">❌ '+esc(e.message)+' — runner-api unreachable (nginx /pastebin/runner-api/ + noc-task-manager.service)</span>'; });
+}
+$('tasks-refresh').onclick = loadTasks;
+$('task-filter').oninput = renderTasks;
+var es = null;
+function watchTask(name){
+  if (es) es.close();
+  $('watch-pane').textContent = '👁 watching '+name+' …';
+  es = new EventSource(runnerApi+'/api/task/'+encodeURIComponent(name)+'/watch');
+  es.onmessage = function(e){ $('watch-pane').textContent = e.data; };
+  es.onerror = function(){ $('watch-pane').textContent += '\n(watch disconnected or session ended)'; };
+}
+$('watch-close').onclick = function(){ if (es) { es.close(); es=null; } $('watch-pane').textContent='(closed)'; };
+$('tasks-table').addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('button') : null; if(!b) return;
+  var tr = b.closest('tr'); if(!tr) return;
+  var name = tr.getAttribute('data-name');
+  var act = b.getAttribute('data-act');
+  if (act==='watch'){ watchTask(name); return; }
+  if (act==='stop'){
+    post(runnerApi+'/api/stop',{name:name}).then(function(r){return r.text();}).then(function(t){ $('watch-pane').textContent=t; loadTasks(); })
+      .catch(function(e){ $('watch-pane').textContent='❌ '+e.message; });
+    return;
+  }
+  var dry = (act==='dry');
+  b.disabled = true;
+  post(runnerApi+'/api/start',{name:name, dry_run:dry})
+    .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error('HTTP '+r.status+' — '+t); return t; }); })
+    .then(function(t){
+      $('watch-pane').textContent = t;
+      var d; try{ d=JSON.parse(t);}catch(e){}
+      if (d && d.run_id) watchTask(name);
+      loadTasks();
+    })
+    .catch(function(e){ $('watch-pane').innerHTML = '<span class="err">❌ '+esc(e.message)+'</span>'; })
+    .then(function(){ b.disabled=false; });
+});
+$('telemetry-btn').onclick = function(){
+  fetch(runnerApi+'/api/telemetry').then(function(r){return r.text();}).then(function(t){ $('telemetry-pane').textContent=t; })
+    .catch(function(e){ $('telemetry-pane').textContent='❌ '+e.message; });
+};
+
+/* ---------- pipelines ---------- */
+function plRow(p){
+  var runBtn = p.allowed
+    ? '<button data-pl="run" data-name="'+esc(p.name)+'">▶ Run</button>'
+    : '<button disabled title="pipeline is not in PIPELIGHT_API_ALLOW">▶ Run</button>';
+  return '<div class="pl-row"><code>'+esc(p.name)+'</code> '
+    + '<span class="st">'+esc(p.state||'')+'</span> '
+    + (p.allowed ? '' : '<span class="st st-blocked">not allowed</span> ')
+    + runBtn
+    + ' <button class="secondary" data-pl="logs" data-name="'+esc(p.name)+'">📜 Logs</button></div>';
+}
+function loadPipelines(){
+  fetch(pipeApi+'/pipelines').then(function(r){return r.text();}).then(function(t){
+    if (t.charAt(0)!=='{') throw new Error('not JSON: '+t.slice(0,150));
+    var d=JSON.parse(t);
+    $('pl-rows').innerHTML = (d.pipelines||[]).map(plRow).join('') || '(no pipelines)';
+  }).catch(function(e){ $('pl-rows').innerHTML = '<span class="err">❌ '+esc(e.message)+' — pipeline-api unreachable (nginx /pastebin/pipeline-api/ + pipelight-api.service)</span>'; });
+}
+$('pl-refresh').onclick = loadPipelines;
+function plPoll(name,n){
+  if(n>90){ $('pl-out').textContent += '\n\n(stopped polling after 3 minutes — 📜 Logs shows the rest)'; return; }
+  setTimeout(function(){
+    fetch(pipeApi+'/pipelines/'+encodeURIComponent(name)+'/logs')
+      .then(function(r){return r.text();}).then(function(t){
+        var d; try{ d=JSON.parse(t); }catch(e){ throw new Error('not JSON: '+t.slice(0,150)); }
+        var head = name+' — '+(d.state||'')+(d.exit===undefined||d.exit===null?'':' (exit '+d.exit+')');
+        $('pl-out').textContent = head+'\n\n'+(d.output||'(no output yet)')
+          + (d.artifact ? '\n\n--- artifact ---\n'+d.artifact : '');
+        if (d.state==='running') plPoll(name,n+1);
+      }).catch(function(e){ $('pl-out').textContent += '\n❌ poll '+name+': '+e.message; });
+  },2000);
+}
+$('pl-rows').addEventListener('click', function(ev){
+  var b = ev.target.closest ? ev.target.closest('button') : null;
+  if(!b || b.disabled) return;
+  var name=b.getAttribute('data-name'); var act=b.getAttribute('data-pl');
+  if (!name) return;
+  if (act==='logs'){ $('pl-out').textContent='…'; plPoll(name,0); return; }
+  b.disabled=true;
+  fetch(pipeApi+'/pipelines/'+encodeURIComponent(name)+'/run',{method:'POST'})
+    .then(function(r){return r.text().then(function(t){ if(!r.ok) throw new Error('HTTP '+r.status+' — '+t.trim()); return t; });})
+    .then(function(){ $('pl-out').textContent='started '+name+' …'; plPoll(name,0); })
+    .catch(function(e){ $('pl-out').innerHTML='<span class="err">❌ '+esc(e.message)+'</span>'; })
+    .then(function(){ b.disabled=false; });
+});
+
+/* ---------- gui2proof (the recording system) ---------- */
+function proofArtifacts(latest){
+  if(!latest) { $('proof-artifacts').innerHTML=''; return; }
+  var run = latest.run||''; var arts = latest.artifacts||{};
+  var keys = Object.keys(arts);
+  if (!keys.length){ $('proof-artifacts').innerHTML=''; return; }
+  var html = '<div class="arts">';
+  keys.forEach(function(fn){
+    var url = proofApi+'/artifacts/'+encodeURIComponent(run)+'/'+encodeURIComponent(fn);
+    if (/\.(webm|mp4)$/.test(fn)) html += '<div><b>'+esc(fn)+'</b><br><video controls width="420" src="'+url+'"></video></div>';
+    else if (/\.gif$/.test(fn)) html += '<div><b>'+esc(fn)+'</b><br><a href="'+url+'" target="_blank"><img src="'+url+'" style="max-width:420px" alt="'+esc(fn)+'"></a></div>';
+    else html += '<div><a href="'+url+'" target="_blank">'+esc(fn)+'</a></div>';
+  });
+  html += '</div>';
+  $('proof-artifacts').innerHTML = html;
+}
+function loadProof(){
+  return fetch(proofApi+'/api/status').then(function(r){return r.text();}).then(function(t){
+    $('proof-status').textContent = t;
+    try { var d=JSON.parse(t); proofArtifacts(d.latest); } catch(e){}
+  }).catch(function(e){ $('proof-status').innerHTML='<span class="err">❌ '+esc(e.message)+' — gui2proof-api unreachable (nginx /pastebin/gui2proof-api/ + gui2proof :9890)</span>'; });
+}
+var proofTimer=null;
+function proofPoll(n){
+  loadProof();
+  if(n>150) return;
+  proofTimer=setTimeout(function(){ proofPoll(n+1); },2000);
+}
+$('proof-run').onclick=function(){
+  var b=this; b.disabled=true;
+  var spec = ($('proof-spec').value||'').trim();
+  var body = spec ? JSON.stringify({spec: spec}) : '';
+  fetch(proofApi+'/api/run',{method:'POST', headers:{'content-type':'application/json'}, body: body})
+    .then(function(r){return r.text().then(function(t){ return {ok:r.ok,status:r.status,text:t}; });})
+    .then(function(res){
+      $('proof-msg').textContent = res.ok ? '🎬 capture started — polling status…' : ('ℹ️ HTTP '+res.status+' — '+res.text);
+      clearTimeout(proofTimer); proofPoll(0);
+    })
+    .catch(function(e){ $('proof-msg').innerHTML='<span class="err">❌ '+esc(e.message)+'</span>'; })
+    .then(function(){ b.disabled=false; });
+};
+$('proof-refresh').onclick=loadProof;
+
+loadTasks(); loadPipelines(); loadProof();
+})();
+</script>
+</body></html>
+"##;
+
+/// GET /runner — runner page (see RUNNER_PAGE_HTML for the API contract).
+pub async fn runner_page() -> ActixResult<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let html = RUNNER_PAGE_HTML.replace("__BASE__", &base_path);
+    Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
+}
