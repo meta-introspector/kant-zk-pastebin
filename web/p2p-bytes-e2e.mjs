@@ -85,6 +85,10 @@ async function open(browser, tag) {
   });
   page.on("pageerror", (e) => say(`${tag} pageerror: ${e.message}`));
   await page.goto(`${pageBase}/p2p-wasm.html`, { waitUntil: "domcontentloaded" });
+  // RELAY replaces the loopback relay the page ships with. A page served over
+  // HTTPS cannot use ws://, so this is how the Cloudflare rung points the
+  // browser at the public wss relay.
+  if (process.env.RELAY) await page.fill("#relay", process.env.RELAY);
   await page.click("#connect");
   await page.waitForFunction(() => document.getElementById("myid")?.textContent !== "not started", null, {
     timeout: 120000,
@@ -93,7 +97,7 @@ async function open(browser, tag) {
 }
 
 const browser = await chromium.launch({ headless: true });
-const result = { ok: false, steps: [], payload_sha256: payloadSha, payload_seed: seed, node_peer: nodePeer };
+const result = { ok: false, steps: [], payload_sha256: payloadSha, payload_seed: seed, node_peer: nodePeer, page_base: pageBase, relay: process.env.RELAY || null };
 try {
   const page = await open(browser, "P");
   await page.fill("#peer", nodePeer);

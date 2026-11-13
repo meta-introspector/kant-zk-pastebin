@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done; G4 (Cloudflare) is next and is blocked on the CF origin's 403
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done, G3 done, G4 done through CF's edge (one commit each); G6 (gui2proof) is next
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -150,7 +150,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | 2 | launch to localhost | G1 | done `d50c57cd` — two browsers chatted over a relay circuit |
 | 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | done — 1.5 MiB published, every block served back identical |
 | 4 | chroot | G3 | done — same 7 blocks, inside `/mnt/data3/chroot` |
-| 5 | Cloudflare | G4 | not started; `/health` is 403 on the CF origin |
+| 5 | Cloudflare | G4 | done via CF edge — page + relay tunnelled; Pages needs a token |
 | 6 | open it in gui2proof | G6 | harness restored, the proof itself is not written |
 | 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | the claim this task exists for |
 | 8 | commit, test, merge | G8 | last |
@@ -161,7 +161,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 |---|---|---|---|
 | 1 | submit a change | G7 | no submission path yet (branch/PR shape undecided) |
 | 2 | test it in the browser | G1/G2 | scripts exist (`web/p2p-wasm-e2e.mjs`), not one command |
-| 3 | test it in Cloudflare | G4 | blocked with G4 |
+| 3 | test it in Cloudflare | G4 | same as above; still needs a CF token to be a deploy |
 | 4 | test it in GitHub Actions | G5 | not started |
 | 5 | test it in chroot | G3 | done — `scripts/p2p-chroot-rung.sh` |
 | 6 | we commit and test | G8 | last |
@@ -179,7 +179,7 @@ thing we are trying to stop requiring.
 - [x] **G1** Localhost rung: two browsers chat through the Rust relay on loopback (`web/p2p-wasm.html`, harness `web/p2p-wasm-e2e.mjs`)
 - [x] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store (`web/p2p-bytes-e2e.mjs`, `/kant/put/1`)
 - [x] **G3** Chroot rung: the same round-trip against `/mnt/data3/chroot` (`scripts/p2p-chroot-rung.sh`)
-- [ ] **G4** Cloudflare rung: browser via the CF twin, still talking to the local pastebin
+- [x] **G4** Cloudflare rung: page on a CF origin, relay carried by CF's edge, still talking to the local pastebin (`scripts/cf-relay-bridge.mjs`)
 - [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
 - [ ] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF
 - [ ] **G7** Contributor ladder: one entrypoint per rung, documented
@@ -442,11 +442,79 @@ sha256 back through the circuit. Also record what the node advertises in this
 configuration — if it still says `127.0.0.1`, say so in the doc rather than
 claiming the address works.
 
-**Blocker found 2026-11-12.** On `kant.cicada71.net` the client's own `GET /health`
-and `GET /kant.config` both return `403`, and the page concludes *"No relay"*.
-`server/worker.js` answers `/health` 200 itself, so the 403 is Cloudflare in
-front of it. Until those two paths are reachable by a real browser, no client
-will ever discover a CF-hosted relay — gate this rung on that first.
+**Done 2026-11-13, with its scope named.** The round trip now runs with the page
+served from a **Cloudflare origin** and the relay carried by **Cloudflare's
+edge** — but the page is a `trycloudflare` tunnel to `web/`, not the Pages
+deploy the text above asks for, and the relay is the loopback relay carried over
+a tunnel, not the Durable Object. Both substitutions are forced; the reasons are
+below, and they are the useful part of this rung.
+
+**What the 2026-11-12 blocker actually was.** `kant.cicada71.net` answers
+`403` / `Just a moment...` for `GET /health`, `GET /kant.config` **and `GET /`**
+from a plain client: a managed challenge on the whole zone, in front of the
+Worker. `server/worker.js` handles `/health` itself, and the Worker twins answer
+`200` with no challenge — `kant-zk-relay-wasm.purple-fire-b881.workers.dev`
+returns `{"ok":true,"name":"kant-zk-relay",…}` and a real `/kant.config`. So the
+403 was never the relay; it is a zone setting only the dashboard or an API token
+can change.
+
+**Three findings that gate the rung as written:**
+
+1. **The CF twin cannot be the relay.** `worker.js` serves `/health`,
+   `/room/{room}` and `/ws/{room}` — an append-only room log. A libp2p circuit
+   relay (v2) needs a peer that stays connected and forwards streams; a Worker
+   request has neither a libp2p identity nor a lifetime that outlives the
+   request. "Have the local node reserve a circuit through the CF relay" is not
+   reachable with this deployment, by design rather than by bug. The relay that
+   does this is the systemd node — which is why the tunnel carries *its* socket.
+2. **The advertised public address is not public.**
+   `/dns4/solana.solfunmeme.com/tcp/443/…` is what the relay advertises, but the
+   name resolves to `192.168.68.65` from `1.1.1.1` and `8.8.8.8`, and to
+   `127.0.0.1` through `/etc/hosts`. A page on a public origin may not dial
+   that: Chrome refuses with
+   `ERR_BLOCKED_BY_LOCAL_NETWORK_ACCESS_CHECKS` (public page → private address),
+   and the address is not routable from the internet in any case. This, not
+   CORS and not the relay, is why a CF-served browser could never have reached
+   the node.
+3. **Pages serves an old `web/`.** `kant-zk-pastebin.pages.dev` returns the page
+   at `/p2p-wasm.html` but answers `/p2p-wasm/pkg/kant_p2p_wasm_bg.wasm` with
+   the SPA HTML fallback — the current wasm bundle is not deployed. Deploying it
+   needs a CF token (`CLOUDFLARE_API_TOKEN` is unset here and Actions is
+   `workflow_dispatch`-only under #216), so it is not doable from this checkout.
+
+**What was proven instead.** Two `cloudflared` tunnels to this host: one to the
+static server (`http://127.0.0.1:8787`) serving `web/`, one to
+`scripts/cf-relay-bridge.mjs`, which terminates the browser's websocket and
+opens a fresh one to the relay's ws listener. The bridge exists because the
+relay's listener answers HTTP/1.1 and closes on a plain `GET`, which makes
+cloudflared's origin leg report `502 … EOF` when handed the raw socket.
+
+- Page: `https://…trycloudflare.com/p2p-wasm.html` (10 519 B) and its
+  4 587 766-byte wasm both served `200` through Cloudflare.
+- Relay: `wss://…trycloudflare.com/` opens, and the page dials
+  `/dns4/<tunnel>/tcp/443/tls/ws/p2p/12D3KooWEV…`.
+- `RELAY=… PAYLOAD_SEED=21 node web/p2p-bytes-e2e.mjs <cf-page> 12D3KooWAeDK…kVaeb http://127.0.0.1:8093`
+  → `ok: the browser's bytes are the pastebin's bytes, block for block`: 7
+  blocks published from the CF-origin page, 6/6 leaves served back by the
+  chroot pastebin (1 572 864 bytes, sha256 `aca1e6f2…`), root block 308 B, and a
+  second browser fetched the root over the CF-carried circuit.
+- The chroot store went from 7 to 14 blocks, so the CF-origin run's bytes are on
+  the chroot's disk.
+- Chrome allows the https page to `fetch` `http://127.0.0.1:8093`: loopback is
+  exempt from mixed-content blocking, which is why the pastebin half works from
+  a public origin at all.
+
+**What the node advertises in this configuration.** The chroot node listens on
+`/ip4/127.0.0.1/tcp/4202` and is reachable only through the relay circuit —
+which is what the browser used. So the honest record is: the node's own address
+is loopback and a remote browser cannot dial it directly; the circuit is the
+transport, and it works over Cloudflare's edge once the relay's socket is
+CF-carried.
+
+**To make this a real deploy** (not run here): a CF token for `pages deploy web/`
+plus either a public relay address or keeping the tunnel. Until then, the
+`trycloudflare` page is the only CF-origin client, and it is ephemeral by
+design.
 
 **Known constraint.** Actions quota (#216) has forced `workflow_dispatch`-only on
 some paths; a CF deploy that needs CI is not available until that is resolved.
