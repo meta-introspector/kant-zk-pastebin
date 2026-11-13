@@ -626,7 +626,8 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
   capture is still what a bodyless `POST /api/run` runs. `GET /` submits a spec
   and renders the latest result; `/api/schema`, `/api/status`, `/api/runs`,
   `/api/runs/<run>` and `/artifacts/<run>/<file>` expose the rest. Committed in
-  the arist worktree as `87942dae2` (the engine) and `9fe2e99e9` (`when`).
+  the arist worktree as `87942dae2` (the engine), `9fe2e99e9` (`when`) and the
+  `url`/`vars` overrides a submitter needs to aim the same spec elsewhere.
 
   The chat proof is now also **`scripts/p2p-chat-gui.spec.json`**, and the same
   eleven claims run through the service:
@@ -637,18 +638,26 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
              "url": "http://127.0.0.1:8787/p2p-wasm.html"}'
   ```
 
-  That run (`run-2026-11-13T13-45-25-130Z-p2p-chat`) recorded **43 checks, 43
-  `ok:true`** — the extra checks are the per-leaf block fetches and the
-  read-backs that a spec spells out where the bespoke harness looped — with
-  eight screenshots, `run.log` and the payload's sha256, archived in
-  `data/gui2proof/p2p-chat-service/`. One step is recorded under `skipped` — the
-  relay override, which only applies when `RELAY` is set — so the same spec runs
-  against a Cloudflare origin by setting that one variable and changing `url`,
-  without a second copy of the proof. It also fails honestly: the two runs
-  before it stopped at a red step (`no page named "A"` — the engine required the
-  page before `open` created it — then `reassembled 0 bytes` when the
-  reassembly step sat ahead of the leaf loop), which is how a proof is supposed
-  to behave and how both bugs were found.
+  Both rungs run through it, with no second copy of the proof:
+
+  | service run | origin | relay | checks | bytes | archive |
+  |---|---|---|---|---|---|
+  | `run-…13-45-25-130Z` | `http://127.0.0.1:8787` | loopback (relay step `skipped`) | 43/43 | 1 572 864 B, seed `20261113`, root `bafybeic3sbp…`, sha256 `09f28ac0…` | `data/gui2proof/p2p-chat-service/` |
+  | `run-…13-51-45-582Z` | `https://allows-hampshire-…trycloudflare.com` | `/dns4/nicholas-dealers-…trycloudflare.com/…` via the ws bridge | 44/44 | 1 572 864 B, seed `20261114`, root `bafybeibanlm…`, sha256 `ed58ac24…` | `data/gui2proof/p2p-chat-service-cf/` |
+
+  The CF row is the same `curl` with `"url"` set to the tunnel and `RELAY` in the
+  service's environment; the relay step then runs instead of being skipped, which
+  is the one extra check. A third CF replay was thrown away rather than
+  archived: it reused seed `20261113`, whose blocks the local run had just put in
+  the store, so it would have passed with the pushes doing nothing. The archived
+  run overrides `vars.payloadSeed`, so those blocks were on disk only because
+  that browser published them over the CF-carried circuit. The spec needs that
+  discipline every time it is replayed against a warm store.
+
+  It also fails honestly: the two runs before the first archive stopped at a red
+  step (`no page named "A"` — the engine required the page before `open` created
+  it — then `reassembled 0 bytes` when the reassembly step sat ahead of the leaf
+  loop), which is how a proof should behave and how both bugs were found.
 - **The Playwright path is not dead here.** `/home/mdupont/.vibe/worktrees/arist-search-feat/gui2lean4/node_modules/playwright`
   exists, and it is what resolved for both runs; the script still tries
   `PLAYWRIGHT_MODULE`, then the repo's own `node_modules`, then that path, then a
