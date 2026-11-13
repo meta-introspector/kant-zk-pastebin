@@ -1,0 +1,280 @@
+{
+  "name": "p2p-chat",
+  "url": "http://127.0.0.1:8787/p2p-wasm.html",
+  "viewport": {
+    "width": 1100,
+    "height": 1000
+  },
+  "vars": {
+    "room": "gui2proof-service",
+    "payloadSeed": 20261113
+  },
+  "steps": [
+    {
+      "name": "make the payload",
+      "action": "prove",
+      "as": "payload",
+      "script": "const crypto = ctx.crypto; const size = 1572864; const bytes = Buffer.alloc(size); for (let off = 0; off < size; off += 32) crypto.createHash('sha256').update(`gui:${ctx.vars.payloadSeed}:${off}`).digest().copy(bytes, off); ctx.vars.payloadBytes = bytes; ctx.vars.assembled = []; ctx.writeArtifact('payload.bin', bytes); return { length: size, sha256: ctx.sha256(bytes) };"
+    },
+    {
+      "name": "A loads the chat page",
+      "action": "open",
+      "page": "A",
+      "screenshot": true,
+      "wait": {
+        "selector": "#status",
+        "text": "wasm ready",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "name": "A starts its node in a room of its own",
+      "action": "fill",
+      "page": "A",
+      "selector": "#room",
+      "value": "{{room}}"
+    },
+    {
+      "action": "click",
+      "page": "A",
+      "selector": "#connect",
+      "name": "A clicks #connect"
+    },
+    {
+      "name": "A's node has an identity",
+      "action": "wait",
+      "page": "A",
+      "selector": "#myid",
+      "notText": "not started",
+      "timeoutMs": 240000
+    },
+    {
+      "name": "A holds a relay circuit (a wasm node cannot listen)",
+      "action": "wait",
+      "page": "A",
+      "selector": "#mycircuit",
+      "notText": "\u2014",
+      "timeoutMs": 240000
+    },
+    {
+      "name": "A's identity is read back",
+      "action": "text",
+      "page": "A",
+      "selector": "#myid",
+      "as": "hostId",
+      "screenshot": true
+    },
+    {
+      "name": "A publishes a join link",
+      "action": "attr",
+      "page": "A",
+      "selector": "#joinlink a",
+      "attr": "href",
+      "as": "joinLink"
+    },
+    {
+      "name": "the join link names this room and A's peer id",
+      "action": "prove",
+      "script": "const u = new URL(ctx.vars.joinLink); const got = { room: u.searchParams.get('room'), peer: u.searchParams.get('peer') }; if (got.room !== ctx.vars.room) throw new Error(`link room ${got.room} != ${ctx.vars.room}`); if (got.peer !== ctx.vars.hostId) throw new Error(`link peer ${got.peer} != ${ctx.vars.hostId}`); return got;"
+    },
+    {
+      "name": "B joins by opening that link",
+      "action": "open",
+      "page": "B",
+      "url": "{{joinLink}}",
+      "wait": {
+        "selector": "#status",
+        "text": "wasm ready",
+        "timeoutMs": 240000
+      }
+    },
+    {
+      "name": "the link filled B's peer id",
+      "action": "value",
+      "page": "B",
+      "selector": "#peer",
+      "as": "bPeer"
+    },
+    {
+      "name": "the link filled B's room",
+      "action": "value",
+      "page": "B",
+      "selector": "#room",
+      "as": "bRoom"
+    },
+    {
+      "name": "B's page was filled by the link, not the harness",
+      "action": "prove",
+      "script": "if (ctx.vars.bPeer !== ctx.vars.hostId) throw new Error(`#peer was ${ctx.vars.bPeer}, not ${ctx.vars.hostId}`); if (ctx.vars.bRoom !== ctx.vars.room) throw new Error(`#room was ${ctx.vars.bRoom}, not ${ctx.vars.room}`); return { peer: ctx.vars.bPeer, room: ctx.vars.bRoom };"
+    },
+    {
+      "action": "click",
+      "page": "B",
+      "selector": "#connect",
+      "name": "B clicks #connect"
+    },
+    {
+      "name": "B's node joins as a client with a circuit",
+      "action": "wait",
+      "page": "B",
+      "selector": "#myid",
+      "notText": "not started",
+      "timeoutMs": 240000
+    },
+    {
+      "name": "B's identity is read back",
+      "action": "text",
+      "page": "B",
+      "selector": "#myid",
+      "as": "clientId"
+    },
+    {
+      "name": "B's identity differs from A's",
+      "action": "prove",
+      "script": "if (!ctx.vars.clientId) throw new Error('B has no peer id'); if (ctx.vars.clientId === ctx.vars.hostId) throw new Error(`B has A's identity: ${ctx.vars.clientId}`); return ctx.vars.clientId;"
+    },
+    {
+      "name": "A says a line",
+      "action": "fill",
+      "page": "A",
+      "selector": "#say",
+      "value": "hello from A {{payloadSeed}}"
+    },
+    {
+      "action": "click",
+      "page": "A",
+      "selector": "#send",
+      "name": "A clicks #send"
+    },
+    {
+      "name": "A's line is stored in A's room",
+      "action": "wait",
+      "page": "A",
+      "selector": "#sendstatus",
+      "text": "stored locally",
+      "screenshot": true
+    },
+    {
+      "name": "B sees A's line (it crossed the circuit)",
+      "action": "wait",
+      "page": "B",
+      "selector": "#chat",
+      "text": "hello from A {{payloadSeed}}",
+      "screenshot": true
+    },
+    {
+      "name": "B replies",
+      "action": "fill",
+      "page": "B",
+      "selector": "#say",
+      "value": "hello from B {{payloadSeed}}"
+    },
+    {
+      "action": "click",
+      "page": "B",
+      "selector": "#send",
+      "name": "B clicks #send"
+    },
+    {
+      "name": "B's reply is delivered to A's room",
+      "action": "wait",
+      "page": "B",
+      "selector": "#sendstatus",
+      "text": "delivered to"
+    },
+    {
+      "name": "A sees B's reply",
+      "action": "wait",
+      "page": "A",
+      "selector": "#chat",
+      "text": "hello from B {{payloadSeed}}",
+      "screenshot": true
+    },
+    {
+      "name": "A points publish at the store node and the pastebin",
+      "action": "fill",
+      "page": "A",
+      "selector": "#peer",
+      "value": "{{env.NODE_PEER}}"
+    },
+    {
+      "action": "fill",
+      "page": "A",
+      "selector": "#pastebin",
+      "value": "{{env.PASTEBIN_URL}}",
+      "name": "A fills #pastebin"
+    },
+    {
+      "action": "files",
+      "page": "A",
+      "selector": "#pubfile",
+      "path": "payload.bin",
+      "name": "A chooses #pubfile"
+    },
+    {
+      "action": "click",
+      "page": "A",
+      "selector": "#publish",
+      "name": "A clicks #publish"
+    },
+    {
+      "name": "A publishes the file into the store node's store",
+      "action": "wait",
+      "page": "A",
+      "selector": "#pubstatus",
+      "text": "stored at the peer",
+      "timeoutMs": 300000,
+      "screenshot": true
+    },
+    {
+      "name": "the page names a root and planned its leaves",
+      "action": "eval",
+      "page": "A",
+      "as": "publish",
+      "script": "const href = document.querySelector('#publink a')?.href || ''; const root = href.split('/ipfs/')[1] || null; const last = window.app?.lastPublish || null; if (!root || !last?.plan) throw new Error(`no root/plan (href ${href})`); return { root, plan: last.plan, rootSha: last.rootSha };"
+    },
+    {
+      "name": "the plan is a chunked file whose leaves are distinct blocks",
+      "action": "prove",
+      "script": "const plan = ctx.vars.publish.plan; if (!plan.chunked) throw new Error('the file was not chunked, so this proves nothing about leaves'); if (plan.leaves.length < 2) throw new Error(`only ${plan.leaves.length} leaf`); const cids = new Set(plan.leaves.map((l) => l.cid)); if (cids.size !== plan.leaves.length) throw new Error('two leaves are the same block, so a store holding one would pass'); return { leaves: plan.leaves.length, distinct: cids.size, root: plan.root };"
+    },
+    {
+      "name": "the pastebin serves every leaf block",
+      "action": "each",
+      "over": "{{publish.plan.leaves}}",
+      "as": "leaf",
+      "steps": [
+        {
+          "action": "prove",
+          "script": "const leaf = ctx.vars.leaf; const got = await ctx.fetchBytes(`${ctx.vars.env.PASTEBIN_URL}/api/ipfs/block/${leaf.cid}`); if (!got.ok) throw new Error(`pastebin answered ${got.status} for ${leaf.cid}`); const want = ctx.vars.payloadBytes.subarray(leaf.offset, leaf.offset + leaf.size); if (ctx.sha256(got.bytes) !== ctx.sha256(want)) throw new Error(`leaf ${leaf.cid} is not the bytes at offset ${leaf.offset}`); ctx.vars.assembled.push(got.bytes); return { cid: leaf.cid, bytes: got.bytes.length };"
+        }
+      ]
+    },
+    {
+      "name": "the file reassembled from the pastebin's blocks is the page's file",
+      "action": "prove",
+      "script": "const file = Buffer.concat(ctx.vars.assembled); const want = ctx.vars.payloadBytes; if (file.length !== want.length) throw new Error(`reassembled ${file.length} bytes, the page had ${want.length}`); if (ctx.sha256(file) !== ctx.sha256(want)) throw new Error('reassembled bytes differ from the page file'); const root = await ctx.fetchBytes(`${ctx.vars.env.PASTEBIN_URL}/api/ipfs/block/${ctx.vars.publish.root}`); if (!root.ok) throw new Error(`pastebin answered ${root.status} for the root`); if (ctx.sha256(root.bytes) !== ctx.vars.publish.rootSha) throw new Error('the root block the pastebin serves is not the one the page built'); ctx.vars.rootBlock = root.bytes; return { fileBytes: file.length, sha256: ctx.sha256(file), rootBytes: root.bytes.length, rootSha: ctx.sha256(root.bytes) };"
+    },
+    {
+      "action": "fill",
+      "page": "B",
+      "selector": "#peer",
+      "value": "{{env.NODE_PEER}}",
+      "name": "B fills #peer"
+    },
+    {
+      "name": "B fetches the root block over the circuit",
+      "action": "eval",
+      "page": "B",
+      "as": "fetched",
+      "script": "const peer = document.getElementById('peer').value.trim(); const bytes = new Uint8Array(await window.app.fetchBlock('{{publish.root}}', peer)); const digest = await crypto.subtle.digest('SHA-256', bytes); return { length: bytes.length, peer, sha256: [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('') };"
+    },
+    {
+      "name": "what B fetched is what the pastebin serves",
+      "action": "prove",
+      "script": "const got = ctx.vars.fetched; const serv = ctx.sha256(ctx.vars.rootBlock); if (got.length !== ctx.vars.rootBlock.length || got.sha256 !== serv) throw new Error(`B got ${got.length} B sha ${got.sha256.slice(0, 16)}\u2026, the pastebin serves ${ctx.vars.rootBlock.length} B sha ${serv.slice(0, 16)}\u2026`); return { bytes: got.length, sha256: got.sha256 };",
+      "screenshot": true,
+      "page": "B"
+    }
+  ]
+}

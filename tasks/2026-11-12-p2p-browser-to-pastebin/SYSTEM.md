@@ -151,7 +151,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 | 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | done — 1.5 MiB published, every block served back identical |
 | 4 | chroot | G3 | done — same 7 blocks, inside `/mnt/data3/chroot` |
 | 5 | Cloudflare | G4 | done via CF edge — page + relay tunnelled; Pages needs a token |
-| 6 | open it in gui2proof | G6 | done — `scripts/p2p-chat-gui.mjs`, 11/11 steps local and on a CF origin |
+| 6 | open it in gui2proof | G6 | done — `scripts/p2p-chat-gui.mjs` 11/11 local + CF; the same proof as a service spec, 43/43 |
 | 7 | **prove p2p chat in the browser, connected to the localhost pastebin, end to end** | G2 + G6 | proven — two browsers chatted over a circuit and the bytes landed in the pastebin's store |
 | 8 | commit, test, merge | G8 | last |
 
@@ -181,7 +181,7 @@ thing we are trying to stop requiring.
 - [x] **G3** Chroot rung: the same round-trip against `/mnt/data3/chroot` (`scripts/p2p-chroot-rung.sh`)
 - [x] **G4** Cloudflare rung: page on a CF origin, relay carried by CF's edge, still talking to the local pastebin (`scripts/cf-relay-bridge.mjs`)
 - [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
-- [x] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF (`scripts/p2p-chat-gui.mjs`, `data/gui2proof/p2p-chat-{local,cf}/`)
+- [x] **G6** gui2proof: the chat flow as a scripted GUI proof, local and CF (`scripts/p2p-chat-gui.mjs`, `data/gui2proof/p2p-chat-{local,cf}/`) — and through the fixed generic service as `scripts/p2p-chat-gui.spec.json` (`data/gui2proof/p2p-chat-service/`)
 - [ ] **G7** Contributor ladder: one entrypoint per rung, documented
 - [ ] **G8** Final: commit, test, merge — and re-run G6 from `main`
 
@@ -606,14 +606,46 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
 
 **Findings.**
 
-- **The GUI2Proof service on `:9890` cannot run this proof.** It is a fixed
-  capture of the hosted Aristo deployment UI: `GET /` is a page with one *Run
-  proof capture again* button, `GET /api/status` is `{"running":null,
-  "latest":null}` (no capture has ever been recorded here), and a run writes
-  `artifacts/<run>/` for that one flow. There is no parameter for a URL, a
-  script or a selector, so pointing it at the chat page is not a small change.
-  `/gui2proof/` is `404`, not the 500 noted on 2026-11-12 — that 500 came from
-  the auth backend on `:3313` being down, which is not on this proof's path.
+- **The GUI2Proof service was fixed, not worked around.** As found, `:9890` was
+  a single hardcoded capture of the hosted Aristo deployment UI: `GET /` had one
+  *Run proof capture again* button, `POST /api/run` took no body, and the only
+  thing it could run was `gui2lean4/capture-proof.mjs` — no parameter for a URL,
+  a selector or a script. (No capture had ever been recorded: `/api/status`
+  read `{"running":null,"latest":null}`, and `/gui2proof/` is `404` — there is
+  no such route. The 500 noted on 2026-11-12 came from the auth backend on
+  `:3313`, which is not on this proof's path.)
+  The server (`gui2lean4/server.mjs`) and a new step engine
+  (`gui2lean4/runner.mjs`) now take a **spec**: `{name, url, viewport, vars,
+  steps[]}`, one action per step on a named page (`open`, `fill`, `click`,
+  `press`, `files`, `wait`, `text`, `value`, `attr`, `eval`, `prove`, `each`,
+  `sleep`, `screenshot`), any number of browser contexts, `{{var}}` /
+  `{{env.NAME}}` interpolation, and `prove` steps that run Node code with
+  `ctx.fetchBytes`, `ctx.sha256` and `ctx.writeArtifact` — so the byte
+  comparisons live in the spec rather than in a harness beside the service. A
+  spec may still be `{"script": …}` for proofs that record video, and the Aristo
+  capture is still what a bodyless `POST /api/run` runs. `GET /` submits a spec
+  and renders the latest result; `/api/schema`, `/api/status`, `/api/runs`,
+  `/api/runs/<run>` and `/artifacts/<run>/<file>` expose the rest. Committed in
+  the arist worktree as `87942dae2`.
+
+  The chat proof is now also **`scripts/p2p-chat-gui.spec.json`**, and the same
+  eleven claims run through the service:
+
+  ```
+  curl -s -X POST http://127.0.0.1:9890/api/run -H 'content-type: application/json' \
+    --data '{"spec": "/mnt/data1/kant/pastebin/scripts/p2p-chat-gui.spec.json",
+             "url": "http://127.0.0.1:8787/p2p-wasm.html"}'
+  ```
+
+  That run (`run-2026-11-13T13-42-10-486Z-p2p-chat`) recorded **43 checks, 43
+  `ok:true`** — the extra checks are the per-leaf block fetches and the
+  read-backs that a spec spells out where the bespoke harness looped — with
+  seven screenshots, `run.log` and the payload's sha256, archived in
+  `data/gui2proof/p2p-chat-service/`. It also fails honestly: the two runs
+  before it stopped at a red step (`no page named "A"` — the engine required the
+  page before `open` created it — then `reassembled 0 bytes` when the
+  reassembly step sat ahead of the leaf loop), which is how a proof is supposed
+  to behave and how both bugs were found.
 - **The Playwright path is not dead here.** `/home/mdupont/.vibe/worktrees/arist-search-feat/gui2lean4/node_modules/playwright`
   exists, and it is what resolved for both runs; the script still tries
   `PLAYWRIGHT_MODULE`, then the repo's own `node_modules`, then that path, then a
@@ -623,6 +655,14 @@ relay too, because a page served over HTTPS cannot dial `ws://`.
   `url`, `mode`, `checks[]`, `artifacts{}` with sha256+bytes, `summary`), so the
   same reader can compare these runs with older captures instead of this task
   inventing a second format.
+
+**Two entrypoints, on purpose.** `scripts/p2p-chat-gui.mjs` stays: it is the
+fast local loop, it resolves Playwright itself, and it needs nothing running but
+the relay and the pastebin. The spec is the archived, replayable form — one POST
+against the service, the same artifact contract whether the target is this chat
+page or somebody else's UI. The spec is the one to run when a result has to be
+comparable with an older capture; the harness is the one to run while editing the
+page.
 
 **What this does not say.** The screenshots are headless, so nobody watched the
 pixels; the two "browsers" are two contexts of one Chromium on one host, so this
