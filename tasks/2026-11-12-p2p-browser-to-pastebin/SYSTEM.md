@@ -4,7 +4,7 @@
 - **Priority:** P0
 - **Area:** kant-p2p (Rust node), pastebin, browser client, deploy ladder
 - **Tags:** p2p, libp2p, wasm, pastebin, nginx, systemd, chroot, cloudflare, github-actions, gui2proof, commit
-- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`; G2 blocked on a transport fix (see G2)
+- **Status:** OPEN — G0 `b6e0d59e`, G1 `d50c57cd`, G2 done; G3 (chroot) is next
 - **Opened:** 2026-11-12
 
 **Deliverable.** A user can open the p2p chat in a browser, talk to a peer, and
@@ -148,7 +148,7 @@ anything is allowed near `main`. Each step names the gate that holds its evidenc
 |---|---|---|---|
 | 1 | commit, then test the commit | G0 | done `b6e0d59e` |
 | 2 | launch to localhost | G1 | done `d50c57cd` — two browsers chatted over a relay circuit |
-| 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | **blocked**: push over a circuit dies above ~2 KiB (diagnosed) |
+| 3 | localhost browser ↔ localhost pastebin, same bytes | G2 | done — 1.5 MiB published, every block served back identical |
 | 4 | chroot | G3 | not started; runs after G2 |
 | 5 | Cloudflare | G4 | not started; `/health` is 403 on the CF origin |
 | 6 | open it in gui2proof | G6 | harness restored, the proof itself is not written |
@@ -177,7 +177,7 @@ thing we are trying to stop requiring.
 
 - [x] **G0** Commit the p2p tree so every rung tests a commit, not a worktree
 - [x] **G1** Localhost rung: two browsers chat through the Rust relay on loopback (`web/p2p-wasm.html`, harness `web/p2p-wasm-e2e.mjs`)
-- [ ] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store
+- [x] **G2** Localhost↔pastebin: bytes shared in the browser live in the pastebin store (`web/p2p-bytes-e2e.mjs`, `/kant/put/1`)
 - [ ] **G3** Chroot rung: the same round-trip against `/mnt/data2/chroot-v2`
 - [ ] **G4** Cloudflare rung: browser via the CF twin, still talking to the local pastebin
 - [ ] **G5** GitHub Actions rung: the p2p tests + browser check run in CI
@@ -294,49 +294,71 @@ bytes (kubo 0.40.1 contract already used by `scripts/p2p-browser-check.mjs`);
 `curl` of the pastebin URL returns the identical sha256. Second peer's saved
 bytes have the same sha256.
 
-**In progress 2026-11-13 — blocked on the transport, diagnosed.** Everything on
-both sides exists now:
+**Done 2026-11-13** — after fixing the transport, not around it.
 
-- `/kant/block/1` gained a *push*: `BlockRequest { cid, data: Option<..> }` and
-  `BlockResponse { .., stored: bool }`, both `#[serde(default)]` so a fetch from
-  an older peer still decodes. `answer()` routes a request with `data` through
-  `store.put`, which verifies the multihash, so a wrong block never reaches the
-  disk.
-- `Command::Push` + `NodeHandle::push` (dial-if-needed, same shape as
-  `send_room`), `push_block` in `kant-p2p-wasm`, and `kant-p2p push --file
-  --cid` in the CLI for testing without a browser.
-- `pastebin-wasm` gained `wasm_unixfs_root_block`, so a page can build a chunked
-  file's dag-pb root itself; `web/p2p-wasm.html` publishes a file as its leaves
-  plus that root, and shows the pastebin URL it will be readable at.
-- The relay was capping circuits at libp2p's 128 KiB default
-  (`max_circuit_bytes`) and 2 minutes; raised to 64 MiB / 30 min in
-  `build_relay`, since a paste block is 256 KiB by contract. Rebuilt and
-  reinstalled (`install.sh`), relay + node restarted.
+The first attempt put the push inside `/kant/block/1` (`BlockRequest { data }`,
+`BlockResponse { stored }`, `answer()` routing writes through `store.put`, so the
+receiver's hash check decides what lands). That could not work for a large
+request, and the reason is in two crates rather than in our code:
 
-**The blocker.** A pushed block above roughly 2–4 KiB fails with
-`IO error on outbound stream: Eof { name: "map", expect: Small(1) }` — and it
-fails *after* the node has stored the block: the node's own counters go
-`requests: 1 → 5`, `blocks: 36587 → 36591` while every push in the browser
-reported failure. It reproduces with the native CLI at 4 KiB, so it is not the
-wasm or the page.
+- `libp2p-request-response/src/handler.rs:191` half-closes the stream after
+  writing the request, *then* reads the response.
+- `libp2p-relay/src/copy_future.rs:147-151` treats that EOF as "source
+  finished" and closes the destination, cutting the reply path.
 
-Cause, read off the two crates:
+Above ~2 KiB the close wins the race: the node stored the block and the ack
+died. Reproduced with the CLI at 4 KiB, so it was never the browser.
 
-- `libp2p-request-response/src/handler.rs:191` half-closes the stream
-  (`stream.close().await`) after writing the request, *then* reads the response.
-- `libp2p-relay/src/copy_future.rs:147-151` treats that EOF as "source finished"
-  and closes the destination, which cuts the reply path.
+The fix is `kant-p2p/src/put.rs` — `/kant/put/1`, the block on its own stream:
 
-So a big request loses the race and a small one wins it — a `request_response`
-protocol with a large *request* cannot be relied on over a circuit. Fetching is
-the mirror image (tiny request, large response) and that is why blocks have
-fetched over circuits all along without anyone noticing.
+```text
+"KPUT" 0x01    magic, version
+u32 be         cid length
+cid            ascii
+u64 be         block length
+block          the bytes
+u8             answer: 0 stored, 1 refused, 2 error
+```
 
-**Next step (the fix).** Give the push its own streaming protocol —
-`/kant/put/1`: the client writes a header plus bytes and only then reads a
-one-byte ack, so nothing is half-closed before the answer. That removes the
-race instead of tuning around it, and `request_response` stays for the small
-fetches it suits. Not implemented yet.
+Nothing is half-closed before the answer. `libp2p-stream`'s behaviour is
+composed into `NodeBehaviour`; `run()` accepts the protocol and serves each
+inbound stream in the same loop that drives the swarm (a page has no spawner to
+rely on, and the counters stay in one place); `NodeHandle::push` opens a stream,
+writes, and waits for the byte. The request/response push path and its
+`pending_pushes` / `dialing_pushes` maps are gone. Also added:
+`kant-p2p push --file --cid`, for testing without a browser.
+
+Two things from the first attempt stayed, and both were needed: the relay's
+circuit cap (libp2p defaults to 128 KiB and 2 minutes, smaller than one 256 KiB
+paste block) is raised to 64 MiB / 30 min in `build_relay`, and
+`pastebin-wasm` exports `wasm_unixfs_root_block` so the page can build a chunked
+file's dag-pb root itself.
+
+Evidence, 2026-11-13:
+
+- native, through the live relay: a 256 KiB push over the circuit returned
+  `{"bytes":262144,"pushed":"bafkreibly…"}`, and `fetch` of that CID back from
+  the live node returned `{"bytes":262144,"stored":true}`.
+- browser: `node web/p2p-bytes-e2e.mjs http://127.0.0.1:8787
+  12D3KooWN4feFzdz3T5V2SfKW3khtW2Dgkighwo6sxgY2Ho8dYGx http://127.0.0.1:8090`
+  → `ok: the browser's bytes are the pastebin's bytes, block for block`. A
+  1.5 MiB file became 6 raw leaves plus a dag-pb root, all 7 pushed over the
+  circuit; the pastebin served all 6 leaves (1 572 864 bytes reassembled,
+  sha256 `23e1a9ba…`, equal to the file the browser read) and the root block;
+  a second browser fetched the root over libp2p and matched it byte for byte.
+- G1 re-run after the behaviour change: still `ok: two browsers chatted through
+  the wasm node over a relay circuit`.
+- Rust: 34 lib tests (7 new — framing at 256 KiB, an over-long length refused
+  before it can allocate, garbage not mistaken for a frame, a lie refused while
+  the stored block survives, a bad cid refused, and the three answers), 3
+  circuit, 2 conformance, all green.
+
+**Found, and it matters for G3/G6:** `/ipfs/{cid}` is `ipfs_cat`, a raw flatfs
+block read. Asked for a chunked file's root it returns the 308-byte dag-pb root,
+not the file, and the pastebin has no DAG-resolving HTTP path. So the end-to-end
+assertion compares blocks — the stronger claim — and serving a whole file by CID
+is a gateway feature this server does not have. Do not weaken the harness by
+comparing against the root block and calling that the file.
 
 ## G3 — Chroot rung
 

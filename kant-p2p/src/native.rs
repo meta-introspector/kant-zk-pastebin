@@ -67,6 +67,7 @@ pub async fn build_node(key: Keypair, relay: Option<Multiaddr>) -> Result<Swarm<
             ping: behaviour::ping_behaviour(),
             blocks: protocol::behaviour(),
             rooms: room::behaviour(),
+            put: libp2p_stream::Behaviour::new(),
         })?
         .with_swarm_config(|c| c.with_idle_connection_timeout(Duration::from_secs(300)))
         .build();

@@ -10,6 +10,8 @@
 //! * [`store`] — flatfs on a server, memory in a page; every write is checked
 //!   against its CID.
 //! * [`protocol`] — one request/response: "the block for this CID".
+//! * [`put`] — the same block handed the other way, on its own stream, because
+//!   a request/response cannot carry a large *request* through a circuit.
 //! * [`room`] — the append-only room mailbox the browser client already
 //!   speaks, so relay lines and blocks share one process and one transport.
 //! * [`wire`] — the envelope and `kzchat` format, byte-compatible with
@@ -26,6 +28,7 @@
 pub mod behaviour;
 pub mod node;
 pub mod protocol;
+pub mod put;
 pub mod room;
 pub mod store;
 pub mod wire;
@@ -51,3 +54,7 @@ pub const PROTOCOL_NAME: &str = protocol::PROTOCOL;
 /// The room protocol, next to the block protocol. A node serves both; an
 /// operator reading `id` should not have to guess that.
 pub const ROOM_PROTOCOL_NAME: &str = room::PROTOCOL;
+
+/// The streamed put protocol. Separate from [`PROTOCOL_NAME`] because it
+/// carries the block in a raw stream rather than inside a request.
+pub const PUT_PROTOCOL_NAME: &str = put::PROTOCOL_NAME;

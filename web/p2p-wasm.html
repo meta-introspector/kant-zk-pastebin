@@ -211,9 +211,25 @@ $("publish").onclick = async () => {
       pushed += 1;
       $("pubstatus").textContent = `pushed ${pushed}/${plan.leaves.length} block(s)…`;
     }
+    let rootBytes = null;
     if (plan.chunked) {
-      await room.pushBlock(plan.root, core.wasm_unixfs_root_block(bytes), peer);
+      rootBytes = core.wasm_unixfs_root_block(bytes);
+      await room.pushBlock(plan.root, rootBytes, peer);
       pushed += 1;
+    }
+    // What was planned, for a harness to check against the pastebin afterwards:
+    // the leaves are the file's bytes in order, so their offsets and sizes are
+    // enough to reassemble it from blocks somebody else serves, and `rootSha`
+    // says which dag-pb block those leaves hang from.
+    if (window.app) {
+      const digest = rootBytes ? await crypto.subtle.digest("SHA-256", rootBytes) : null;
+      window.app.lastPublish = {
+        plan,
+        size: bytes.length,
+        rootSha: digest
+          ? [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")
+          : null,
+      };
     }
     const url = `${$("pastebin").value.trim().replace(/\/$/, "")}/ipfs/${plan.root}`;
     $("pubstatus").textContent = `stored at the peer: ${pushed} block(s), root ${plan.root.slice(0, 16)}…`;

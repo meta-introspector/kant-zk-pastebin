@@ -52,6 +52,7 @@ pub fn build_wasm_node(
             ping: behaviour::ping_behaviour(),
             blocks: protocol::behaviour(),
             rooms: room::behaviour(),
+            put: libp2p_stream::Behaviour::new(),
         })
         .map_err(|e| format!("behaviour: {e}"))?
         .with_swarm_config(|c| c.with_idle_connection_timeout(Duration::from_secs(3600)))

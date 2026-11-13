@@ -1,7 +1,8 @@
-//! Behaviour composition. A node is four things and nothing more: a relay
-//! client (so it can be dialled through the relay), identify (so the far side
-//! sees a name and protocol list instead of an anonymous socket), ping (so a
-//! dead peer is noticed), and the block protocol.
+//! Behaviour composition. A node is six things and nothing more: a relay client
+//! (so it can be dialled through the relay), identify (so the far side sees a
+//! name and protocol list instead of an anonymous socket), ping (so a dead peer
+//! is noticed), the block protocol, the room mailbox, and the streamed put
+//! protocol.
 //!
 //! A relay host is the same minus the block protocol plus the relay server.
 //! It stores nothing and reads nothing: a relay that also served blocks would
@@ -25,6 +26,11 @@ pub struct NodeBehaviour {
     /// browser client posts, so one process replaces the HTTP relay and the
     /// p2p node that used to sit beside it.
     pub rooms: room::Behaviour,
+    /// Streamed puts. A block handed *to* a peer travels on its own stream: the
+    /// request/response path half-closes before reading its answer, and a relay
+    /// circuit closes the far side on that EOF, so a large request never gets
+    /// its reply. See `put`.
+    pub put: libp2p_stream::Behaviour,
 }
 
 #[derive(NetworkBehaviour)]

@@ -7,21 +7,26 @@
 //! the swarm here instead of in the binary.
 
 use std::collections::HashMap;
+use std::future::Future;
+use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
 use cid::Cid;
 use futures::channel::{mpsc, oneshot};
+use futures::stream::FuturesUnordered;
 use futures::StreamExt;
 use libp2p::multiaddr::Protocol;
 use libp2p::request_response::OutboundRequestId;
 use libp2p::swarm::dial_opts::DialOpts;
 use libp2p::swarm::SwarmEvent;
+use libp2p_stream::Control;
 use libp2p::{Multiaddr, PeerId, Swarm};
 use serde::Serialize;
 
 use crate::behaviour::{NodeBehaviour, NodeBehaviourEvent};
 use crate::protocol::{self, BlockRequest, BlockResponse};
+use crate::put;
 use crate::room::{self, RoomRequest, RoomResponse, Rooms};
 use crate::store::{self, BlockStore};
 
@@ -259,13 +264,35 @@ pub async fn run(
     // already existed.
     let mut pending_rooms: HashMap<OutboundRequestId, RoomReply> = HashMap::new();
     let mut dialing_rooms: HashMap<PeerId, Vec<(RoomRequest, RoomReply)>> = HashMap::new();
-    // And for a block we are *giving* rather than asking for: the reply carries
-    // only "stored" or why not, because echoing 16 MiB back would defeat the
-    // point of pushing it.
-    let mut pending_pushes: HashMap<OutboundRequestId, PushReply> = HashMap::new();
-    let mut dialing_pushes: HashMap<PeerId, Vec<(BlockRequest, PushReply)>> = HashMap::new();
+    // And for a block we are *giving* rather than asking for. A push dials if
+    // needed, then opens a `/kant/put/1` stream: the request/response path
+    // cannot carry a large request through a circuit, so a push never uses it.
+    let mut queued_puts: Vec<(PeerId, Cid, Vec<u8>, PushReply)> = Vec::new();
+    let mut dialing_puts: HashMap<PeerId, Vec<(Cid, Vec<u8>, PushReply)>> = HashMap::new();
+
+    let mut put_control = swarm.behaviour_mut().put.new_control();
+    // `fuse()` because `select!` needs a `FusedFuture`, and `Next` is only one
+    // when the stream it reads from is fused.
+    let mut incoming_puts = put_control
+        .accept(put::protocol())
+        .expect("no other acceptor is registered for /kant/put/1")
+        .fuse();
+    // Pushes we started and puts we are serving finish here, in the same loop
+    // that drives the swarm: a page has no spawner to rely on, and this keeps
+    // the status counters in one place.
+    let mut put_tasks: FuturesUnordered<PutTask> = FuturesUnordered::new();
+    // An empty `FuturesUnordered` yields `None` immediately, which would make
+    // its `select!` arm spin the loop. One future that never completes keeps
+    // the arm pending when there is nothing to do.
+    put_tasks.push(Box::pin(futures::future::pending()));
 
     loop {
+        // Start the pushes the last iteration finished dialling for. Done here,
+        // rather than inside a `select!` arm, so the task set is not borrowed
+        // by an arm and by a branch body at the same time.
+        for (peer, cid, data, reply) in queued_puts.drain(..) {
+            start_put(&mut put_control, &mut put_tasks, peer, cid, data, reply);
+        }
         futures::select! {
             event = swarm.select_next_some() => match event {
                 SwarmEvent::Behaviour(NodeBehaviourEvent::Blocks(
@@ -282,13 +309,7 @@ pub async fn run(
                         }
                     }
                     libp2p::request_response::Message::Response { request_id, response } => {
-                        if let Some(reply) = pending_pushes.remove(&request_id) {
-                            let _ = reply.send(match (response.stored, response.error.clone()) {
-                                (true, _) => Ok(()),
-                                (false, Some(e)) => Err(format!("peer refused the block: {e}")),
-                                (false, None) => Err("peer did not store the block".to_string()),
-                            });
-                        } else if let Some(Pending { cid, reply }) = pending.remove(&request_id) {
+                        if let Some(Pending { cid, reply }) = pending.remove(&request_id) {
                             match accept(&*store, &cid, response) {
                                 Ok(bytes) => {
                                     status.received += 1;
@@ -306,9 +327,7 @@ pub async fn run(
                 SwarmEvent::Behaviour(NodeBehaviourEvent::Blocks(
                     libp2p::request_response::Event::OutboundFailure { request_id, error, .. },
                 )) => {
-                    if let Some(reply) = pending_pushes.remove(&request_id) {
-                        let _ = reply.send(Err(format!("push failed: {error}")));
-                    } else if let Some(Pending { reply, .. }) = pending.remove(&request_id) {
+                    if let Some(Pending { reply, .. }) = pending.remove(&request_id) {
                         status.fetched_fail += 1;
                         let _ = reply.send(Err(format!("request failed: {error}")));
                     }
@@ -350,10 +369,13 @@ pub async fn run(
                         let id = swarm.behaviour_mut().rooms.send_request(&peer_id, request);
                         pending_rooms.insert(id, reply);
                     }
-                    for (request, reply) in dialing_pushes.remove(&peer_id).unwrap_or_default() {
-                        let id = swarm.behaviour_mut().blocks.send_request(&peer_id, request);
-                        pending_pushes.insert(id, reply);
-                    }
+                    queued_puts.extend(
+                        dialing_puts
+                            .remove(&peer_id)
+                            .unwrap_or_default()
+                            .into_iter()
+                            .map(|(cid, data, reply)| (peer_id, cid, data, reply)),
+                    );
                 }
                 SwarmEvent::ConnectionClosed { num_established, .. } => {
                     status.connections = num_established;
@@ -371,7 +393,7 @@ pub async fn run(
                         for (_, reply) in dialing_rooms.remove(&peer).unwrap_or_default() {
                             let _ = reply.send(Err(format!("dial {peer}: {error}")));
                         }
-                        for (_, reply) in dialing_pushes.remove(&peer).unwrap_or_default() {
+                        for (_, _, reply) in dialing_puts.remove(&peer).unwrap_or_default() {
                             let _ = reply.send(Err(format!("dial {peer}: {error}")));
                         }
                     }
@@ -383,6 +405,31 @@ pub async fn run(
                     status.listen_addrs.retain(|a| a != &address.to_string());
                 }
                 _ => {}
+            },
+            incoming = incoming_puts.next() => {
+                if let Some((peer, stream)) = incoming {
+                    let store = store.clone();
+                    put_tasks.push(Box::pin(async move {
+                        let result = put::serve(stream, &*store).await;
+                        if let Err(e) = &result {
+                            log::warn!("/kant/put/1 from {peer}: {e}");
+                        }
+                        PutDone::Served(result)
+                    }));
+                }
+            }
+            done = put_tasks.select_next_some() => match done {
+                // A put that was served counts as a request that was answered;
+                // the block itself only counts when the store took it.
+                PutDone::Served(Ok(stored)) => {
+                    status.requests += 1;
+                    status.received += stored as u64;
+                }
+                PutDone::Served(Err(e)) => {
+                    status.requests += 1;
+                    status.last_error = Some(e);
+                }
+                PutDone::Pushed => {}
             },
             command = commands.select_next_some() => match command {
                 Command::Fetch { peer, addr, cid, reply } => {
@@ -403,15 +450,16 @@ pub async fn run(
                     }
                 }
                 Command::Push { peer, addr, cid, data, reply } => {
-                    send_push(
-                        &mut swarm,
-                        &peer,
-                        addr,
-                        BlockRequest::put(cid.to_string(), data),
-                        reply,
-                        &mut pending_pushes,
-                        &mut dialing_pushes,
-                    );
+                    if swarm.is_connected(&peer) {
+                        queued_puts.push((peer, cid, data, reply));
+                    } else {
+                        dialing_puts.entry(peer).or_default().push((cid, data, reply));
+                        if let Err(e) = swarm.dial(DialOpts::from(addr)) {
+                            for (_, _, reply) in dialing_puts.remove(&peer).unwrap_or_default() {
+                                let _ = reply.send(Err(format!("dial {peer}: {e}")));
+                            }
+                        }
+                    }
                 }
                 Command::Provide { cid, data, reply } => {
                     let result = store.put(&cid, &data);
@@ -472,27 +520,42 @@ fn send_room(
     }
 }
 
-/// The push twin of `send_room`: dial if needed, then hand the block over.
-fn send_push(
-    swarm: &mut Swarm<NodeBehaviour>,
-    peer: &PeerId,
-    addr: Multiaddr,
-    request: BlockRequest,
+/// A put task. Native runs the driver on a spawned tokio task, so its futures
+/// must be `Send`; a wasm future may borrow single-threaded JS objects and must
+/// not be required to be.
+#[cfg(not(target_arch = "wasm32"))]
+type PutTask = Pin<Box<dyn Future<Output = PutDone> + Send>>;
+#[cfg(target_arch = "wasm32")]
+type PutTask = Pin<Box<dyn Future<Output = PutDone>>>;
+
+/// What a finished put task means. Both kinds end in the same set, so one
+/// `select!` arm can reap them.
+enum PutDone {
+    Pushed,
+    Served(Result<bool, String>),
+}
+
+/// Open a `/kant/put/1` stream and hand the block over. Called only once the
+/// connection exists: `open_stream` dials a peer it has no address for, and the
+/// address we have is the circuit's.
+fn start_put(
+    control: &mut Control,
+    tasks: &mut FuturesUnordered<PutTask>,
+    peer: PeerId,
+    cid: Cid,
+    data: Vec<u8>,
     reply: PushReply,
-    pending: &mut HashMap<OutboundRequestId, PushReply>,
-    dialing: &mut HashMap<PeerId, Vec<(BlockRequest, PushReply)>>,
 ) {
-    if swarm.is_connected(peer) {
-        let id = swarm.behaviour_mut().blocks.send_request(peer, request);
-        pending.insert(id, reply);
-        return;
-    }
-    dialing.entry(*peer).or_default().push((request, reply));
-    if let Err(e) = swarm.dial(DialOpts::from(addr)) {
-        for (_, reply) in dialing.remove(peer).unwrap_or_default() {
-            let _ = reply.send(Err(format!("dial {peer}: {e}")));
-        }
-    }
+    let mut control = control.clone();
+    tasks.push(Box::pin(async move {
+        let name = cid.to_string();
+        let result = match control.open_stream(peer, put::protocol()).await {
+            Ok(stream) => put::push(stream, &name, &data).await,
+            Err(e) => Err(format!("open /kant/put/1 to {peer}: {e}")),
+        };
+        let _ = reply.send(result);
+        PutDone::Pushed
+    }));
 }
 
 /// A clock and a sleep that exist on both targets. `std::time::Instant` panics
