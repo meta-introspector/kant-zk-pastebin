@@ -32,6 +32,7 @@ struct Req {
     owner: Option<String>,
     repo: Option<String>,
     kind: Option<String>,
+    #[serde(default, deserialize_with = "de_number")]
     number: Option<u32>,
     project: Option<String>,
     title: Option<String>,
@@ -39,6 +40,43 @@ struct Req {
     worktree: Option<String>,
     branch: Option<String>,
     suite: Option<String>,
+}
+
+/// A number that may arrive as `35` or `"35"`. The tile parses before it
+/// sends, but any client (a curl one-liner, an older cached page) may not, and
+/// "invalid type: string" is a worse answer than the number itself.
+fn de_number<'de, D>(de: D) -> Result<Option<u32>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de::{self, Visitor};
+    struct V;
+    impl<'de> Visitor<'de> for V {
+        type Value = Option<u32>;
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("a u32 or a string of digits")
+        }
+        fn visit_u64<E: de::Error>(self, v: u64) -> Result<Self::Value, E> {
+            u32::try_from(v).map(Some).map_err(E::custom)
+        }
+        fn visit_i64<E: de::Error>(self, v: i64) -> Result<Self::Value, E> {
+            u32::try_from(v).map(Some).map_err(E::custom)
+        }
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<Self::Value, E> {
+            let s = v.trim();
+            if s.is_empty() {
+                return Ok(None);
+            }
+            s.parse::<u32>().map(Some).map_err(E::custom)
+        }
+        fn visit_none<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+        fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+            Ok(None)
+        }
+    }
+    de.deserialize_any(V)
 }
 
 impl Req {
@@ -276,8 +314,12 @@ async fn main() -> std::io::Result<()> {
             .app_data(web::JsonConfig::default().limit(1024 * 64))
             .route("/", web::get().to(index))
             .route("/health", web::get().to(health))
+            // /state and /projects accept both verbs: the tile's control bar
+            // POSTs uniformly (one ghPost), a human or curl reads with GET.
             .route("/state", web::get().to(get_state))
+            .route("/state", web::post().to(get_state))
             .route("/projects", web::get().to(get_projects))
+            .route("/projects", web::post().to(get_projects))
             .route("/fetch", web::post().to(post_fetch))
             .route("/attach", web::post().to(post_attach))
             .route("/task", web::post().to(post_task))
@@ -288,4 +330,36 @@ async fn main() -> std::io::Result<()> {
     .bind(&addr)?
     .run()
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression: the tile's onclick hands the number over as a string ("35"),
+    // and an older cached page may still send one after the tile was fixed.
+    #[test]
+    fn number_accepts_both_json_shapes() {
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b","number":35}"#).unwrap();
+        assert_eq!(r.number, Some(35));
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b","number":"35"}"#).unwrap();
+        assert_eq!(r.number, Some(35));
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b"}"#).unwrap();
+        assert_eq!(r.number, None);
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b","number":""}"#).unwrap();
+        assert_eq!(r.number, None);
+        assert!(serde_json::from_str::<Req>(r#"{"number":"abc"}"#).is_err());
+    }
+
+    #[test]
+    fn kind_defaults_to_repo_and_validates() {
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b"}"#).unwrap();
+        assert!(matches!(r.kind(), Ok(RefKind::Repo)));
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b","kind":"pr"}"#).unwrap();
+        assert!(matches!(r.kind(), Ok(RefKind::Pull)));
+        let r: Req = serde_json::from_str(r#"{"owner":"a","repo":"b","kind":"nonsense"}"#).unwrap();
+        assert!(r.kind().is_err());
+        assert!(r.owner_repo().is_ok());
+        assert!(Req::default().owner_repo().is_err());
+    }
 }

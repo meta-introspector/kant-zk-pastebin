@@ -311,7 +311,12 @@ if (!window.ghTile) {
     var pre = document.getElementById('gh-out-' + id);
     if (!pre) { return; }
     var payload = { owner: owner, repo: repo, kind: kind };
-    if (number !== '' && number !== undefined && number !== null) { payload.number = number; }
+    // The onclick attribute hands the number over as a string literal — parse
+    // it here so the API sees a JSON number, not "35".
+    if (number !== '' && number !== undefined && number !== null) {
+      var n = Number(number);
+      if (!isNaN(n)) { payload.number = n; }
+    }
     var proj = document.getElementById('gh-proj-' + id);
     if (proj && proj.value) { payload.project = proj.value; }
     ghPost(pre, bp, op, payload);

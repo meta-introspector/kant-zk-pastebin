@@ -681,6 +681,11 @@ pub fn create_task(
 // Git — mirror-first resolution, then one validated git invocation
 // ---------------------------------------------------------------------------
 
+/// Run one command with a timeout, stdout and stderr merged *in order* into a
+/// single temp log. The merge matters: `Command::output()` gives the two
+/// streams separately, and appending stderr after stdout turns a test run into
+/// a report whose conclusion appears before its warnings — the tile prints this
+/// text, so it has to read top-to-bottom like any other log.
 async fn run(
     program: &str,
     args: &[&str],
@@ -688,11 +693,22 @@ async fn run(
     timeout: Duration,
     envs: &[(String, String)],
 ) -> Result<String, String> {
+    static LOG_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let seq = LOG_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let log = std::env::temp_dir().join(format!("gh-run-{}-{seq}.log", std::process::id()));
+    let log_text = |path: &Path| -> String {
+        std::fs::read_to_string(path).unwrap_or_else(|e| format!("<cannot read log: {e}>"))
+    };
+
+    let file = std::fs::File::create(&log).map_err(|e| format!("create {}: {e}", log.display()))?;
+    let file_err = file
+        .try_clone()
+        .map_err(|e| format!("clone {}: {e}", log.display()))?;
     let mut cmd = Command::new(program);
     cmd.args(args)
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
+        .stdout(Stdio::from(file))
+        .stderr(Stdio::from(file_err))
         .kill_on_drop(true);
     if let Some(d) = dir {
         cmd.current_dir(d);
@@ -701,18 +717,21 @@ async fn run(
         cmd.env(k, v);
     }
     let what = format!("{} {}", program, args.join(" "));
-    match tokio::time::timeout(timeout, cmd.output()).await {
+    let outcome = tokio::time::timeout(timeout, cmd.status()).await;
+    let result = match outcome {
         Err(_) => Err(format!("{what}: timed out after {}s", timeout.as_secs())),
         Ok(Err(e)) => Err(format!("{what}: {e}")),
-        Ok(Ok(out)) => {
-            let mut text = String::from_utf8_lossy(&out.stdout).into_owned();
-            text.push_str(&String::from_utf8_lossy(&out.stderr));
-            if out.status.success() {
-                Ok(text)
-            } else {
-                Err(format!("{what}: exit {}\n{}", out.status.code().unwrap_or(-1), text))
-            }
-        }
+        Ok(Ok(status)) if status.success() => Ok(()),
+        Ok(Ok(status)) => Err(format!(
+            "{what}: exit {}",
+            status.code().unwrap_or(-1)
+        )),
+    };
+    let text = log_text(&log);
+    let _ = std::fs::remove_file(&log);
+    match result {
+        Ok(()) => Ok(text),
+        Err(head) => Err(format!("{head}\n{text}")),
     }
 }
 
