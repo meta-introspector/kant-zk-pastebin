@@ -1,0 +1,25 @@
+[Unit]
+Description=GitHub tile action API (fetch/attach/pull/task/worktree/test)
+After=network.target
+
+[Service]
+Type=simple
+# The binary ships with kant-pastebin; point this at the built/copied path.
+ExecStart=/usr/local/bin/github-actions-api
+Restart=always
+RestartSec=10
+# Loopback only — nginx fronts it at <base>/gh-api/ (github-api.nginx.conf).
+Environment="GH_ACTIONS_ADDR=127.0.0.1:8093"
+# Mirror rule + task/project conventions (gitplan.org):
+#Environment="GH_MIRROR_ROOT=/home/mdupont/git/github.com"
+#Environment="GH_TASKS_ROOT=/home/mdupont/dotagents/tasks"
+#Environment="GH_PROJECTS_FILE=/home/mdupont/dotagents/projects.json"
+#Environment="GH_WORKTREE_ROOT=/mnt/data3/kant"
+#Environment="GH_REPO_PATH=/mnt/data3/projects_real/pastebin"
+#Environment="GH_CARGO_TARGET_DIR=/mnt/data3/projects_real/pastebin/target"
+#Environment="GITHUB_TOKEN=…" # 5000 req/h instead of 60
+Environment="RUST_LOG=info"
+Environment="PATH=/home/mdupont/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
+
+[Install]
+WantedBy=default.target

@@ -102,3 +102,10 @@ path = "src/bin/multi_reindex.rs"
 [[bin]]
 name = "agent-fabric"
 path = "src/bin/agent_fabric.rs"
+
+# The half of the GitHub tile that acts — fetch/attach/pull/task/worktree/test.
+# Separate process on loopback for the same reason the pipeline API is: the web
+# tier renders, this acts. Shares the crate's dependency set (no new crates).
+[[bin]]
+name = "github-actions-api"
+path = "src/bin/github_actions_api.rs"

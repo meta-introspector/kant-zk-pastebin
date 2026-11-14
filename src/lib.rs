@@ -6,6 +6,8 @@ pub mod archive_utils;
 pub mod dasl;
 pub mod db;
 pub mod git_mount;
+pub mod github_ops;
+pub mod github_refs;
 pub mod handlers;
 pub mod ipfs;
 pub mod ipfs_api;

@@ -9,7 +9,7 @@ use crate::model::{
 use crate::plugins;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
-use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
+use crate::{github_refs, ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
 use ciborium;
@@ -1334,6 +1334,19 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // The GitHub tile: parse + buttons, like the approval and pipelight
+            // tiles. The scan runs when the paste is *viewed* (older pastes get
+            // working buttons too); every button POSTs to the gh-actions API —
+            // nothing here fetches, writes, or spawns.
+            let github_tile = {
+                let gh_refs = github_refs::parse_refs(body);
+                if gh_refs.is_empty() {
+                    String::new()
+                } else {
+                    github_refs::render_tile_html(&id, &base_path, &gh_refs)
+                }
+            };
+
             struct Page {
                 bp: String,
                 id: String,
@@ -1348,6 +1361,7 @@ pub async fn get_paste(
                 pipelight_tile: String,
                 approval_tile: String,
                 git2nora_tile: String,
+                github_tile: String,
                 related_html: String,
                 ipfs_cid: String,
                 ipfs_link: String,
@@ -1369,6 +1383,7 @@ pub async fn get_paste(
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
+                github_tile: github_tile.to_string(),
                 related_html: related_html.to_string(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
                 ipfs_link: ipfs_cid
@@ -1433,6 +1448,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {approval_tile}
 {pipelight_tile}
 {git2nora_tile}
+{github_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1605,6 +1621,7 @@ function bundleSelected() {{
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 git2nora_tile = page.git2nora_tile,
+                github_tile = page.github_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
