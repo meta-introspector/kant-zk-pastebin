@@ -903,6 +903,7 @@ async fn main() -> std::io::Result<()> {
             .route("/api/diagnostics", web::get().to(handlers::api_diagnostics))
             .route("/report-bug", web::get().to(handlers::report_bug_page))
             .route("/api/report-bug", web::post().to(handlers::report_bug))
+            .route("/api/batch-import-ipfs", web::post().to(handlers::batch_import_ipfs))
             .route("/git-browse", web::get().to(handlers::git_browse))
             .route(
                 "/git-browse/{mount_id}",

@@ -9,6 +9,13 @@ pub struct ReportBug {
 }
 
 #[derive(Deserialize, ToSchema)]
+pub struct BatchImportRequest {
+    pub cids: Vec<String>,
+    pub title: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
 pub struct Paste {
     pub content: Option<String>,
     pub cid: Option<String>,

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 use std::fs;
+use std::io::Write;
 use std::time::Instant;
 
 fn main() {
@@ -11,7 +12,8 @@ fn main() {
         .expect("pastebin dir")
         .filter_map(|e| e.ok())
         .filter(|e| {
-            let name = e.file_name().to_string_lossy();
+            let f = e.file_name();
+            let name = f.to_string_lossy();
             name.ends_with(".txt") && !name.ends_with(".dasl.txt") && !name.starts_with(".#")
         })
         .collect();
@@ -21,7 +23,7 @@ fn main() {
     for (i, entry) in entries.iter().enumerate() {
         if i % 2000 == 0 {
             print!("    {}/{}\r", i, entries.len());
-            let _ = std::io::Write::flush(&mut std::io::stdout());
+            let _ = stdio::stdout().flush();
         }
         let path = entry.path();
         let content = match fs::read_to_string(&path) {
@@ -65,18 +67,12 @@ fn main() {
     for (i, cid) in need_mirror.iter().enumerate() {
         if i % 50 == 0 {
             print!("    {}/{}\r", i, need_mirror.len());
-            let _ = std::io::Write::flush(&mut std::io::stdout());
+            let _ = stdio::stdout().flush();
         }
         match fetch_and_store(cid) {
-            Ok(true) => {
-                mirrored += 1;
-            }
-            Ok(false) => {
-                mirrored += 1;
-            }
-            Err(e) => {
-                errors.push(format!("{}: {}", cid, e));
-            }
+            Ok(true) => { mirrored += 1; }
+            Ok(false) => { mirrored += 1; }
+            Err(e) => { errors.push(format!("{}: {}", cid, e)); }
         }
     }
     println!();
@@ -118,18 +114,18 @@ fn main() {
     println!("Corrupt: {}", corrupt);
 }
 
-fn repo_root() -> Option<std::path::PathBuf> {
+fn repo_root() -> std::path::PathBuf {
     std::env::var("IPFS_PATH")
-        .ok()
-        .or_else(|| Some("/mnt/data3/kant/ipfs".to_string()))
-        .map(|s| std::path::PathBuf::from(s))
+        .unwrap_or_else(|_| "/mnt/data3/kant/ipfs".to_string())
+        .into()
 }
 
 fn block_path(cid: &str) -> std::path::PathBuf {
     let hash = &cid[2..];
     let key = data_encoding::BASE32_NOPAD.encode(hash.as_bytes());
     let shard = &key[key.len() - 2..];
-    repo_root().unwrap().join("blocks").join(shard).join(format!("{}.data", cid))
+    let repo = repo_root();
+    repo.join("blocks").join(shard).join(format!("{}.data", cid))
 }
 
 fn block_exists(cid: &str) -> bool {
@@ -163,7 +159,7 @@ fn fetch_and_store(cid: &str) -> Result<bool, String> {
             .timeout(std::time::Duration::from_secs(10))
             .user_agent("kant-mirror/0.1")
             .build()
-            .map_err(|e| format!("client: {}", e))?;
+            .map_err(|e| e.to_string())?;
         let resp = match client.get(&url).send() {
             Ok(r) => r,
             Err(e) => continue,
@@ -187,9 +183,9 @@ fn fetch_and_store(cid: &str) -> Result<bool, String> {
 
         let path = block_path(cid);
         fs::create_dir_all(path.parent().unwrap())
-            .map_err(|e| format!("mkdir: {}", e))?;
-        fs::write(&path, &data)
-            .map_err(|e| format!("write: {}", e))?;
+            .map_err(|e| e.to_string())?;
+        fs::write(&path, &data[..])
+            .map_err(|e| e.to_string())?;
         return Ok(true);
     }
 
