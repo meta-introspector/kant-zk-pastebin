@@ -106,12 +106,14 @@ if (!window.ghZoneTile) {{
       .catch(function () {{ gzBase = '{zone}'; cb(gzBase); }});
   }};
   var gzRender = function (root, data) {{
-    var recs = (data && data.records) || [];
+    // The API wraps everything under "result": status + result.records.
+    var res = (data && data.result) || {{}};
+    var recs = res.records || [];
     root.querySelector('.gz-dot').textContent = '●';
     root.querySelector('.gz-dot').style.color = '#3fb950';
     root.querySelector('.gz-ver').textContent = 'live';
     root.querySelector('.gz-status').textContent =
-      'healthy · ' + (data.state_file || 'state');
+      'healthy · ' + (res.state_file || 'state');
     root.querySelector('.gz-count').textContent = String(recs.length);
     root.querySelector('.gz-age').textContent = new Date().toLocaleTimeString();
     root.querySelector('.gz-link').href = gzBase + '/state';
