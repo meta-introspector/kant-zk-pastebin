@@ -1,0 +1,1932 @@
+//! Tile mounts — `kant-tile/1`, the protocol that turns the pastebin into a
+//! tile mounting application.
+//!
+//! A mount is one JSON document (`tile.json`) in a mounts directory. It names a
+//! tile and says who renders it:
+//!
+//!   - `builtin` — a surface this binary already serves; the mount table is the
+//!     catalog entry, `/tile/<name>` redirects to its route.
+//!   - `cdylib`  — a `.so` with the tile C ABI the pastebin already loads:
+//!     `tile_ping`, `tile_render(request_json) -> json`, `tile_free_result`.
+//!   - `exec`    — any program: request JSON on stdin, response on stdout.
+//!   - `http`    — an upstream base URL, reverse-proxied under `/tile/<name>/`.
+//!
+//! The point is that a zos plugin does not need a Rust link against this crate
+//! or a change here to become a tile; it needs to answer the request JSON. The
+//! full spec, including how a `zos_plugin_*` cdylib adopts it, is
+//! `docs/TILE_MOUNT_PROTOCOL.md`.
+//!
+//! Everything a mount can reach is named by its document: the request supplies
+//! a mount name and a path below it, never a program or an upstream. Path
+//! segments are checked before they are joined to anything, so `..` cannot walk
+//! out of the mount's own namespace.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use actix_web::{web, HttpRequest, HttpResponse};
+use serde::{Deserialize, Serialize};
+
+pub const PROTOCOL: &str = "kant-tile/1";
+const BODY_LIMIT: usize = 2 * 1024 * 1024;
+const DEFAULT_TIMEOUT_MS: u64 = 3_000;
+
+fn default_protocol() -> String {
+    PROTOCOL.to_string()
+}
+
+fn default_timeout() -> u64 {
+    DEFAULT_TIMEOUT_MS
+}
+
+/// One mount document. `provider` decides who renders the tile.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MountDoc {
+    #[serde(default = "default_protocol")]
+    pub protocol: String,
+    pub name: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub version: String,
+    #[serde(default)]
+    pub description: String,
+    pub provider: Provider,
+    /// The six coordinates the zos plugins already carry; kept so a tile and a
+    /// plugin are the same object under two names.
+    #[serde(default)]
+    pub a11y: Vec<u64>,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    /// Where the tile came from, for the page's provenance line.
+    #[serde(default)]
+    pub source: String,
+    /// The tile's own completion state, in the vocabulary of `/hydration`. A
+    /// mount may not mark a component `not_applicable` without a reason.
+    #[serde(default)]
+    pub hydration: Vec<crate::hydration::Slot>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum Provider {
+    /// Served by this binary at `route` (e.g. `/tile/ipfs`).
+    Builtin { route: String },
+    /// A cdylib exporting the tile C ABI.
+    Cdylib { path: String },
+    /// A program: request JSON on stdin, response JSON (or plain body) on stdout.
+    Exec {
+        command: Vec<String>,
+        #[serde(default = "default_timeout")]
+        timeout_ms: u64,
+    },
+    /// An HTTP upstream, mounted below `/tile/<name>/`.
+    Http {
+        base: String,
+        #[serde(default = "default_timeout")]
+        timeout_ms: u64,
+    },
+    /// A directory this binary serves itself: the mount is the server.
+    Static {
+        dir: String,
+        #[serde(default = "default_index")]
+        index: String,
+    },
+}
+
+impl Provider {
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Provider::Builtin { .. } => "builtin",
+            Provider::Cdylib { .. } => "cdylib",
+            Provider::Exec { .. } => "exec",
+            Provider::Http { .. } => "http",
+            Provider::Static { .. } => "static",
+        }
+    }
+
+    /// The one-line "who renders this" the page shows.
+    pub fn detail(&self) -> String {
+        match self {
+            Provider::Builtin { route } => route.clone(),
+            Provider::Cdylib { path } => path.clone(),
+            Provider::Exec { command, .. } => command.join(" "),
+            Provider::Http { base, .. } => base.clone(),
+            Provider::Static { dir, .. } => dir.clone(),
+        }
+    }
+}
+
+fn default_index() -> String {
+    "index.html".to_string()
+}
+
+/// The protocol request. This is the whole contract a renderer sees.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TileRequest {
+    pub protocol: String,
+    pub mount: String,
+    pub method: String,
+    /// Path below the mount, without a leading slash. Empty means the root.
+    pub path: String,
+    pub query: BTreeMap<String, String>,
+    pub body: Option<String>,
+}
+
+impl TileRequest {
+    pub fn new(
+        mount: &str,
+        method: &str,
+        path: &str,
+        query: BTreeMap<String, String>,
+        body: Option<String>,
+    ) -> Self {
+        Self {
+            protocol: PROTOCOL.to_string(),
+            mount: mount.to_string(),
+            method: method.to_string(),
+            path: path.to_string(),
+            query,
+            body,
+        }
+    }
+}
+
+/// The protocol response, either as JSON on stdout or as the fields of the
+/// interpreted output.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TileResponse {
+    #[serde(default = "ok_status")]
+    pub status: u16,
+    #[serde(default = "default_content_type")]
+    pub content_type: String,
+    #[serde(default)]
+    pub headers: BTreeMap<String, String>,
+    #[serde(default)]
+    pub body: String,
+}
+
+fn ok_status() -> u16 {
+    200
+}
+
+fn default_content_type() -> String {
+    "text/html; charset=utf-8".to_string()
+}
+
+impl TileResponse {
+    pub fn html(body: String) -> Self {
+        Self {
+            status: 200,
+            content_type: "text/html; charset=utf-8".to_string(),
+            headers: BTreeMap::new(),
+            body,
+        }
+    }
+
+    pub fn json(body: serde_json::Value) -> Self {
+        Self {
+            status: 200,
+            content_type: "application/json".to_string(),
+            headers: BTreeMap::new(),
+            body: serde_json::to_string_pretty(&body).unwrap_or_default(),
+        }
+    }
+
+    pub fn error(status: u16, message: &str) -> Self {
+        Self {
+            status,
+            content_type: "text/plain; charset=utf-8".to_string(),
+            headers: BTreeMap::new(),
+            body: format!("{message}\n"),
+        }
+    }
+}
+
+/// A mount as the host holds it: the document, its content address, where the
+/// document was read from, and any load error (a cdylib that did not load still
+/// appears in the table, with the reason).
+pub struct Mount {
+    pub doc: MountDoc,
+    pub cid: String,
+    pub origin: PathBuf,
+    pub error: Option<String>,
+}
+
+impl Mount {
+    pub fn endpoint(&self) -> String {
+        format!("/tile/{}", self.doc.name)
+    }
+
+    /// What `/tile/<name>` answers: a redirect for a builtin, otherwise the
+    /// mount's own renderer.
+    pub fn builtin_route(&self) -> Option<&str> {
+        match &self.doc.provider {
+            Provider::Builtin { route } => Some(route.as_str()),
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Debug for Mount {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Mount")
+            .field("name", &self.doc.name)
+            .field("cid", &self.cid)
+            .field("error", &self.error)
+            .finish()
+    }
+}
+
+/// All mounts, discovered once at startup. Cdylibs are loaded on first render
+/// and cached here, so a broken library is reported rather than retried on
+/// every request.
+pub struct MountTable {
+    pub mounts: Vec<Mount>,
+    pub dirs: Vec<String>,
+    pub errors: Vec<String>,
+    /// Mounting decisions that were not made (a variable upstream, a name a
+    /// document already owns), kept apart from load errors so `/tiles` can
+    /// say "skipped" without claiming a mount is broken.
+    pub notes: Vec<String>,
+    /// The nginx web surfaces the generated mounts came from.
+    pub web_tiles: Vec<crate::web_tiles::WebTile>,
+    libraries: Mutex<BTreeMap<String, Arc<libloading::Library>>>,
+}
+
+impl MountTable {
+    /// Discover from `KANT_TILE_MOUNTS` (colon-separated), defaulting to
+    /// `./tiles/mounts` when that directory exists, then add one mount per web
+    /// surface in the nginx tree.
+    ///
+    /// A document always wins over a generated mount: the tree describes what
+    /// nginx fronts, and a document is a decision someone made about one of
+    /// those surfaces. The collision is reported, not resolved silently.
+    pub fn discover() -> Self {
+        let dirs = mount_dirs();
+        let mut table = Self::empty(dirs.clone());
+        for dir in &dirs {
+            table.load_dir(Path::new(dir));
+        }
+        table.load_web_tiles();
+        table
+    }
+
+    fn load_web_tiles(&mut self) {
+        let mut generated = crate::web_tiles::generated();
+        self.notes.extend(generated.notes);
+        self.web_tiles = generated.tiles;
+        for doc in generated.docs {
+            if self.mounts.iter().any(|mount| mount.doc.name == doc.name) {
+                if let Some(tile) = self
+                    .web_tiles
+                    .iter_mut()
+                    .find(|tile| tile.name == doc.name)
+                {
+                    tile.shadowed = true;
+                }
+                self.notes.push(format!(
+                    "web tile '{}' skipped: a mount document already owns that name",
+                    doc.name
+                ));
+                continue;
+            }
+            let origin = PathBuf::from(&doc.source);
+            let cid = cid_of(doc_bytes(&doc));
+            self.mounts.push(Mount {
+                doc,
+                cid,
+                origin,
+                error: None,
+            });
+        }
+        self.mounts.sort_by(|a, b| a.doc.name.cmp(&b.doc.name));
+    }
+
+    fn empty(dirs: Vec<String>) -> Self {
+        Self {
+            mounts: Vec::new(),
+            dirs,
+            errors: Vec::new(),
+            notes: Vec::new(),
+            web_tiles: Vec::new(),
+            libraries: Mutex::new(BTreeMap::new()),
+        }
+    }
+
+    #[cfg(test)]
+    pub fn from_docs(docs: Vec<MountDoc>) -> Self {
+        let mut table = Self::empty(Vec::new());
+        for doc in docs {
+            let cid = cid_of(doc_bytes(&doc));
+            let origin = PathBuf::from(format!("/tmp/{}.json", doc.name));
+            table.mounts.push(Mount {
+                doc,
+                cid,
+                origin,
+                error: None,
+            });
+        }
+        table
+    }
+
+    fn load_dir(&mut self, dir: &Path) {
+        if !dir.is_dir() {
+            self.errors.push(format!("mounts dir not found: {}", dir.display()));
+            return;
+        }
+        let entries = match std::fs::read_dir(dir) {
+            Ok(entries) => entries,
+            Err(error) => {
+                self.errors
+                    .push(format!("cannot read {}: {error}", dir.display()));
+                return;
+            }
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
+                continue;
+            }
+            match load_mount(&path) {
+                Ok(mount) => {
+                    if self.mounts.iter().any(|m| m.doc.name == mount.doc.name) {
+                        self.errors.push(format!(
+                            "duplicate mount '{}' in {} (first one wins)",
+                            mount.doc.name,
+                            path.display()
+                        ));
+                        continue;
+                    }
+                    self.mounts.push(mount);
+                }
+                Err(error) => self
+                    .errors
+                    .push(format!("{}: {error}", path.display())),
+            }
+        }
+        self.mounts.sort_by(|a, b| a.doc.name.cmp(&b.doc.name));
+    }
+
+    pub fn find(&self, name: &str) -> Option<&Mount> {
+        self.mounts.iter().find(|mount| mount.doc.name == name)
+    }
+
+    /// Render a request through the mount's provider.
+    pub async fn call(&self, mount: &Mount, request: TileRequest) -> Result<TileResponse, String> {
+        match &mount.doc.provider {
+            Provider::Builtin { route } => Err(format!("builtin:{route}")),
+            Provider::Cdylib { path } => self.call_cdylib(mount, path, request).await,
+            Provider::Exec {
+                command,
+                timeout_ms,
+            } => call_exec(command, &mount.origin, *timeout_ms, &request).await,
+            Provider::Http { base, timeout_ms } => {
+                call_http(base, *timeout_ms, &request).await
+            }
+            Provider::Static { dir, index } => call_static(dir, index, &request).await,
+        }
+    }
+
+    async fn call_cdylib(
+        &self,
+        mount: &Mount,
+        path: &str,
+        request: TileRequest,
+    ) -> Result<TileResponse, String> {
+        let library = {
+            let mut libraries = self.libraries.lock().unwrap();
+            match libraries.get(&mount.doc.name) {
+                Some(library) => Arc::clone(library),
+                None => {
+                    let library = unsafe { libloading::Library::new(path) }
+                        .map_err(|error| format!("load {path}: {error}"))?;
+                    let library = Arc::new(library);
+                    libraries.insert(mount.doc.name.clone(), Arc::clone(&library));
+                    library
+                }
+            }
+        };
+        let payload = serde_json::to_string(&request).map_err(|error| format!("request: {error}"))?;
+        // The tile ABI is synchronous and may do real work, so it runs on a
+        // blocking thread rather than the actix worker.
+        web::block(move || render_cdylib(&library, &payload))
+            .await
+            .map_err(|error| format!("tile task: {error}"))?
+    }
+
+    pub fn error_of(&self, mount: &Mount) -> Option<String> {
+        mount.error.clone()
+    }
+}
+
+/// Mount directories, in load order. An explicit `KANT_TILE_MOUNTS` replaces
+/// the default rather than adding to it, so a deployment can pin its set.
+pub fn mount_dirs() -> Vec<String> {
+    if let Ok(value) = std::env::var("KANT_TILE_MOUNTS") {
+        return value
+            .split(':')
+            .map(str::trim)
+            .filter(|part| !part.is_empty())
+            .map(str::to_string)
+            .collect();
+    }
+    let default = Path::new("tiles/mounts");
+    if default.is_dir() {
+        vec![default.display().to_string()]
+    } else {
+        Vec::new()
+    }
+}
+
+fn load_mount(path: &Path) -> Result<Mount, String> {
+    let text = std::fs::read_to_string(path).map_err(|error| format!("read: {error}"))?;
+    let dir = path
+        .parent()
+        .map(|parent| parent.display().to_string())
+        .unwrap_or_default();
+    let text = text.replace("${MOUNT_DIR}", &dir);
+    let doc: MountDoc = serde_json::from_str(&text).map_err(|error| format!("parse: {error}"))?;
+    if doc.protocol != PROTOCOL {
+        return Err(format!(
+            "protocol '{}' is not {PROTOCOL}",
+            doc.protocol
+        ));
+    }
+    if !valid_name(&doc.name) {
+        return Err(format!("invalid mount name '{}'", doc.name));
+    }
+    let hydration_errors = crate::hydration::validate(&doc.hydration);
+    if !hydration_errors.is_empty() {
+        return Err(format!("hydration: {}", hydration_errors.join("; ")));
+    }
+    let provider_error = match &doc.provider {
+        Provider::Builtin { route } => {
+            if !route.starts_with('/') {
+                Some(format!("builtin route '{route}' must start with /"))
+            } else {
+                None
+            }
+        }
+        Provider::Cdylib { path } => {
+            // Load now so a broken library is reported in the table, not on the
+            // first request that happens to arrive.
+            match unsafe { libloading::Library::new(path) } {
+                Ok(library) => {
+                    let missing: Vec<&str> = ["tile_ping", "tile_render", "tile_free_result"]
+                        .into_iter()
+                        .filter(|symbol| unsafe {
+                            library.get::<unsafe extern "C" fn()>(symbol.as_bytes()).is_err()
+                        })
+                        .collect();
+                    if missing.is_empty() {
+                        None
+                    } else {
+                        Some(format!("missing exports: {}", missing.join(", ")))
+                    }
+                }
+                Err(error) => Some(format!("load {path}: {error}")),
+            }
+        }
+        Provider::Exec { command, .. } => {
+            if command.is_empty() {
+                Some("exec provider has an empty command".to_string())
+            } else {
+                None
+            }
+        }
+        Provider::Http { base, .. } => {
+            if base.starts_with("http://") || base.starts_with("https://") {
+                None
+            } else {
+                Some(format!("http base '{base}' must be an http(s) URL"))
+            }
+        }
+        Provider::Static { dir, .. } => {
+            if !dir.starts_with('/') {
+                Some(format!("static dir '{dir}' must be absolute"))
+            } else if dir.contains("${") {
+                Some(format!("static dir '{dir}' has an unexpanded variable"))
+            } else {
+                None
+            }
+        }
+    };
+    let cid = cid_of(doc_bytes(&doc));
+    Ok(Mount {
+        doc,
+        cid,
+        origin: path.to_path_buf(),
+        error: provider_error,
+    })
+}
+
+fn doc_bytes(doc: &MountDoc) -> Vec<u8> {
+    serde_json::to_vec(doc).unwrap_or_default()
+}
+
+/// Mount names are one URL segment: lowercase, starting with a letter or digit.
+pub fn valid_name(name: &str) -> bool {
+    if name.is_empty() || name.len() > 64 {
+        return false;
+    }
+    let mut chars = name.chars();
+    let first = chars.next().unwrap_or(' ');
+    if !first.is_ascii_lowercase() && !first.is_ascii_digit() {
+        return false;
+    }
+    chars.all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '_' || c == '.')
+}
+
+/// A path below a mount. Rejects anything that could escape the mount's own
+/// namespace; the caller has already removed the mount segment.
+pub fn valid_tail(tail: &str) -> bool {
+    if tail.contains('\0') || tail.starts_with('/') {
+        return false;
+    }
+    tail.split('/')
+        .all(|segment| segment != ".." && !segment.contains('\\'))
+}
+
+/// Join an upstream base with a (decoded) path, percent-encoding each segment
+/// again so a query in a path cannot smuggle a different request.
+pub fn join_url(base: &str, path: &str) -> Result<String, String> {
+    if !(base.starts_with("http://") || base.starts_with("https://")) {
+        return Err(format!("upstream '{base}' is not http(s)"));
+    }
+    if !valid_tail(path) {
+        return Err("path escapes the mount".to_string());
+    }
+    let mut url = base.trim_end_matches('/').to_string();
+    if !path.is_empty() {
+        url.push('/');
+        url.push_str(
+            &path
+                .split('/')
+                .map(|segment| urlencoding::encode(segment).into_owned())
+                .collect::<Vec<_>>()
+                .join("/"),
+        );
+    }
+    Ok(url)
+}
+
+/// CIDv1, raw codec, sha2-256 of the descriptor. The mount is addressed by what
+/// it declares, so two deployments that declare the same tile mount it under
+/// the same name.
+pub fn cid_of(bytes: Vec<u8>) -> String {
+    use sha2::{Digest, Sha256};
+    let digest = Sha256::digest(&bytes);
+    let mut cid = vec![0x01u8, 0x55, 0x12, 0x20];
+    cid.extend_from_slice(&digest);
+    // The free function adds the multibase prefix ('b'); `Base::encode` alone
+    // returns the alphabet-encoded payload, which is not a multibase string.
+    multibase::encode(multibase::Base::Base32Lower, &cid)
+}
+
+fn render_cdylib(library: &libloading::Library, payload: &str) -> Result<TileResponse, String> {
+    let cstring = std::ffi::CString::new(payload).map_err(|error| format!("request: {error}"))?;
+    unsafe {
+        let ping: libloading::Symbol<unsafe extern "C" fn() -> i32> = library
+            .get(b"tile_ping")
+            .map_err(|error| format!("tile_ping: {error}"))?;
+        if ping() != 1 {
+            return Err("tile_ping did not return 1".to_string());
+        }
+        let render: libloading::Symbol<
+            unsafe extern "C" fn(*const std::os::raw::c_char) -> *mut std::os::raw::c_char,
+        > = library
+            .get(b"tile_render")
+            .map_err(|error| format!("tile_render: {error}"))?;
+        let free: libloading::Symbol<unsafe extern "C" fn(*mut std::os::raw::c_char)> = library
+            .get(b"tile_free_result")
+            .map_err(|error| format!("tile_free_result: {error}"))?;
+        let result = render(cstring.as_ptr());
+        if result.is_null() {
+            return Err("tile returned null".to_string());
+        }
+        let text = std::ffi::CStr::from_ptr(result)
+            .to_str()
+            .map_err(|error| format!("tile output: {error}"))?
+            .to_string();
+        free(result);
+        Ok(interpret_output(&text))
+    }
+}
+
+/// A renderer may answer with a full response object, with a bare body, or with
+/// the JSON object the existing `.so` tiles return. All three are served, and
+/// none of them is guessed at silently: JSON that is not a response is served
+/// as JSON.
+pub fn interpret_output(text: &str) -> TileResponse {
+    let trimmed = text.trim();
+    if let Ok(value) = serde_json::from_str::<serde_json::Value>(trimmed) {
+        if let Some(object) = value.as_object() {
+            let has_body = object.contains_key("body") || object.contains_key("html");
+            if has_body {
+                if let Ok(response) = serde_json::from_value::<TileResponse>(value.clone()) {
+                    return response;
+                }
+                if let Some(body) = object
+                    .get("body")
+                    .or_else(|| object.get("html"))
+                    .and_then(|value| value.as_str())
+                {
+                    return TileResponse::html(body.to_string());
+                }
+            }
+            if object.contains_key("status") {
+                if let Ok(response) = serde_json::from_value::<TileResponse>(value.clone()) {
+                    return response;
+                }
+            }
+            return TileResponse::json(value);
+        }
+        if let Some(text) = value.as_str() {
+            return if text.trim_start().starts_with('<') {
+                TileResponse::html(text.to_string())
+            } else {
+                TileResponse {
+                    status: 200,
+                    content_type: "text/plain; charset=utf-8".to_string(),
+                    headers: BTreeMap::new(),
+                    body: text.to_string(),
+                }
+            };
+        }
+    }
+    if trimmed.starts_with('<') {
+        TileResponse::html(trimmed.to_string())
+    } else {
+        TileResponse {
+            status: 200,
+            content_type: "text/plain; charset=utf-8".to_string(),
+            headers: BTreeMap::new(),
+            body: format!("{trimmed}\n"),
+        }
+    }
+}
+
+async fn call_exec(
+    command: &[String],
+    origin: &Path,
+    timeout_ms: u64,
+    request: &TileRequest,
+) -> Result<TileResponse, String> {
+    use tokio::io::AsyncWriteExt;
+
+    let program = command.first().ok_or("exec provider has no command")?;
+    let mut child = tokio::process::Command::new(program)
+        .args(&command[1..])
+        .current_dir(origin.parent().unwrap_or(Path::new(".")))
+        .env_clear()
+        .env("PATH", "/run/current-system/sw/bin:/usr/bin:/bin")
+        .env("TILE_PROTOCOL", PROTOCOL)
+        .env("TILE_MOUNT", &request.mount)
+        .env("TILE_PATH", &request.path)
+        .kill_on_drop(true)
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::piped())
+        .spawn()
+        .map_err(|error| format!("spawn {program}: {error}"))?;
+
+    let payload = serde_json::to_vec(request).map_err(|error| format!("request: {error}"))?;
+    if let Some(mut stdin) = child.stdin.take() {
+        let _ = stdin.write_all(&payload).await;
+        let _ = stdin.write_all(b"\n").await;
+        drop(stdin);
+    }
+
+    let waited = tokio::time::timeout(
+        std::time::Duration::from_millis(timeout_ms.max(50)),
+        child.wait_with_output(),
+    )
+    .await;
+    let output = match waited {
+        Ok(Ok(output)) => output,
+        Ok(Err(error)) => return Err(format!("{program}: {error}")),
+        Err(_) => return Err(format!("{program}: timed out after {timeout_ms} ms")),
+    };
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let tail: String = stderr.chars().rev().take(400).collect::<String>().chars().rev().collect();
+        return Err(format!(
+            "{program} exited with {}: {}",
+            output.status.code().unwrap_or(-1),
+            tail.trim()
+        ));
+    }
+    let mut response = interpret_output(&stdout);
+    if response.body.len() > BODY_LIMIT {
+        response.body.truncate(BODY_LIMIT);
+        response
+            .headers
+            .insert("x-tile-truncated".to_string(), BODY_LIMIT.to_string());
+    }
+    Ok(response)
+}
+
+async fn call_http(
+    base: &str,
+    timeout_ms: u64,
+    request: &TileRequest,
+) -> Result<TileResponse, String> {
+    let mut url = join_url(base, &request.path)?;
+    if !request.query.is_empty() {
+        let query: Vec<String> = request
+            .query
+            .iter()
+            .map(|(key, value)| {
+                format!(
+                    "{}={}",
+                    urlencoding::encode(key),
+                    urlencoding::encode(value)
+                )
+            })
+            .collect();
+        url.push('?');
+        url.push_str(&query.join("&"));
+    }
+
+    let client = http_client(timeout_ms).await;
+    let method = match request.method.as_str() {
+        "POST" => reqwest::Method::POST,
+        "PUT" => reqwest::Method::PUT,
+        "DELETE" => reqwest::Method::DELETE,
+        _ => reqwest::Method::GET,
+    };
+    let mut builder = client.request(method, url);
+    if let Some(body) = &request.body {
+        builder = builder
+            .header("content-type", "text/plain; charset=utf-8")
+            .body(body.clone());
+    }
+    let upstream = builder
+        .timeout(std::time::Duration::from_millis(timeout_ms.max(50)))
+        .send()
+        .await
+        .map_err(|error| format!("upstream {base}: {error}"))?;
+    let status = upstream.status().as_u16();
+    let content_type = upstream
+        .headers()
+        .get("content-type")
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or("application/octet-stream")
+        .to_string();
+    let mut headers = BTreeMap::new();
+    for (name, value) in upstream.headers() {
+        let name = name.as_str().to_ascii_lowercase();
+        if matches!(
+            name.as_str(),
+            "content-length" | "transfer-encoding" | "connection" | "content-encoding"
+        ) {
+            continue;
+        }
+        if let Ok(value) = value.to_str() {
+            headers.insert(name, value.to_string());
+        }
+    }
+    let bytes = upstream
+        .bytes()
+        .await
+        .map_err(|error| format!("upstream body: {error}"))?;
+    let truncated = bytes.len() > BODY_LIMIT;
+    let body = String::from_utf8_lossy(&bytes[..bytes.len().min(BODY_LIMIT)]).to_string();
+    if truncated {
+        headers.insert("x-tile-truncated".to_string(), BODY_LIMIT.to_string());
+    }
+    Ok(TileResponse {
+        status,
+        content_type,
+        headers,
+        body,
+    })
+}
+
+/// The content types a text-bodied protocol can carry. `None` means the asset
+/// is binary: the response body is a `String`, so serving it would silently
+/// corrupt it, and saying so is better than a broken image.
+fn text_content_type(path: &Path) -> Option<&'static str> {
+    let extension = path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    Some(match extension.as_str() {
+        "html" | "htm" => "text/html; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "js" | "mjs" | "cjs" => "application/javascript; charset=utf-8",
+        "json" | "map" => "application/json",
+        "xml" => "application/xml",
+        "svg" => "image/svg+xml",
+        "txt" | "log" | "csv" => "text/plain; charset=utf-8",
+        "md" => "text/markdown; charset=utf-8",
+        "toml" | "yaml" | "yml" => "text/plain; charset=utf-8",
+        _ => return None,
+    })
+}
+
+/// A `static` mount: the pastebin is the server. The path below the mount is
+/// resolved inside `dir`, canonicalised, and required to stay there, so a
+/// symlink or a `..` cannot walk out of the directory the mount names.
+async fn call_static(
+    dir: &str,
+    index: &str,
+    request: &TileRequest,
+) -> Result<TileResponse, String> {
+    if !matches!(request.method.as_str(), "GET" | "HEAD") {
+        return Ok(TileResponse::error(405, "a static mount answers GET and HEAD"));
+    }
+    if !valid_tail(&request.path) {
+        return Err("path escapes the mount".to_string());
+    }
+    let root = PathBuf::from(dir);
+    let root = tokio::fs::canonicalize(&root)
+        .await
+        .map_err(|error| format!("static dir {dir}: {error}"))?;
+
+    let mut wanted = root.clone();
+    for segment in request.path.split('/').filter(|segment| !segment.is_empty()) {
+        wanted.push(segment);
+    }
+    let resolved = match tokio::fs::canonicalize(&wanted).await {
+        Ok(resolved) => resolved,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            return Ok(TileResponse::error(
+                404,
+                &format!("not found: /{}", request.path),
+            ))
+        }
+        Err(error) => return Err(format!("{}: {error}", wanted.display())),
+    };
+    if !resolved.starts_with(&root) {
+        return Ok(TileResponse::error(404, "path escapes the mount"));
+    }
+
+    let is_dir = tokio::fs::metadata(&resolved)
+        .await
+        .map(|metadata| metadata.is_dir())
+        .unwrap_or(false);
+    if is_dir {
+        let candidate = resolved.join(index);
+        if tokio::fs::metadata(&candidate).await.is_ok() {
+            return serve_file(&candidate).await;
+        }
+        return Ok(TileResponse::html(directory_listing(
+            &resolved,
+            &request.path,
+        )));
+    }
+    serve_file(&resolved).await
+}
+
+async fn serve_file(path: &Path) -> Result<TileResponse, String> {
+    let Some(content_type) = text_content_type(path) else {
+        return Ok(TileResponse::error(
+            415,
+            &format!(
+                "{} is not a text asset; the tile protocol carries text bodies",
+                path.display()
+            ),
+        ));
+    };
+    let metadata = tokio::fs::metadata(path)
+        .await
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    if metadata.len() as usize > BODY_LIMIT {
+        return Err(format!(
+            "{} is {} bytes; the mount caps a response at {BODY_LIMIT}",
+            path.display(),
+            metadata.len()
+        ));
+    }
+    let bytes = tokio::fs::read(path)
+        .await
+        .map_err(|error| format!("{}: {error}", path.display()))?;
+    Ok(TileResponse {
+        status: 200,
+        content_type: content_type.to_string(),
+        headers: BTreeMap::new(),
+        body: String::from_utf8_lossy(&bytes).to_string(),
+    })
+}
+
+fn directory_listing(dir: &Path, route: &str) -> String {
+    let mut entries: Vec<(String, bool)> = Vec::new();
+    if let Ok(mut read) = std::fs::read_dir(dir) {
+        while let Some(Ok(entry)) = read.next() {
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with('.') {
+                continue;
+            }
+            let is_dir = entry.file_type().map(|kind| kind.is_dir()).unwrap_or(false);
+            entries.push((name, is_dir));
+        }
+    }
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    let parent = route.trim_end_matches('/').rsplit_once('/').map(|_| "../").unwrap_or("");
+    let mut items = String::new();
+    if !parent.is_empty() {
+        items.push_str("<li><a href=\"../\">../</a></li>");
+    }
+    for (name, is_dir) in entries {
+        let label = if is_dir {
+            format!("{name}/")
+        } else {
+            name.clone()
+        };
+        let href = if is_dir {
+            format!("{name}/")
+        } else {
+            name
+        };
+        items.push_str(&format!(
+            "<li><a href=\"{}\">{}</a></li>",
+            urlencoding::encode(&href),
+            crate::priority::html_escape(&label)
+        ));
+    }
+    format!(
+        "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>{}</title></head>\
+         <body style=\"font-family:monospace;background:#0a0a0a;color:#0f0\">\
+         <h1>{}</h1><ul>{items}</ul></body></html>",
+        crate::priority::html_escape(route),
+        crate::priority::html_escape(route)
+    )
+}
+
+// ── A tile pasted as a paste ────────────────────────────────────────────────
+
+/// The mount document in a paste body, if the body holds one.
+///
+/// `priority::tile_docs` finds the same document for the queue and needs only
+/// its name; this parser is the strict one, because the page wants the whole
+/// document and the launcher refuses anything it cannot read as a `MountDoc`.
+pub fn doc_from_paste(content: &str) -> Option<MountDoc> {
+    if let Ok(doc) = serde_json::from_str::<MountDoc>(content.trim()) {
+        return Some(doc);
+    }
+    let start = content.find('{')?;
+    let stream = serde_json::Deserializer::from_str(&content[start..]).into_iter::<MountDoc>();
+    stream
+        .filter_map(|value| value.ok())
+        .find(|doc| doc.protocol == PROTOCOL && valid_name(&doc.name))
+}
+
+/// The paste view's tile card: a paste that *is* a mount document.
+///
+/// The body is not shown as JSON above this card; the card names what the
+/// document names — the tile, who renders it, where that points, and the
+/// launch state from the priority queue, which is where the chroot run is
+/// recorded. Approving the paste is the only trigger, exactly as it is for a
+/// build.
+pub fn render_paste_tile(
+    body: &str,
+    base_path: &str,
+    state: Option<&crate::priority::Item>,
+) -> String {
+    let Some(doc) = doc_from_paste(body) else {
+        return String::new();
+    };
+    let bp = crate::priority::html_escape(base_path.trim_end_matches('/'));
+    let paste = state.map(|s| s.id.clone()).unwrap_or_default();
+    let id = crate::priority::html_escape(&paste);
+    let name = crate::priority::html_escape(&doc.name);
+    let title = if doc.title.is_empty() {
+        doc.name.clone()
+    } else {
+        doc.title.clone()
+    };
+    let detail = crate::priority::html_escape(&doc.provider.detail());
+    let kind = doc.provider.kind();
+    let description = crate::priority::html_escape(&doc.description);
+    let source = crate::priority::html_escape(&doc.source);
+    let mount_link = if valid_name(&doc.name) {
+        format!(
+            r#"<a style="color:#0ff" href="{bp}/tile/{name}/">open {bp}/tile/{name}/</a>"#
+        )
+    } else {
+        format!(
+            r#"<span style="color:#f66">name is not one URL segment, so it is not mounted</span>"#
+        )
+    };
+    let hydration = if doc.hydration.is_empty() {
+        String::new()
+    } else {
+        let slots: String = doc
+            .hydration
+            .iter()
+            .map(|slot| {
+                let colour = match slot.status {
+                    crate::hydration::Status::Deployed => "#0f0",
+                    crate::hydration::Status::Declared => "#ffcc00",
+                    crate::hydration::Status::NotApplicable => "#888",
+                    crate::hydration::Status::Missing => "#f55",
+                };
+                format!(
+                    r#"<span style="border:1px solid {colour};color:{colour};border-radius:3px;padding:1px 5px;margin-right:4px;font-size:10px">{id}: {status}</span>"#,
+                    id = crate::priority::html_escape(&slot.id),
+                    status = crate::priority::html_escape(slot.status.as_str()),
+                )
+            })
+            .collect();
+        format!(r#"<div style="margin-top:6px">{slots}</div>"#)
+    };
+    let (state_label, run_line) = match state {
+        Some(item) => {
+            let run = match &item.last_run {
+                Some(run) => format!(
+                    r#"<div style="color:#888;font-size:11px;margin-top:6px">{} · <code>{}</code> · exit {} · {}s{}</div>"#,
+                    crate::priority::html_escape(&run.recipe),
+                    crate::priority::html_escape(&run.command),
+                    run.exit_code
+                        .map(|c| c.to_string())
+                        .unwrap_or_else(|| "—".into()),
+                    run.duration_ms / 1000,
+                    run.message
+                        .as_ref()
+                        .map(|m| format!(" · {}", crate::priority::html_escape(m)))
+                        .unwrap_or_default()
+                ),
+                None => String::new(),
+            };
+            (item.state.clone(), run)
+        }
+        None => ("not queued".to_string(), String::new()),
+    };
+    let log = match state
+        .and_then(|i| i.last_run.as_ref())
+        .and_then(|r| r.log.clone())
+    {
+        Some(log) => format!(
+            r#"<pre id="tile-launch-log-{id}" style="background:#0d0d1a;color:#9f9;padding:8px;border-radius:4px;margin-top:6px;max-height:260px;overflow:auto;font-size:11px;white-space:pre-wrap;display:none">{}</pre>"#,
+            crate::priority::html_escape(&log)
+        ),
+        None => format!(r#"<pre id="tile-launch-log-{id}" style="display:none"></pre>"#),
+    };
+
+    format!(
+        r##"<div class="tile-paste" style="background:#101a12;border:1px solid #0f0;border-radius:8px;padding:14px;margin:15px 0;font-family:monospace">
+<h3 style="color:#0f0;margin:0 0 8px 0">🧩 Tile paste · {name}</h3>
+<div style="color:#ddd;font-size:13px">{title}</div>
+<div style="color:#888;font-size:12px;margin-top:4px">provider <b style="color:#0ff">{kind}</b> · {detail}</div>
+{mount_link}
+{description_block}
+{source_block}
+{hydration}
+<div style="margin-top:8px;color:#aaa;font-size:12px">
+launch state <span id="tile-launch-state-{paste}" style="color:#ffcc00">{state_label}</span>
+</div>
+{run_line}
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+<button style="background:#0f0;color:#000;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','approve')">▶ Launch in the chroot</button>
+<button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','reject')">❌ Reject</button>
+<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','')">↻ State</button>
+<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLog('{paste}')">📜 Log</button>
+</div>
+{log}
+<div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: kant-priority-worker starts this binary inside the chroot with only this mount, requests the tile over loopback, and records the answer. approving again re-runs.</div>
+<script>
+if (!window.tileLaunch) {{
+  window.tileLaunch = function (paste, bp, decision) {{
+    var state = document.getElementById('tile-launch-state-' + paste);
+    var pre = document.getElementById('tile-launch-log-' + paste);
+    if (state) {{ state.textContent = decision ? ('recording ' + decision + '…') : 'reading…'; }}
+    var url = bp + '/api/priority/' + encodeURIComponent(paste) + (decision ? '/decide' : '');
+    var init = {{ method: decision ? 'POST' : 'GET' }};
+    if (decision) {{
+      init.headers = {{ 'Content-Type': 'application/json' }};
+      init.body = JSON.stringify({{ decision: decision, reviewer: 'paste', note: '' }});
+    }}
+    fetch(url, init)
+      .then(function (r) {{
+        return r.text().then(function (t) {{
+          if (!r.ok) {{ throw new Error('HTTP ' + r.status + ' — ' + t.trim().slice(0, 300)); }}
+          return JSON.parse(t);
+        }});
+      }})
+      .then(function (d) {{
+        if (d.error) {{ throw new Error(d.error); }}
+        if (state) {{
+          state.textContent = d.state || 'pending';
+          state.style.color = d.state === 'failed' || d.state === 'rejected' ? '#f55'
+            : d.state === 'passed' ? '#0f0' : '#ffcc00';
+        }}
+        if (pre && d.last_run) {{
+          pre.style.display = 'block';
+          pre.textContent = d.last_run.recipe + ' · ' + d.last_run.command +
+            ' · exit ' + d.last_run.exit_code + '\n\n' + (d.last_run.log || '(no output)');
+        }}
+      }})
+      .catch(function (e) {{
+        if (state) {{ state.textContent = '❌ ' + e.message; state.style.color = '#f55'; }}
+      }});
+  }};
+  window.tileLog = function (paste) {{
+    var pre = document.getElementById('tile-launch-log-' + paste);
+    if (!pre) {{ return; }}
+    pre.style.display = pre.style.display === 'block' ? 'none' : 'block';
+  }};
+}}
+</script>
+</div>"##,
+        name = name,
+        title = crate::priority::html_escape(&title),
+        kind = kind,
+        detail = detail,
+        mount_link = mount_link,
+        description_block = if description.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<div style="color:#9a9a9a;font-size:11px;margin-top:4px">{description}</div>"#)
+        },
+        source_block = if source.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<div style="color:#666;font-size:11px">from {source}</div>"#)
+        },
+        hydration = hydration,
+        paste = id,
+        bp = bp,
+        state_label = crate::priority::html_escape(&state_label),
+        run_line = run_line,
+        log = log,
+    )
+}
+
+// ── HTTP surface ────────────────────────────────────────────────────────────
+
+fn base_path() -> String {
+    std::env::var("BASE_PATH").unwrap_or_default()
+}
+
+/// One client for every `http` mount; the per-mount deadline is set on the
+/// request, not the client, so a slow upstream cannot shrink another's window.
+async fn http_client(timeout_ms: u64) -> reqwest::Client {
+    static CLIENT: once_cell::sync::Lazy<reqwest::Client> =
+        once_cell::sync::Lazy::new(|| {
+            reqwest::Client::builder()
+                // A mount names its upstream explicitly; an ambient proxy must
+                // not silently receive (or answer) the tile's requests.
+                .no_proxy()
+                .build()
+                .unwrap_or_else(|_| reqwest::Client::new())
+        });
+    let _ = timeout_ms;
+    CLIENT.clone()
+}
+
+/// `GET /tile/{mount}` — the mount's root.
+pub async fn render(
+    req: HttpRequest,
+    path: web::Path<String>,
+    query: web::Query<BTreeMap<String, String>>,
+    table: web::Data<MountTable>,
+) -> HttpResponse {
+    render_mount(&req, path.into_inner(), String::new(), query, None, table).await
+}
+
+/// `GET|POST /tile/{mount}/{tail}` — anything below the mount.
+pub async fn render_tail(
+    req: HttpRequest,
+    path: web::Path<(String, String)>,
+    query: web::Query<BTreeMap<String, String>>,
+    body: web::Bytes,
+    table: web::Data<MountTable>,
+) -> HttpResponse {
+    let (mount, tail) = path.into_inner();
+    let carries_body = !matches!(req.method(), &actix_web::http::Method::GET | &actix_web::http::Method::HEAD);
+    let body = if carries_body && !body.is_empty() {
+        Some(String::from_utf8_lossy(&body).to_string())
+    } else {
+        None
+    };
+    render_mount(&req, mount, tail, query, body, table).await
+}
+
+async fn render_mount(
+    req: &HttpRequest,
+    name: String,
+    tail: String,
+    query: web::Query<BTreeMap<String, String>>,
+    body: Option<String>,
+    table: web::Data<MountTable>,
+) -> HttpResponse {
+    let Some(mount) = table.find(&name) else {
+        return not_found(&format!("no mount named '{name}'"));
+    };
+    if !valid_tail(&tail) {
+        return not_found("path escapes the mount");
+    }
+    if let Some(route) = mount.builtin_route() {
+        if tail.is_empty() {
+            let target = format!("{}{}", base_path(), route);
+            return HttpResponse::Found()
+                .append_header(("location", target))
+                .body("builtin mount\n");
+        }
+        return not_found(&format!(
+            "'{name}' is a builtin mount; its routes live under {}",
+            format!("{}{}", base_path(), route)
+        ));
+    }
+    if let Some(error) = table.error_of(mount) {
+        return HttpResponse::BadGateway()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("mount '{name}' did not load: {error}\n"));
+    }
+    let request = TileRequest::new(
+        &name,
+        req.method().as_str(),
+        tail.trim_start_matches('/'),
+        query.into_inner(),
+        body,
+    );
+    match table.call(mount, request).await {
+        Ok(response) => {
+            let mut builder = HttpResponse::build(
+                actix_web::http::StatusCode::from_u16(response.status)
+                    .unwrap_or(actix_web::http::StatusCode::BAD_GATEWAY),
+            );
+            builder.content_type(response.content_type);
+            for (header, value) in response.headers {
+                if let Ok(name) = actix_web::http::header::HeaderName::from_bytes(header.as_bytes()) {
+                    if let Ok(value) = actix_web::http::header::HeaderValue::from_str(&value) {
+                        builder.append_header((name, value));
+                    }
+                }
+            }
+            builder.body(response.body)
+        }
+        Err(error) => HttpResponse::BadGateway()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("mount '{name}': {error}\n")),
+    }
+}
+
+fn not_found(message: &str) -> HttpResponse {
+    HttpResponse::NotFound()
+        .content_type("text/html; charset=utf-8")
+        .body(format!(
+            "<!DOCTYPE html><html><body style=\"font-family:monospace;background:#0a0a0a;color:#f66\">\
+             <h1>404</h1><p>{}</p><p><a style=\"color:#0ff\" href=\"{}/tiles\">mounts</a></p></body></html>",
+            crate::priority::html_escape(message),
+            base_path()
+        ))
+}
+
+/// `GET /api/tiles` — the mount table as JSON.
+pub async fn api_list(table: web::Data<MountTable>) -> HttpResponse {
+    let mounts: Vec<serde_json::Value> = table
+        .mounts
+        .iter()
+        .map(mount_json)
+        .collect();
+    HttpResponse::Ok().json(serde_json::json!({
+        "protocol": PROTOCOL,
+        "dirs": table.dirs,
+        "mounts": mounts,
+        "errors": table.errors,
+        "notes": table.notes,
+        "web_tiles": table.web_tiles.len(),
+    }))
+}
+
+/// `GET /api/tiles/{name}` — one descriptor.
+pub async fn api_one(path: web::Path<String>, table: web::Data<MountTable>) -> HttpResponse {
+    let name = path.into_inner();
+    match table.find(&name) {
+        Some(mount) => HttpResponse::Ok().json(mount_json(mount)),
+        None => HttpResponse::NotFound().json(serde_json::json!({
+            "error": format!("no mount named '{name}'"),
+            "mounts": table.mounts.iter().map(|m| m.doc.name.clone()).collect::<Vec<_>>(),
+        })),
+    }
+}
+
+fn mount_json(mount: &Mount) -> serde_json::Value {
+    serde_json::json!({
+        "name": mount.doc.name,
+        "title": mount.doc.title,
+        "version": mount.doc.version,
+        "description": mount.doc.description,
+        "protocol": mount.doc.protocol,
+        "cid": mount.cid,
+        "provider": mount.doc.provider,
+        "provider_kind": mount.doc.provider.kind(),
+        "provider_detail": mount.doc.provider.detail(),
+        "a11y": mount.doc.a11y,
+        "tags": mount.doc.tags,
+        "source": mount.doc.source,
+        "endpoint": mount.endpoint(),
+        "origin": mount.origin.display().to_string(),
+        "hydration": mount.doc.hydration,
+        "error": mount.error,
+    })
+}
+
+/// `GET /tiles` — the mount table: what is mounted, who renders it, and how to
+/// call it.
+pub async fn page(req: HttpRequest, table: web::Data<MountTable>) -> HttpResponse {
+    let bp = base_path();
+    let at = chrono::Utc::now().format("%Y-%m-%d %H:%M:%SZ");
+    let base_url = crate::handlers::normalized_base_url(&req, &bp);
+
+    let mut rows = String::new();
+    for mount in &table.mounts {
+        let doc = &mount.doc;
+        let title = if doc.title.trim().is_empty() {
+            doc.name.clone()
+        } else {
+            doc.title.clone()
+        };
+        let kind = doc.provider.kind();
+        let color = match kind {
+            "builtin" => "#8b949e",
+            "cdylib" => "#ffcc00",
+            "exec" => "#4cc9f0",
+            _ => "#0f0",
+        };
+        let error = match &mount.error {
+            Some(error) => format!(
+                "<div class=\"err\">not loadable: {}</div>",
+                crate::priority::html_escape(error)
+            ),
+            None => String::new(),
+        };
+        let a11y = if doc.a11y.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<div class=\"dim\">a11y {}</div>",
+                doc.a11y
+                    .iter()
+                    .map(u64::to_string)
+                    .collect::<Vec<_>>()
+                    .join(",")
+            )
+        };
+        let source = if doc.source.trim().is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<div class=\"dim\">source {}</div>",
+                crate::priority::html_escape(&doc.source)
+            )
+        };
+        let description = if doc.description.trim().is_empty() {
+            String::new()
+        } else {
+            format!("<div class=\"dim\">{}</div>", crate::priority::html_escape(&doc.description))
+        };
+        let tags = if doc.tags.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "<div class=\"dim\">{}</div>",
+                doc.tags
+                    .iter()
+                    .map(|tag| format!("#{}", crate::priority::html_escape(tag)))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            )
+        };
+        let try_form = if matches!(
+            doc.provider,
+            Provider::Exec { .. } | Provider::Http { .. }
+        ) {
+            format!(
+                "<form action=\"{bp}/tile/{name}\" method=\"get\" class=\"try\">\
+                 <input name=\"q\" placeholder=\"q\" size=\"10\"> \
+                 <button type=\"submit\">render</button></form>",
+                bp = bp,
+                name = crate::priority::html_escape(&doc.name)
+            )
+        } else {
+            String::new()
+        };
+        let hydration = if doc.hydration.is_empty() {
+            String::new()
+        } else {
+            let summary = doc
+                .hydration
+                .iter()
+                .map(|slot| slot.status.glyph().to_string())
+                .collect::<Vec<_>>()
+                .join("");
+            format!(
+                "<div class=\"dim\" title=\"deployed / declared / missing / n/a\">hydration {summary} \
+                 <a href=\"{bp}/hydration\">?</a></div>"
+            )
+        };
+        rows.push_str(&format!(
+            "<tr><td><a href=\"{bp}/tile/{name}\">{name}</a>\
+             <div class=\"dim\">{title}</div>{desc}</td>\
+             <td><span class=\"badge\" style=\"border-color:{color};color:{color}\">{kind}</span>\
+             <div class=\"path\">{detail}</div>{a11y}{tags}</td>\
+             <td><code class=\"cid\" title=\"{full_cid}\">{short}</code>{source}{hydration}{error}</td>\
+             <td>{try_form}</td></tr>",
+            bp = bp,
+            name = crate::priority::html_escape(&doc.name),
+            title = crate::priority::html_escape(&title),
+            desc = description,
+            color = color,
+            kind = kind,
+            detail = crate::priority::html_escape(&doc.provider.detail()),
+            a11y = a11y,
+            tags = tags,
+            full_cid = crate::priority::html_escape(&mount.cid),
+            short = crate::priority::html_escape(&mount.cid.chars().take(18).collect::<String>()),
+            source = source,
+            hydration = hydration,
+            error = error,
+            try_form = try_form,
+        ));
+    }
+    if rows.is_empty() {
+        rows.push_str(
+            "<tr><td colspan=\"4\" class=\"dim\">no mounts: set KANT_TILE_MOUNTS to a \
+             directory of *.json mount documents</td></tr>",
+        );
+    }
+
+    let errors = if table.errors.is_empty() {
+        String::new()
+    } else {
+        let items: String = table
+            .errors
+            .iter()
+            .map(|error| {
+                format!(
+                    "<li>{}</li>",
+                    crate::priority::html_escape(error)
+                )
+            })
+            .collect();
+        format!("<h2>Load errors</h2><ul class=\"err\">{items}</ul>")
+    };
+
+    let notes = if table.notes.is_empty() {
+        String::new()
+    } else {
+        let items: String = table
+            .notes
+            .iter()
+            .map(|note| format!("<li>{}</li>", crate::priority::html_escape(note)))
+            .collect();
+        format!("<h2>Skipped</h2><ul class=\"dim\">{items}</ul>")
+    };
+
+    let body = format!(
+        r#"<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>Tile mounts</title>
+<style>
+body{{font-family:monospace;max-width:1200px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}}
+a{{color:#0ff;text-decoration:none}} a:hover{{text-decoration:underline}}
+h1{{color:#0f0}} h2{{color:#ffcc00;font-size:1em;margin-top:28px}}
+table{{width:100%;border-collapse:collapse}}
+th,td{{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #1c2b1c}}
+th{{color:#8b949e;font-weight:normal;border-bottom:1px solid #2c4a2c}}
+.badge{{border:1px solid;padding:0 5px;font-size:0.85em}}
+.dim{{color:#888;font-size:0.85em}}
+.path{{color:#0a0;font-size:0.8em;word-break:break-all;margin-top:2px}}
+.cid{{color:#4cc9f0;font-size:0.8em}}
+.err{{color:#f66}}
+.sep{{height:6px}}
+pre{{background:#111;border:1px solid #1c2b1c;padding:12px;overflow-x:auto}}
+.try input{{background:#0a0a0a;color:#0f0;border:1px solid #2c4a2c;font-family:monospace;padding:2px 4px}}
+.try button{{background:#0f0;color:#000;border:none;font-family:monospace;padding:2px 6px}}
+</style></head><body>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> \
+<a href="{bp}/tasks">🗂 Task chain</a> <a href="{bp}/priority">🚦 Priority</a> \
+<a href="{bp}/api/tiles">📦 table as JSON</a></div>
+<h1>🧩 Tile mounts</h1>
+<p class="dim">{count} mount(s) of {protocol}, read from {dirs} at {at};
+{web} of them generated from the live nginx tree (<a href="{bp}/web-tiles">🌐 web tiles</a>).
+A mount document names a tile and its renderer; <code>/tile/&lt;name&gt;</code> is the
+same call whichever renderer answers.</p>
+<table>
+<tr><th style="width:30%">mount</th><th style="width:34%">renderer</th><th style="width:22%">descriptor</th><th>try</th></tr>
+{rows}
+</table>
+{errors}
+{notes}
+<h2>The protocol in one request</h2>
+<pre>GET {base}/tile/plocate?q=nginx
+
+{{"protocol":"{protocol}","mount":"plocate","method":"GET","path":"",
+ "query":{{"q":"nginx"}},"body":null}}
+
+→ {{"status":200,"content_type":"text/html; charset=utf-8","headers":{{}},"body":"..."}}</pre>
+<p class="dim">A <code>cdylib</code> receives that JSON from <code>tile_render</code> and
+returns it from <code>tile_free_result</code>/stdout; an <code>exec</code> provider gets it on
+stdin; an <code>http</code> provider gets the same path and query as an HTTP request.
+The contract is <code>docs/TILE_MOUNT_PROTOCOL.md</code>.</p>
+</body></html>"#,
+        bp = bp,
+        count = table.mounts.len(),
+        web = table.web_tiles.len(),
+        protocol = PROTOCOL,
+        dirs = crate::priority::html_escape(&table.dirs.join(", ")),
+        at = at,
+        rows = rows,
+        errors = errors,
+        notes = notes,
+        base = base_url.trim_end_matches('/'),
+    );
+    HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(body)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn doc(name: &str, provider: Provider) -> MountDoc {
+        MountDoc {
+            protocol: PROTOCOL.to_string(),
+            name: name.to_string(),
+            title: name.to_string(),
+            version: "0.1.0".to_string(),
+            description: String::new(),
+            provider,
+            a11y: Vec::new(),
+            tags: Vec::new(),
+            source: String::new(),
+            hydration: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_mount_document_in_a_paste_body_is_the_tile() {
+        let body = r#"the surface we are moving
+
+{"protocol":"kant-tile/1","name":"forgejo","title":"Forgejo","provider":{"kind":"http","base":"http://127.0.0.1:3000"}}
+"#;
+        let parsed = doc_from_paste(body).expect("the document");
+        assert_eq!(parsed.name, "forgejo");
+        let card = render_paste_tile(body, "/pastebin", None);
+        assert!(card.contains("/pastebin/tile/forgejo/"));
+        assert!(card.contains("http"));
+        assert!(card.contains("http://127.0.0.1:3000"));
+        assert!(card.contains("not queued"));
+    }
+
+    #[test]
+    fn prose_about_the_protocol_is_not_a_tile_card() {
+        assert!(doc_from_paste("the mount uses \"kant-tile/1\" for this").is_none());
+        assert!(render_paste_tile("nothing here", "", None).is_empty());
+    }
+
+    #[test]
+    fn parses_every_provider() {
+        let json = r#"{"protocol":"kant-tile/1","name":"x","provider":{"kind":"exec","command":["/bin/cat"],"timeout_ms":900}}"#;
+        let parsed: MountDoc = serde_json::from_str(json).unwrap();
+        assert_eq!(parsed.provider.kind(), "exec");
+        match parsed.provider {
+            Provider::Exec { command, timeout_ms } => {
+                assert_eq!(command, vec!["/bin/cat"]);
+                assert_eq!(timeout_ms, 900);
+            }
+            _ => panic!("wrong provider"),
+        }
+
+        let http: MountDoc = serde_json::from_str(
+            r#"{"name":"o","provider":{"kind":"http","base":"http://127.0.0.1:8089"}}"#,
+        )
+        .unwrap();
+        assert_eq!(http.protocol, PROTOCOL, "protocol defaults");
+        assert_eq!(http.provider.kind(), "http");
+    }
+
+    #[test]
+    fn names_are_one_lowercase_url_segment() {
+        assert!(valid_name("plocate"));
+        assert!(valid_name("zos-circuit.2"));
+        assert!(!valid_name("Plocate"));
+        assert!(!valid_name("-leading"));
+        assert!(!valid_name("a/b"));
+        assert!(!valid_name(""));
+    }
+
+    #[test]
+    fn tails_cannot_escape_the_mount() {
+        assert!(valid_tail(""));
+        assert!(valid_tail("api/search"));
+        assert!(!valid_tail("../etc/passwd"));
+        assert!(!valid_tail("a/../../b"));
+        assert!(!valid_tail("/etc/passwd"));
+        assert!(!valid_tail("a\\..\\b"));
+    }
+
+    #[test]
+    fn upstream_urls_reencode_segments() {
+        let url = join_url("http://127.0.0.1:8089/", "api/search").unwrap();
+        assert_eq!(url, "http://127.0.0.1:8089/api/search");
+        let encoded = join_url("http://127.0.0.1:8089", "a b/c").unwrap();
+        assert_eq!(encoded, "http://127.0.0.1:8089/a%20b/c");
+        assert!(join_url("file:///etc", "").is_err());
+        assert!(join_url("http://127.0.0.1:8089", "../x").is_err());
+    }
+
+    #[test]
+    fn descriptor_cid_is_stable_cidv1_raw() {
+        let a = doc("plocate", Provider::Builtin { route: "/tile/plocate".into() });
+        let mut b = a.clone();
+        assert_eq!(cid_of(doc_bytes(&a)), cid_of(doc_bytes(&b)));
+        b.version = "0.2.0".to_string();
+        assert_ne!(cid_of(doc_bytes(&a)), cid_of(doc_bytes(&b)));
+        // bafkrei is the base32 lower prefix for CIDv1 + raw + sha2-256.
+        let cid = cid_of(doc_bytes(&a));
+        assert!(cid.starts_with("bafkrei"), "{cid}");
+        assert!(cid.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit()));
+    }
+
+    #[test]
+    fn interpreter_serves_body_json_and_plain_text() {
+        let html = interpret_output(r#"{"status":200,"content_type":"text/html","body":"<b>hi</b>"}"#);
+        assert_eq!(html.body, "<b>hi</b>");
+        assert_eq!(html.status, 200);
+
+        let bare = interpret_output(r#"{"cost":7,"steps":3}"#);
+        assert_eq!(bare.content_type, "application/json");
+        assert!(bare.body.contains("\"cost\": 7"));
+
+        let text = interpret_output("nothing here\n");
+        assert_eq!(text.content_type, "text/plain; charset=utf-8");
+    }
+
+    #[test]
+    fn table_reports_duplicates_and_errors() {
+        let dir = std::env::temp_dir().join(format!("tile-mounts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(
+            dir.join("a.json"),
+            r#"{"name":"a","provider":{"kind":"exec","command":["${MOUNT_DIR}/x.sh"]}}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("b.json"), r#"{"name":"a","provider":{"kind":"exec","command":["/bin/cat"]}}"#).unwrap();
+        std::fs::write(dir.join("c.json"), r#"{"name":"c","provider":{"kind":"http","base":"ftp://x"}}"#).unwrap();
+        std::fs::write(dir.join("d.json"), r#"{"name":"Bad Name","provider":{"kind":"exec","command":["/bin/cat"]}}"#).unwrap();
+        std::fs::write(dir.join("missing.so"), "not json").unwrap();
+
+        let mut table = MountTable::empty(vec![dir.display().to_string()]);
+        table.load_dir(&dir);
+        let names: Vec<&str> = table.mounts.iter().map(|m| m.doc.name.as_str()).collect();
+        assert_eq!(names, vec!["a", "c"], "bad name is skipped, duplicate collapsed");
+        // Whichever of the two "a" documents read first survives; the expansion
+        // of ${MOUNT_DIR} is checked directly, since read_dir order is free.
+        let expanded = load_mount(&dir.join("a.json")).unwrap();
+        match expanded.doc.provider {
+            Provider::Exec { command, .. } => {
+                assert_eq!(command[0], format!("{}/x.sh", dir.display()))
+            }
+            _ => panic!("wrong provider"),
+        }
+        let c = &table.mounts[1];
+        assert!(c.error.as_deref().unwrap_or("").contains("http(s)"));
+        assert_eq!(table.errors.len(), 2, "{:?}", table.errors);
+        assert!(table.errors.iter().any(|e| e.contains("duplicate")));
+        assert!(table.errors.iter().any(|e| e.contains("invalid mount name")));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_mount_hydration_block_is_checked_like_the_hosts() {
+        let dir = std::env::temp_dir().join(format!("tile-hydration-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+
+        let honest = dir.join("ok.json");
+        std::fs::write(
+            &honest,
+            r#"{"name":"ok","provider":{"kind":"exec","command":["/bin/cat"]},
+                "hydration":[{"id":"interface","status":"deployed","evidence":["GET /tile/ok"]},
+                             {"id":"wasm","status":"not_applicable","note":"no edge runtime"}]}"#,
+        )
+        .unwrap();
+        let mount = load_mount(&honest).unwrap();
+        assert_eq!(mount.doc.hydration.len(), 2);
+        assert_eq!(mount.doc.hydration[0].status, crate::hydration::Status::Deployed);
+
+        let silent = dir.join("silent.json");
+        std::fs::write(
+            &silent,
+            r#"{"name":"silent","provider":{"kind":"exec","command":["/bin/cat"]},
+                "hydration":[{"id":"wasm","status":"not_applicable"}]}"#,
+        )
+        .unwrap();
+        let error = load_mount(&silent).unwrap_err();
+        assert!(error.contains("not_applicable without a note"), "{error}");
+
+        let unknown = dir.join("unknown.json");
+        std::fs::write(
+            &unknown,
+            r#"{"name":"unknown","provider":{"kind":"exec","command":["/bin/cat"]},
+                "hydration":[{"id":"kubernetes","status":"deployed"}]}"#,
+        )
+        .unwrap();
+        assert!(load_mount(&unknown).unwrap_err().contains("unknown component"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn exec_provider_round_trips_the_protocol() {
+        let mount = doc(
+            "echo",
+            Provider::Exec {
+                command: vec!["/bin/cat".into()],
+                timeout_ms: 2_000,
+            },
+        );
+        let table = MountTable::from_docs(vec![mount.clone()]);
+        let found = table.find("echo").unwrap();
+        let request = TileRequest::new(
+            "echo",
+            "GET",
+            "",
+            BTreeMap::from([("q".to_string(), "nginx".to_string())]),
+            None,
+        );
+        // cat echoes the request JSON back, which is not a response object, so
+        // it is served as JSON — the request survived the round trip intact.
+        let response = table.call(found, request).await.unwrap();
+        let echoed: serde_json::Value = serde_json::from_str(&response.body).unwrap();
+        assert_eq!(echoed["mount"], "echo");
+        assert_eq!(echoed["query"]["q"], "nginx");
+        assert_eq!(echoed["protocol"], PROTOCOL);
+    }
+
+    #[tokio::test]
+    async fn exec_provider_times_out() {
+        let mount = doc(
+            "slow",
+            Provider::Exec {
+                command: vec!["/bin/sleep".into(), "5".into()],
+                timeout_ms: 120,
+            },
+        );
+        let table = MountTable::from_docs(vec![mount.clone()]);
+        let found = table.find("slow").unwrap();
+        let started = std::time::Instant::now();
+        let error = table
+            .call(found, TileRequest::new("slow", "GET", "", BTreeMap::new(), None))
+            .await
+            .unwrap_err();
+        assert!(error.contains("timed out"), "{error}");
+        assert!(started.elapsed() < std::time::Duration::from_secs(3));
+    }
+
+    #[tokio::test]
+    async fn http_provider_passes_path_status_and_body_through() {
+        use std::io::{Read, Write};
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        std::thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut buffer = [0u8; 4096];
+                let read = stream.read(&mut buffer).unwrap_or(0);
+                let request = String::from_utf8_lossy(&buffer[..read]).to_string();
+                assert!(
+                    request.starts_with("GET /api/search?q=nginx HTTP/1.1"),
+                    "upstream saw: {request}"
+                );
+                let body = "proxied";
+                let _ = stream.write_all(
+                    format!(
+                        "HTTP/1.1 201 Created\r\ncontent-type: text/plain\r\ncontent-length: {}\r\n\r\n{}",
+                        body.len(),
+                        body
+                    )
+                    .as_bytes(),
+                );
+            }
+        });
+
+        let mount = doc(
+            "upstream",
+            Provider::Http {
+                base: format!("http://{address}"),
+                timeout_ms: 2_000,
+            },
+        );
+        let table = MountTable::from_docs(vec![mount]);
+        let found = table.find("upstream").unwrap();
+        let request = TileRequest::new(
+            "upstream",
+            "GET",
+            "api/search",
+            BTreeMap::from([("q".to_string(), "nginx".to_string())]),
+            None,
+        );
+        let response = table.call(found, request).await.unwrap();
+        assert_eq!(response.status, 201);
+        assert_eq!(response.body, "proxied");
+        assert!(response.content_type.starts_with("text/plain"));
+    }
+
+    #[tokio::test]
+    async fn static_provider_serves_a_directory_and_refuses_to_escape_it() {
+        let dir = std::env::temp_dir().join(format!("tile-static-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("sub")).unwrap();
+        std::fs::create_dir_all(dir.join("listing")).unwrap();
+        std::fs::write(dir.join("index.html"), "<h1>hi</h1>").unwrap();
+        std::fs::write(dir.join("sub/page.txt"), "page").unwrap();
+        std::fs::write(dir.join("listing/a.txt"), "a").unwrap();
+        std::fs::write(dir.join("image.png"), b"\x89PNG").unwrap();
+        std::fs::write(dir.join("secret.txt"), "no").unwrap();
+        std::os::unix::fs::symlink("/etc/hostname", dir.join("escape.txt")).unwrap();
+
+        let table = MountTable::from_docs(vec![doc(
+            "site",
+            Provider::Static {
+                dir: dir.display().to_string(),
+                index: "index.html".to_string(),
+            },
+        )]);
+        let mount = table.find("site").unwrap();
+        let request = |path: &str| TileRequest::new("site", "GET", path, BTreeMap::new(), None);
+
+        let root = table.call(mount, request("")).await.expect("root");
+        assert_eq!(root.status, 200);
+        assert!(root.body.contains("hi"), "{}", root.body);
+
+        let file = table.call(mount, request("sub/page.txt")).await.expect("file");
+        assert_eq!(file.status, 200);
+        assert_eq!(file.content_type, "text/plain; charset=utf-8");
+        assert_eq!(file.body, "page");
+
+        let listing = table.call(mount, request("listing")).await.expect("listing");
+        assert_eq!(listing.status, 200);
+        assert!(listing.body.contains("a.txt"), "{}", listing.body);
+
+        let missing = table.call(mount, request("nope.txt")).await.expect("404 body");
+        assert_eq!(missing.status, 404);
+
+        // The protocol carries a text body; a binary asset is refused rather
+        // than silently corrupted.
+        let binary = table.call(mount, request("image.png")).await.expect("415 body");
+        assert_eq!(binary.status, 415);
+
+        let escaped = table.call(mount, request("escape.txt")).await.expect("404 body");
+        assert_eq!(escaped.status, 404);
+        assert!(table.call(mount, request("../secret.txt")).await.is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_static_provider_must_name_an_absolute_directory() {
+        let parsed: MountDoc = serde_json::from_str(
+            r#"{"name":"site","provider":{"kind":"static","dir":"/srv/site"}}"#,
+        )
+        .unwrap();
+        assert_eq!(parsed.provider.kind(), "static");
+        assert_eq!(parsed.provider.detail(), "/srv/site");
+        match parsed.provider {
+            Provider::Static { index, .. } => assert_eq!(index, "index.html"),
+            _ => panic!("wrong provider"),
+        }
+
+        let dir = std::env::temp_dir().join(format!("tile-static-doc-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let relative = dir.join("relative.json");
+        std::fs::write(
+            &relative,
+            r#"{"name":"site","provider":{"kind":"static","dir":"srv/site"}}"#,
+        )
+        .unwrap();
+        let mount = load_mount(&relative).unwrap();
+        assert!(
+            mount.error.as_deref().unwrap_or("").contains("absolute"),
+            "{:?}",
+            mount.error
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn builtin_mounts_are_catalog_only() {
+        let mount = doc(
+            "ipfs",
+            Provider::Builtin {
+                route: "/tile/ipfs".into(),
+            },
+        );
+        let table = MountTable::from_docs(vec![mount]);
+        let found = table.find("ipfs").unwrap();
+        assert_eq!(found.builtin_route(), Some("/tile/ipfs"));
+        let error = table
+            .call(found, TileRequest::new("ipfs", "GET", "", BTreeMap::new(), None))
+            .await
+            .unwrap_err();
+        assert!(error.starts_with("builtin:"));
+    }
+}

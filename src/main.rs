@@ -1,7 +1,7 @@
 use actix_cors::Cors;
 use actix_web::{web, App, HttpServer};
 use clap::{Parser, Subcommand, ValueEnum};
-use model::{SplitMode, SplitProfile, SplitUnit};
+use model::{Paste, SplitMode, SplitProfile, SplitUnit};
 use std::{env, fs, io, io::Read};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
@@ -33,7 +33,10 @@ mod share;
 mod sheaf;
 mod storage;
 mod summary;
+mod hydration;
 mod surface;
+mod tile_mount;
+mod web_tiles;
 mod tagging;
 mod tiles;
 mod view;
@@ -75,6 +78,24 @@ enum Commands {
     /// Index a spool's pastes by CID, fetch CIDs into pastes, and resolve the
     /// CIDs a paste references.
     Cids(CidsArgs),
+    /// Store every web surface in the nginx tree as a paste, so a tile can be
+    /// read, approved and launched like any other paste.
+    SeedWebTiles(SeedWebTilesArgs),
+}
+
+#[derive(Parser)]
+struct SeedWebTilesArgs {
+    /// Spool directory (defaults to $UUCP_SPOOL).
+    #[arg(long)]
+    spool: Option<String>,
+    /// Read these nginx trees instead of the live ones.
+    #[arg(long = "dirs", value_delimiter = ':')]
+    dirs: Vec<String>,
+    /// Report the documents without storing anything.
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Parser)]
@@ -322,8 +343,121 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
             run_cids_cli(args).await?;
             Ok(true)
         }
+        Some(Commands::SeedWebTiles(args)) => {
+            run_seed_web_tiles_cli(args).await?;
+            Ok(true)
+        }
         None => Ok(false),
     }
+}
+
+/// Tiles as pastes: one paste per generated mount document.
+///
+/// Storing through the normal paste path means the title, the CID, the index
+/// row and the dedupe are the pastebin's own; the only thing special about the
+/// record is that its body is a `kant-tile/1` document, which the priority scan
+/// reads as a tile and the worker launches in the chroot.
+async fn run_seed_web_tiles_cli(args: SeedWebTilesArgs) -> Result<(), String> {
+    let spool = args
+        .spool
+        .clone()
+        .or_else(|| env::var("UUCP_SPOOL").ok())
+        .ok_or_else(|| "no destination spool: pass --spool or set UUCP_SPOOL".to_string())?;
+    let generated = if args.dirs.is_empty() {
+        web_tiles::generated()
+    } else {
+        web_tiles::generated_in(&args.dirs, None, true)
+    };
+    let mut rows = Vec::new();
+    for doc in &generated.docs {
+        let title = format!("tile: {}", doc.name);
+        let content = serde_json::to_string_pretty(doc).map_err(|e| e.to_string())?;
+        if args.dry_run {
+            rows.push(serde_json::json!({
+                "name": doc.name,
+                "provider": doc.provider.kind(),
+                "title": title,
+                "bytes": content.len(),
+                "id": null,
+            }));
+            continue;
+        }
+        let mut keywords = vec!["tile".to_string()];
+        for tag in &doc.tags {
+            if !keywords.contains(tag) {
+                keywords.push(tag.clone());
+            }
+        }
+        let response = handlers::create_paste_in(
+            Paste {
+                content: Some(content),
+                cid: None,
+                title: Some(title.clone()),
+                description: Some(doc.description.clone()),
+                keywords: Some(keywords),
+                reply_to: None,
+            },
+            &spool,
+        )
+        .await
+        .map_err(|e| format!("create paste for {}: {e}", doc.name))?;
+        let body = actix_web::body::to_bytes(response.into_body())
+            .await
+            .map_err(|e| format!("read response for {}: {e}", doc.name))?;
+        let json: serde_json::Value = serde_json::from_slice(&body)
+            .map_err(|e| format!("parse response for {}: {e}", doc.name))?;
+        let id = json
+            .get("id")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                format!(
+                    "{} was not stored: {}",
+                    doc.name,
+                    String::from_utf8_lossy(&body)
+                )
+            })?;
+        rows.push(serde_json::json!({
+            "name": doc.name,
+            "provider": doc.provider.kind(),
+            "title": title,
+            "id": id,
+        }));
+    }
+
+    if args.json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "spool": spool,
+                "dry_run": args.dry_run,
+                "surfaces": generated.tiles.len(),
+                "stored": rows,
+                "notes": generated.notes,
+            })
+        );
+    } else {
+        for row in &rows {
+            println!(
+                "{}  {}  {}",
+                row.get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("(dry run)"),
+                row.get("name").and_then(|v| v.as_str()).unwrap_or(""),
+                row.get("title").and_then(|v| v.as_str()).unwrap_or("")
+            );
+        }
+        println!(
+            "{}: {} document(s) from {} surface(s){}",
+            spool,
+            rows.len(),
+            generated.tiles.len(),
+            if args.dry_run { " (dry run)" } else { "" }
+        );
+        for note in &generated.notes {
+            println!("note: {note}");
+        }
+    }
+    Ok(())
 }
 
 fn run_import_refs_cli(args: ImportRefsArgs) -> Result<(), String> {
@@ -1124,6 +1258,21 @@ async fn main() -> std::io::Result<()> {
     let pg_pool = web::Data::new(pg_pool);
     log::info!("Postgres pool initialized");
 
+    // Tile mounts: the mount documents are read once, and a cdylib that fails
+    // to load is reported in the table rather than retried per request.
+    let mount_table = web::Data::new(tile_mount::MountTable::discover());
+    for mount in &mount_table.mounts {
+        log::info!(
+            "TILE MOUNT {} ({}) from {}",
+            mount.doc.name,
+            mount.doc.provider.kind(),
+            mount.origin.display()
+        );
+    }
+    for error in &mount_table.errors {
+        log::warn!("TILE MOUNT: {}", error);
+    }
+
     let openapi = ApiDoc::openapi();
 
     HttpServer::new(move || {
@@ -1136,6 +1285,7 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(cors)
             .app_data(registry.clone())
+            .app_data(mount_table.clone())
             .app_data(mesh_state.clone())
             .app_data(pg_pool.clone())
             .app_data(web::PayloadConfig::new(256 * 1024 * 1024)) // 256MB max upload
@@ -1364,6 +1514,27 @@ async fn main() -> std::io::Result<()> {
             .route("/tile/ipld-query", web::get().to(handlers::ipld_query_tile))
             // nginx-fronts tile: every live front from nginx-fronts.service
             .route("/tile/nginx-fronts", web::get().to(handlers::nginx_fronts_tile))
+            // Tile mounts (kant-tile/1). Registered after the built-in tiles so
+            // their own routes keep winning; everything else below /tile/<name>
+            // goes through the mount table, whose documents name the renderer.
+            // The hydrated form of this deployment, measured against the
+            // thirteen-component definition of done. Read-only: files, /proc
+            // and environment, never a spawned command.
+            .route("/hydration", web::get().to(hydration::page))
+            .route("/api/hydration", web::get().to(hydration::api))
+            .route("/tiles", web::get().to(tile_mount::page))
+            // Every web surface in the nginx tree, and the mounts generated
+            // from it, with an on-demand upstream probe.
+            .route("/web-tiles", web::get().to(web_tiles::page))
+            .route("/api/web-tiles", web::get().to(web_tiles::api))
+            .route("/api/tiles", web::get().to(tile_mount::api_list))
+            .route("/api/tiles/{name}", web::get().to(tile_mount::api_one))
+            .route("/tile/{mount}", web::get().to(tile_mount::render))
+            .service(
+                web::resource("/tile/{mount}/{tail:.*}")
+                    .route(web::get().to(tile_mount::render_tail))
+                    .route(web::post().to(tile_mount::render_tail)),
+            )
             // Pages reference {BASE_PATH}/static/*.js; without this service those
             // requests fall through to the paste route and 404.
             .service(actix_files::Files::new("/static", "static"))

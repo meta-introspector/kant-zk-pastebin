@@ -1,0 +1,44 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "tasks",
+  "title": "🗂 Task chain",
+  "version": "0.2.0",
+  "description": "Task doc → capture logs → worktree branch → PR → approval.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tasks"
+  },
+  "tags": [
+    "builtin",
+    "tasks"
+  ],
+  "source": "src/handlers.rs",
+  "hydration": [
+    {
+      "id": "interface",
+      "status": "deployed",
+      "evidence": [
+        "GET /tasks and /api/tasks answer with the joined chain"
+      ]
+    },
+    {
+      "id": "service",
+      "status": "deployed",
+      "evidence": [
+        "kant-pastebin.service, zz-tasks-surface.conf sets KANT_TASKS_DIR/KANT_CAPTURE_DIR"
+      ]
+    },
+    {
+      "id": "nginx",
+      "status": "deployed",
+      "evidence": [
+        "/pastebin/tasks through /etc/nginx/services.d/pastebin.conf"
+      ]
+    },
+    {
+      "id": "postgres",
+      "status": "not_applicable",
+      "note": "joined from task docs and capture bundles on disk; no relational state"
+    }
+  ]
+}

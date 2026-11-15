@@ -42,7 +42,7 @@ struct AccessCommands {
 /// which honour `X-Forwarded-Proto` / `X-Forwarded-Host`, so a paste served
 /// through a proxy advertises the public URL rather than the loopback address
 /// the process happens to bind.
-fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
+pub(crate) fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
     let normalized_base_path = if base_path.is_empty() {
         String::new()
     } else if base_path.starts_with('/') {
@@ -357,6 +357,8 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/cids">🔗 CID refs</a>
 <a href="{base_path}/priority">🚦 Priority</a>
 <a href="{base_path}/tasks">🗂 Task chain</a>
+<a href="{base_path}/tiles">🧩 Tile mounts</a>
+<a href="{base_path}/hydration">💧 Hydration</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
@@ -1323,16 +1325,23 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // A paste that is a `kant-tile/1` document is a tile, not a note
+            // about one: the card names the mount and its launch state, and the
+            // document itself is the thing the queue launches.
+            let queued = priority::item(&priority_spool(), &id);
+            let tile_mount_tile =
+                crate::tile_mount::render_paste_tile(body, &base_path, queued.as_ref());
+
             // Code links are a build request. The tile shows them and the
             // review gate; the queue entry supplies the state so the page does
             // not have to fetch it after it renders.
-            let links_tile = {
+            let links_tile = if !tile_mount_tile.is_empty() {
+                String::new()
+            } else {
                 let links = plugins::links::links_for(body.as_bytes());
                 if links.is_empty() {
                     String::new()
                 } else {
-                    let spool = priority_spool();
-                    let queued = priority::item(&spool, &id);
                     plugins::links::render_tiles(&id, &base_path, &links, queued.as_ref())
                 }
             };
@@ -1352,6 +1361,7 @@ pub async fn get_paste(
                 approval_tile: String,
                 git2nora_tile: String,
                 links_tile: String,
+                tile_mount_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1375,6 +1385,7 @@ pub async fn get_paste(
                 approval_tile: approval_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
                 links_tile: links_tile.to_string(),
+                tile_mount_tile: tile_mount_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1418,7 +1429,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
 <button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
@@ -1439,6 +1450,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
 {approval_tile}
+{tile_mount_tile}
 {links_tile}
 {pipelight_tile}
 {git2nora_tile}
@@ -1614,6 +1626,7 @@ function bundleSelected() {{
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 links_tile = page.links_tile,
+                tile_mount_tile = page.tile_mount_tile,
                 git2nora_tile = page.git2nora_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
@@ -8338,6 +8351,7 @@ pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
         .filter(|item| match kind.as_str() {
             "github" => !item.links.github.is_empty(),
             "ipfs" => !item.links.ipfs.is_empty(),
+            "tile" => !item.links.tiles.is_empty(),
             _ => true,
         })
         .filter(|item| state.is_empty() || item.state == state)

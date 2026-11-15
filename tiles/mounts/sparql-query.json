@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "sparql-query",
+  "title": "🔍 SPARQL",
+  "version": "0.2.0",
+  "description": "SPARQL over the live nginx-fronts RDF model.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/sparql-query"
+  },
+  "tags": [
+    "builtin",
+    "rdf"
+  ],
+  "source": "src/handlers.rs"
+}

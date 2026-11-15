@@ -31,12 +31,14 @@
 //! 1 when a run failed or the worker could not start.
 
 use std::fs;
+use std::net::{TcpListener, TcpStream};
 use std::os::unix::fs::FileTypeExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use kant_pastebin::priority::{self, Item, RunRecord};
+use kant_pastebin::tile_mount::{self, Provider};
 
 /// Cap on the fetched tree. /mnt/data3 has little free space and a build rootfs
 /// does not need a 2 GB checkout of history — it needs the current commit.
@@ -45,6 +47,18 @@ const MAX_FETCH_BYTES: u64 = 256 * 1024 * 1024;
 /// How much of a run's output is kept. A failing test can print megabytes; the
 /// first screenful and the last are what a reviewer reads.
 const LOG_KEEP: usize = 256 * 1024;
+
+/// The loader and libraries a chrooted launch uses. The chroot's own `/lib64`
+/// is a Nix loader with Nix search paths and cannot load this binary's glibc,
+/// so the launch overlays the host's loader for the run rather than changing
+/// the shared rootfs.
+const HOST_LOADER: &str = "/lib64/ld-linux-x86-64.so.2";
+const HOST_LIBS: &str = "/lib/x86_64-linux-gnu";
+/// A tile that does not listen within this window failed to launch; the window
+/// is for a fresh IPFS-less start, not for a build.
+const LAUNCH_READY: Duration = Duration::from_secs(20);
+const LAUNCH_REQUEST: &str = "10";
+const LAUNCH_RECIPE: &str = "tile-launch";
 
 struct Options {
     spool: String,
@@ -233,9 +247,14 @@ struct Outcome {
     record: RunRecord,
 }
 
-/// Fetch, detect, build, test — one item.
+/// Fetch, detect, build, test — one item. A tile paste names a mount instead of
+/// a repository, so it has nothing to fetch and nothing to detect: it is
+/// launched as it stands.
 fn execute(options: &Options, item: &Item) -> Outcome {
     let started = Instant::now();
+    if !item.links.tiles.is_empty() {
+        return launch_tile(options, item);
+    }
     let work = options.work.join(&item.id);
     let src = work.join("src");
     let _ = fs::remove_dir_all(&work);
@@ -342,6 +361,301 @@ fn execute(options: &Options, item: &Item) -> Outcome {
     let run = run_in_chroot(options, &item.id, recipe.command, &recipe.name, &fetched.source, started);
     cleanup(options, &item.id);
     Outcome { record: run }
+}
+
+/// Quote one value for `/bin/sh`. A tile document is data — its directory can
+/// contain anything a config file can — so it never lands in the script raw.
+fn sh_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "'\\''"))
+}
+
+/// The binary a tile is launched with: this worker's sibling by default, so a
+/// deployment that installs both together needs no extra environment.
+fn artifact() -> PathBuf {
+    if let Ok(path) = std::env::var("KANT_ARTIFACT") {
+        if !path.trim().is_empty() {
+            return PathBuf::from(path);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            return dir.join("kant-pastebin");
+        }
+    }
+    PathBuf::from("/mnt/data3/kant/pastebin-cidrefs-bin/kant-pastebin")
+}
+
+/// The last `LOG_KEEP` bytes, on a char boundary so the log stays text.
+fn tail(text: &str) -> String {
+    if text.len() <= LOG_KEEP {
+        return text.to_string();
+    }
+    let mut start = text.len() - LOG_KEEP;
+    while start < text.len() && !text.is_char_boundary(start) {
+        start += 1;
+    }
+    format!("…\n{}", &text[start..])
+}
+
+/// Launch one tile paste in the chroot and record what the tile answered.
+///
+/// The sandbox is the one a build gets — a private mount and PID namespace
+/// around `chroot --userspec=65534:65534` — with two additions: the host loader
+/// and libraries are overlaid for this run only, and a `static` tile's directory
+/// is bind-mounted where its document points. The receipt is the request the
+/// launcher makes: an instance that never listens is a failed launch, and one
+/// that answers 5xx is a launched tile whose renderer is down.
+fn launch_tile(options: &Options, item: &Item) -> Outcome {
+    let started = Instant::now();
+    let tile = &item.links.tiles[0];
+    let source = format!("tile:{}", tile.name);
+    let fail = |message: String| Outcome {
+        record: finished("error", &source, LAUNCH_RECIPE, None, started, Some(message)),
+    };
+
+    // The paste body is the document. The scan found the tile in it, but the
+    // launch needs the whole thing, and reading it here means the record is
+    // about what the spool holds now rather than what it held when scanned.
+    let record_path = Path::new(&options.spool).join(&item.filename);
+    let bytes = match fs::read(&record_path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            return fail(format!(
+                "cannot read {}: {error}",
+                record_path.display()
+            ))
+        }
+    };
+    let body = String::from_utf8_lossy(priority::body_of(&bytes)).into_owned();
+    let Some(doc) = tile_mount::doc_from_paste(&body) else {
+        return fail("the paste no longer parses as a kant-tile/1 document".into());
+    };
+    if doc.name != tile.name {
+        return fail(format!(
+            "the document names {:?}, the queue entry names {:?}",
+            doc.name, tile.name
+        ));
+    }
+    if !tile_mount::valid_name(&doc.name) {
+        return fail(format!(
+            "{:?} is not one URL segment, so it cannot be mounted",
+            doc.name
+        ));
+    }
+    let artifact = artifact();
+    if !artifact.is_file() {
+        return fail(format!(
+            "no artifact to launch at {} — set KANT_ARTIFACT",
+            artifact.display()
+        ));
+    }
+
+    // Everything the chrooted instance can see lives under one directory, which
+    // is removed after the run: the log is the artifact, as it is for a build.
+    let run = format!("srv/ci/{}", item.id);
+    let run_dir = format!("/{run}");
+    let host_run = options.chroot.join(&run);
+    let _ = fs::remove_dir_all(&host_run);
+    for sub in ["mounts", "ipfs", "spool", "tmp"] {
+        if let Err(error) = fs::create_dir_all(host_run.join(sub)) {
+            return fail(format!("cannot create {}: {error}", host_run.join(sub).display()));
+        }
+    }
+    let document = serde_json::to_vec_pretty(&doc).unwrap_or_default();
+    if let Err(error) = fs::write(
+        host_run.join("mounts").join(format!("{}.json", doc.name)),
+        document,
+    ) {
+        return fail(format!("cannot write the mount document: {error}"));
+    }
+    if let Err(error) = fs::copy(&artifact, host_run.join("kant-pastebin")) {
+        return fail(format!(
+            "cannot copy {} into the chroot: {error}",
+            artifact.display()
+        ));
+    }
+    if let Err(error) = fs::copy(HOST_LOADER, host_run.join("ld.so")) {
+        return fail(format!("cannot copy {HOST_LOADER}: {error}"));
+    }
+    // uid 65534 owns nothing here: the run directory is the only place it may
+    // write, and a private home is where a program puts a stray cache.
+    let _ = Command::new("chmod")
+        .args(["-R", "a+rwX"])
+        .arg(&host_run)
+        .status();
+
+    let port = match TcpListener::bind("127.0.0.1:0").and_then(|l| l.local_addr()) {
+        Ok(address) => address.port(),
+        Err(error) => return fail(format!("cannot reserve a loopback port: {error}")),
+    };
+
+    // A `static` tile is a directory this binary serves itself; inside the
+    // chroot it only exists if the launch binds it where its document points.
+    let mut steps = vec![
+        format!(
+            "mount --bind {libs} {chroot}{libs}",
+            libs = HOST_LIBS,
+            chroot = options.chroot.display()
+        ),
+    ];
+    match &doc.provider {
+        Provider::Static { dir, .. } => {
+            let target = format!("{}{dir}", options.chroot.display());
+            if Path::new(dir).is_dir() {
+                steps.push(format!(
+                    "mkdir -p {target} && mount --bind {dir} {target}",
+                    target = sh_quote(&target),
+                    dir = sh_quote(dir)
+                ));
+            } else {
+                steps.push(format!(
+                    "echo 'the tile directory {dir} does not exist on this host'",
+                    dir = dir.replace('\'', "")
+                ));
+            }
+        }
+        _ => {}
+    }
+    steps.push(format!(
+        "exec chroot --userspec=65534:65534 {chroot} {run}/ld.so --library-path {libs} {run}/kant-pastebin",
+        chroot = sh_quote(&options.chroot.display().to_string()),
+        run = sh_quote(&run_dir),
+        libs = HOST_LIBS,
+    ));
+    let script = steps.join("\n");
+
+    let work = options.work.join(&item.id);
+    let _ = fs::create_dir_all(&work);
+    let log_path = work.join("launch.log");
+    let log_file = match fs::File::create(&log_path) {
+        Ok(file) => file,
+        Err(error) => return fail(format!("cannot create {}: {error}", log_path.display())),
+    };
+    let log_clone = match log_file.try_clone() {
+        Ok(file) => file,
+        Err(error) => return fail(format!("cannot duplicate the launch log: {error}")),
+    };
+
+    let mut command = Command::new("unshare");
+    command
+        .args(["--mount", "--pid", "--fork", "--kill-child", "/bin/sh", "-c"])
+        .arg(&script)
+        .env("BIND_ADDR", format!("127.0.0.1:{port}"))
+        .env("BASE_PATH", "")
+        .env("KANT_TILE_MOUNTS", format!("{run_dir}/mounts"))
+        // No nginx tree inside the chroot: this launch is one mount, and a
+        // generated catalog of zero surfaces would only mislead the log.
+        .env("KANT_NGINX_TILE_DIRS", format!("{run_dir}/no-nginx-tree"))
+        .env("UUCP_SPOOL", format!("{run_dir}/spool"))
+        .env("IPFS_PATH", format!("{run_dir}/ipfs"))
+        .env("HOME", format!("{run_dir}/tmp"))
+        .env("RUST_LOG", "info")
+        .stdin(Stdio::null())
+        .stdout(Stdio::from(log_file))
+        .stderr(Stdio::from(log_clone));
+    let mut child = match command.spawn() {
+        Ok(child) => child,
+        Err(error) => return fail(format!("cannot start the sandbox: {error}")),
+    };
+
+    let address = match format!("127.0.0.1:{port}").parse() {
+        Ok(address) => address,
+        Err(error) => return fail(format!("bad probe address: {error}")),
+    };
+    let deadline = Instant::now() + LAUNCH_READY;
+    let mut ready = false;
+    let mut exited: Option<std::process::ExitStatus> = None;
+    while Instant::now() < deadline {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                exited = Some(status);
+                break;
+            }
+            _ => {}
+        }
+        if TcpStream::connect_timeout(&address, Duration::from_millis(200)).is_ok() {
+            ready = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(150));
+    }
+
+    let url = format!("http://127.0.0.1:{port}/tile/{}/", doc.name);
+    let receipt = if ready {
+        Command::new("curl")
+            .args([
+                "-sS",
+                "--max-time",
+                LAUNCH_REQUEST,
+                "-o",
+                "/dev/null",
+                "-w",
+                "%{http_code} %{size_download}",
+                &url,
+            ])
+            .output()
+            .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
+            .unwrap_or_else(|error| format!("curl: {error}"))
+    } else {
+        String::new()
+    };
+    // `--kill-child` on the unshare above is what makes this enough: the
+    // chrooted instance is a child of the namespace process being killed.
+    let _ = child.kill();
+    let _ = child.wait();
+
+    let output = fs::read_to_string(&log_path).unwrap_or_default();
+    let mut report = format!("$ unshare --mount --pid --fork --kill-child /bin/sh -c '{script}'\n\n");
+    if ready {
+        report.push_str(&format!("GET {url} -> {receipt}\n"));
+    } else {
+        report.push_str(&format!(
+            "no listener on 127.0.0.1:{port} within {}s{}",
+            LAUNCH_READY.as_secs(),
+            exited
+                .map(|status| format!(" (the sandbox exited: {status})"))
+                .unwrap_or_default()
+        ));
+        if let Some(status) = exited {
+            report.push_str(&format!(" — exit {status}"));
+        }
+        report.push('\n');
+    }
+    report.push_str("\n--- launch output ---\n");
+    report.push_str(&output);
+    let report = tail(&report);
+
+    let _ = fs::remove_dir_all(&host_run);
+    let _ = fs::remove_dir_all(&work);
+
+    let code = receipt
+        .split_whitespace()
+        .next()
+        .and_then(|code| code.parse::<u16>().ok());
+    let (state, message) = match code {
+        Some(code) if (200..400).contains(&code) => ("passed", None),
+        Some(code) => (
+            "failed",
+            Some(format!("the tile launched but answered {code}")),
+        ),
+        None => (
+            "failed",
+            Some(format!(
+                "the instance never listened on 127.0.0.1:{port}"
+            )),
+        ),
+    };
+    let mut record = finished(
+        state,
+        &source,
+        LAUNCH_RECIPE,
+        Some(&format!("chroot --userspec=65534:65534 {} {run_dir}/kant-pastebin", options.chroot.display())),
+        started,
+        message,
+    );
+    record.exit_code = code.map(|code| code as i32);
+    record.log = Some(report);
+    Outcome { record }
 }
 
 fn error_source(item: &Item) -> String {
