@@ -43,6 +43,7 @@ pub mod mesh;
 pub mod splitter;
 pub mod storage;
 pub mod summary;
+pub mod surface;
 pub mod tagging;
 pub mod tantivy_search;
 pub mod view;

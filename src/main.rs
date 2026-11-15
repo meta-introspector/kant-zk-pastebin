@@ -33,6 +33,7 @@ mod share;
 mod sheaf;
 mod storage;
 mod summary;
+mod surface;
 mod tagging;
 mod tiles;
 mod view;
@@ -1185,6 +1186,11 @@ async fn main() -> std::io::Result<()> {
             .route("/api/priority/{id}/log", web::get().to(handlers::api_priority_log))
             .route("/cids", web::get().to(handlers::cid_scan_page))
             .route("/api/cid/scan", web::get().to(handlers::api_cid_scan))
+            // The chain view: task doc → capture logs → worktree branch → PR →
+            // priority approval, joined from files the host already keeps.
+            .route("/tasks", web::get().to(handlers::tasks_page))
+            .route("/api/tasks", web::get().to(handlers::api_tasks))
+            .route("/surface/file", web::get().to(handlers::surface_file))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
             // The node's block API: this node is the store, so CI and peers
             // push blocks here instead of to a kubo daemon.

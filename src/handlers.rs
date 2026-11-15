@@ -354,6 +354,9 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/browse">📚 Browse</a>
 <a href="{base_path}/runner">🚀 Runner</a>
 <a href="{base_path}/ipfs">🧩 IPFS Index</a>
+<a href="{base_path}/cids">🔗 CID refs</a>
+<a href="{base_path}/priority">🚦 Priority</a>
+<a href="{base_path}/tasks">🗂 Task chain</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
@@ -1415,7 +1418,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
 <button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
@@ -8287,6 +8290,7 @@ pub async fn priority_page(req: HttpRequest) -> Result<HttpResponse> {
     let spool = priority_spool();
     let kind = priority_param(&req, "kind");
     let state = priority_param(&req, "state");
+    let repo = priority_param(&req, "repo");
 
     let mut summary = None;
     if priority::scan_is_stale(&spool) {
@@ -8308,6 +8312,7 @@ pub async fn priority_page(req: HttpRequest) -> Result<HttpResponse> {
             &items,
             &kind,
             &state,
+            &repo,
             summary.as_ref(),
             limit,
         )))
@@ -8318,6 +8323,10 @@ pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
     let spool = priority_spool();
     let kind = priority_param(&req, "kind");
     let state = priority_param(&req, "state");
+    let repo = priority_param(&req, "repo")
+        .trim()
+        .trim_end_matches('/')
+        .to_ascii_lowercase();
     let limit: usize = priority_param(&req, "limit")
         .parse()
         .ok()
@@ -8332,6 +8341,13 @@ pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
             _ => true,
         })
         .filter(|item| state.is_empty() || item.state == state)
+        .filter(|item| {
+            repo.is_empty()
+                || item.links.github.iter().any(|gh| {
+                    let linked = gh.repo.trim_end_matches('/').to_ascii_lowercase();
+                    linked == repo || linked.ends_with(&format!("/{repo}"))
+                })
+        })
         .take(limit)
         .collect();
     let counts = serde_json::json!({
@@ -8443,4 +8459,72 @@ pub async fn api_priority_log(path: web::Path<String>) -> Result<HttpResponse> {
             .content_type("text/plain; charset=utf-8")
             .body(format!("no build log for {}\n", id))),
     }
+}
+
+/// GET /tasks?q=&limit= — the chain from a task doc to the approval that lets
+/// the code it names move: doc → capture logs → worktree branch → PR → decision.
+pub async fn tasks_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let q = priority_param(&req, "q");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(80);
+    let spool = priority_spool();
+    match web::block(move || crate::surface::build(&spool, &q, limit)).await {
+        Ok(view) => Ok(HttpResponse::Ok()
+            .content_type("text/html; charset=utf-8")
+            .body(crate::surface::render_page(&base_path, &view))),
+        Err(error) => {
+            warn!("task view failed: {error}");
+            Ok(HttpResponse::InternalServerError()
+                .content_type("text/plain; charset=utf-8")
+                .body(format!("task view failed: {error}\n")))
+        }
+    }
+}
+
+/// GET /api/tasks?q=&limit= — the same rows as `/tasks`, for anything that
+/// would rather read JSON than a table.
+pub async fn api_tasks(req: HttpRequest) -> Result<HttpResponse> {
+    let q = priority_param(&req, "q");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(80);
+    let spool = priority_spool();
+    match web::block(move || crate::surface::build(&spool, &q, limit)).await {
+        Ok(view) => Ok(HttpResponse::Ok().json(view)),
+        Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": error.to_string(),
+        }))),
+    }
+}
+
+/// GET /surface/file?path= — the task doc, capture.txt or run recording a
+/// `/tasks` row links. Only the task and capture directories are readable, and
+/// both sides of the check are canonical paths.
+pub async fn surface_file(req: HttpRequest) -> Result<HttpResponse> {
+    let raw = priority_param(&req, "path");
+    if raw.trim().is_empty() {
+        return Ok(HttpResponse::BadRequest()
+            .content_type("text/plain; charset=utf-8")
+            .body("?path= is required\n"));
+    }
+    let read = web::block(move || crate::surface::read_allowed(&raw, crate::surface::FILE_LIMIT)).await;
+    let Ok(read) = read else {
+        return Ok(HttpResponse::InternalServerError()
+            .content_type("text/plain; charset=utf-8")
+            .body("read failed\n"));
+    };
+    Ok(match read {
+        Ok((_path, text)) => HttpResponse::Ok()
+            .content_type("text/plain; charset=utf-8")
+            .body(text),
+        Err(error) => HttpResponse::NotFound()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("{error}\n")),
+    })
 }

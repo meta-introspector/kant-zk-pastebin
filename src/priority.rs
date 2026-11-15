@@ -795,6 +795,7 @@ pub fn render_page(
     items: &[Item],
     kind: &str,
     state: &str,
+    repo: &str,
     summary: Option<&ScanSummary>,
     limit: usize,
 ) -> String {
@@ -829,6 +830,7 @@ pub fn render_page(
 
     // The queue is sorted, so a page of the strongest items is the useful page;
     // the count below says how many were left out, and the filters narrow it.
+    let want_repo = repo.trim().trim_end_matches('/').to_ascii_lowercase();
     let matching: Vec<&Item> = items
         .iter()
         .filter(|item| match kind {
@@ -837,6 +839,15 @@ pub fn render_page(
             _ => true,
         })
         .filter(|item| state.is_empty() || item.state == state)
+        // `/priority?repo=owner/name` is what a `/tasks` row links: the pastes
+        // that name one repository, which is the only join the task docs share.
+        .filter(|item| {
+            want_repo.is_empty()
+                || item.links.github.iter().any(|gh| {
+                    let repo = gh.repo.trim_end_matches('/').to_ascii_lowercase();
+                    repo == want_repo || repo.ends_with(&format!("/{want_repo}"))
+                })
+        })
         .collect();
     let total = matching.len();
     let rows = matching
@@ -899,7 +910,7 @@ build and test recipe inside the chroot. The run's output is kept next to the de
 </div>
 <div class="bar">
 {kind_any} {kind_github} {kind_ipfs} <span style="color:#444">|</span> {state_filters}
-<span style="color:#444">|</span>
+<span style="color:#444">|</span>{repo_filter}
 <button class="approve" onclick="PRIORITY.rescan('{bp}')">↻ Rescan spool</button>
 <span id="scan-out" style="color:#888;font-size:12px"></span>
 </div>
@@ -984,6 +995,17 @@ document.querySelectorAll('[data-pid]').forEach(function (el) {{
         kind_github = filter_link("github", "🐙 github", kind),
         kind_ipfs = filter_link("ipfs", "🧩 ipfs", kind),
         state_filters = state_filters,
+        repo_filter = if want_repo.is_empty() {
+            String::new()
+        } else {
+            format!(
+                r#"<a class="filter on" href="{bp}/priority?kind={kind}&state={state}">🐙 {repo} ✕</a>"#,
+                bp = bp,
+                kind = html_escape(kind),
+                state = html_escape(state),
+                repo = html_escape(&want_repo)
+            )
+        },
         summary_line = format!("{} · {}", summary_line, shown),
         rows = if rows.is_empty() {
             "<tr><td colspan=\"5\" style=\"color:#666\">No queue entries yet — press Rescan, or post a paste with a GitHub or IPFS link.</td></tr>".to_string()
