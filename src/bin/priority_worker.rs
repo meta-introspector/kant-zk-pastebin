@@ -33,8 +33,9 @@
 use std::fs;
 use std::net::{TcpListener, TcpStream};
 use std::os::unix::fs::FileTypeExt;
+use std::os::unix::process::CommandExt;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
 use kant_pastebin::priority::{self, Item, RunRecord};
@@ -385,6 +386,33 @@ fn artifact() -> PathBuf {
     PathBuf::from("/mnt/data3/kant/pastebin-cidrefs-bin/kant-pastebin")
 }
 
+/// Stop a launch and everything it started.
+///
+/// `unshare --kill-child` only reaps its child when `unshare` itself gets to
+/// exit, and a SIGKILL takes that chance away — which is how a first batch of
+/// launches left 166 chrooted servers behind. The sandbox leads its own process
+/// group (`process_group(0)` at the spawn), so signalling the group reaches
+/// `unshare`, the shell, and the chrooted binary together, and nothing else.
+fn kill_sandbox(child: &mut Child) {
+    let group = format!("-{}", child.id());
+    for signal in ["-TERM", "-KILL"] {
+        let _ = Command::new("kill")
+            .args([signal, "--", &group])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+        for _ in 0..20 {
+            if matches!(child.try_wait(), Ok(Some(_))) {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+    // No `kill` binary on this host: at least take down the wrapper.
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
 /// The last `LOG_KEEP` bytes, on a char boundary so the log stays text.
 fn tail(text: &str) -> String {
     if text.len() <= LOG_KEEP {
@@ -540,6 +568,9 @@ fn launch_tile(options: &Options, item: &Item) -> Outcome {
     command
         .args(["--mount", "--pid", "--fork", "--kill-child", "/bin/sh", "-c"])
         .arg(&script)
+        // Its own process group, so `kill_sandbox` can take the whole chain
+        // down and can never signal the worker itself.
+        .process_group(0)
         .env("BIND_ADDR", format!("127.0.0.1:{port}"))
         .env("BASE_PATH", "")
         .env("KANT_TILE_MOUNTS", format!("{run_dir}/mounts"))
@@ -599,10 +630,7 @@ fn launch_tile(options: &Options, item: &Item) -> Outcome {
     } else {
         String::new()
     };
-    // `--kill-child` on the unshare above is what makes this enough: the
-    // chrooted instance is a child of the namespace process being killed.
-    let _ = child.kill();
-    let _ = child.wait();
+    kill_sandbox(&mut child);
 
     let output = fs::read_to_string(&log_path).unwrap_or_default();
     let mut report = format!("$ unshare --mount --pid --fork --kill-child /bin/sh -c '{script}'\n\n");
