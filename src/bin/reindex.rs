@@ -1,7 +1,7 @@
 use kant_pastebin::model::PasteIndex;
 use kant_pastebin::tagging;
 use sha2::{Digest, Sha256};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::fs;
 use std::io::{BufRead, BufReader, Write};
 use std::path::PathBuf;
@@ -26,20 +26,6 @@ fn main() {
         }
     }
     eprintln!("Existing: {} entries", existing.len());
-
-    // Build CID lookup: cid_filename -> base_id (content of .cid file)
-    let mut cid_map: HashMap<String, String> = HashMap::new();
-    for entry in fs::read_dir(&dir).unwrap().flatten() {
-        let name = entry.file_name().to_string_lossy().to_string();
-        if name.starts_with("bafk") && name.ends_with(".cid") {
-            if let Ok(content) = fs::read_to_string(entry.path()) {
-                let base = content.trim().to_string();
-                let cid_name = name.trim_end_matches(".cid").to_string();
-                cid_map.insert(base, cid_name);
-            }
-        }
-    }
-    eprintln!("CID map: {} entries", cid_map.len());
 
     // Scan txt files
     let mut added = 0usize;
@@ -80,12 +66,18 @@ fn main() {
             (mtime, base.replace('_', " "))
         };
 
-        // CID from map or compute
-        let cid = cid_map.get(base).cloned().unwrap_or_else(|| {
-            let mut h = Sha256::new();
-            h.update(content.as_bytes());
-            format!("bafk{}", hex::encode(&h.finalize()[..16]))
-        });
+        // The record's own header says which CID it holds; fall back to
+        // hashing only for files written before headers existed.
+        let cid = content
+            .lines()
+            .find_map(|line| line.strip_prefix("CID: "))
+            .map(|cid| cid.trim().to_string())
+            .filter(|cid| !cid.is_empty())
+            .unwrap_or_else(|| {
+                let mut h = Sha256::new();
+                h.update(content.as_bytes());
+                kant_pastebin::ipfs::cid_from_digest(&h.finalize())
+            });
 
         let witness = {
             let mut h = Sha256::new();

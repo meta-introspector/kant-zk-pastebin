@@ -1,6 +1,8 @@
 // Modules
 pub mod api;
 pub mod archive;
+// CID references between pastes: spool CID index, collection pastes, fetch.
+pub mod cid_collection;
 pub mod archive_store;
 pub mod archive_utils;
 pub mod dasl;
@@ -30,6 +32,7 @@ pub mod ports;
 pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;
+pub mod priority;
 pub mod rename;
 // Search core is dependency-light on purpose: `pastebin-wasm` includes the
 // same file, so browser and server answers cannot drift apart.

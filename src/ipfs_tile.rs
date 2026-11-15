@@ -9,7 +9,13 @@
 use serde_json::{json, Value};
 
 /// Render the IPFS tile as HTML.
+///
+/// Every link to one of this app's own routes carries `BASE_PATH`: behind the
+/// nginx front the app is mounted at `/pastebin/`, which nginx strips before
+/// proxying, so a bare `/tile/ipfs/start` in the page resolves against the
+/// front's root and 404s.
 pub fn render_tile() -> String {
+    let base = std::env::var("BASE_PATH").unwrap_or_default();
     let status = crate::ipfs_daemon::daemon_status();
     let pins = crate::ipfs_daemon::list_pins().unwrap_or_default();
     let peers = crate::ipfs_daemon::list_peers().unwrap_or_default();
@@ -53,9 +59,9 @@ pub fn render_tile() -> String {
   <div class="grid">
     <div class="card">
       <h3>Daemon Control</h3>
-      <a class="btn" href="/tile/ipfs/start">Start</a>
-      <a class="btn secondary" href="/tile/ipfs/stop">Stop</a>
-      <a class="btn secondary" href="/tile/ipfs/restart">Restart</a>
+      <a class="btn" href="{base}/tile/ipfs/start">Start</a>
+      <a class="btn secondary" href="{base}/tile/ipfs/stop">Stop</a>
+      <a class="btn secondary" href="{base}/tile/ipfs/restart">Restart</a>
     </div>
     <div class="card">
       <h3>Pinned CIDs ({})</h3>
@@ -73,7 +79,7 @@ pub fn render_tile() -> String {
         status["gateway_url"],
         status["api_url"],
         pins.len(),
-        pins.iter().map(|cid| format!("<div class=\"cid\"><a href=\"/ipfs/{}\" target=\"_blank\">{}</a> <a class=\"btn secondary\" href=\"/tile/ipfs/unpin/{}\">unpin</a></div>", cid, &cid[..cid.len().min(20)], cid)).collect::<Vec<_>>().join(""),
+        pins.iter().map(|cid| format!("<div class=\"cid\"><a href=\"/ipfs/{cid}\" target=\"_blank\">{short}</a> <a class=\"btn secondary\" href=\"{base}/tile/ipfs/unpin/{cid}\">unpin</a></div>", short = &cid[..cid.len().min(20)])).collect::<Vec<_>>().join(""),
         peers.len(),
         peers.iter().map(|p| {
             let rep_color = if p.reputation >= 0.7 { "high" } else if p.reputation >= 0.4 { "medium" } else { "low" };

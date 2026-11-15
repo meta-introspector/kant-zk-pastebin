@@ -662,7 +662,7 @@ th {{ color:#0ff; }}
 </style>
 </head>
 <body>
-<div><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/search">🔍 Search</a></div>
+<div><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/search">🔍 Search</a> <a href="{bp}/cids">🔗 CID references</a></div>
 <h1>IPFS index</h1>
 <div class="summary">
   {posts} of {matched} matching pastes carry a fetchable block here;

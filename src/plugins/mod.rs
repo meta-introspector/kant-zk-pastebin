@@ -1,6 +1,7 @@
 pub mod approval;
 pub mod git;
 pub mod git2nora;
+pub mod links;
 pub mod forgejo;
 pub mod nora;
 pub mod pipelight;

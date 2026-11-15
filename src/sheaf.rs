@@ -146,8 +146,8 @@ impl Section {
         use sha2::{Digest, Sha256};
         let coords = dasl::orbifold_coords(data);
         let dasl_cid = dasl::nested_cid(data);
-        let cid = format!("bafk{:x}", dasl_cid);
         let hash = Sha256::digest(data);
+        let cid = crate::ipfs::cid_from_digest(&hash);
 
         // Bott index from hash byte 12 (mod 8)
         let bott = hash[12] % 8;

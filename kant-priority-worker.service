@@ -1,0 +1,23 @@
+[Unit]
+Description=Kant pastebin priority CI worker — builds approved pastes inside the chroot
+Documentation=file:///mnt/data3/kant/pastebin-cidrefs/src/priority.rs
+After=network.target kant-pastebin.service
+Wants=kant-pastebin.service
+
+[Service]
+Type=simple
+# Root on purpose: `unshare --mount --pid` and `chroot` need it. The recipe
+# itself runs as uid 65534 inside the chroot (see src/bin/priority_worker.rs).
+ExecStart=/mnt/data3/kant/pastebin-cidrefs-bin/kant-priority-worker --watch --interval 15
+Environment="UUCP_SPOOL=/mnt/data3/pastebin-spool-v2"
+Environment="PRIORITY_CHROOT=/mnt/data3/chroot"
+Environment="PRIORITY_WORK=/mnt/data3/priority-work"
+Environment="IPFS_GATEWAY=http://127.0.0.1:8090/ipfs"
+Environment="PRIORITY_TIMEOUT=300"
+Environment="RUST_LOG=info"
+Restart=always
+RestartSec=10
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

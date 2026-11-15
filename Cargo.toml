@@ -95,6 +95,12 @@ path = "src/main.rs"
 name = "multi-reindex"
 path = "src/bin/multi_reindex.rs"
 
+# The build side of the priority queue: it acts on approvals (src/priority.rs)
+# by fetching the linked code and running its recipe inside the chroot.
+[[bin]]
+name = "kant-priority-worker"
+path = "src/bin/priority_worker.rs"
+
 # The agent fabric: one task/chat control plane over pastebin, IPLD, IPFS,
 # postgres, git mounts, the Cloudflare API and the Durable Object board.
 # It shares this crate's dependency set on purpose — no new vendored crates

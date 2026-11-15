@@ -9,7 +9,9 @@ use crate::model::{
 use crate::plugins;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
-use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
+use crate::{
+    ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging, task_attachments, view,
+};
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
 use ciborium;
@@ -587,24 +589,6 @@ fn write_new_file(path: &str, data: &[u8]) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Whether the current request created the CID alias or found one in place.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum AliasClaim {
-    Created,
-    Existing,
-}
-
-/// Publish the CID alias `cid_file -> id` only if no alias exists yet.
-/// An existing alias (valid, dangling, or created concurrently by another
-/// paste or upload) is never overwritten.
-fn claim_cid_alias(cid_file: &str, id: &str) -> std::io::Result<AliasClaim> {
-    match write_new_file(cid_file, id.as_bytes()) {
-        Ok(()) => Ok(AliasClaim::Created),
-        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(AliasClaim::Existing),
-        Err(e) => Err(e),
-    }
-}
-
 /// Append one line to the paste index.
 fn append_index_line(index_file: &str, line: &str) -> std::io::Result<()> {
     fs::OpenOptions::new()
@@ -646,25 +630,18 @@ fn store_spool_file(path: &str, data: &[u8]) -> std::io::Result<()> {
     ))
 }
 
-/// Publish `cid_file -> id` for a record that is already stored, with the
-/// rule of `create_paste_inner`: an existing alias is never overwritten.
-fn publish_cid_alias(ctx: &str, cid_file: &str, id: &str) {
-    match claim_cid_alias(cid_file, id) {
-        Ok(AliasClaim::Created) => {}
-        Ok(AliasClaim::Existing) => {
-            warn!(
-                "[{}] CID alias {} already exists; left unchanged",
-                ctx, cid_file
-            )
-        }
-        Err(e) => error!(
-            "[{}] {} stored, but CID alias {} not created: {}",
-            ctx, id, cid_file, e
-        ),
-    }
+/// Store one paste: the single path used by `POST /paste`, the CID fetch and
+/// collection creation. Callers that are not an HTTP handler (the CLI) use it
+/// directly and read the JSON body of the response.
+pub async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
+    let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
+    create_paste_in(paste, &uucp_dir).await
 }
 
-async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
+/// [`create_paste_inner`] into an explicit spool, for callers that are not
+/// serving a request (the CID fetch and collection CLI, and the API when it
+/// must honour the request's spool rather than the process environment).
+pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpResponse> {
     let content = paste.content.as_deref().unwrap_or("");
     let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
 
@@ -726,18 +703,18 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
     let mut hasher = Sha256::new();
     hasher.update(content.as_bytes());
     let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
     let witness = hex::encode(&hash);
 
-    let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
-    let cid_file = format!("{}/{}.cid", uucp_dir, local_cid);
-
-    // Reuse an existing CID alias only if it names a paste that is actually
-    // stored; a dangling or unreadable alias is ignored (but not overwritten).
-    let existing_id = fs::read_to_string(&cid_file)
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| alias_target_exists(&uucp_dir, s));
+    // Reuse the stored paste that already holds this content. The stored
+    // filename carries the CID token, so the record itself answers the lookup;
+    // a legacy `<cid>.cid` sidecar is still honoured when one exists.
+    let existing_id = crate::ipfs::paste_id_for_cid(Path::new(uucp_dir), &local_cid).or_else(|| {
+        fs::read_to_string(format!("{}/{}.cid", uucp_dir, local_cid))
+            .ok()
+            .map(|s| s.trim().to_string())
+            .filter(|s| alias_target_exists(uucp_dir, s))
+    });
     if let Some(existing_id) = existing_id {
         return Ok(HttpResponse::Ok().json(Response {
             id: existing_id.clone(),
@@ -751,18 +728,13 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
         }));
     }
 
-    let slug_title = tagging::slugify(title);
-    let slug_keywords = keywords
-        .iter()
-        .map(|k| tagging::slugify(k))
-        .collect::<Vec<_>>()
-        .join("_");
-    let filename = if slug_keywords.is_empty() {
-        format!("{}_{}.txt", ts, slug_title)
-    } else {
-        format!("{}_{}_{}.txt", ts, slug_title, slug_keywords)
-    };
-    let filename = bound_filename(filename);
+    let slug_title = tagging::bounded_slug(&tagging::slugify(title));
+    // The id is `<timestamp>_<slug>_<cid token>`: readable, short, and
+    // content-addressed without a second file beside it.
+    let filename = crate::ipfs::stamp_cid_token(
+        &bound_filename(format!("{}_{}.txt", ts, slug_title)),
+        &local_cid,
+    );
 
     let id = filename.trim_end_matches(".txt").to_string();
     let uucp = format!("{}/{}", uucp_dir, filename);
@@ -815,18 +787,8 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
         let _ = fs::remove_file(&uucp);
         return Ok(persist_failed());
     }
-    // Publish the CID alias last, once the paste is stored and indexed, and
-    // only if no alias exists. No alias is ever overwritten or rolled back.
-    match claim_cid_alias(&cid_file, &id) {
-        Ok(AliasClaim::Created) => {}
-        Ok(AliasClaim::Existing) => {
-            warn!("[create_paste] CID alias {} already exists; left unchanged", cid_file)
-        }
-        Err(e) => error!(
-            "[create_paste] paste {} stored and indexed, but CID alias {} not created: {}",
-            id, cid_file, e
-        ),
-    }
+    // Nothing else is written: the CID is in the filename, so a CID permalink
+    // is a scan away and no `<cid>.cid` sidecar is created.
 
     Ok(HttpResponse::Ok().json(Response {
         id: id.clone(),
@@ -1182,6 +1144,18 @@ pub async fn get_paste(
         .filter_map(|line| serde_json::from_str::<PasteIndex>(line).ok())
         .collect();
 
+    // A CID permalink does not always have an alias file: references imported
+    // from a catalogue have none, so fall back to the catalogue's ipfs_cid.
+    let id = if Path::new(&uucp_dir).join(format!("{}.txt", id)).is_file() {
+        id
+    } else {
+        entries
+            .iter()
+            .find(|e| e.ipfs_cid.as_deref() == Some(id.as_str()))
+            .map(|e| e.id.clone())
+            .unwrap_or(id)
+    };
+
     let current_idx = entries.iter().position(|e| e.id == id);
     let prev_id = current_idx.and_then(|i| {
         if i > 0 {
@@ -1249,6 +1223,18 @@ pub async fn get_paste(
                         .and_then(|e| e.ipfs_cid.as_deref())
                 });
             let body = &content[body_start..];
+
+            // A paste may name CIDs of other pastes (a collection). Resolve them
+            // against the catalogue already loaded above, so the page links the
+            // pastes instead of leaving the CID as plain text.
+            let cid_refs_html = crate::cid_collection::resolve_with_entries(
+                &uucp_dir,
+                &entries,
+                &id,
+                ipfs::has_block,
+            )
+            .map(|resolution| crate::cid_collection::render_refs(&resolution, &base_path))
+            .unwrap_or_default();
 
             let commands = access_commands(&base_url, &id, ipfs_cid);
             let ipfs_cmd = commands.ipfs;
@@ -1334,6 +1320,20 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // Code links are a build request. The tile shows them and the
+            // review gate; the queue entry supplies the state so the page does
+            // not have to fetch it after it renders.
+            let links_tile = {
+                let links = plugins::links::links_for(body.as_bytes());
+                if links.is_empty() {
+                    String::new()
+                } else {
+                    let spool = priority_spool();
+                    let queued = priority::item(&spool, &id);
+                    plugins::links::render_tiles(&id, &base_path, &links, queued.as_ref())
+                }
+            };
+
             struct Page {
                 bp: String,
                 id: String,
@@ -1348,7 +1348,9 @@ pub async fn get_paste(
                 pipelight_tile: String,
                 approval_tile: String,
                 git2nora_tile: String,
+                links_tile: String,
                 related_html: String,
+                cid_refs_html: String,
                 ipfs_cid: String,
                 ipfs_link: String,
                 share_menu: String,
@@ -1369,7 +1371,9 @@ pub async fn get_paste(
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
+                links_tile: links_tile.to_string(),
                 related_html: related_html.to_string(),
+                cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
                 ipfs_link: ipfs_cid
                     .map(|cid| {
@@ -1411,7 +1415,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
 <button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
@@ -1430,7 +1434,9 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 
 <h3>Content:</h3>
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
+{cid_refs_html}
 {approval_tile}
+{links_tile}
 {pipelight_tile}
 {git2nora_tile}
 {related_html}
@@ -1604,6 +1610,7 @@ function bundleSelected() {{
                 body = html_escape(&page.body),
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
+                links_tile = page.links_tile,
                 git2nora_tile = page.git2nora_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
@@ -3178,7 +3185,7 @@ document.getElementById('ipld-cid').addEventListener('keypress', function(e) {{
 fn read_paste_content_by_id(paste_id: &str) -> Option<String> {
     let uucp_dir =
         env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
-    // A CID permalink (bafk...) is an alias: the .cid file holds the real id.
+    // A CID permalink (bafk...) names a stored paste by its filename token.
     let resolved = resolve_cid_alias(&uucp_dir, paste_id);
     read_index_entries(&uucp_dir)
         .into_iter()
@@ -3187,11 +3194,16 @@ fn read_paste_content_by_id(paste_id: &str) -> Option<String> {
         .or_else(|| read_paste_content(&format!("{}/{}.txt", uucp_dir, resolved)))
 }
 
-/// A paste's CID permalink names a .cid file whose content is the paste id
-/// it aliases (written by the dedup path of create_paste_inner).
+/// The paste a CID permalink names.
+///
+/// The stored filename carries the CID's token, so the paste is found by
+/// looking at names; only pastes written before that existed still need a
+/// `<cid>.cid` sidecar to answer.
 fn resolve_cid_alias(uucp_dir: &str, paste_id: &str) -> String {
-    let cid_file = format!("{}/{}.cid", uucp_dir, paste_id);
-    match std::fs::read_to_string(&cid_file) {
+    if let Some(id) = crate::ipfs::paste_id_for_cid(Path::new(uucp_dir), paste_id) {
+        return id;
+    }
+    match std::fs::read_to_string(format!("{}/{}.cid", uucp_dir, paste_id)) {
         Ok(s) if !s.trim().is_empty() => s.trim().to_string(),
         _ => paste_id.to_string(),
     }
@@ -4006,7 +4018,7 @@ pub async fn api_bundle(body: web::Json<serde_json::Value>) -> Result<HttpRespon
     let mut hasher = Sha256::new();
     hasher.update(&json_str.as_bytes());
     let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
     let witness = hex::encode(&hash);
 
     // Write the CBOR file
@@ -4181,26 +4193,17 @@ async fn create_chunked_paste(
     } else {
         title.to_string()
     };
-    let slug_title = tagging::slugify(&title_owned);
-    let slug_keywords = keywords
-        .iter()
-        .map(|k| tagging::slugify(k))
-        .collect::<Vec<_>>()
-        .join("_");
-    let filename = if slug_keywords.is_empty() {
-        format!("{}_{}.txt", ts, slug_title)
-    } else {
-        format!("{}_{}_{}.txt", ts, slug_title, slug_keywords)
-    };
-    let id = filename.trim_end_matches(".txt").to_string();
+    let slug_title = tagging::bounded_slug(&tagging::slugify(&title_owned));
     let uucp_dir =
         env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
-    let uucp = format!("{}/{}", uucp_dir, filename);
 
     let mut hasher = Sha256::new();
     hasher.update(content.as_bytes());
     let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
+    let filename = crate::ipfs::stamp_cid_token(&format!("{}_{}.txt", ts, slug_title), &local_cid);
+    let id = filename.trim_end_matches(".txt").to_string();
+    let uucp = format!("{}/{}", uucp_dir, filename);
     let witness = hex::encode(hash);
     let dasl_cid = crate::dasl::dasl_cid(content.as_bytes());
     let section =
@@ -4227,12 +4230,6 @@ async fn create_chunked_paste(
             "failed to persist paste",
         ));
     }
-    publish_cid_alias(
-        "create_chunked_paste",
-        &format!("{}/{}.cid", uucp_dir, local_cid),
-        &id,
-    );
-
     let index_entry = PasteIndex {
         id: id.clone(),
         title: if title_owned == "untitled" {
@@ -4593,6 +4590,159 @@ pub async fn api_ipfs_index(req: HttpRequest) -> Result<HttpResponse> {
     })))
 }
 
+/// GET /api/cid/refs/{id} — the pastes a paste (or a CID) references.
+///
+/// `id` may be a paste id, a `<cid>.cid` alias, or an IPFS CID from the
+/// catalogue, so one URL answers "what is this" and "what does it point at".
+pub async fn api_cid_refs(path: web::Path<String>) -> Result<HttpResponse> {
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    let needle = path.into_inner();
+    match crate::cid_collection::resolve(&spool, &needle) {
+        Some(resolution) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "paste_id": resolution.paste_id,
+            "ipfs_cid": resolution.ipfs_cid,
+            "count": resolution.refs.len(),
+            "linked": resolution.linked,
+            "available": resolution.available,
+            "refs": resolution
+                .refs
+                .iter()
+                .map(|reference| serde_json::json!({
+                    "cid": reference.cid,
+                    "paste_id": reference.paste_id,
+                    "title": reference.title,
+                    "available": reference.available,
+                    "url": reference
+                        .paste_id
+                        .as_ref()
+                        .map(|id| format!("/paste/{id}")),
+                }))
+                .collect::<Vec<_>>(),
+        }))),
+        None => Ok(HttpResponse::NotFound().json(serde_json::json!({
+            "error": format!("no paste or CID in spool: {needle}"),
+        }))),
+    }
+}
+
+/// POST /api/cid/collection — store one paste whose body lists many CIDs.
+///
+/// Body: `{ "cids": ["Qm...", "bafkrei..."], "title": "...", "description": "..." }`.
+/// The response names the paste and the refs URL that resolves it.
+pub async fn api_cid_collection(body: web::Json<BatchImportRequest>) -> Result<HttpResponse> {
+    let request = body.into_inner();
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    match crate::cid_collection::create_collection(
+        &spool,
+        request.cids,
+        request.title,
+        request.description,
+    )
+    .await
+    {
+        Ok(created) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "id": created.id,
+            "url": created.url,
+            "ipfs_cid": created.ipfs_cid,
+            "cids": created.cids,
+            "refs": format!("/api/cid/refs/{}", created.id),
+        }))),
+        Err(error) => Ok(HttpResponse::BadRequest().json(serde_json::json!({ "error": error }))),
+    }
+}
+
+/// GET /cids?q={query}&f={category} — the last batch scan of every paste body
+/// for CIDs.
+///
+/// The page renders what `kant-pastebin cids scan` wrote; it does not scan, so
+/// it stays instant on a spool with thousands of pastes. `q` filters the
+/// reference table and the unlinked list by paste id, CID or title; `f` narrows
+/// to a summary category (`linked`, `local`, `unlinked`).
+pub async fn cid_scan_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    let q = cid_scan_query(&req);
+    let filter = cid_scan_filter(&req);
+    let snapshot = crate::cid_collection::load_scan(&spool);
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(crate::cid_collection::render_scan_page(
+            &spool,
+            snapshot.as_ref(),
+            &base_path,
+            &q,
+            filter,
+        )))
+}
+
+/// GET /api/cid/scan?q={query} — JSON form of `/cids`.
+pub async fn api_cid_scan(req: HttpRequest) -> Result<HttpResponse> {
+    let spool = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into());
+    let q = cid_scan_query(&req).to_lowercase();
+    let Some(snapshot) = crate::cid_collection::load_scan(&spool) else {
+        return Ok(HttpResponse::NotFound().json(serde_json::json!({
+            "error": format!("no scan for {spool}: run `kant-pastebin cids scan`"),
+        })));
+    };
+    // Only pastes that reference something: the report already counts the
+    // rest, and a row per silent paste would be 8k rows of nothing.
+    let rows: Vec<&crate::cid_collection::ScannedPaste> = snapshot
+        .rows
+        .iter()
+        .filter(|row| !row.refs.is_empty())
+        .filter(|row| {
+            q.is_empty()
+                || row.paste_id.to_lowercase().contains(&q)
+                || row.refs.iter().any(|reference| {
+                    reference.cid.to_lowercase().contains(&q)
+                        || reference
+                            .paste_id
+                            .as_deref()
+                            .map(|id| id.to_lowercase().contains(&q))
+                            .unwrap_or(false)
+                        || reference
+                            .title
+                            .as_deref()
+                            .map(|title| title.to_lowercase().contains(&q))
+                            .unwrap_or(false)
+                })
+        })
+        .collect();
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "generated": snapshot.record.generated,
+        "spool": snapshot.record.spool,
+        "rows_path": snapshot.record.rows_path,
+        "report": snapshot.record.report,
+        "pastes": rows.len(),
+        "rows": rows,
+    })))
+}
+
+/// The `?f=` category, defaulting to the whole scan.
+fn cid_scan_filter(req: &HttpRequest) -> crate::cid_collection::ScanFilter {
+    for pair in req.query_string().split('&').filter(|p| !p.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if key == "f" || key == "filter" {
+            return crate::cid_collection::ScanFilter::parse(
+                &urlencoding::decode(value).unwrap_or_else(|_| value.into()),
+            );
+        }
+    }
+    crate::cid_collection::ScanFilter::All
+}
+
+fn cid_scan_query(req: &HttpRequest) -> String {
+    for pair in req.query_string().split('&').filter(|p| !p.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if key == "q" || key == "cid" || key == "name" {
+            return urlencoding::decode(value)
+                .unwrap_or_else(|_| value.into())
+                .to_string();
+        }
+    }
+    String::new()
+}
+
 pub async fn ipfs_proxy(path: web::Path<String>) -> Result<HttpResponse> {
     let cid = path.into_inner();
 
@@ -4777,12 +4927,12 @@ pub async fn upload_archive(mut payload: actix_multipart::Multipart) -> Result<H
     let mut hasher2 = Sha256::new();
     hasher2.update(&file_data);
     let hash = hasher2.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
     let witness = hex::encode(&hash);
     let ipfs_cid = ipfs::ipfs_add_bytes(&file_data);
     let slug = tagging::slugify(&title);
     let ext = orig_name.rsplit('.').next().unwrap_or("bin");
-    let filename = format!("{}_{}.{}", ts, slug, ext);
+    let filename = crate::ipfs::stamp_cid_token(&format!("{}_{}.{}", ts, slug, ext), &local_cid);
     let steam_id = filename
         .rsplit_once('.')
         .map(|(s, _)| s)
@@ -4794,8 +4944,7 @@ pub async fn upload_archive(mut payload: actix_multipart::Multipart) -> Result<H
     let meta = format!("--- {} ---\nTitle: {}\nDescription: {}\nMime: application/octet-stream\nCID: {}\nWitness: {}\nIPFS: {}\nSize: {}\nEntries: {}\n",
         steam_id, title, description, local_cid, witness, ipfs_cid.as_deref().unwrap_or(""), file_data.len(), entry_count);
     // Write the raw archive file and its sidecar to spool. The archive is
-    // served through the sidecar, so both must be stored before the CID
-    // alias is published.
+    // served through the sidecar, so both must be stored.
     let stored = store_spool_file(&uucp, &file_data)
         .and_then(|_| store_spool_file(&format!("{}.meta", uucp), meta.as_bytes()));
     if let Err(e) = stored {
@@ -4813,9 +4962,6 @@ pub async fn upload_archive(mut payload: actix_multipart::Multipart) -> Result<H
     if let Err(e) = crate::archive_store::save_session(&uucp_dir, &session_id, &result) {
         error!("[upload_archive] failed to persist session {}: {}", session_id, e);
     }
-    // CID dedup file
-    let cid_file = format!("{}/{}.cid", uucp_dir, local_cid);
-    publish_cid_alias("upload_archive", &cid_file, &steam_id);
     // Index entry
     write_index_entry(
         &uucp_dir,
@@ -5217,17 +5363,17 @@ pub async fn archive_generate(
     let slug_title = if post_title.trim().is_empty() {
         "all".to_string()
     } else {
-        tagging::slugify(&post_title)
+        tagging::bounded_slug(&tagging::slugify(&post_title))
     };
-    let filename = format!("{}_all_{}.txt", ts, slug_title);
-    let id = filename.trim_end_matches(".txt").to_string();
-    let uucp = format!("{}/{}", uucp_dir, filename);
 
     // Generate hash and CID
     let mut hasher = Sha256::new();
     hasher.update(allm.as_bytes());
     let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
+    let filename = crate::ipfs::stamp_cid_token(&format!("{}_all_{}.txt", ts, slug_title), &local_cid);
+    let id = filename.trim_end_matches(".txt").to_string();
+    let uucp = format!("{}/{}", uucp_dir, filename);
     let witness = hex::encode(&hash);
     let ipfs_cid = ipfs::ipfs_add(&allm);
 
@@ -5238,8 +5384,6 @@ pub async fn archive_generate(
         error!("[archive_generate] failed to write paste {}: {}", uucp, e);
         return Ok(persist_failed());
     }
-    let cid_file = format!("{}/{}.cid", uucp_dir, local_cid);
-    publish_cid_alias("archive_generate", &cid_file, &id);
     // Index entry so the allm appears in browse
     write_index_entry(
         &uucp_dir,
@@ -5325,7 +5469,7 @@ pub async fn archive_split(
         let mut hasher = Sha256::new();
         hasher.update(chunk.as_bytes());
         let hash = hasher.finalize();
-        let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+        let local_cid = crate::ipfs::cid_from_digest(&hash);
         let witness = hex::encode(&hash);
 
         let paste_content = format!("--- {} ---\nTitle: {} (chunk {}/{})\nKeywords: split, chunk\nCID: {}\nWitness: {}\n\n{}\n",
@@ -5463,15 +5607,15 @@ pub async fn archive_post_file(path: web::Path<(String, usize)>) -> Result<HttpR
     // Build paste content
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
     let ts = Utc::now().format("%Y%m%d_%H%M%S").to_string();
-    let slug_title = tagging::slugify(&entry.path);
-    let filename = format!("{}_{}.txt", ts, slug_title);
-    let id = format!("{}_{}", ts, slug_title);
-    let uucp = format!("{}/{}", uucp_dir, filename);
+    let slug_title = tagging::bounded_slug(&tagging::slugify(&entry.path));
 
     let mut hasher = Sha256::new();
     hasher.update(content.as_bytes());
     let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let local_cid = crate::ipfs::cid_from_digest(&hash);
+    let filename = crate::ipfs::stamp_cid_token(&format!("{}_{}.txt", ts, slug_title), &local_cid);
+    let id = filename.trim_end_matches(".txt").to_string();
+    let uucp = format!("{}/{}", uucp_dir, filename);
     let witness = hex::encode(&hash);
     let ipfs_cid = ipfs::ipfs_add(content);
 
@@ -5483,8 +5627,6 @@ pub async fn archive_post_file(path: web::Path<(String, usize)>) -> Result<HttpR
         error!("[archive_post_file] failed to write paste {}: {}", uucp, e);
         return Ok(persist_failed());
     }
-    let cid_file = format!("{}/{}.cid", uucp_dir, local_cid);
-    publish_cid_alias("archive_post_file", &cid_file, &id);
 
     // Index entry
     write_index_entry(
@@ -6009,7 +6151,7 @@ pub async fn api_split_upload(body: web::Json<serde_json::Value>) -> Result<Http
         let mut hasher = Sha256::new();
         hasher.update(chunk.as_bytes());
         let hash = hasher.finalize();
-        let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
+        let local_cid = crate::ipfs::cid_from_digest(&hash);
         let witness = hex::encode(&hash);
 
         let paste_content = format!("--- {} ---\nTitle: {} (chunk {}/{})\nKeywords: split, chunk\nCID: {}\nWitness: {}\n\n{}\n",
@@ -6800,6 +6942,64 @@ mod tests {
         );
     }
 
+    /// Posting the same content twice reuses the stored paste, and the only
+    /// file written is the paste itself: its CID is in its name, so no
+    /// `<cid>.cid` sidecar is created to remember the mapping.
+    #[actix_web::test]
+    async fn identical_content_reuses_the_paste_without_a_cid_sidecar() {
+        let dir = tempfile::tempdir().unwrap();
+        let spool = dir.path().to_str().unwrap().to_string();
+        let paste = || Paste {
+            content: Some("the same bytes".to_string()),
+            cid: None,
+            title: Some("same".to_string()),
+            description: None,
+            keywords: None,
+            reply_to: None,
+        };
+
+        let mut ids = Vec::new();
+        let mut body = serde_json::Value::Null;
+        for _ in 0..2 {
+            let response = create_paste_in(paste(), &spool).await.unwrap();
+            let bytes = actix_web::body::to_bytes(response.into_body()).await.unwrap();
+            body = serde_json::from_slice(&bytes).unwrap();
+            ids.push(body["id"].as_str().unwrap().to_string());
+        }
+        assert_eq!(ids[0], ids[1], "identical content must reuse the paste");
+
+        let cid = body["cid"].as_str().unwrap();
+        let token = crate::ipfs::cid_token(cid).unwrap();
+        assert!(
+            ids[0].ends_with(&token),
+            "id {} should end with the CID token {}",
+            ids[0],
+            token
+        );
+        assert_eq!(
+            crate::ipfs::paste_id_for_cid(dir.path(), cid).as_deref(),
+            Some(ids[0].as_str()),
+            "the CID permalink must resolve through the filename alone"
+        );
+
+        let files: Vec<String> = fs::read_dir(dir.path())
+            .unwrap()
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().into_owned())
+            .collect();
+        assert!(
+            !files.iter().any(|name| name.ends_with(".cid")),
+            "a CID sidecar was written: {:?}",
+            files
+        );
+        assert_eq!(
+            files.iter().filter(|name| name.ends_with(".txt")).count(),
+            1,
+            "{:?}",
+            files
+        );
+    }
+
     #[test]
     fn similarity_score_prefers_shared_keywords_and_content_terms() {
         let source_terms = vec!["rust".to_string(), "nix".to_string(), "flake".to_string()];
@@ -7322,19 +7522,15 @@ pub async fn search_ipfs_by_name(pool: web::Data<deadpool_postgres::Pool>, req: 
 pub async fn ipld_cid(path: actix_web::web::Path<String>) -> ActixResult<HttpResponse> {
     let cid = path.into_inner();
     let uucp_dir = std::env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
-    let cid_file = format!("{}/{}.cid", uucp_dir, cid);
-
-    if let Ok(paste_id) = std::fs::read_to_string(&cid_file) {
-        let paste_id = paste_id.trim();
-        let paste_path = format!("{}/{}.txt", uucp_dir, paste_id);
-        if let Ok(content) = std::fs::read_to_string(&paste_path) {
-            return Ok(HttpResponse::Ok().json(serde_json::json!({
-                "cid": cid,
-                "paste_id": paste_id,
-                "content_length": content.len(),
-                "content": content.get(..500).unwrap_or(&content),
-            })));
-        }
+    let paste_id = resolve_cid_alias(&uucp_dir, &cid);
+    let paste_path = format!("{}/{}.txt", uucp_dir, paste_id);
+    if let Ok(content) = std::fs::read_to_string(&paste_path) {
+        return Ok(HttpResponse::Ok().json(serde_json::json!({
+            "cid": cid,
+            "paste_id": paste_id,
+            "content_length": content.len(),
+            "content": content.get(..500).unwrap_or(&content),
+        })));
     }
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
@@ -7352,27 +7548,26 @@ pub async fn ipld_resolve(path: actix_web::web::Path<String>) -> ActixResult<Htt
     for _ in 0..10 {
         chain.push(current.clone());
         let uucp_dir = std::env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
-        let cid_file = format!("{}/{}.cid", uucp_dir, current);
-
-        match std::fs::read_to_string(&cid_file) {
-            Ok(paste_id) => {
-                let paste_id = paste_id.trim();
-                let paste_path = format!("{}/{}.txt", uucp_dir, paste_id);
-                if let Ok(content) = std::fs::read_to_string(&paste_path) {
-                    // Look for CIDs referenced in this paste content
-                    let found: Vec<&str> = content
-                        .split_whitespace()
-                        .filter(|w| w.starts_with("bafk") || w.starts_with("Qm"))
-                        .collect();
-                    if let Some(next) = found.first() {
-                        current = next.to_string();
-                        continue;
-                    }
-                }
-            }
-            Err(_) => break,
+        // Follow the stored record the CID names: its filename carries the CID
+        // token, and older records answer through a `<cid>.cid` sidecar. A CID
+        // that names nothing ends the chain.
+        let paste_id = resolve_cid_alias(&uucp_dir, &current);
+        if paste_id == current {
+            break;
         }
-        break;
+        let paste_path = format!("{}/{}.txt", uucp_dir, paste_id);
+        let Ok(content) = std::fs::read_to_string(&paste_path) else {
+            break;
+        };
+        // Look for CIDs referenced in this paste content
+        let found: Vec<&str> = content
+            .split_whitespace()
+            .filter(|w| w.starts_with("bafk") || w.starts_with("Qm"))
+            .collect();
+        match found.first() {
+            Some(next) => current = next.to_string(),
+            None => break,
+        }
     }
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
@@ -8056,4 +8251,196 @@ pub async fn runner_page() -> ActixResult<HttpResponse> {
     let base_path = env::var("BASE_PATH").unwrap_or_default();
     let html = RUNNER_PAGE_HTML.replace("__BASE__", &base_path);
     Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
+}
+
+// ═════════════════════════════════════════════════════════════════════
+// Priority queue — pastes that carry GitHub / IPFS code links
+// ═════════════════════════════════════════════════════════════════════
+
+/// The spool the queue scans. Same variable the rest of the handlers use, and
+/// resolved per request so a unit that sets `UUCP_SPOOL` moves the queue with
+/// the spool it belongs to.
+fn priority_spool() -> String {
+    env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".into())
+}
+
+fn priority_param(req: &HttpRequest, key: &str) -> String {
+    for pair in req.query_string().split('&').filter(|p| !p.is_empty()) {
+        let (k, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if k == key {
+            return urlencoding::decode(value)
+                .unwrap_or_else(|_| value.into())
+                .to_string();
+        }
+    }
+    String::new()
+}
+
+/// GET /priority?kind=github|ipfs&state=…
+///
+/// The first visit scans the spool, because a queue page that says "nothing
+/// here" on a spool full of github links is worse than a page that takes two
+/// seconds to answer. The scan is cached in the state directory and reused
+/// until `index.jsonl` changes.
+pub async fn priority_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let spool = priority_spool();
+    let kind = priority_param(&req, "kind");
+    let state = priority_param(&req, "state");
+
+    let mut summary = None;
+    if priority::scan_is_stale(&spool) {
+        let spool2 = spool.clone();
+        if let Ok(Ok(scanned)) = web::block(move || priority::scan(&spool2)).await {
+            summary = Some(scanned);
+        }
+    }
+    let items = priority::items(&spool);
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 1000)
+        .unwrap_or(200);
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(priority::render_page(
+            &base_path,
+            &items,
+            &kind,
+            &state,
+            summary.as_ref(),
+            limit,
+        )))
+}
+
+/// GET /api/priority?kind=&state=&limit= — the same queue as JSON.
+pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
+    let spool = priority_spool();
+    let kind = priority_param(&req, "kind");
+    let state = priority_param(&req, "state");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 2000)
+        .unwrap_or(200);
+
+    let items: Vec<priority::Item> = priority::items(&spool)
+        .into_iter()
+        .filter(|item| match kind.as_str() {
+            "github" => !item.links.github.is_empty(),
+            "ipfs" => !item.links.ipfs.is_empty(),
+            _ => true,
+        })
+        .filter(|item| state.is_empty() || item.state == state)
+        .take(limit)
+        .collect();
+    let counts = serde_json::json!({
+        "total": priority::items(&spool).len(),
+        "returned": items.len(),
+    });
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "spool": spool,
+        "state_dir": priority::state_dir(&spool).to_string_lossy(),
+        "counts": counts,
+        "items": items,
+    })))
+}
+
+/// GET /api/priority/{id} — one queue entry, with the tail of its build log.
+pub async fn api_priority_item(path: web::Path<String>) -> Result<HttpResponse> {
+    let spool = priority_spool();
+    let id = path.into_inner();
+    match priority::item(&spool, &id) {
+        Some(item) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "id": item.id,
+            "state": item.state,
+            "links": item.links,
+            "priority": item.priority,
+            "reviewer": item.reviewer,
+            "note": item.note,
+            "decided_at": item.decided_at,
+            "runs": item.runs,
+            "last_run": item.last_run,
+            "log_tail": priority::log_tail(&spool, &id, 64 * 1024),
+        }))),
+        None => Ok(HttpResponse::NotFound().json(serde_json::json!({
+            "error": format!("{} is not in the priority queue", id),
+        }))),
+    }
+}
+
+/// POST /api/priority/{id}/decide — `{decision: approve|reject, reviewer, note}`.
+///
+/// Approval is what starts a build: the worker takes every approved item with
+/// no run recorded after the decision. There is no separate "run" call, because
+/// a queue where approve does not mean "do it" is a queue of suggestions.
+pub async fn api_priority_decide(
+    path: web::Path<String>,
+    body: web::Json<serde_json::Value>,
+) -> Result<HttpResponse> {
+    let spool = priority_spool();
+    let id = path.into_inner();
+    let decision = body
+        .get("decision")
+        .and_then(|d| d.as_str())
+        .unwrap_or("")
+        .to_string();
+    let reviewer = body
+        .get("reviewer")
+        .and_then(|r| r.as_str())
+        .filter(|r| !r.trim().is_empty())
+        .unwrap_or("web")
+        .to_string();
+    let note = body
+        .get("note")
+        .and_then(|n| n.as_str())
+        .unwrap_or("")
+        .chars()
+        .take(500)
+        .collect::<String>();
+
+    match priority::decide(&spool, &id, &decision, &reviewer, &note) {
+        Ok(item) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "id": item.id,
+            "state": item.state,
+            "reviewer": item.reviewer,
+            "decided_at": item.decided_at,
+            "last_run": item.last_run,
+        }))),
+        Err(error) => Ok(HttpResponse::BadRequest().json(serde_json::json!({
+            "error": error,
+        }))),
+    }
+}
+
+/// POST /api/priority/scan — rebuild the cached candidate list.
+pub async fn api_priority_scan() -> Result<HttpResponse> {
+    let spool = priority_spool();
+    let spool2 = spool.clone();
+    match web::block(move || priority::scan(&spool2)).await {
+        Ok(Ok(summary)) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "scanned": summary.scanned,
+            "candidates": summary.candidates,
+            "scanned_at": summary.scanned_at,
+            "spool": summary.spool,
+        }))),
+        Ok(Err(error)) => Ok(HttpResponse::InternalServerError()
+            .json(serde_json::json!({"error": error}))),
+        Err(error) => Ok(HttpResponse::InternalServerError()
+            .json(serde_json::json!({"error": error.to_string()}))),
+    }
+}
+
+/// GET /api/priority/{id}/log — the worker's full log for the last run.
+pub async fn api_priority_log(path: web::Path<String>) -> Result<HttpResponse> {
+    let spool = priority_spool();
+    let id = path.into_inner();
+    match priority::log_tail(&spool, &id, 256 * 1024) {
+        Some(text) => Ok(HttpResponse::Ok()
+            .content_type("text/plain; charset=utf-8")
+            .body(text)),
+        None => Ok(HttpResponse::NotFound()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("no build log for {}\n", id))),
+    }
 }
