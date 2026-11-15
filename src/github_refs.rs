@@ -422,6 +422,7 @@ fn prefill_script(id: &str, bp: &str, refs: &[GitHubRef]) -> String {
       (r.number === null || r.number === undefined ? 'repo' : r.kind + '-' + r.number);
   }};
   window.ghState(bp, function (recs) {{
+    window.ghPrefillDone = id;
     if (!recs || !recs.length) {{ return; }}
     var hit = null;
     for (var i = 0; i < refs.length && !hit; i++) {{
