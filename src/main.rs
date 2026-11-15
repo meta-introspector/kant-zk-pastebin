@@ -678,6 +678,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
     registry.register(Box::new(github_refs::GitHubPlugin::new()));
+    registry.register(Box::new(plugins::ghzone::GhZonePlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();

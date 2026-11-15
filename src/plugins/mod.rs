@@ -1,4 +1,5 @@
 pub mod approval;
+pub mod ghzone;
 pub mod git;
 pub mod git2nora;
 pub mod forgejo;

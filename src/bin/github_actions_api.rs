@@ -10,7 +10,8 @@
 //
 // Bind is loopback by default. Behind nginx, `location /gh-api/` proxies here
 // (the tile tries `<base>/gh-api` first); with the pastebin on 127.0.0.1:8090
-// there is no nginx in front, so the tile falls back to 127.0.0.1:8460
+// there is no nginx in front, so the tile falls back to the gh zone
+// 127.64.4.1:8460 (the chrooted service's own address).
 // directly — CORS is open for exactly that reason, as on the pipeline API.
 //
 //   GH_ACTIONS_ADDR   default 127.0.0.1:8460

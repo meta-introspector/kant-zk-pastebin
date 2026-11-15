@@ -270,8 +270,9 @@ fn html_escape(s: &str) -> String {
 /// The tile's script, emitted once per page. Two tiles on one page (a thread
 /// view) neither collide nor double-install the handlers; every call passes its
 /// own paste id and base path, and the API base is resolved once per base path
-/// — same-origin `<base>/gh-api` first, the loopback port when there is no
-/// nginx in front, exactly like the pipelight tile resolves the pipeline API.
+/// — same-origin `<base>/gh-api` first, the gh zone (127.64.4.1:8460, the
+/// chrooted API's own address) when there is no nginx in front, exactly like
+/// the pipelight tile resolves the pipeline API.
 const TILE_SCRIPT: &str = r##"<script>
 if (!window.ghTile) {
   var ghBases = {};
@@ -281,7 +282,7 @@ if (!window.ghTile) {
     fetch(local + '/health')
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
       .then(function () { ghBases[bp] = local; cb(local); })
-      .catch(function () { ghBases[bp] = 'http://127.0.0.1:8460'; cb('http://127.0.0.1:8460'); });
+      .catch(function () { ghBases[bp] = 'http://127.64.4.1:8460'; cb('http://127.64.4.1:8460'); });
   };
   var ghPost = function (pre, bp, op, payload) {
     pre.style.display = 'block';
