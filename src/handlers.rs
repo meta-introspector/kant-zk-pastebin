@@ -10,7 +10,8 @@ use crate::plugins;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
 use crate::{
-    ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging, task_attachments, view,
+    github_refs, ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging,
+    task_attachments, view,
 };
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
@@ -1346,6 +1347,28 @@ pub async fn get_paste(
                 }
             };
 
+            // The GitHub tile: parse + buttons, like the approval and pipelight
+            // tiles. The scan runs when the paste is *viewed* (older pastes get
+            // working buttons too); every button POSTs to the gh-actions API —
+            // nothing here fetches, writes, or spawns.
+            let github_tile = {
+                let gh_refs = github_refs::parse_refs(body);
+                if gh_refs.is_empty() {
+                    String::new()
+                } else {
+                    github_refs::render_tile_html(&id, &base_path, &gh_refs)
+                }
+            };
+
+            // The zone tile: fronts the chrooted action deployment with a
+            // live status preview (health + record store, browser-polled).
+            // Content-triggered like the other tiles; nothing fetches here.
+            let ghzone_tile = if plugins::ghzone::is_ghzone(body) {
+                plugins::ghzone::render_ghzone_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
             struct Page {
                 bp: String,
                 id: String,
@@ -1362,6 +1385,8 @@ pub async fn get_paste(
                 git2nora_tile: String,
                 links_tile: String,
                 tile_mount_tile: String,
+                github_tile: String,
+                ghzone_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1386,6 +1411,8 @@ pub async fn get_paste(
                 git2nora_tile: git2nora_tile.to_string(),
                 links_tile: links_tile.to_string(),
                 tile_mount_tile: tile_mount_tile.to_string(),
+                github_tile: github_tile.to_string(),
+                ghzone_tile: ghzone_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1454,6 +1481,8 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {links_tile}
 {pipelight_tile}
 {git2nora_tile}
+{github_tile}
+{ghzone_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1628,6 +1657,8 @@ function bundleSelected() {{
                 links_tile = page.links_tile,
                 tile_mount_tile = page.tile_mount_tile,
                 git2nora_tile = page.git2nora_tile,
+                github_tile = page.github_tile,
+                ghzone_tile = page.ghzone_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,

@@ -1,0 +1,57 @@
+# github-actions-api — confined in the chroot-gh rootfs (RootDirectory=).
+# Paths are the service's post-chroot view; children (git, cargo, rustc,
+# test binaries) inherit this profile via the `ix` exec rules below.
+# Loaded by apparmor_parser; denials land in the audit log.
+#include <tunables/global>
+
+/usr/local/bin/github-actions-api {
+  #include <abstractions/base>
+  #include <abstractions/nameservice>
+  #include <abstractions/ssl_certs>
+  #include <abstractions/bash>
+
+  # api.github.com over HTTPS + DNS; unix for actix internals.
+  network inet,
+  network inet6,
+  network unix,
+
+  # The binds, at their host-identical chroot paths: mirrors (fetch writes
+  # refs), dotagents (task dirs + projects.json), worktrees under
+  # /mnt/data3/kant, the shared cargo target, state, and tmp.
+  /home/mdupont/** rwkl,
+  /mnt/data3/** rwkl,
+  /var/lib/github-actions-api/** rwkl,
+  /tmp/** rwkl,
+
+  # Read-only toolchain: host /usr (bin+lib+lib64), nix store + profile,
+  # loader cache, DNS + CA material.
+  /usr/** rix,
+  /lib/** rix,
+  /lib64/** rix,
+  /nix/** rix,
+  #etc/ld.so.cache,
+  /etc/ld.so.cache r,
+  /etc/resolv.conf r,
+  /etc/hosts r,
+  /etc/passwd r,
+  /etc/group r,
+  /etc/nsswitch.conf r,
+  /etc/ssl/** r,
+  /etc/services r,
+  /etc/localtime r,
+  /etc/terminfo/** r,
+
+  # proc/sys: read-only (ProtectProc=invisible already hides foreign PIDs
+  # at mount level; build scripts read cpuinfo/meminfo).
+  /proc/** r,
+  /sys/** r,
+
+  /dev/null rw,
+  /dev/zero rw,
+  /dev/full rw,
+  /dev/random rw,
+  /dev/urandom rw,
+
+  # No capabilities are granted anywhere above: AppArmor is deny-by-default,
+  # so mount/chroot/setuid/capset attempts die here without explicit rules.
+}
