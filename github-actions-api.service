@@ -37,6 +37,13 @@ BindReadOnlyPaths=/etc/ld.so.cache
 # worktrees land in /mnt/data3/kant (RW), test builds share the house target
 BindPaths=/mnt/data3/kant
 BindPaths=/mnt/data3/projects_real/pastebin/target
+# state gets its own rw bind — its own workdir inside the chroot.
+# ProtectSystem=strict ro-binds the rootfs (the ro "/" in the service's mount
+# ns), and ReadWritePaths= is NOT RootDirectory-prefixed on systemd 249: it
+# pointed at the host path /var/lib/github-actions-api, which does not exist,
+# so no exception mount was made and state writes returned EROFS. Source is
+# the host dir (rw, like the binds above); dest is the in-chroot path.
+BindPaths=/mnt/data3/chroot-gh/var/lib/github-actions-api:/var/lib/github-actions-api
 # network plumbing: DNS + CA certs for api.github.com (RO)
 BindReadOnlyPaths=/etc/resolv.conf
 BindReadOnlyPaths=/etc/ssl
@@ -62,9 +69,8 @@ Restart=always
 RestartSec=10
 
 # --- hardening ("and more") ------------------------------------------------
-# State writes only under /var/lib; the binds above keep their own rw flags,
-# everything else in the rootfs is read-only (ProtectSystem=strict).
-ReadWritePaths=/var/lib/github-actions-api
+# Everything in the rootfs stays read-only (ProtectSystem=strict); the only
+# writable surfaces are the explicit binds above (state has its own mount).
 NoNewPrivileges=yes
 PrivateTmp=yes
 PrivateDevices=yes
