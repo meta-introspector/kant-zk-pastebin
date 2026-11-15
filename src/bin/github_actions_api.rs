@@ -10,10 +10,10 @@
 //
 // Bind is loopback by default. Behind nginx, `location /gh-api/` proxies here
 // (the tile tries `<base>/gh-api` first); with the pastebin on 127.0.0.1:8090
-// there is no nginx in front, so the tile falls back to 127.0.0.1:8093
+// there is no nginx in front, so the tile falls back to 127.0.0.1:8460
 // directly — CORS is open for exactly that reason, as on the pipeline API.
 //
-//   GH_ACTIONS_ADDR   default 127.0.0.1:8093
+//   GH_ACTIONS_ADDR   default 127.0.0.1:8460
 //   GH_STATE_FILE, GH_TASKS_ROOT, GH_PROJECTS_FILE, GH_WORKTREE_ROOT,
 //   GH_MIRROR_ROOT, GH_REPO_PATH, GH_CARGO_TARGET_DIR, GH_TEST_TIMEOUT_SECS,
 //   GITHUB_TOKEN / GH_TOKEN — see github_ops::GithubConfig::from_env
@@ -288,7 +288,7 @@ async fn post_test(cfg: web::Data<GithubConfig>, body: web::Json<Req>) -> impl R
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    let addr = std::env::var("GH_ACTIONS_ADDR").unwrap_or_else(|_| "127.0.0.1:8093".to_string());
+    let addr = std::env::var("GH_ACTIONS_ADDR").unwrap_or_else(|_| "127.0.0.1:8460".to_string());
     let cfg = GithubConfig::from_env();
 
     eprintln!("🐙 github-actions-api on http://{addr}");

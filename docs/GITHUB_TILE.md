@@ -14,10 +14,10 @@ a tile action* (the same rule `src/plugins/pipelight.rs` documents). So:
 |---|---|---|
 | `src/github_refs.rs` | web tier (kant-pastebin) | scan the paste, validate every paste-supplied component, render the tile + its script. Pure data. |
 | `src/github_ops.rs` | library | one implementation of fetch/attach/task/pull/worktree/test, used by the API binary, the E2E script and the tests alike. |
-| `src/bin/github_actions_api.rs` | **separate service**, loopback `127.0.0.1:8093` | the half that acts: talks to `api.github.com`, writes the record store, cuts task dirs, runs `git`. |
+| `src/bin/github_actions_api.rs` | **separate service**, loopback `127.0.0.1:8460` | the half that acts: talks to `api.github.com`, writes the record store, cuts task dirs, runs `git`. |
 
 Every button POSTs to the gh-actions API. The tile resolves the base once per
-page: `<base>/gh-api` (nginx) first, `http://127.0.0.1:8093` when there is no
+page: `<base>/gh-api` (nginx) first, `http://127.0.0.1:8460` when there is no
 nginx in front — the same dual-base trick the pipelight tile uses.
 
 Why a separate process, not an endpoint on the pastebin: a `cargo test` run
@@ -78,7 +78,7 @@ references `/plugin/github/` — buttons call out, nothing runs in the web tier.
 ## Running it
 
 ```bash
-# dev / local (loopback only, tile falls back to 127.0.0.1:8093):
+# dev / local (loopback only, tile falls back to 127.0.0.1:8460):
 cargo run --bin github-actions-api
 
 # tests:
@@ -88,22 +88,35 @@ LIVE=1 UI=1 bash tests/e2e_github_actions.sh # + real api.github.com + pastebin 
 
 ## Deploying
 
+The port is **8460**, allocated from portd (`ports.json: github-actions-api`)
+— not 8093, which the live nginx tree still names as the pastebin-beta
+upstream (`/pastebin-beta/ → 127.0.0.1:8093`).
+
 ```bash
+# 1. the location. The live tree is /etc/nginx-sm-merged, and it includes
+#    locations.d files BY NAME — there is no glob. pipelight-api.conf at
+#    nginx.conf:115 is the precedent for the include line:
 sudo cp github-api.nginx.conf /etc/nginx/locations.d/
-# nginx.conf server block: add  include /etc/nginx/locations.d/github-api.conf;
+sudo $EDITOR /etc/nginx-sm-merged/nginx.conf   # add: include /etc/nginx/locations.d/github-api.conf;
+sudo nginx -t -c /etc/nginx-sm-merged/nginx.conf
+sudo systemctl reload nginx    # the unit's ExecReload tests the merged tree
+
+# 2. the API behind it:
+sudo install -m 0755 target/release/github-actions-api /usr/local/bin/
+sudo cp github-actions-api.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now github-actions-api
-sudo nginx -s reload
 ```
 
 With nginx in front, the tile finds `<base>/gh-api` and the loopback fallback
-is never tried; without nginx, `127.0.0.1:8093` answers directly (CORS is
-permissive, as on the pipeline API).
+is never tried; without nginx, `127.0.0.1:8460` answers directly (CORS is
+permissive, as on the pipeline API). Verify with
+`curl https://solana.solfunmeme.com/pastebin/gh-api/health`.
 
 ### Environment
 
 | Var | Default | Meaning |
 |---|---|---|
-| `GH_ACTIONS_ADDR` | `127.0.0.1:8093` | bind address |
+| `GH_ACTIONS_ADDR` | `127.0.0.1:8460` | bind address |
 | `GH_STATE_FILE` | `~/.local/state/kant-pastebin/github-actions.json` | record store |
 | `GH_TASKS_ROOT` | `~/dotagents/tasks` | task dirs |
 | `GH_PROJECTS_FILE` | `~/dotagents/projects.json` | project registry |

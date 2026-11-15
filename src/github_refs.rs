@@ -5,7 +5,7 @@
 // written before this change get working buttons too. What the buttons do does
 // not live here — no process spawns and no request is made from this crate.
 // Every button POSTs to the gh-actions API (a separate binary, fronted by
-// nginx at `<base>/gh-api/`, asked directly on 127.0.0.1:8093 when there is no
+// nginx at `<base>/gh-api/`, asked directly on 127.0.0.1:8460 when there is no
 // nginx in front). That is the same split the pipelight tile draws: the web
 // tier is a data server, the action tier is a process that opted into acting.
 //
@@ -281,7 +281,7 @@ if (!window.ghTile) {
     fetch(local + '/health')
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
       .then(function () { ghBases[bp] = local; cb(local); })
-      .catch(function () { ghBases[bp] = 'http://127.0.0.1:8093'; cb('http://127.0.0.1:8093'); });
+      .catch(function () { ghBases[bp] = 'http://127.0.0.1:8460'; cb('http://127.0.0.1:8460'); });
   };
   var ghPost = function (pre, bp, op, payload) {
     pre.style.display = 'block';
