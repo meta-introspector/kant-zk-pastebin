@@ -322,6 +322,30 @@ if (!window.ghTile) {
     if (proj && proj.value) { payload.project = proj.value; }
     ghPost(pre, bp, op, payload);
   };
+  // The record store, fetched once per base: what the prefill uses to fill
+  // the form with the real project and the pulled branch.
+  var ghStates = {};
+  window.ghState = function (bp, cb) {
+    var key = bp || '';
+    if (Object.prototype.hasOwnProperty.call(ghStates, key)) { cb(ghStates[key]); return; }
+    var local = (bp || '').replace(/\/$/, '') + '/gh-api';
+    fetch(local + '/state')
+      .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.json(); })
+      .then(function (j) {
+        var recs = (j && j.result && j.result.records) || (j && j.records) || [];
+        ghStates[key] = recs;
+        cb(recs);
+      })
+      .catch(function () { ghStates[key] = null; cb(null); });
+  };
+  // The default slug for a ref — what the 🔀 button names its branch — so the
+  // worktree form starts from a name that exists (or is about to).
+  window.ghSlug = function (r) {
+    if (r.number === null || r.number === undefined) {
+      return 'gh-' + r.kind + '-' + r.owner + '-' + r.repo;
+    }
+    return (r.kind === 'pull' ? 'gh-pr-' : 'gh-issue-') + r.number;
+  };
   window.ghCtl = function (id, bp, op) {
     var pre = document.getElementById('gh-out-' + id);
     if (!pre) { return; }
@@ -329,8 +353,23 @@ if (!window.ghTile) {
       var el = document.getElementById('gh-' + suffix + '-' + id);
       return el ? el.value.trim() : '';
     };
-    ghPost(pre, bp, op, { project: val('proj'), name: val('wt'),
-                          branch: val('branch'), suite: val('suite') });
+    // The form may still be blank (state never answered, fields cleared):
+    // derive from the paste's refs rather than posting a 400. owner/repo
+    // steer the worktree at the mirror of *this* repo — not the pastebin's
+    // own checkout — and let the record attach itself.
+    var refs = (window.ghRefsById || {})[id] || [];
+    var name = val('wt'), branch = val('branch');
+    if (refs.length) {
+      var d = window.ghSlug(refs[0]);
+      if (!name) { name = d; }
+      if (!branch) { branch = d; }
+    }
+    var payload = { project: val('proj'), name: name, branch: branch, suite: val('suite') };
+    if (refs.length) {
+      payload.owner = refs[0].owner;
+      payload.repo = refs[0].repo;
+    }
+    ghPost(pre, bp, op, payload);
   };
 }
 </script>"##;
@@ -338,6 +377,73 @@ if (!window.ghTile) {
 /// Render the interactive tile for the GitHub refs a paste contains.
 /// `paste_id` scopes the output element, `base_path` is where nginx mounts the
 /// pastebin (and, with `/gh-api/`, the action API).
+/// The per-tile prefill: the form starts filled — derived from the paste's
+/// refs offline, so a click never posts blank fields, then upgraded from the
+/// record store when it answers (the real project, the pulled branch).
+/// Fields the user edits are flagged and never touched again.
+fn prefill_script(id: &str, bp: &str, refs: &[GitHubRef]) -> String {
+    let refs_js = serde_json::to_string(
+        &refs
+            .iter()
+            .map(|r| {
+                serde_json::json!({
+                    "owner": &r.owner,
+                    "repo": &r.repo,
+                    "kind": r.kind.as_str(),
+                    "number": r.number,
+                })
+            })
+            .collect::<Vec<_>>(),
+    )
+    .unwrap_or_else(|_| "[]".to_string());
+    format!(
+        r##"<script>
+(function () {{
+  var id = "{id}", bp = "{bp}";
+  var refs = {refs_js};
+  window.ghRefsById = window.ghRefsById || {{}};
+  window.ghRefsById[id] = refs;
+  var el = function (s) {{ return document.getElementById(s + '-' + id); }};
+  var mark = function (e) {{
+    if (!e) {{ return; }}
+    e.addEventListener('input', function () {{ e.dataset.ghAuto = ''; }});
+  }};
+  var wt = el('gh-wt'), br = el('gh-branch'), pj = el('gh-proj');
+  mark(wt); mark(br); mark(pj);
+  if (pj) {{ pj.dataset.ghAuto = '1'; }}
+  if (refs.length && window.ghSlug) {{
+    var d = window.ghSlug(refs[0]);
+    if (wt && !wt.value) {{ wt.value = d; wt.dataset.ghAuto = '1'; }}
+    if (br && !br.value) {{ br.value = d; br.dataset.ghAuto = '1'; }}
+  }}
+  if (!window.ghState || !refs.length) {{ return; }}
+  var keyOf = function (r) {{
+    return r.owner + '/' + r.repo + '#' +
+      (r.number === null || r.number === undefined ? 'repo' : r.kind + '-' + r.number);
+  }};
+  window.ghState(bp, function (recs) {{
+    if (!recs || !recs.length) {{ return; }}
+    var hit = null;
+    for (var i = 0; i < refs.length && !hit; i++) {{
+      var k = keyOf(refs[i]);
+      for (var j = 0; j < recs.length; j++) {{
+        if (recs[j].key === k) {{ hit = recs[j]; break; }}
+      }}
+    }}
+    if (!hit) {{ return; }}
+    if (pj && pj.dataset.ghAuto && hit.project) {{ pj.value = hit.project; }}
+    if (br && br.dataset.ghAuto && hit.branch) {{ br.value = hit.branch; }}
+    if (wt && wt.dataset.ghAuto && hit.branch) {{ wt.value = hit.branch; }}
+  }});
+}})();
+</script>
+"##,
+        id = id,
+        bp = bp,
+        refs_js = refs_js,
+    )
+}
+
 pub fn render_tile_html(paste_id: &str, base_path: &str, refs: &[GitHubRef]) -> String {
     let id = html_escape(paste_id);
     let bp = html_escape(base_path.trim_end_matches('/'));
@@ -409,6 +515,7 @@ pub fn render_tile_html(paste_id: &str, base_path: &str, refs: &[GitHubRef]) -> 
         "<pre id=\"gh-out-{id}\" style=\"background:#0d1117;padding:10px;border-radius:4px;margin-top:10px;max-height:320px;overflow:auto;font-size:12px;display:none;white-space:pre-wrap\"></pre>\n"
     ));
     html.push_str(TILE_SCRIPT);
+    html.push_str(&prefill_script(&id, &bp, refs));
     html.push_str("\n</div>");
     html
 }
@@ -606,6 +713,23 @@ mod tests {
         assert!(html.contains("'/gh-api'"));
         // The whole point: no endpoint that would run a process on the server.
         assert!(!html.contains("/plugin/github/"));
+    }
+
+    #[test]
+    fn tile_prefills_the_form_from_refs_and_state() {
+        let refs = parse_refs("github.com/meta-introspector/kant-zk-pastebin/pull/35");
+        let html = render_tile_html("20261115_x", "/pastebin", &refs);
+        // the refs reach the page so the form can derive offline…
+        assert!(html.contains("window.ghRefsById"));
+        assert!(html.contains("\"owner\":\"meta-introspector\""));
+        assert!(html.contains("\"number\":35"));
+        // …ghSlug/ghState fill and upgrade the inputs, and a blank form
+        // still posts a complete payload (no more "needs name and branch").
+        assert!(html.contains("window.ghSlug"));
+        assert!(html.contains("window.ghState"));
+        assert!(html.contains("ghAuto"));
+        assert!(html.contains("payload.owner"));
+        assert!(html.contains("gh-pr-"));
     }
 
     #[test]

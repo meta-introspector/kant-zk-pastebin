@@ -102,7 +102,7 @@ upstream (`/pastebin-beta/ → 127.0.0.1:8093`). The row's `addr` is
 |---|---|
 | Zone addresses | `127.64.4.1/32` + ULA `fd00:64:4::1/128` on `lo`, added to `chroot-loopback-aliases.service` (the house cascade: ci=`127.64.2.1`, mirror=`127.64.3.1`, gh=`127.64.4.1`) |
 | Rootfs | `/mnt/data3/chroot-gh` — binary + minimal `/etc`; every host path the API touches is bound back at its **host-identical** path (mirrors, dotagents, `/mnt/data3/kant`, the shared cargo target, `/nix`, the nix profile, DNS + CA certs), so artifacts it creates (worktree `.git` files, task dirs) resolve outside the chroot too |
-| systemd | `RootDirectory=/mnt/data3/chroot-gh` + `BindPaths=` + sandboxing (`ProtectSystem=strict`, `PrivateTmp`, `NoNewPrivileges`, `RestrictAddressFamilies`, …); state under `ReadWritePaths=/var/lib/github-actions-api` |
+| systemd | `RootDirectory=/mnt/data3/chroot-gh` + `BindPaths=` + sandboxing (`ProtectSystem=strict`, `PrivateTmp`, `NoNewPrivileges`, `RestrictAddressFamilies`, …); state in its own rw bind `BindPaths=/mnt/data3/chroot-gh/var/lib/github-actions-api:/var/lib/github-actions-api` (its own workdir — `ReadWritePaths=` is **not** RootDirectory-prefixed on systemd 249, it pointed at a nonexistent host path and state writes hit EROFS) |
 | AppArmor | `apparmor/github-actions-api` loaded in **enforce** — paths are the post-chroot view, children (git/cargo/rustc/test binaries) inherit via `ix` |
 | Front | nginx `/pastebin/gh-api/ → http://127.64.4.1:8460/`; the zone address is also the tile's no-nginx fallback |
 
