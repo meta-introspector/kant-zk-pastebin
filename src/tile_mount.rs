@@ -1086,6 +1086,7 @@ launch state <span id="tile-launch-state-{paste}" style="color:#ffcc00">{state_l
 <button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','reject')">❌ Reject</button>
 <button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','')">↻ State</button>
 <button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLog('{paste}')">📜 Log</button>
+<button id="tile-copy-{paste}" style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLogCopy('{paste}')">📋 Copy</button>
 </div>
 {log}
 <div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: kant-priority-worker starts this binary inside the chroot with only this mount, requests the tile over loopback, and records the answer. approving again re-runs.</div>
@@ -1129,6 +1130,37 @@ if (!window.tileLaunch) {{
     var pre = document.getElementById('tile-launch-log-' + paste);
     if (!pre) {{ return; }}
     pre.style.display = pre.style.display === 'block' ? 'none' : 'block';
+  }};
+  window.tileLogCopy = function (paste) {{
+    var pre = document.getElementById('tile-launch-log-' + paste);
+    var btn = document.getElementById('tile-copy-' + paste);
+    if (!pre) {{ return; }}
+    if (pre.style.display !== 'block') {{ pre.style.display = 'block'; }}
+    var text = pre.textContent || '';
+    var flash = function (label) {{
+      if (!btn) {{ return; }}
+      var old = btn.textContent;
+      btn.textContent = label;
+      setTimeout(function () {{ btn.textContent = old; }}, 1500);
+    }};
+    if (!text) {{ flash('no log yet'); return; }}
+    var fallback = function () {{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {{ ok = document.execCommand('copy'); }} catch (e) {{}}
+      document.body.removeChild(ta);
+      flash(ok ? '✓ Copied' : '✗ copy failed');
+    }};
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(text).then(function () {{ flash('✓ Copied'); }}, fallback);
+    }} else {{
+      fallback();
+    }}
   }};
 }}
 </script>
