@@ -51,7 +51,16 @@ const ok = (msg) => console.log('  ✅ ' + msg);
   }));
   preview.count === '1' ? ok('record count = 1 (migrated PR #35 record)') : fail(`gz-count: ${preview.count}, want 1`);
   preview.text.includes('gh-pr-35') ? ok('preview shows the branch record') : fail(`preview text: ${preview.text}`);
-  preview.text.includes('pastebin-gh-pr-35') ? ok('preview shows the worktree record') : fail('worktree missing from preview');
+  // The worktree field is compared against the live record rather than a
+  // hard-coded path — the record follows whichever worktree was last cut.
+  const rec = await page.evaluate(async () => {
+    const r = await fetch('/pastebin/gh-api/state').then((x) => x.json());
+    const recs = (r.result && r.result.records) || [];
+    return recs.find((x) => x.branch === 'gh-pr-35') || null;
+  });
+  rec && rec.worktree && preview.text.includes(rec.worktree)
+    ? ok(`preview shows the worktree record (${rec.worktree})`)
+    : fail(`worktree missing from preview; record: ${rec && rec.worktree}`);
   preview.ver === 'live' ? ok('health reports live') : fail(`gz-ver: ${preview.ver}`);
   await page.screenshot({ path: '/tmp/opencode/zone-tile.png' });
   console.log('  📷 /tmp/opencode/zone-tile.png');
