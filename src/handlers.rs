@@ -1369,6 +1369,26 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // The SELinux tile: the host policy store's loaded modules and
+            // enforcement state, polled browser-side through the zone API (a
+            // root snapshot feeds the API — the store is root-only).
+            // Content-triggered like the other tiles; nothing fetches here.
+            let selinux_tile = if plugins::selinux::is_selinux(body) {
+                plugins::selinux::render_selinux_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
+            // The zkperf tile: the recorded policy pipeline (record →
+            // generate → lean → semodule → audit chain), polled through the
+            // zone API with a verify action. Content-triggered; nothing
+            // fetches here either.
+            let zkperf_tile = if plugins::zkperf::is_zkperf(body) {
+                plugins::zkperf::render_zkperf_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
             struct Page {
                 bp: String,
                 id: String,
@@ -1387,6 +1407,8 @@ pub async fn get_paste(
                 tile_mount_tile: String,
                 github_tile: String,
                 ghzone_tile: String,
+                selinux_tile: String,
+                zkperf_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1413,6 +1435,8 @@ pub async fn get_paste(
                 tile_mount_tile: tile_mount_tile.to_string(),
                 github_tile: github_tile.to_string(),
                 ghzone_tile: ghzone_tile.to_string(),
+                selinux_tile: selinux_tile.to_string(),
+                zkperf_tile: zkperf_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1483,6 +1507,8 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {git2nora_tile}
 {github_tile}
 {ghzone_tile}
+{selinux_tile}
+{zkperf_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1659,6 +1685,8 @@ function bundleSelected() {{
                 git2nora_tile = page.git2nora_tile,
                 github_tile = page.github_tile,
                 ghzone_tile = page.ghzone_tile,
+                selinux_tile = page.selinux_tile,
+                zkperf_tile = page.zkperf_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,

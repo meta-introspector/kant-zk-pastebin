@@ -114,6 +114,176 @@ fn failed(msg: &str) -> HttpResponse {
     HttpResponse::InternalServerError().json(json!({ "status": "error", "error": msg }))
 }
 
+/// Env with a default — the status endpoints read their paths from the unit
+/// (GH_SELINUX_STATUS, GH_ZKPERF_ROOT) so the chroot layout stays in the
+/// unit file, not in code.
+fn gh_env(key: &str, default: &str) -> String {
+    std::env::var(key).unwrap_or_else(|_| default.to_string())
+}
+
+/// GET /selinux/status — the root-side snapshot (`semodule -l` +
+/// /etc/selinux/config) that `/usr/local/bin/selinux-status-snapshot`
+/// materializes. The store itself is root-only and this API is mdupont, so
+/// the snapshot is the honest channel; a missing one is reported as such
+/// (the tile shows "run selinux-status-snapshot"), not as an error page.
+async fn get_selinux_status() -> impl Responder {
+    let path = gh_env(
+        "GH_SELINUX_STATUS",
+        "/var/lib/github-actions-api/selinux-status.json",
+    );
+    match std::fs::read_to_string(&path) {
+        Ok(raw) => match serde_json::from_str::<Value>(&raw) {
+            Ok(v) => ok(v),
+            Err(e) => ok(json!({ "available": false,
+                                 "error": format!("snapshot unreadable: {e}") })),
+        },
+        Err(e) => ok(json!({
+            "available": false,
+            "error": format!("no snapshot at {path} — run selinux-status-snapshot ({e})"),
+        })),
+    }
+}
+
+#[derive(Default, Deserialize)]
+struct ZkQ {
+    dir: Option<String>,
+}
+
+fn zkperf_root() -> String {
+    gh_env(
+        "GH_ZKPERF_ROOT",
+        "/mnt/data1/time-2026/04-april/01/zkperf-clean/data",
+    )
+}
+
+/// Resolve `?dir=` (validated — it arrives from a tile or a curl) or the
+/// newest `bench-*` recording under the root. No separators, no `..`: the
+/// name is joined onto the root verbatim.
+fn resolve_bench_dir(root: &str, dir: Option<&str>) -> Result<std::path::PathBuf, String> {
+    if let Some(d) = dir {
+        if d.is_empty() || d.contains('/') || d.contains("..") || d.contains('\0') {
+            return Err(format!("bad dir {d:?}"));
+        }
+        return Ok(std::path::PathBuf::from(root).join(d));
+    }
+    let mut newest: Option<(std::time::SystemTime, String)> = None;
+    for entry in std::fs::read_dir(root).map_err(|e| format!("{root}: {e}"))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name().to_string_lossy().to_string();
+        if !name.starts_with("bench-") {
+            continue;
+        }
+        let m = entry
+            .metadata()
+            .and_then(|m| m.modified())
+            .unwrap_or(std::time::UNIX_EPOCH);
+        if newest.as_ref().map(|(t, _)| m > *t).unwrap_or(true) {
+            newest = Some((m, name));
+        }
+    }
+    newest
+        .map(|(_, name)| std::path::PathBuf::from(root).join(name))
+        .ok_or_else(|| format!("no bench-* dir under {root}"))
+}
+
+/// GET /zkperf/status[?dir=] — what the recorded bench holds: the phase
+/// artifacts (access.json / .te / .lean / .pp), the audit shards, the last
+/// recorded commitment. Pure directory reads; the chain data comes from the
+/// read-only /mnt/data1 bind.
+async fn get_zkperf_status(q: web::Query<ZkQ>) -> impl Responder {
+    let root = zkperf_root();
+    let dir = match resolve_bench_dir(&root, q.dir.as_deref()) {
+        Ok(d) => d,
+        Err(e) => return bad(&e),
+    };
+    let rd = match std::fs::read_dir(&dir) {
+        Ok(rd) => rd,
+        Err(e) => return failed(&format!("{}: {e}", dir.display())),
+    };
+    let mut files: Vec<String> = Vec::new();
+    let mut shards: Vec<String> = Vec::new();
+    let mut updated_unix: u64 = 0;
+    for entry in rd.flatten() {
+        let name = entry.file_name().to_string_lossy().to_string();
+        let m = entry
+            .metadata()
+            .ok()
+            .and_then(|m| m.modified().ok())
+            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        updated_unix = updated_unix.max(m);
+        if name.starts_with("audit_") && name.ends_with(".cbor") {
+            shards.push(name);
+        } else {
+            files.push(name);
+        }
+    }
+    shards.sort();
+    files.sort();
+    let commitment = std::fs::read_to_string(dir.join("commitment.txt"))
+        .map(|s| s.trim().to_string())
+        .unwrap_or_default();
+    let name = dir
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    ok(json!({
+        "root": root,
+        "dir": name,
+        "files": files,
+        "shards": shards,
+        "commitment": commitment,
+        "updated_unix": updated_unix,
+    }))
+}
+
+/// POST /zkperf/verify[?dir=] — run `zkperf-audit verify` against the
+/// recorded chain (the binary sits in the rootfs; the bench is a read-only
+/// bind). Verification is hashing a handful of small files, so it runs
+/// inline behind `web::block` — no worker is held hostage.
+async fn post_zkperf_verify(q: web::Query<ZkQ>) -> impl Responder {
+    let root = zkperf_root();
+    let dir = match resolve_bench_dir(&root, q.dir.as_deref()) {
+        Ok(d) => d,
+        Err(e) => return bad(&e),
+    };
+    let name = dir
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let out = web::block(move || {
+        std::process::Command::new("/usr/local/bin/zkperf-audit")
+            .arg("verify")
+            .arg(&dir)
+            .output()
+    })
+    .await;
+    let out = match out {
+        Ok(Ok(o)) => o,
+        Ok(Err(e)) => return failed(&format!("spawn zkperf-audit: {e}")),
+        Err(e) => return failed(&format!("blocking task: {e}")),
+    };
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    // The last JSON line carries {"compliant":…,"root_commitment":…}.
+    let parsed: Option<Value> = stdout
+        .lines()
+        .rev()
+        .find(|l| l.trim_start().starts_with('{'))
+        .and_then(|l| serde_json::from_str(l.trim()).ok());
+    let mut result = parsed.unwrap_or_else(|| json!({}));
+    let rc = out.status.code().unwrap_or(-1);
+    if let Some(obj) = result.as_object_mut() {
+        obj.insert("rc".into(), json!(rc));
+        obj.insert("dir".into(), json!(name));
+        if obj.get("compliant") != Some(&Value::Bool(true)) && !stderr.trim().is_empty() {
+            obj.insert("error".into(), json!(stderr.trim()));
+        }
+    }
+    ok(result)
+}
+
 async fn health() -> impl Responder {
     HttpResponse::Ok().json(json!({
         "status": "ok",
@@ -327,6 +497,10 @@ async fn main() -> std::io::Result<()> {
             .route("/pull", web::post().to(post_pull))
             .route("/worktree", web::post().to(post_worktree))
             .route("/test", web::post().to(post_test))
+            // status tiles (selinux + zkperf): data + the one action
+            .route("/selinux/status", web::get().to(get_selinux_status))
+            .route("/zkperf/status", web::get().to(get_zkperf_status))
+            .route("/zkperf/verify", web::post().to(post_zkperf_verify))
     })
     .bind(&addr)?
     .run()

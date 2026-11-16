@@ -37,6 +37,9 @@ BindReadOnlyPaths=/etc/ld.so.cache
 # worktrees land in /mnt/data3/kant (RW), test builds share the house target
 BindPaths=/mnt/data3/kant
 BindPaths=/mnt/data3/projects_real/pastebin/target
+# zkperf pipeline recordings (RO): the status tile lists them, verify hashes
+# them; /usr/local/bin/zkperf-audit itself lives in the rootfs.
+BindReadOnlyPaths=/mnt/data1/time-2026/04-april/01/zkperf-clean
 # state gets its own rw bind — its own workdir inside the chroot.
 # ProtectSystem=strict ro-binds the rootfs (the ro "/" in the service's mount
 # ns), and ReadWritePaths= is NOT RootDirectory-prefixed on systemd 249: it
@@ -60,7 +63,11 @@ Environment="GH_MIRROR_ROOT=/home/mdupont/git/github.com"
 Environment="GH_TASKS_ROOT=/home/mdupont/dotagents/tasks"
 Environment="GH_PROJECTS_FILE=/home/mdupont/dotagents/projects.json"
 Environment="GH_WORKTREE_ROOT=/mnt/data3/kant"
-#Environment="GITHUB_TOKEN=…"  # 5000 req/h instead of 60
+# status-tile inputs: the root-side selinux snapshot + the zkperf bench root
+Environment="GH_SELINUX_STATUS=/var/lib/github-actions-api/selinux-status.json"
+Environment="GH_ZKPERF_ROOT=/mnt/data1/time-2026/04-april/01/zkperf-clean/data"
+# GITHUB_TOKEN via a 0600 file (5000 req/h instead of 60) — no secret in the unit
+EnvironmentFile=-/home/mdupont/.config/github-actions-api.env
 Environment="RUST_LOG=info"
 Environment="PATH=/home/mdupont/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
 WorkingDirectory=/mnt/data3/kant/pastebin-github-tile
