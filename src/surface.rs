@@ -72,8 +72,43 @@ fn env_path(var: &str, fallback: &str) -> PathBuf {
     expand_path(&raw)
 }
 
+/// Every tree that holds task docs. `KANT_TASKS_DIR` takes a colon-separated
+/// list, because the backlog is not all in one place: the dotagents tasks live
+/// in one checkout, a project's own backlog (say `~/projects/vaicu/tasks`) in
+/// another, and both are task docs the pages should read.
+pub fn tasks_dirs() -> Vec<PathBuf> {
+    let raw = match std::env::var("KANT_TASKS_DIR") {
+        Ok(value) if !value.trim().is_empty() => value,
+        _ => match home_dir() {
+            Some(home) => home.join("dotagents/tasks").display().to_string(),
+            None => "dotagents/tasks".to_string(),
+        },
+    };
+    split_dirs(&raw)
+}
+
+fn split_dirs(raw: &str) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = Vec::new();
+    for part in raw.split(':') {
+        let part = part.trim();
+        if part.is_empty() {
+            continue;
+        }
+        let path = expand_path(part);
+        if !dirs.contains(&path) {
+            dirs.push(path);
+        }
+    }
+    dirs
+}
+
+/// The first task tree, for messages that name one directory. Code that reads
+/// task docs should use `tasks_dirs`, or it will miss every tree but this one.
 pub fn tasks_dir() -> PathBuf {
-    env_path("KANT_TASKS_DIR", "dotagents/tasks")
+    tasks_dirs()
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| PathBuf::from("dotagents/tasks"))
 }
 
 pub fn capture_dir() -> PathBuf {
@@ -112,6 +147,26 @@ pub fn fields(content: &str) -> BTreeMap<String, String> {
 
 /// The first line of a multi-line field, without the em-dash tail. `IN PROGRESS
 /// — the feed is proven …` becomes `IN PROGRESS`, which is what a badge can show.
+/// The leading date of a title, as `YYYY-MM-DD` so it sorts against docs that
+/// declare `Opened:` in the same form. `# Task: 20261114 - x` and
+/// `# Task: 2026-11-14 - x` both answer.
+fn date_in_title(title: &str) -> Option<String> {
+    let first = title.split_whitespace().next()?;
+    let digits: String = first.chars().filter(|c| c.is_ascii_digit()).collect();
+    if digits.len() == 8 && first.len() == 8 {
+        return Some(format!(
+            "{}-{}-{}",
+            &digits[0..4],
+            &digits[4..6],
+            &digits[6..8]
+        ));
+    }
+    if digits.len() == 8 && first.len() == 10 && first.matches('-').count() == 2 {
+        return Some(first.to_string());
+    }
+    None
+}
+
 pub fn headline(value: &str) -> String {
     let first = value.split(" — ").next().unwrap_or(value).trim();
     let first = first.split(" - ").next().unwrap_or(first).trim();
@@ -597,10 +652,15 @@ pub fn scan_tasks(root: &Path) -> Vec<Task> {
         let paths = quoted_paths(&content);
         let title = title_of(&content).unwrap_or_else(|| slug.clone());
         // `Opened:` in the older docs, `Found:` in the `SYSTEM.md` ones.
-        let opened = match get("opened") {
+        let mut opened = match get("opened") {
             value if !value.is_empty() => value,
             _ => get("found"),
         };
+        // Docs that date themselves in the title (`# Task: 20261114 - …`) have
+        // no `Opened:` field; the title's date is still the ordering key.
+        if opened.trim().is_empty() {
+            opened = date_in_title(&title).unwrap_or_default();
+        }
         out.push(Task {
             title,
             priority: headline(&get("priority")),
@@ -796,9 +856,18 @@ fn attach_evidence(task: &mut Task, bundles: &[Bundle], casts: &[(String, PathBu
 
 /// Build the whole view: read, join, filter, count.
 pub fn build(spool: &str, q: &str, limit: usize) -> View {
-    let tasks_root = tasks_dir();
+    let tasks_roots = tasks_dirs();
     let capture_root = capture_dir();
-    let mut tasks = scan_tasks(&tasks_root);
+    let mut tasks: Vec<Task> = Vec::new();
+    for root in &tasks_roots {
+        for task in scan_tasks(root) {
+            // The same slug in two trees is one task; the first tree wins.
+            if tasks.iter().any(|seen| seen.slug == task.slug) {
+                continue;
+            }
+            tasks.push(task);
+        }
+    }
     let (bundles, casts) = scan_bundles(&capture_root);
     let items = crate::priority::items(spool);
 
@@ -923,7 +992,11 @@ pub fn build(spool: &str, q: &str, limit: usize) -> View {
 
     View {
         scanned_at: now_stamp(),
-        tasks_dir: tasks_root.display().to_string(),
+        tasks_dir: tasks_roots
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect::<Vec<_>>()
+            .join(", "),
         capture_dir: capture_root.display().to_string(),
         q: q.to_string(),
         limit,
@@ -946,21 +1019,21 @@ pub fn read_allowed(raw: &str, limit: u64) -> Result<(String, String), String> {
     let canon = path
         .canonicalize()
         .map_err(|error| format!("{}: {error}", path.display()))?;
-    let mut allowed = false;
-    for root in [tasks_dir(), capture_dir()] {
-        if let Ok(root) = root.canonicalize() {
-            if canon.starts_with(&root) {
-                allowed = true;
-                break;
-            }
-        }
-    }
+    let mut roots: Vec<PathBuf> = tasks_dirs();
+    roots.push(capture_dir());
+    let allowed = roots
+        .iter()
+        .filter_map(|root| root.canonicalize().ok())
+        .any(|root| canon.starts_with(&root));
     if !allowed {
+        let names: Vec<String> = roots
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect();
         return Err(format!(
-            "{} is outside the task ({}) and capture ({}) directories",
+            "{} is outside the task and capture directories ({})",
             canon.display(),
-            tasks_dir().display(),
-            capture_dir().display()
+            names.join(", ")
         ));
     }
     let meta = fs::metadata(&canon).map_err(|error| error.to_string())?;
@@ -1412,6 +1485,20 @@ mod tests {
         );
         // Only the name is not a repository.
         assert_eq!(repo_pair("tracker"), None);
+    }
+
+    #[test]
+    fn a_title_date_is_an_opening_date() {
+        assert_eq!(date_in_title("20261114 - SheafAxioms").as_deref(), Some("2026-11-14"));
+        assert_eq!(date_in_title("2026-11-14 - x").as_deref(), Some("2026-11-14"));
+        assert_eq!(date_in_title("fix the login"), None);
+        assert_eq!(date_in_title("202611 - short"), None);
+    }
+
+    #[test]
+    fn tasks_dir_list_skips_blanks_and_repeats() {
+        let dirs = split_dirs(":/a/tasks:: /b/tasks :/a/tasks:");
+        assert_eq!(dirs, vec![PathBuf::from("/a/tasks"), PathBuf::from("/b/tasks")]);
     }
 
     #[test]

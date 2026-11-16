@@ -35,6 +35,7 @@ mod storage;
 mod summary;
 mod hydration;
 mod surface;
+mod xref;
 mod tile_mount;
 mod web_tiles;
 mod tagging;
@@ -1344,6 +1345,11 @@ async fn main() -> std::io::Result<()> {
             // priority approval, joined from files the host already keeps.
             .route("/tasks", web::get().to(handlers::tasks_page))
             .route("/api/tasks", web::get().to(handlers::api_tasks))
+            // Every join at once: paste ↔ task ↔ repo ↔ PR ↔ commit ↔ CID ↔
+            // chat, and the plan the graph adds up to.
+            .route("/xref", web::get().to(handlers::xref_page))
+            .route("/api/xref", web::get().to(handlers::api_xref))
+            .route("/xref/plan", web::get().to(handlers::xref_plan))
             .route("/surface/file", web::get().to(handlers::surface_file))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
             // The node's block API: this node is the store, so CI and peers

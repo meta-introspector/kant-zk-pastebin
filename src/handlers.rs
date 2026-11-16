@@ -8548,6 +8548,91 @@ pub async fn api_tasks(req: HttpRequest) -> Result<HttpResponse> {
     }
 }
 
+/// GET /xref?q=&project=&limit= — the cross reference: every task with the
+/// posts, repos, pull requests, commits, CIDs and chats joined to it, plus the
+/// references no task claims.
+pub async fn xref_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let q = priority_param(&req, "q");
+    let project = priority_param(&req, "project");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(120);
+    let spool = priority_spool();
+    let plot = spool.clone();
+    match web::block(move || {
+        let graph = crate::xref::build(&plot, &q, &project, limit);
+        // Writing the plan here is what keeps it current: a page nobody opens
+        // is a plan nobody reads, but the file is also what a cron or a planner
+        // picks up. The plan covers every task, so a page that shows fewer
+        // builds a second, complete graph rather than writing a partial plan.
+        if graph.counts.tasks > graph.tasks.len() {
+            let full = crate::xref::build(&plot, &q, &project, 500);
+            crate::xref::write_plan(&full, &plot);
+        } else {
+            crate::xref::write_plan(&graph, &plot);
+        }
+        graph
+    })
+    .await
+    {
+        Ok(graph) => Ok(HttpResponse::Ok()
+            .content_type("text/html; charset=utf-8")
+            .body(crate::xref::render_page(&base_path, &graph))),
+        Err(error) => {
+            warn!("xref view failed: {error}");
+            Ok(HttpResponse::InternalServerError()
+                .content_type("text/plain; charset=utf-8")
+                .body(format!("xref view failed: {error}\n")))
+        }
+    }
+}
+
+/// GET /api/xref?q=&project=&limit= — the same graph as JSON, plan included.
+pub async fn api_xref(req: HttpRequest) -> Result<HttpResponse> {
+    let q = priority_param(&req, "q");
+    let project = priority_param(&req, "project");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(120);
+    let spool = priority_spool();
+    match web::block(move || {
+        let graph = crate::xref::build(&spool, &q, &project, limit);
+        crate::xref::graph_json(&graph)
+    })
+    .await
+    {
+        Ok(value) => Ok(HttpResponse::Ok().json(value)),
+        Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": error.to_string(),
+        }))),
+    }
+}
+
+/// GET /xref/plan?project= — the plan as Markdown, the same text written to
+/// `<spool>/.priority/xref-plan.md`.
+pub async fn xref_plan(req: HttpRequest) -> Result<HttpResponse> {
+    let project = priority_param(&req, "project");
+    let spool = priority_spool();
+    match web::block(move || {
+        let graph = crate::xref::build(&spool, "", &project, 500);
+        crate::xref::plan(&graph)
+    })
+    .await
+    {
+        Ok(text) => Ok(HttpResponse::Ok()
+            .content_type("text/markdown; charset=utf-8")
+            .body(text)),
+        Err(error) => Ok(HttpResponse::InternalServerError()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("plan failed: {error}\n"))),
+    }
+}
+
 /// GET /surface/file?path= — the task doc, capture.txt or run recording a
 /// `/tasks` row links. Only the task and capture directories are readable, and
 /// both sides of the check are canonical paths.

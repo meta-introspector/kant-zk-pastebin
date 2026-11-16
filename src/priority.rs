@@ -373,6 +373,11 @@ pub struct Item {
     pub decided_at: Option<String>,
     pub runs: usize,
     pub last_run: Option<RunRecord>,
+    /// The task this paste was written for, when `/xref` found one. Empty is
+    /// the honest value: a paste that names no task belongs to no task, and a
+    /// guess would make the queue look planned.
+    #[serde(default)]
+    pub task: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -532,6 +537,7 @@ fn item_from(
         decided_at: decision.and_then(|d| d.at.clone()),
         runs: counts.get(&index.id).copied().unwrap_or(0),
         last_run: run.cloned(),
+        task: String::new(),
     }
 }
 
@@ -748,10 +754,21 @@ pub fn scan_is_stale(spool: &str) -> bool {
 }
 
 /// The whole queue: cached scan plus journal state, strongest first.
+/// The paste → task map `/xref` writes. Absent means nobody has built the
+/// cross reference yet, which is not an error: the queue simply has no task
+/// column until it exists.
+fn tasks_of_pastes(dir: &Path) -> BTreeMap<String, String> {
+    fs::read_to_string(dir.join("xref-posts.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default()
+}
+
 pub fn items(spool: &str) -> Vec<Item> {
     let dir = state_dir(spool);
     let (decisions, runs, counts) = reduced(&dir);
     let index = index_of(spool);
+    let tasks = tasks_of_pastes(&dir);
     let mut items: Vec<Item> = read_scan(&dir)
         .into_iter()
         .map(|item| {
@@ -767,6 +784,7 @@ pub fn items(spool: &str) -> Vec<Item> {
             item.decided_at = decision.and_then(|d| d.at.clone());
             item.runs = counts.get(&item.id).copied().unwrap_or(0);
             item.last_run = run.cloned();
+            item.task = tasks.get(&item.id).cloned().unwrap_or_default();
             if item.filename.is_empty() {
                 if let Some(entry) = index.get(&item.id) {
                     item.filename = entry
@@ -1124,6 +1142,18 @@ fn render_row(bp: &str, item: &Item) -> String {
     }
     // A tile is launched here as well as shown: the row links the mount, so a
     // reviewer can see the thing before approving it.
+    // Which task the paste was written for, when `/xref` knows: the queue row
+    // and the task row are the same work seen from two sides.
+    let task_line = if item.task.is_empty() {
+        String::new()
+    } else {
+        format!(
+            r#"<div style="font-size:11px;margin-top:2px"><a href="{bp}/xref?q={q}">⟶ {task}</a></div>"#,
+            bp = bp,
+            q = html_escape(&item.task),
+            task = html_escape(&item.task)
+        )
+    };
     for tile in &item.links.tiles {
         links.push_str(&format!(
             r#"<a class="ip" target="_blank" href="{bp}/tile/{name}/">🧩 {name} <span style="color:#666">{kind}</span></a>"#,
@@ -1143,7 +1173,7 @@ fn render_row(bp: &str, item: &Item) -> String {
     };
     format!(
         r#"<tr data-pid="{id}">
-<td><a href="{bp}/paste/{id}">{title}</a>{run_line}<div class="id">{id}</div></td>
+<td><a href="{bp}/paste/{id}">{title}</a>{task_line}{run_line}<div class="id">{id}</div></td>
 <td class="links">{links}</td>
 <td class="pri">{priority}</td>
 <td id="state-{id}" class="{state}">{badge}</td>
@@ -1156,6 +1186,7 @@ fn render_row(bp: &str, item: &Item) -> String {
         id = id,
         bp = bp,
         title = html_escape(&item.title),
+        task_line = task_line,
         run_line = run_line,
         links = links,
         priority = item.priority,

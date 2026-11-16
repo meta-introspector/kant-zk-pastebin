@@ -47,6 +47,7 @@ pub mod storage;
 pub mod summary;
 pub mod hydration;
 pub mod surface;
+pub mod xref;
 pub mod tile_mount;
 pub mod web_tiles;
 pub mod tagging;
