@@ -7,4 +7,6 @@ pub mod nora;
 pub mod pipelight;
 pub mod pipelite;
 pub mod screenshot;
+pub mod selinux;
 pub mod task;
+pub mod zkperf;

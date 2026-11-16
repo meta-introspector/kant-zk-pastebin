@@ -189,6 +189,35 @@ browser-polled every 5s against `<base>/gh-api` with the zone fallback.
 Same rule as every tile: the browser does the fetching, the web tier only
 renders HTML.
 
+### The status tiles: 🛡️ SELinux store & 🧬 zkperf pipeline
+
+Two more content-triggered tiles front the SELinux work, both browser-polled
+through `<base>/gh-api` every 30s like the zone tile:
+
+- **`src/plugins/selinux.rs`** — a paste with `neverallow` /
+  `policy_module(` / `checkmodule` / `selinux://` renders the policy store:
+  enforcement state and policy from `/etc/selinux/config`, chips for the
+  house modules (`gh_zone`, `github_actions_api_bench`, `kagenti_agents`)
+  against the full `semodule -l` list, and the snapshot's age. The store is
+  root-only and the API runs as mdupont in the chroot, so a root-side helper
+  — `selinux-status-snapshot` (source in `scripts/`, installed at
+  `/usr/local/bin`) — materializes the snapshot into the API's state dir.
+  Rerun it after any `semodule -i/-r/-D`; staleness stays visible as the
+  timestamp rather than silent.
+- **`src/plugins/zkperf.rs`** — a bench recording (`files_read`,
+  `audit_*.cbor`) renders the pipeline: the five phases computed from what
+  the bench dir actually holds (record → generate → lean → semodule →
+  chain), the shard list, the last recorded commitment, and a **verify**
+  button that runs `zkperf-audit verify` through the zone. The bench lives
+  on `/mnt/data1` (read-only bind into the chroot); the binary sits in the
+  rootfs at `/usr/local/bin/zkperf-audit`.
+
+Demo pastes: `20261116_171824_selinux_policy_gh_zone_modules_selinux_cevyi5x63szj`
+(the three policy sources) and
+`20261116_171824_zkperf_bench_github_actions_api_zkperf_audit_c7xkg7f7v5em`
+(access.json + chain + verify output). Browser proof through nginx:
+`NODE_PATH=<worktree>/node_modules node tests/status_tiles_test.js <selinux-id> <zkperf-id>`.
+
 ### Environment
 
 | Var | Default | Meaning |
@@ -203,6 +232,8 @@ renders HTML.
 | `GH_CARGO_TARGET_DIR` | — | shared target dir for `unit`/`quick` suites |
 | `GH_TEST_TIMEOUT_SECS` | `1800` | per-suite ceiling |
 | `GITHUB_TOKEN`/`GH_TOKEN` | — | 5000 req/h instead of 60 |
+| `GH_SELINUX_STATUS` | `/var/lib/github-actions-api/selinux-status.json` | root-side snapshot the selinux tile serves |
+| `GH_ZKPERF_ROOT` | `/mnt/data1/time-2026/04-april/01/zkperf-clean/data` | bench root the zkperf tile reads (RO bind) |
 
 ## Endpoints
 
@@ -216,6 +247,9 @@ POST /task        {owner,repo,kind,number?,project?,title?}
 POST /pull        {owner,repo,number,branch?}
 POST /worktree    {name,branch,owner?,repo?}
 POST /test        {worktree,suite?}   suite: quick | unit | e2e
+GET  /selinux/status  the root-side policy snapshot (semodule -l + config)
+GET  /zkperf/status   newest (or ?dir=) bench: files, shards, commitment
+POST /zkperf/verify   run zkperf-audit verify → compliant + chain root
 ```
 
 Responses are `{"status":"ok","result":…}` or `{"status":"error","error":…}`;
