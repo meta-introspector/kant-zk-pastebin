@@ -107,9 +107,19 @@ upstream (`/pastebin-beta/ → 127.0.0.1:8093`). The row's `addr` is
 | Front | nginx `/pastebin/gh-api/ → http://127.64.4.1:8460/`; the zone address is also the tile's no-nginx fallback |
 
 SELinux is disabled system-wide on this host; the MAC layer here is AppArmor
-(the loaded Ubuntu MAC) + systemd sandboxing + the chroot. Enabling SELinux
-is scoped as its own follow-up project (it needs a full relabel + policies
-for every service).
+(the loaded Ubuntu MAC) + systemd sandboxing + the chroot. The deferred
+SELinux follow-up now has its policy: **`selinux/`** in this worktree —
+`gh_zone.te` (module: `init_t` → `gh_api_t` domain transition, bind/connect
+for :8460 + github/resolver, the `gh_api_state_t` record store, the
+`gh_api_root_t` chroot catch-all, journald via `devlog_t`, the bind-mounted
+workspace, no capabilities — 8460 > 1024) and `gh_zone.fc` (state store +
+executable get their own types inside the chroot catch-all). Build/install
+with `selinux/build.sh` (`--check` compiles without touching the store).
+The module is **loaded in the policy store** (`semodule -l | grep gh_zone`);
+enforcement starts when SELinux is actually booted (config already says
+`SELINUX=permissive`, runtime is `Disabled` — enabling needs a full relabel
++ boot, still its own project). Same story for `kagenti_agents`
+(system-manager `tasks/install-selinux-policies`, loaded 2026-11-16).
 
 ```bash
 # 1. the location. The live tree is /etc/nginx-sm-merged, and it includes
