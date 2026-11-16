@@ -1,160 +1,61 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+# Deploy the union production pastebin from THIS worktree.
+#
+#   ./deploy.sh          build + install + restart + verify tiles
+#   ./deploy.sh --check  verify production only (no build, no restart)
+#
+# The guard exists because of what happened on 2026-11-16: another agent's
+# live WIP in the shared pastebin-gh-composite tree strips the github/ghzone
+# wiring (mods, plugin registrations, handler slots), so a build straight
+# from that tree ships a pastebin without these tiles. Building here carries
+# both halves — their WIP verbatim plus the wiring re-added — and the check
+# proves it before anything is installed.
+set -eu
+cd "$(dirname "$0")"
 
-# deploy.sh - Kant Pastebin self-hosting using pipelight + nora + kagenti-native + terrars framework
-# Uses self-hosting infrastructure (pipelight -> nora -> kagenti-native -> terrars)
-# Binary is at /mnt/data3/projects/pastebin, not in script dir /mnt/data1
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-# Default to /mnt/data3/projects/pastebin unless overridden
-PASTEBIN_DIR="${PASTEBIN_DIR:-/mnt/data3/projects/pastebin}"
-PASTEBIN_DOMAIN="${PASTEBIN_DOMAIN:-solana.solfunmeme.com}"
+BIN=/mnt/data3/kant/pastebin-gh-composite-bin/kant-pastebin
+TARGET=/mnt/data3/projects_real/pastebin/target
+GH_PASTE=20261115_161555_github_tile_check_hmupmk7qcv4w
+ZONE_PASTE=20261115_155622_gh_zone_status_tile_demo_brmnsoarwhvp
 
-log()  { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
-warn() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] WARNING: $*" >&2; }
-die()  { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] ERROR: $*" >&2; exit 1; }
+has() { case "$1" in *"$2"*) return 0 ;; *) return 1 ;; esac; }
 
-usage() {
-    cat <<USAGE
-Usage: $0 [--target TARGET] [--help]
+fail=0
+ok() { printf '  ok    %s\n' "$1"; }
+bad() { printf '  MISS  %s\n' "$1"; fail=1; }
 
-Self-hosting kant-pastebin using pipelight + nora + kagenti-native + terrars framework.
+if [ "${1:-}" != "--check" ]; then
+  # ── union guard: refuse to build a half-tree ───────────────────────────
+  [ -f src/xref.rs ] || { echo "REFUSE: src/xref.rs missing — this tree lacks the other agent's WIP; deploy from pastebin-gh-prod" >&2; exit 1; }
+  grep -q github_refs src/handlers.rs || { echo "REFUSE: github wiring missing from handlers.rs — a build here would ship a tile-less pastebin" >&2; exit 1; }
+  grep -q GitHubPlugin src/main.rs || { echo "REFUSE: GitHubPlugin not registered in main.rs" >&2; exit 1; }
+  grep -q GhZonePlugin src/main.rs || { echo "REFUSE: GhZonePlugin not registered in main.rs" >&2; exit 1; }
 
-Arguments:
-  --target TARGET   Deployment target: deploy-beta, beta, or <branch>
-  --help            Show this help message.
+  CARGO_TARGET_DIR=$TARGET cargo build --release
+  sudo install -m755 "$TARGET/release/kant-pastebin" "$BIN"
+  sudo systemctl restart kant-pastebin
+  sleep 3
+fi
 
-Environment overrides:
-  PASTEBIN_DIR       Project root (default: script directory)
-  PASTEBIN_DOMAIN  Public domain (default: solana.solfunmeme.com)
-USAGE
-}
+systemctl is-active --quiet kant-pastebin && ok "kant-pastebin active" || bad "kant-pastebin not active"
 
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --target)
-            DEPLOY_TARGET="$2"
-            shift 2
-            ;;
-        --target=*)
-            DEPLOY_TARGET="${1#*=}"
-            shift
-            ;;
-        --help|-h)
-            usage
-            exit 0
-            ;;
-        *)
-            die "Unknown option: $1"
-            ;;
-    esac
+P=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$GH_PASTE" || true)
+for m in github-tile ghPrefillDone links-tile; do
+  has "$P" "$m" && ok "github page: $m" || bad "github page: $m"
 done
 
-# Check dependencies
-log "Checking framework dependencies..."
-for cmd in pipelight nora kagenti-daemon terrars; do
-    if ! command -v "$cmd" >/dev/null 2>&1; then
-        warn "$cmd not found - will use fallback deployment"
-    else
-        log "✅ $cmd available"
-    fi
-done
+Z=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$ZONE_PASTE" || true)
+has "$Z" ghzone && ok "zone page: ghzone tile" || bad "zone page: ghzone tile"
 
-# Verify we have a binary to deploy
-if [ ! -f "$PASTEBIN_DIR/target/release/kant-pastebin" ]; then
-    log "Binary not found at $PASTEBIN_DIR/target/release/kant-pastebin"
-    log "Please run 'cargo build --release' first or use pipelight pipeline"
-    exit 1
-fi
+H=$(curl -sS -m 10 http://127.64.4.1:8460/health || true)
+has "$H" '"status":"ok"' && ok "gh-api health (zone)" || bad "gh-api health (zone)"
 
-# Check if nora is available for artifact upload
-if command -v nora >/dev/null 2>&1; then
-    log "✅ nora registry available"
+N=$(curl -sS -m 10 https://solana.solfunmeme.com/pastebin/gh-api/health || true)
+has "$N" '"status":"ok"' && ok "gh-api health (via nginx)" || bad "gh-api health (via nginx)"
+
+if [ "$fail" -eq 0 ]; then
+  echo "DEPLOY OK — both feature sets live"
 else
-    warn "nora not available - will use local copy instead"
+  echo "DEPLOY FAILED — markers missing. If the tree looks right, production was probably rebuilt from pastebin-gh-composite (its WIP strips the tiles); redeploy with ./deploy.sh" >&2
+  exit 1
 fi
-
-# Build via pipelight (preferred) or cargo as fallback
-if command -v pipelight >/dev/null 2>&1; then
-    log "Building via pipelight..."
-    pipelight run build-all-components || warn "pipelight build phase issues..."
-
-    # Also do a local cargo build as fallback
-    if command -v nix >/dev/null 2>&1; then
-        nix develop -c cargo build --release
-    else
-        cargo build --release
-    fi
-else
-    log "pipelight not available, using cargo build as fallback"
-    cargo build --release
-fi
-
-# Verify we have a binary to deploy
-if [ ! -f "$PASTEBIN_DIR/target/release/kant-pastebin" ]; then
-    log "Binary not found at $PASTEBIN_DIR/target/release/kant-pastebin"
-    log "Please run 'cargo build --release' first or use pipelight pipeline"
-    exit 1
-fi
-
-# Upload to nora registry (optional)
-if command -v nora >/dev/null 2>&1; then
-    log "Uploading kant-pastebin to nora registry..."
-    nora upload --registry cargo --path "$PASTEBIN_DIR/target/release/kant-pastebin" --name kant-pastebin --version "0.2.0-beta" 2>/dev/null || warn "nora upload failed..."
-fi
-
-# Deploy based on target
-case "$DEPLOY_TARGET" in
-    deploy-beta|beta)
-        log "Deploying beta service..."
-        BETA_PORT="${BETA_PORT:-8085}"
-
-        # Upload to nora registry (already done above)
-
-        # Deploy via kagenti-daemon API
-        KAGENTI_API="http://127.0.0.1:8480"
-
-        # Create deployment payload
-        DEPLOY_PAYLOAD=$(cat <<EOF
-{
-  "name": "kant-pastebin-beta",
-  "version": "0.2.0-beta",
-  "command": ["/mnt/data2/chroot-v2/bin/kant-pastebin-beta"],
-  "env": [
-    {"name": "BIND_ADDR", "value": "127.0.0.1:${BETA_PORT}"},
-    {"name": "PORT", "value": "${BETA_PORT}"},
-    {"name": "BASE_PATH", "value": "/pastebin/beta"},
-    {"name": "BASE_URL", "value": "https://${PASTEBIN_DOMAIN}"},
-    {"name": "GIT_COMMIT", "value": "$(git -C "$PASTEBIN_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"},
-    {"name": "BUILD_TIME", "value": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"}
-  ]
-}
-EOF
-)
-
-        log "Deploying via kagenti-daemon API..."
-        curl -s -X POST "$KAGENTI_API/apis/kagenti/v1/deploy" \
-          -H "Content-Type: application/json" \
-          -d "$DEPLOY_PAYLOAD" 2>/dev/null || warn "kagenti deploy API call failed..."
-
-        # Start service locally if kagenti not available
-        if ! command -v kagenti-daemon >/dev/null 2>&1; then
-            log "kagenti-daemon not available, starting locally..."
-            mkdir -p /mnt/data2/chroot-v2/bin
-            cp -f "$PASTEBIN_DIR/target/release/kant-pastebin" /mnt/data2/chroot-v2/bin/kant-pastebin-beta 2>/dev/null || true
-            /mnt/data2/chroot-v2/bin/kant-pastebin-beta > /mnt/data2/chroot-v2/kagenti-beta.log 2>&1 &
-            log "Started local kant-pastebin-beta service"
-        fi
-        ;;
-    "")
-        log "Deploying via git push..."
-        CURRENT_BRANCH="$(git -C "$PASTEBIN_DIR" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "unknown")"
-        git -C "$PASTEBIN_DIR" push origin "$CURRENT_BRANCH" 2>/dev/null || die "Git push failed"
-        ;;
-    *)
-        log "Deploying to branch: $DEPLOY_TARGET..."
-        git -C "$PASTEBIN_DIR" push origin "$DEPLOY_TARGET" 2>/dev/null || die "Git push to $DEPLOY_TARGET failed"
-        ;;
-esac
-
-log "Self-hosting deployment complete!"
-exit 0
