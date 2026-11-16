@@ -162,6 +162,13 @@ sudo install -m755 /mnt/data3/projects_real/pastebin/target/release/kant-pastebi
 sudo systemctl restart kant-pastebin
 ```
 
+Or run `./deploy.sh` from that worktree: it refuses to build unless the tree
+carries **both** halves (their `src/xref.rs` WIP *and* the github/ghzone
+wiring — the guard that stops a wrong-tree deploy from silently shipping a
+tile-less pastebin), then installs, restarts, and verifies the tile markers
+and `<base>/gh-api` health end to end. `./deploy.sh --check` runs only the
+verification — use it as a canary after anyone else rebuilds production.
+
 ### The 🐙 GitHub Zone status tile
 
 `src/plugins/ghzone.rs` fronts this deployment in the pastebin UI:
