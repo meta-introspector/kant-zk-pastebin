@@ -181,7 +181,7 @@ if (!window.zkperfTile) {
           if (res.compliant === true) {
             out.innerHTML = '<span style="color:#3fb950">✓ COMPLIANT — root ' +
               zkEsc(String(res.root_commitment || '').slice(0, 16)) +
-              (res.shards != null ? ' · ' + res.shards + ' shards' : '') + '</span>';
+              (res.total_shards != null ? ' · ' + res.total_shards + ' shards' : '') + '</span>';
           } else {
             out.innerHTML = '<span style="color:#f85149">✗ ' +
               zkEsc(res.error || data.error || ('verify rc ' + res.rc)) + '</span>';
