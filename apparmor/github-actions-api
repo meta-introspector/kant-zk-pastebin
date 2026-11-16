@@ -23,6 +23,11 @@
   /var/lib/github-actions-api/** rwkl,
   /tmp/** rwkl,
 
+  # zkperf bench recordings (read-only bind): the status tile's verify
+  # hashes these through /usr/local/bin/zkperf-audit (exec via /usr/** rix,
+  # inherits this profile); the rest of /mnt/data1 stays denied.
+  /mnt/data1/time-2026/04-april/01/zkperf-clean/** r,
+
   # Read-only toolchain: host /usr (bin+lib+lib64), nix store + profile,
   # loader cache, DNS + CA material.
   /usr/** rix,
