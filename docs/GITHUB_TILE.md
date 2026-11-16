@@ -145,6 +145,23 @@ and `zzz-gh-composite.conf` (sorts last, so it also re-points
 `KANT_ARTIFACT`) selects it. **Rollback:** delete that drop-in and the
 service falls back to `zz-cidrefs.conf`'s binary.
 
+**Build from `/mnt/data3/kant/pastebin-gh-prod` (branch `feat/gh-prod`),
+not from the composite worktree.** The composite worktree is shared with
+another agent's live uncommitted work; their WIP snapshot currently strips
+the github/ghzone wiring (mods, plugin registrations, handler slots), so a
+build straight from that tree ships a pastebin *without* these tiles. The
+prod worktree carries their WIP verbatim plus the wiring re-added — 241 lib
+tests green, all bins compile (their WIP also leaves `github-actions-api`
+unbuildable). Deploy:
+
+```
+cd /mnt/data3/kant/pastebin-gh-prod
+CARGO_TARGET_DIR=/mnt/data3/projects_real/pastebin/target cargo build --release
+sudo install -m755 /mnt/data3/projects_real/pastebin/target/release/kant-pastebin \
+  /mnt/data3/kant/pastebin-gh-composite-bin/kant-pastebin
+sudo systemctl restart kant-pastebin
+```
+
 ### The 🐙 GitHub Zone status tile
 
 `src/plugins/ghzone.rs` fronts this deployment in the pastebin UI:
