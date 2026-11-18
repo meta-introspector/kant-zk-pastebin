@@ -1,0 +1,103 @@
+# Tile & Plugin Surface
+
+What was added on 2026-11-14: seven built-in plugins, the GitHub operation
+library, and the isolated tile executor — plus the two tiles that ship with
+them.
+
+## 1. Built-in plugins
+
+Registered in `src/main.rs` right after the pre-existing plugins:
+
+```rust
+registry.register(Box::new(plugins::task::TaskPlugin::new()));
+registry.register(Box::new(plugins::github::GitHubPlugin::new()));
+registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
+registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
+registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
+registry.register(Box::new(plugins::shmem::ShmemPlugin::new()));
+registry.register(Box::new(plugins::sops::SopsPlugin::new()));
+registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
+```
+
+| Plugin | File | What it answers |
+|---|---|---|
+| `github` | `src/plugins/github.rs` | GitHub issues & PRs — parse refs, render the tile, `fetch`/`attach`/`task`/`pull`/`worktree` actions |
+| `lean-ctx` | `src/plugins/lean_ctx.rs` | lean-ctx agent context — MCP tools, memory, knowledge, packages, sessions |
+| `lean-worker` | `src/plugins/lean_worker.rs` | Aristotle compilation worker — `run_planner`, `oracle_status` |
+| `planner` | `src/plugins/planner.rs` | GOAP A\* plan, tile tasks, narrative, oracle status |
+| `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `query`, `list` over the DASL CID blocks |
+| `sops` | `src/plugins/sops.rs` | age/GPG encrypted secrets for deploy configs |
+| `tantivy` | `src/plugins/tantivy.rs` | full-text search over the paste archive |
+
+Every plugin follows the same shape: `detect` on paste content (returns
+`is_*` plus a `tile_html` fragment), then one action per button. They are
+reachable at `POST /plugin/<name>/<paste-id>` like the older ones.
+
+Module wiring:
+
+- `src/plugins/mod.rs` declares all seven (it previously listed only
+  `approval`, `git`, `git2nora`, `forgejo`, `nora`, `pipelight`, `pipelite`,
+  `screenshot`, `task`).
+- `src/lib.rs` declares `github_ops`, `tile_executor`, `tile_isolation`
+  alongside `tiles`.
+
+## 2. `src/github_ops.rs` — the operation half of the GitHub tile
+
+The tile only renders; this module is what runs when a button is pressed, and
+it is a library so the API, the E2E script and the tests share one
+implementation. Two rules shape it:
+
+- the only host ever contacted is `github.com` / `api.github.com`, built from
+  a validated owner and repo — a paste picks *which* GitHub object, never
+  *where* the request goes;
+- every subprocess is `git` with argv assembled from validated components —
+  no shell, no interpolation, no paste-supplied flag — re-checking
+  `is_safe_branch` / `is_safe_component` even though the tile already did.
+
+Locations are env-tunable so E2E can point the whole module at a sandbox.
+
+## 3. Isolated tile execution
+
+| Module | Role |
+|---|---|
+| `src/tiles.rs` | loads standalone `.so` tiles from `TILES_DIR`, wraps them as `Plugin`s (`tile_ping` / `tile_render` / `tile_free_result`) |
+| `src/tile_executor.rs` | resolves `TILE_CHROOTS`, picks native vs isolated, runs the tile and turns its JSON into a `PluginResult` |
+| `src/tile_isolation.rs` | `clone(CLONE_NEWUSER\|CLONE_NEWPID\|CLONE_NEWNS)` → chroot → `dlopen` → `tile_render`, JSON over pipes |
+
+`TILE_CHROOTS` format: `tile_name:chroot_path:lib_path,...`. A tile with no
+entry runs natively (the `.so` is loaded in the parent process).
+
+`LoadedTile` now keeps its `lib_path` (`LoadedTile::lib_path()`) so the
+executor can dlopen the same file from inside the chroot.
+
+`spawn_tile_execution` wires the two pipes to the child's stdin/stdout
+(`dup2` in the clone callback), keeps only the parent ends as `OwnedFd`s, and
+leaks the clone stack deliberately — the child runs on it after the spawning
+frame returns.
+
+## 4. Tiles shipped in this change
+
+- `tiles/chroot-manager/` — `default.nix` + README that build minimal rootfs
+  tarballs (`nix build ./tiles/chroot-manager#chroot-glibc231`) so a tile gets
+  its own libc version.
+- `tiles/vaicu-task-tile/` — a `cdylib` crate exporting the tile C-ABI
+  (`tile_ping`, `tile_render`, `tile_free_result`) and rendering the vaicu
+  task list.
+
+## 5. Build & verify
+
+```bash
+# whole crate, lib + all binaries + tests
+nix develop -c cargo check --all-targets
+
+# the release binary the flake ships
+make build            # nix build .#kant-pastebin
+
+# the tile as a loadable plugin .so
+nix develop -c cargo build --release --manifest-path tiles/vaicu-task-tile/Cargo.toml
+# → tiles/vaicu-task-tile/target/release/libvaicu_task_tile.so
+# copy it into $TILES_DIR to have it discovered at startup
+```
+
+New dependencies in `Cargo.toml`: `nix` (fs, sched, signal, user, mount),
+`libc`, `toml`.

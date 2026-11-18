@@ -49,6 +49,15 @@ walkdir = "2"
 libloading = "0.8"
 regex-lite = "0.1"
 
+# Tile isolation: namespace management, chroot execution, dlmopen
+nix = { version = "0.29", features = ["fs", "sched", "signal", "user", "mount"] }
+
+# Raw FFI to libc (dlopen, dlsym, etc.)
+libc = "0.2"
+
+# Chroot config parsing
+toml = "0.8"
+
 # libp2p gossipsub, for file chunks (src/libp2p_transport.rs). The wire format
 # lives in src/libp2p_frames.rs and matches web/kant-libp2p.mjs byte for byte.
 # Chat is unaffected: it stays on the HTTP relay.

@@ -18,11 +18,18 @@ pub(crate) const TILE_FREE_SYMBOL: &str = "tile_free_result";
 pub(crate) struct LoadedTile {
     _lib: Arc<Library>,
     name: String,
+    lib_path: PathBuf,
 }
 
 impl LoadedTile {
     pub(crate) fn name(&self) -> &str {
         &self.name
+    }
+
+    /// Where the tile's shared object came from — the executor needs it to
+    /// dlopen the same file inside a chroot.
+    pub(crate) fn lib_path(&self) -> &Path {
+        &self.lib_path
     }
 
     /// Try to load a .so file as a tile.
@@ -50,6 +57,7 @@ impl LoadedTile {
         Some(Self {
             _lib: Arc::new(lib),
             name,
+            lib_path: path.to_path_buf(),
         })
     }
 }

@@ -675,6 +675,13 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::forgejo::ForgejoPlugin::new()));
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
+    registry.register(Box::new(plugins::github::GitHubPlugin::new()));
+    registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
+    registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
+    registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
+    registry.register(Box::new(plugins::shmem::ShmemPlugin::new()));
+    registry.register(Box::new(plugins::sops::SopsPlugin::new()));
+    registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();

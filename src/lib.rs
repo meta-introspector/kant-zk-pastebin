@@ -27,6 +27,7 @@ pub mod model;
 // machine's registry mirror (see Cargo.toml).
 pub mod sheaf;
 pub mod ports;
+pub mod github_ops;
 pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;
@@ -42,4 +43,9 @@ pub mod storage;
 pub mod summary;
 pub mod tagging;
 pub mod tantivy_search;
+
+
+pub mod tile_executor;
+pub mod tile_isolation;
+pub mod tiles;
 pub mod view;
