@@ -669,6 +669,7 @@ async fn main() -> std::io::Result<()> {
     let mut registry = plugin::PluginRegistry::new();
     registry.register(Box::new(plugins::screenshot::ScreenshotPlugin::new()));
     registry.register(Box::new(plugins::pipelight::PipelightPlugin::new()));
+    registry.register(Box::new(plugins::goap::GoapPlugin::new()));
     registry.register(Box::new(plugins::git2nora::Git2NoraPlugin::new()));
     registry.register(Box::new(plugins::nora::NoraPlugin::new()));
     registry.register(Box::new(plugins::git::GitPlugin::new()));
@@ -766,6 +767,7 @@ async fn main() -> std::io::Result<()> {
             .service(SwaggerUi::new("/swagger-ui/{_:.*}").url("/openapi.json", openapi.clone()))
             .route("/", web::get().to(handlers::index))
             .route("/browse", web::get().to(handlers::browse))
+            .route("/tiles/goap", web::get().to(handlers::goap_tiles_page))
             .route("/runner", web::get().to(handlers::runner_page))
             .route("/threads", web::get().to(handlers::threads))
             .route("/paste", web::post().to(handlers::create_paste))
@@ -906,6 +908,7 @@ async fn main() -> std::io::Result<()> {
             )
             .route("/mcp", web::post().to(mcp_server::mcp_handler))
             .route("/health", web::get().to(handlers::health_check))
+            .route("/approvals", web::get().to(|| async { actix_web::HttpResponse::Found().append_header(("Location", "/static/approvals.html")).finish() }))
             .route("/api/version", web::get().to(handlers::api_version))
             .route("/api/diagnostics", web::get().to(handlers::api_diagnostics))
             .route("/report-bug", web::get().to(handlers::report_bug_page))

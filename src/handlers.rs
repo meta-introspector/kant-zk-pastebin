@@ -7,6 +7,7 @@ use crate::model::{
     BatchImportRequest, ReportBug, SplitMode, SplitProfile, SplitProfileRequest, SplitUnit, ThreadPost,
 };
 use crate::plugins;
+use crate::plugins::goap;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
 use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
@@ -362,6 +363,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a>
 <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
 <a href="{base_path}/tile/nginx-fronts">🌐 Fronts</a>
+<a href="{base_path}/tiles/goap">🎯 GOAP</a>
 </div>
 <h1>📋 Kant Pastebin</h1>
 <p>UUCP + zkTLS + IPFS</p>
@@ -1334,6 +1336,12 @@ pub async fn get_paste(
                 String::new()
             };
 
+            let goap_tile = if goap::is_goap_config(body) {
+                goap::render_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
             struct Page {
                 bp: String,
                 id: String,
@@ -1345,9 +1353,10 @@ pub async fn get_paste(
                 curl_cmd: String,
                 reply_cmd: String,
                 body: String,
-                pipelight_tile: String,
-                approval_tile: String,
-                git2nora_tile: String,
+            pipelight_tile: String,
+            approval_tile: String,
+            git2nora_tile: String,
+            goap_tile: String,
                 related_html: String,
                 ipfs_cid: String,
                 ipfs_link: String,
@@ -1366,9 +1375,10 @@ pub async fn get_paste(
                 curl_cmd: curl_cmd.to_string(),
                 reply_cmd: reply_cmd.to_string(),
                 body: body.to_string(),
-                pipelight_tile: pipelight_tile.to_string(),
-                approval_tile: approval_tile.to_string(),
-                git2nora_tile: git2nora_tile.to_string(),
+    pipelight_tile: pipelight_tile.to_string(),
+    approval_tile: approval_tile.to_string(),
+    git2nora_tile: git2nora_tile.to_string(),
+    goap_tile: goap_tile.to_string(),
                 related_html: related_html.to_string(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
                 ipfs_link: ipfs_cid
@@ -1433,6 +1443,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {approval_tile}
 {pipelight_tile}
 {git2nora_tile}
+{goap_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1605,6 +1616,7 @@ function bundleSelected() {{
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 git2nora_tile = page.git2nora_tile,
+                goap_tile = page.goap_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
@@ -2349,6 +2361,66 @@ pub async fn threads(
     Ok(HttpResponse::Ok()
         .content_type("text/html; charset=utf-8")
         .body(render_browse_page(&base_path, q, &items, &note, true)))
+}
+
+pub async fn goap_tiles_page() -> ActixResult<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let uucp_dir =
+        env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
+    let entries = read_index_entries(&uucp_dir);
+
+    let goap_items: String = entries
+        .iter()
+        .filter_map(|e| {
+            let content = read_paste_content(&e.uucp_path)?;
+            if goap::is_goap_config(&content) {
+                let tile_html = goap::render_tile_html(&e.id, &base_path);
+                Some(format!(
+                    r#"<div class="goap-tile-summary" style="background:#16213e;border:1px solid #ff8800;border-radius:8px;padding:15px;margin:15px 0;font-family:monospace"><h3 style="color:#ffcc00;margin:0 0 6px 0">🎯 GOAP: {id}</h3>{tile}</div>"#,
+                    id = html_escape(&e.id),
+                    tile = tile_html
+                ))
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    let body = format!(
+        r#"<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<title>GOAP Tileserver</title>
+<style>
+  body {{ font-family: monospace; max-width: 900px; margin: 20px auto; padding: 20px; background: #0a0a0a; color: #0f0; }}
+  h1 {{ color: #ff8800; border-bottom: 2px solid #ff8800; padding-bottom: 10px; }}
+  .nav {{ background: #111; padding: 10px; margin: 10px 0; border: 1px solid #0f0; }}
+  .nav a {{ color: #0ff; margin-right: 15px; text-decoration: none; }}
+  .goap-tile-summary {{ background: #1a1a2e; border: 1px solid #ff8800; border-radius: 8px; padding: 15px; margin: 15px 0; font-family: monospace; }}
+  .goap-tile-summary h3 {{ color: #ffcc00; margin: 0 0 6px 0; font-size: 14px; }}
+  a {{ color: #0ff; text-decoration: none; }}
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="{base_path}/">🏠 Home</a>
+  <a href="{base_path}/browse">📚 Browse</a>
+  <a href="{base_path}/tiles/goap">🔙 GOAP Tileserver</a>
+</div>
+<h1>🎯 GOAP Planner Tileserver</h1>
+<p>Pastes detected as GOAP planner configurations.</p>
+{goap_items}
+<div style="margin-top:40px;">
+  <a href="{base_path}/browse?q=goap" style="background:#0f0;color:#000;padding:8px 16px;border-radius:4px;text-decoration:none">Browse all pastes with "goap"</a>
+</div>
+</body>"#,
+        base_path = base_path,
+        goap_items = goap_items,
+    );
+
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(body))
 }
 
 pub fn read_index_entries(uucp_dir: &str) -> Vec<PasteIndex> {
