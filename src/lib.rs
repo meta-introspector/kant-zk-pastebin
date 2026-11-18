@@ -31,7 +31,6 @@ pub mod model;
 // machine's registry mirror (see Cargo.toml).
 pub mod sheaf;
 pub mod ports;
-pub mod github_ops;
 pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;

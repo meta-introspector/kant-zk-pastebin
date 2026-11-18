@@ -1195,7 +1195,6 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::forgejo::ForgejoPlugin::new()));
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
-    registry.register(Box::new(plugins::github::GitHubPlugin::new()));
     registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
     registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
     registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
