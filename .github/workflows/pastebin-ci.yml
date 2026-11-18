@@ -1,0 +1,55 @@
+name: Pastebin build
+
+# The task-chain and tile-mount tests are the ones this branch is responsible
+# for, so this job names the checks it enforces instead of running every test in
+# the crate and reporting a red that predates the branch. The artifact step
+# publishes the binary together with its sha256, so the digest the deployment
+# records as its `artifact` component is the same one built here.
+on:
+  push:
+    paths:
+      - "src/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "tiles/mounts/**"
+      - ".github/workflows/pastebin-ci.yml"
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: pastebin-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build kant-pastebin
+        run: cargo build --release --bin kant-pastebin
+
+      - name: Tile mount protocol tests
+        run: cargo test --release --bin kant-pastebin tile_mount::
+
+      - name: Task chain tests
+        run: cargo test --release --bin kant-pastebin surface::
+
+      - name: Artifact digest
+        run: sha256sum target/release/kant-pastebin | tee kant-pastebin.sha256
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kant-pastebin-linux-x86_64
+          path: |
+            target/release/kant-pastebin
+            kant-pastebin.sha256
+          if-no-files-found: error

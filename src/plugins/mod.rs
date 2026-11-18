@@ -1,4 +1,5 @@
 pub mod approval;
+pub mod ghzone;
 pub mod goap;
 pub mod git;
 pub mod git2nora;
@@ -12,7 +13,9 @@ pub mod pipelight;
 pub mod pipelite;
 pub mod planner;
 pub mod screenshot;
+pub mod selinux;
 pub mod shmem;
 pub mod sops;
 pub mod task;
 pub mod tantivy;
+pub mod zkperf;

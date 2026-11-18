@@ -68,22 +68,41 @@ pub struct IpfsRef {
     pub kind: String,
 }
 
+/// One `kant-tile/1` mount document pasted as a paste.
+///
+/// A tile paste is not code to fetch and build: the document *is* the thing to
+/// launch, so it takes its place in the queue beside a repository instead of
+/// being scanned for one.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TileRef {
+    pub name: String,
+    /// builtin | cdylib | exec | http | static, as the document names it.
+    pub provider: String,
+    /// Where the renderer sends the request: a route, a base URL, a directory
+    /// or a command, exactly as the document says.
+    pub detail: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Links {
     pub github: Vec<GithubRef>,
     pub ipfs: Vec<IpfsRef>,
+    #[serde(default)]
+    pub tiles: Vec<TileRef>,
 }
 
 impl Links {
     pub fn is_empty(&self) -> bool {
-        self.github.is_empty() && self.ipfs.is_empty()
+        self.github.is_empty() && self.ipfs.is_empty() && self.tiles.is_empty()
     }
 
-    /// Whether this paste is asking for code to be fetched and built. A raw
-    /// block CID (`bafkrei…`) is the content of another paste, not a tree to
-    /// build, so it stays informational.
+    /// Whether this paste is asking for something to be fetched and built, or
+    /// for a tile to be launched. A raw block CID (`bafkrei…`) is the content
+    /// of another paste, not a tree to build, so it stays informational.
     pub fn is_candidate(&self) -> bool {
-        !self.github.is_empty() || self.ipfs.iter().any(|i| i.kind != "block")
+        !self.github.is_empty()
+            || !self.tiles.is_empty()
+            || self.ipfs.iter().any(|i| i.kind != "block")
     }
 
     /// Higher is more actionable. A pinned commit beats a branch because the
@@ -104,6 +123,11 @@ impl Links {
         }
         for ip in &self.ipfs {
             score += if ip.kind == "block" { 1 } else { 15 };
+        }
+        // A tile is one launch, not a build; it ranks below a pinned commit and
+        // above a directory CID.
+        for _ in &self.tiles {
+            score += 18;
         }
         score.min(100)
     }
@@ -254,8 +278,66 @@ pub fn extract(content: &str) -> Links {
             });
         }
     }
-
+    links.tiles = tile_docs(content);
     links
+}
+
+/// The protocol string a tile paste carries. One constant, because a document
+/// that says anything else is not a tile this binary mounts.
+const TILE_PROTOCOL: &str = "kant-tile/1";
+
+/// One `TileRef` from a parsed JSON value, or `None` when the value is not a
+/// mount document.
+fn tile_ref(value: &serde_json::Value) -> Option<TileRef> {
+    if value.get("protocol")?.as_str()? != TILE_PROTOCOL {
+        return None;
+    }
+    let name = value.get("name")?.as_str()?.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let provider = value.get("provider")?;
+    let kind = provider.get("kind")?.as_str()?;
+    let detail = ["route", "base", "dir"]
+        .iter()
+        .find_map(|key| provider.get(*key).and_then(|v| v.as_str()))
+        .unwrap_or("")
+        .to_string();
+    Some(TileRef {
+        name: name.to_string(),
+        provider: kind.to_string(),
+        detail,
+    })
+}
+
+/// Every `kant-tile/1` document in `content`, in first-seen order.
+///
+/// A tile paste is a mount document (`docs/TILE_MOUNT_PROTOCOL.md`): JSON with
+/// `protocol`, `name` and `provider`. The document is looked for anywhere in
+/// the body, so a note that quotes a tile — the JSON in a fenced block under a
+/// paragraph — is still a tile paste rather than a second format for the same
+/// object. The check is behind a substring test so the spool scan does not pay
+/// a JSON parse for every ordinary paste.
+pub fn tile_docs(content: &str) -> Vec<TileRef> {
+    let mut tiles = Vec::new();
+    if !content.contains(TILE_PROTOCOL) {
+        return tiles;
+    }
+    let Some(start) = content.find('{') else {
+        return tiles;
+    };
+    // A streaming deserializer stops at the first value; trailing prose after
+    // the document is not an error worth dropping the tile for.
+    let stream = serde_json::Deserializer::from_str(&content[start..]).into_iter::<serde_json::Value>();
+    for value in stream {
+        let Ok(value) = value else { break };
+        if let Some(tile) = tile_ref(&value) {
+            if !tiles.iter().any(|t: &TileRef| t.name == tile.name) {
+                tiles.push(tile);
+            }
+        }
+    }
+    tiles
 }
 
 // ── records ─────────────────────────────────────────────────────────────────
@@ -291,6 +373,11 @@ pub struct Item {
     pub decided_at: Option<String>,
     pub runs: usize,
     pub last_run: Option<RunRecord>,
+    /// The task this paste was written for, when `/xref` found one. Empty is
+    /// the honest value: a paste that names no task belongs to no task, and a
+    /// guess would make the queue look planned.
+    #[serde(default)]
+    pub task: String,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -450,6 +537,7 @@ fn item_from(
         decided_at: decision.and_then(|d| d.at.clone()),
         runs: counts.get(&index.id).copied().unwrap_or(0),
         last_run: run.cloned(),
+        task: String::new(),
     }
 }
 
@@ -666,10 +754,21 @@ pub fn scan_is_stale(spool: &str) -> bool {
 }
 
 /// The whole queue: cached scan plus journal state, strongest first.
+/// The paste → task map `/xref` writes. Absent means nobody has built the
+/// cross reference yet, which is not an error: the queue simply has no task
+/// column until it exists.
+fn tasks_of_pastes(dir: &Path) -> BTreeMap<String, String> {
+    fs::read_to_string(dir.join("xref-posts.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default()
+}
+
 pub fn items(spool: &str) -> Vec<Item> {
     let dir = state_dir(spool);
     let (decisions, runs, counts) = reduced(&dir);
     let index = index_of(spool);
+    let tasks = tasks_of_pastes(&dir);
     let mut items: Vec<Item> = read_scan(&dir)
         .into_iter()
         .map(|item| {
@@ -685,6 +784,7 @@ pub fn items(spool: &str) -> Vec<Item> {
             item.decided_at = decision.and_then(|d| d.at.clone());
             item.runs = counts.get(&item.id).copied().unwrap_or(0);
             item.last_run = run.cloned();
+            item.task = tasks.get(&item.id).cloned().unwrap_or_default();
             if item.filename.is_empty() {
                 if let Some(entry) = index.get(&item.id) {
                     item.filename = entry
@@ -836,6 +936,7 @@ pub fn render_page(
         .filter(|item| match kind {
             "github" => !item.links.github.is_empty(),
             "ipfs" => !item.links.ipfs.is_empty(),
+            "tile" => !item.links.tiles.is_empty(),
             _ => true,
         })
         .filter(|item| state.is_empty() || item.state == state)
@@ -909,7 +1010,7 @@ Nothing runs on its own: approve an item and the worker picks it up, clones or f
 build and test recipe inside the chroot. The run's output is kept next to the decision.
 </div>
 <div class="bar">
-{kind_any} {kind_github} {kind_ipfs} <span style="color:#444">|</span> {state_filters}
+{kind_any} {kind_github} {kind_ipfs} {kind_tile} <span style="color:#444">|</span> {state_filters}
 <span style="color:#444">|</span>{repo_filter}
 <button class="approve" onclick="PRIORITY.rescan('{bp}')">↻ Rescan spool</button>
 <span id="scan-out" style="color:#888;font-size:12px"></span>
@@ -994,6 +1095,7 @@ document.querySelectorAll('[data-pid]').forEach(function (el) {{
         kind_any = filter_link("", "all links", kind),
         kind_github = filter_link("github", "🐙 github", kind),
         kind_ipfs = filter_link("ipfs", "🧩 ipfs", kind),
+        kind_tile = filter_link("tile", "🧩 tiles", kind),
         state_filters = state_filters,
         repo_filter = if want_repo.is_empty() {
             String::new()
@@ -1038,6 +1140,28 @@ fn render_row(bp: &str, item: &Item) -> String {
             short = html_escape(&ip.cid.chars().take(14).collect::<String>())
         ));
     }
+    // A tile is launched here as well as shown: the row links the mount, so a
+    // reviewer can see the thing before approving it.
+    // Which task the paste was written for, when `/xref` knows: the queue row
+    // and the task row are the same work seen from two sides.
+    let task_line = if item.task.is_empty() {
+        String::new()
+    } else {
+        format!(
+            r#"<div style="font-size:11px;margin-top:2px"><a href="{bp}/xref?q={q}">⟶ {task}</a></div>"#,
+            bp = bp,
+            q = html_escape(&item.task),
+            task = html_escape(&item.task)
+        )
+    };
+    for tile in &item.links.tiles {
+        links.push_str(&format!(
+            r#"<a class="ip" target="_blank" href="{bp}/tile/{name}/">🧩 {name} <span style="color:#666">{kind}</span></a>"#,
+            bp = bp,
+            name = html_escape(&tile.name),
+            kind = html_escape(&tile.provider)
+        ));
+    }
     let run_line = match &item.last_run {
         Some(run) => format!(
             r#"<div style="color:#555;font-size:11px;margin-top:4px">{} · {} · exit {}</div>"#,
@@ -1049,7 +1173,7 @@ fn render_row(bp: &str, item: &Item) -> String {
     };
     format!(
         r#"<tr data-pid="{id}">
-<td><a href="{bp}/paste/{id}">{title}</a>{run_line}<div class="id">{id}</div></td>
+<td><a href="{bp}/paste/{id}">{title}</a>{task_line}{run_line}<div class="id">{id}</div></td>
 <td class="links">{links}</td>
 <td class="pri">{priority}</td>
 <td id="state-{id}" class="{state}">{badge}</td>
@@ -1062,6 +1186,7 @@ fn render_row(bp: &str, item: &Item) -> String {
         id = id,
         bp = bp,
         title = html_escape(&item.title),
+        task_line = task_line,
         run_line = run_line,
         links = links,
         priority = item.priority,
@@ -1129,6 +1254,40 @@ mod tests {
     fn the_same_link_twice_is_one_entry() {
         let links = extract("https://github.com/a/b\nhttps://github.com/a/b\n");
         assert_eq!(links.github.len(), 1);
+    }
+
+    #[test]
+    fn a_tile_document_is_a_candidate() {
+        let links = extract(
+            "a tile I want launched\n\n\
+             {\"protocol\":\"kant-tile/1\",\"name\":\"forgejo\",\
+               \"provider\":{\"kind\":\"http\",\"base\":\"http://127.0.0.1:3000\"}}\n",
+        );
+        assert!(links.is_candidate());
+        assert_eq!(links.tiles.len(), 1);
+        assert_eq!(links.tiles[0].name, "forgejo");
+        assert_eq!(links.tiles[0].provider, "http");
+        assert_eq!(links.tiles[0].detail, "http://127.0.0.1:3000");
+        // Between a directory CID (15) and a branch checkout (30).
+        assert_eq!(links.priority(), 18);
+    }
+
+    #[test]
+    fn mentioning_the_protocol_without_a_document_is_not_a_tile() {
+        let links = extract("we should add a \"kant-tile/1\" mount here some day");
+        assert!(links.tiles.is_empty());
+        assert!(!links.is_candidate());
+    }
+
+    #[test]
+    fn a_tile_with_a_hostile_name_is_still_only_a_name() {
+        // The name is data; the launcher refuses anything that is not a single
+        // path segment, so the extractor just carries it through.
+        let links = extract(
+            r#"{"protocol":"kant-tile/1","name":"../../etc","provider":{"kind":"builtin","route":"/x"}}"#,
+        );
+        assert_eq!(links.tiles[0].name, "../../etc");
+        assert_eq!(links.tiles[0].detail, "/x");
     }
 
     #[test]

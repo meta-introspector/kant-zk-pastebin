@@ -11,7 +11,8 @@ use crate::plugins::goap;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
 use crate::{
-    ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging, task_attachments, view,
+    github_refs, ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging,
+    task_attachments, view,
 };
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
@@ -43,7 +44,7 @@ struct AccessCommands {
 /// which honour `X-Forwarded-Proto` / `X-Forwarded-Host`, so a paste served
 /// through a proxy advertises the public URL rather than the loopback address
 /// the process happens to bind.
-fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
+pub(crate) fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
     let normalized_base_path = if base_path.is_empty() {
         String::new()
     } else if base_path.starts_with('/') {
@@ -358,6 +359,8 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/cids">🔗 CID refs</a>
 <a href="{base_path}/priority">🚦 Priority</a>
 <a href="{base_path}/tasks">🗂 Task chain</a>
+<a href="{base_path}/tiles">🧩 Tile mounts</a>
+<a href="{base_path}/hydration">💧 Hydration</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
@@ -1331,18 +1334,67 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // A paste that is a `kant-tile/1` document is a tile, not a note
+            // about one: the card names the mount and its launch state, and the
+            // document itself is the thing the queue launches.
+            let queued = priority::item(&priority_spool(), &id);
+            let tile_mount_tile =
+                crate::tile_mount::render_paste_tile(body, &base_path, queued.as_ref());
+
             // Code links are a build request. The tile shows them and the
             // review gate; the queue entry supplies the state so the page does
             // not have to fetch it after it renders.
-            let links_tile = {
+            let links_tile = if !tile_mount_tile.is_empty() {
+                String::new()
+            } else {
                 let links = plugins::links::links_for(body.as_bytes());
                 if links.is_empty() {
                     String::new()
                 } else {
-                    let spool = priority_spool();
-                    let queued = priority::item(&spool, &id);
                     plugins::links::render_tiles(&id, &base_path, &links, queued.as_ref())
                 }
+            };
+
+            // The GitHub tile: parse + buttons, like the approval and pipelight
+            // tiles. The scan runs when the paste is *viewed* (older pastes get
+            // working buttons too); every button POSTs to the gh-actions API —
+            // nothing here fetches, writes, or spawns.
+            let github_tile = {
+                let gh_refs = github_refs::parse_refs(body);
+                if gh_refs.is_empty() {
+                    String::new()
+                } else {
+                    github_refs::render_tile_html(&id, &base_path, &gh_refs)
+                }
+            };
+
+            // The zone tile: fronts the chrooted action deployment with a
+            // live status preview (health + record store, browser-polled).
+            // Content-triggered like the other tiles; nothing fetches here.
+            let ghzone_tile = if plugins::ghzone::is_ghzone(body) {
+                plugins::ghzone::render_ghzone_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
+            // The SELinux tile: the host policy store's loaded modules and
+            // enforcement state, polled browser-side through the zone API (a
+            // root snapshot feeds the API — the store is root-only).
+            // Content-triggered like the other tiles; nothing fetches here.
+            let selinux_tile = if plugins::selinux::is_selinux(body) {
+                plugins::selinux::render_selinux_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
+            // The zkperf tile: the recorded policy pipeline (record →
+            // generate → lean → semodule → audit chain), polled through the
+            // zone API with a verify action. Content-triggered; nothing
+            // fetches here either.
+            let zkperf_tile = if plugins::zkperf::is_zkperf(body) {
+                plugins::zkperf::render_zkperf_tile_html(&base_path)
+            } else {
+                String::new()
             };
 
             struct Page {
@@ -1361,6 +1413,11 @@ pub async fn get_paste(
                 git2nora_tile: String,
                 goap_tile: String,
                 links_tile: String,
+                tile_mount_tile: String,
+                github_tile: String,
+                ghzone_tile: String,
+                selinux_tile: String,
+                zkperf_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1385,6 +1442,11 @@ pub async fn get_paste(
                 git2nora_tile: git2nora_tile.to_string(),
                 goap_tile: goap_tile.to_string(),
                 links_tile: links_tile.to_string(),
+                tile_mount_tile: tile_mount_tile.to_string(),
+                github_tile: github_tile.to_string(),
+                ghzone_tile: ghzone_tile.to_string(),
+                selinux_tile: selinux_tile.to_string(),
+                zkperf_tile: zkperf_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1428,7 +1490,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
 <button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
@@ -1449,10 +1511,15 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
 {approval_tile}
+{tile_mount_tile}
 {links_tile}
 {pipelight_tile}
 {git2nora_tile}
 {goap_tile}
+{github_tile}
+{ghzone_tile}
+{selinux_tile}
+{zkperf_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1625,8 +1692,13 @@ function bundleSelected() {{
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 links_tile = page.links_tile,
+                tile_mount_tile = page.tile_mount_tile,
                 git2nora_tile = page.git2nora_tile,
                 goap_tile = page.goap_tile,
+                github_tile = page.github_tile,
+                ghzone_tile = page.ghzone_tile,
+                selinux_tile = page.selinux_tile,
+                zkperf_tile = page.zkperf_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
@@ -8410,6 +8482,7 @@ pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
         .filter(|item| match kind.as_str() {
             "github" => !item.links.github.is_empty(),
             "ipfs" => !item.links.ipfs.is_empty(),
+            "tile" => !item.links.tiles.is_empty(),
             _ => true,
         })
         .filter(|item| state.is_empty() || item.state == state)
@@ -8572,6 +8645,91 @@ pub async fn api_tasks(req: HttpRequest) -> Result<HttpResponse> {
         Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({
             "error": error.to_string(),
         }))),
+    }
+}
+
+/// GET /xref?q=&project=&limit= — the cross reference: every task with the
+/// posts, repos, pull requests, commits, CIDs and chats joined to it, plus the
+/// references no task claims.
+pub async fn xref_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let q = priority_param(&req, "q");
+    let project = priority_param(&req, "project");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(120);
+    let spool = priority_spool();
+    let plot = spool.clone();
+    match web::block(move || {
+        let graph = crate::xref::build(&plot, &q, &project, limit);
+        // Writing the plan here is what keeps it current: a page nobody opens
+        // is a plan nobody reads, but the file is also what a cron or a planner
+        // picks up. The plan covers every task, so a page that shows fewer
+        // builds a second, complete graph rather than writing a partial plan.
+        if graph.counts.tasks > graph.tasks.len() {
+            let full = crate::xref::build(&plot, &q, &project, 500);
+            crate::xref::write_plan(&full, &plot);
+        } else {
+            crate::xref::write_plan(&graph, &plot);
+        }
+        graph
+    })
+    .await
+    {
+        Ok(graph) => Ok(HttpResponse::Ok()
+            .content_type("text/html; charset=utf-8")
+            .body(crate::xref::render_page(&base_path, &graph))),
+        Err(error) => {
+            warn!("xref view failed: {error}");
+            Ok(HttpResponse::InternalServerError()
+                .content_type("text/plain; charset=utf-8")
+                .body(format!("xref view failed: {error}\n")))
+        }
+    }
+}
+
+/// GET /api/xref?q=&project=&limit= — the same graph as JSON, plan included.
+pub async fn api_xref(req: HttpRequest) -> Result<HttpResponse> {
+    let q = priority_param(&req, "q");
+    let project = priority_param(&req, "project");
+    let limit: usize = priority_param(&req, "limit")
+        .parse()
+        .ok()
+        .filter(|n| *n > 0 && *n <= 500)
+        .unwrap_or(120);
+    let spool = priority_spool();
+    match web::block(move || {
+        let graph = crate::xref::build(&spool, &q, &project, limit);
+        crate::xref::graph_json(&graph)
+    })
+    .await
+    {
+        Ok(value) => Ok(HttpResponse::Ok().json(value)),
+        Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": error.to_string(),
+        }))),
+    }
+}
+
+/// GET /xref/plan?project= — the plan as Markdown, the same text written to
+/// `<spool>/.priority/xref-plan.md`.
+pub async fn xref_plan(req: HttpRequest) -> Result<HttpResponse> {
+    let project = priority_param(&req, "project");
+    let spool = priority_spool();
+    match web::block(move || {
+        let graph = crate::xref::build(&spool, "", &project, 500);
+        crate::xref::plan(&graph)
+    })
+    .await
+    {
+        Ok(text) => Ok(HttpResponse::Ok()
+            .content_type("text/markdown; charset=utf-8")
+            .body(text)),
+        Err(error) => Ok(HttpResponse::InternalServerError()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("plan failed: {error}\n"))),
     }
 }
 

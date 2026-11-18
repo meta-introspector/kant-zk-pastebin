@@ -151,6 +151,7 @@ priority <b style="color:#ffcc00">{priority}</b> · state <span id="links-state-
 <button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','reject')">❌ Reject</button>
 <button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','')">↻ State</button>
 <button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkLog('{paste}')">📜 Log</button>
+<button id="links-copy-{paste}" style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkLogCopy('{paste}')">📋 Copy</button>
 </div>
 {log}
 <div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: the worker fetches the code and runs its build/test recipe in the chroot. approving again re-runs.</div>
@@ -195,6 +196,37 @@ if (!window.linkTile) {{
     var pre = document.getElementById('links-log-' + paste);
     if (!pre) {{ return; }}
     pre.style.display = pre.style.display === 'block' ? 'none' : 'block';
+  }};
+  window.linkLogCopy = function (paste) {{
+    var pre = document.getElementById('links-log-' + paste);
+    var btn = document.getElementById('links-copy-' + paste);
+    if (!pre) {{ return; }}
+    if (pre.style.display !== 'block') {{ pre.style.display = 'block'; }}
+    var text = pre.textContent || '';
+    var flash = function (label) {{
+      if (!btn) {{ return; }}
+      var old = btn.textContent;
+      btn.textContent = label;
+      setTimeout(function () {{ btn.textContent = old; }}, 1500);
+    }};
+    if (!text) {{ flash('no log yet'); return; }}
+    var fallback = function () {{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try {{ ok = document.execCommand('copy'); }} catch (e) {{}}
+      document.body.removeChild(ta);
+      flash(ok ? '✓ Copied' : '✗ copy failed');
+    }};
+    if (navigator.clipboard && navigator.clipboard.writeText) {{
+      navigator.clipboard.writeText(text).then(function () {{ flash('✓ Copied'); }}, fallback);
+    }} else {{
+      fallback();
+    }}
   }};
 }}
 </script>

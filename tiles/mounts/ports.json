@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "ports",
+  "title": "🔌 Ports",
+  "version": "0.2.0",
+  "description": "portd's registry as a tile.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/ports"
+  },
+  "tags": [
+    "builtin",
+    "ports"
+  ],
+  "source": "src/handlers.rs"
+}

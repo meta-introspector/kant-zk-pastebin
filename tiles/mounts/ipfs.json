@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "ipfs",
+  "title": "📦 IPFS",
+  "version": "0.2.0",
+  "description": "In-process rust-ipfs node: block stats, pins, peers, pin/unpin.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/ipfs"
+  },
+  "tags": [
+    "builtin",
+    "ipfs"
+  ],
+  "source": "src/handlers.rs"
+}

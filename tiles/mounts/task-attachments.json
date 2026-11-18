@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "task-attachments",
+  "title": "📋 Task attachments",
+  "version": "0.2.0",
+  "description": "Attachments filed against a task, with their status.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/task-attachments"
+  },
+  "tags": [
+    "builtin",
+    "tasks"
+  ],
+  "source": "src/handlers.rs"
+}

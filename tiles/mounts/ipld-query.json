@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "ipld-query",
+  "title": "🔗 IPLD query",
+  "version": "0.2.0",
+  "description": "Query DAG-CBOR blocks by path.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/ipld-query"
+  },
+  "tags": [
+    "builtin",
+    "ipld"
+  ],
+  "source": "src/handlers.rs"
+}
