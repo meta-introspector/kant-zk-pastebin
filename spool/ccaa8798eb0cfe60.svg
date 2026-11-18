@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720"
+     font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <title>DASL Audit Layer — ProofOfCoverage (15/15 claims, 0 sorry)</title>
+  <desc>Animated visualization of the sorry-free Lean 4 proof of all 15 DASL Audit Layer claims.</desc>
+
+  <defs>
+    <!-- background gradient -->
+    <radialGradient id="bg" cx="50%" cy="32%" r="85%">
+      <stop offset="0%" stop-color="#15213b"/>
+      <stop offset="55%" stop-color="#0c1426"/>
+      <stop offset="100%" stop-color="#060a14"/>
+    </radialGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d2c4d"/>
+      <stop offset="100%" stop-color="#12203a"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe39a"/>
+      <stop offset="50%" stop-color="#f5c451"/>
+      <stop offset="100%" stop-color="#e0982f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5ad1c0"/>
+      <stop offset="100%" stop-color="#5aa2ff"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="960" height="720" fill="url(#bg)"/>
+
+  <!-- twinkling stars -->
+  <g fill="#9fc3ff">
+    <circle cx="80" cy="90" r="1.4"><animate attributeName="opacity" values="0.15;0.9;0.15" dur="3.1s" repeatCount="indefinite"/></circle>
+    <circle cx="880" cy="120" r="1.2"><animate attributeName="opacity" values="0.2;0.8;0.2" dur="2.4s" repeatCount="indefinite"/></circle>
+    <circle cx="150" cy="640" r="1.3"><animate attributeName="opacity" values="0.1;0.7;0.1" dur="3.7s" repeatCount="indefinite"/></circle>
+    <circle cx="820" cy="600" r="1.5"><animate attributeName="opacity" values="0.2;0.9;0.2" dur="2.9s" repeatCount="indefinite"/></circle>
+    <circle cx="470" cy="60" r="1.1"><animate attributeName="opacity" values="0.15;0.8;0.15" dur="2.2s" repeatCount="indefinite"/></circle>
+    <circle cx="30" cy="360" r="1.2"><animate attributeName="opacity" values="0.1;0.7;0.1" dur="3.3s" repeatCount="indefinite"/></circle>
+    <circle cx="930" cy="380" r="1.2"><animate attributeName="opacity" values="0.15;0.85;0.15" dur="2.6s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- header -->
+  <g opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="0.2s" dur="0.8s" fill="freeze"/>
+    <text x="480" y="58" text-anchor="middle" font-size="30" font-weight="700" fill="#eaf2ff">
+      DASL Audit Layer — <tspan fill="url(#accent)">ProofOfCoverage.lean</tspan>
+    </text>
+    <text x="480" y="86" text-anchor="middle" font-size="15" fill="#8fa6c8" letter-spacing="2">
+      15 CLAIMS · FORMALLY VERIFIED IN LEAN 4 · 0 SORRY
+    </text>
+  </g>
+
+  <!-- progress counter -->
+  <g transform="translate(480,128)">
+    <text text-anchor="middle" font-size="13" fill="#6f86a8" y="-2" letter-spacing="3">CLAIMS PROVED</text>
+    <text id="counter" text-anchor="middle" font-size="40" font-weight="800" fill="url(#gold)" y="40">
+      0 / 15
+      <animate attributeName="opacity" values="1" dur="0.1s"/>
+    </text>
+  </g>
+  <!-- counter steps via discrete text swaps -->
+  <g text-anchor="middle" font-size="40" font-weight="800" fill="url(#gold)" transform="translate(480,168)">
+    <text opacity="0"> 1 / 15<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.02;0.18;0.2" dur="9s" begin="0s" fill="freeze"/></text>
+  </g>
+
+  <!-- claim chips -->
+  <!-- Each chip: id badge + label + value, fades+rises in, then a check pops. begins staggered -->
+  <g font-size="13">
+    <!-- Row helper: we lay out 15 chips in 3 columns x 5 rows -->
+    <!-- Column x: 70, 350, 630 ; width 270 ; Row y start 210 step 86 -->
+
+    <!-- 01 -->
+    <g transform="translate(70,210)" opacity="0">
+      <animateTransform attributeName="transform" type="translate" from="70 226" to="70 210" begin="0.8s" dur="0.5s" fill="freeze"/>
+      <animate attributeName="opacity" from="0" to="1" begin="0.8s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_01</text>
+      <text x="16" y="50" fill="#cfe0f7">Protocol patterns</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">6</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.2s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 02 -->
+    <g transform="translate(350,210)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="1.0s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_02</text>
+      <text x="16" y="50" fill="#cfe0f7">Complexity lattice L0–L5</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">6</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.4s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 03 -->
+    <g transform="translate(630,210)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="1.2s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_03</text>
+      <text x="16" y="50" fill="#cfe0f7">Gödel encodings</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">8</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.6s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+
+    <!-- 04 -->
+    <g transform="translate(70,296)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="1.4s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_04</text>
+      <text x="16" y="50" fill="#cfe0f7">Hyperbolic ontology 2×3</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">6</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.8s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 05 monster -->
+    <g transform="translate(350,296)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="1.6s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="#241a3d" stroke="url(#gold)" stroke-width="1.5">
+        <animate attributeName="stroke-opacity" values="0.5;1;0.5" dur="2.6s" begin="2s" repeatCount="indefinite"/>
+      </rect>
+      <text x="16" y="28" font-weight="700" fill="url(#gold)">CLAIM_05 · MONSTER</text>
+      <text x="16" y="50" fill="#f0e2c0">47×59×71 =</text>
+      <text x="244" y="50" text-anchor="end" font-size="20" font-weight="800" fill="url(#gold)">196883</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.0s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 06 -->
+    <g transform="translate(630,296)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="1.8s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_06</text>
+      <text x="16" y="50" fill="#cfe0f7">NOADHOC dimensions</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">11</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.2s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+
+    <!-- 07 -->
+    <g transform="translate(70,382)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="2.0s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_07</text>
+      <text x="16" y="50" fill="#cfe0f7">Decoder matrix 27×7</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">189</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.4s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 08 -->
+    <g transform="translate(350,382)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="2.2s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_08</text>
+      <text x="16" y="50" fill="#cfe0f7">Integration points</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">4</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.6s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 09 collapse -->
+    <g transform="translate(630,382)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="2.4s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="#1a3340" stroke="#3aa0c0"/>
+      <text x="16" y="28" font-weight="700" fill="#6fe0ff">CLAIM_09 · COLLAPSE</text>
+      <text x="16" y="50" fill="#cfeefb">|DASL| &gt; |DAG-CBOR|</text>
+      <text x="244" y="50" text-anchor="end" font-size="15" font-weight="800" fill="#6fe0ff">9 &gt; 8</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.8s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+
+    <!-- 10 -->
+    <g transform="translate(70,468)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="2.6s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_10</text>
+      <text x="16" y="50" fill="#cfe0f7">DA51 address space</text>
+      <text x="244" y="44" text-anchor="end" font-size="20" font-weight="800" fill="#eaf2ff">2⁶⁴</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.0s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 11 -->
+    <g transform="translate(350,468)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="2.8s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_11</text>
+      <text x="16" y="50" fill="#cfe0f7">Build history total order</text>
+      <text x="244" y="44" text-anchor="end" font-size="18" font-weight="800" fill="#eaf2ff">≤ tot</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.2s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 12 corpus -->
+    <g transform="translate(630,468)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="3.0s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="#1a2f23" stroke="#39b170"/>
+      <text x="16" y="28" font-weight="700" fill="#7df0ad">CLAIM_12 · CORPUS</text>
+      <text x="16" y="50" fill="#d4f5e2">15 cats · 3 decoders Σ=</text>
+      <text x="244" y="50" text-anchor="end" font-size="20" font-weight="800" fill="#7df0ad">438</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.4s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+
+    <!-- 13 -->
+    <g transform="translate(70,554)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="3.2s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_13</text>
+      <text x="16" y="50" fill="#cfe0f7">Nix harnesses</text>
+      <text x="244" y="44" text-anchor="end" font-size="20" font-weight="800" fill="#eaf2ff">3/3</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.6s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 14 -->
+    <g transform="translate(350,554)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="3.4s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_14</text>
+      <text x="16" y="50" fill="#cfe0f7">Perf decoder symbols</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">520</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.8s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <!-- 15 -->
+    <g transform="translate(630,554)" opacity="0">
+      <animate attributeName="opacity" from="0" to="1" begin="3.6s" dur="0.5s" fill="freeze"/>
+      <rect width="260" height="72" rx="12" fill="url(#chip)" stroke="#2c4067"/>
+      <text x="16" y="28" font-weight="700" fill="url(#accent)">CLAIM_15</text>
+      <text x="16" y="50" fill="#cfe0f7">DASL tiles deployed</text>
+      <text x="244" y="44" text-anchor="end" font-size="22" font-weight="800" fill="#eaf2ff">11</text>
+      <g transform="translate(236,16)" opacity="0"><animate attributeName="opacity" from="0" to="1" begin="4.0s" dur="0.3s" fill="freeze"/>
+        <circle r="9" fill="#2bd47d"/><path d="M-4,0 l3,3 l6,-6" stroke="#06210f" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+    </g>
+  </g>
+
+  <!-- progress bar -->
+  <g transform="translate(70,656)">
+    <rect width="820" height="10" rx="5" fill="#16233e"/>
+    <rect width="0" height="10" rx="5" fill="url(#accent)">
+      <animate attributeName="width" from="0" to="820" begin="0.8s" dur="3.6s" fill="freeze"/>
+    </rect>
+  </g>
+
+  <!-- final QED stamp -->
+  <g transform="translate(480,690)" opacity="0">
+    <animate attributeName="opacity" from="0" to="1" begin="4.3s" dur="0.6s" fill="freeze"/>
+    <animateTransform attributeName="transform" type="scale" additive="sum" from="1.4" to="1" begin="4.3s" dur="0.5s" fill="freeze"/>
+    <text text-anchor="middle" font-size="18" font-weight="800" fill="#2bd47d" filter="url(#glow)">
+      ∎  proof_of_coverage  ·  15 / 15  ·  0 sorry
+    </text>
+  </g>
+
+  <!-- counter increment overlay: simple discrete numbers fading sequentially -->
+  <g text-anchor="middle" font-size="40" font-weight="800" fill="url(#gold)" transform="translate(480,168)">
+    <text opacity="0">3 / 15<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.01;0.99;1" dur="0.4s" begin="1.6s"/></text>
+    <text opacity="0">6 / 15<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.01;0.99;1" dur="0.4s" begin="2.2s"/></text>
+    <text opacity="0">9 / 15<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.01;0.99;1" dur="0.4s" begin="2.8s"/></text>
+    <text opacity="0">12 / 15<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.01;0.99;1" dur="0.4s" begin="3.4s"/></text>
+    <text opacity="0" fill="#2bd47d">15 / 15<animate attributeName="opacity" values="0;1;1" keyTimes="0;0.05;1" dur="2s" begin="4.0s" fill="freeze"/></text>
+  </g>
+</svg>

@@ -1,0 +1,732 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680">
+<rect width="1200" height="680" fill="#0d1117"/>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#bc8cff"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 0 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">Wait — what is all this?</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">You opened a gallery about the Monster group and got lost.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">Fair enough. Here is the whole thing as one short story,</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">one scene at a time.</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3"></text>
+<text x="60" y="358" font-size="24" fill="#e6edf3">Every single claim on screen is a Lean theorem — machine</text>
+<text x="60" y="400" font-size="24" fill="#e6edf3">checked, with no ‘sorry’. Let’s start at the beginning.</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  everything in RequestProject/*.lean</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="1;0;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#58a6ff"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 1 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">1.  A hotel with infinitely many rooms</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">Rooms 0, 1, 2, 3, …  — one for every natural number.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">The hotel is completely full. A new guest walks in.</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">Everyone in room n shifts to room n+1; room 0 is now free.</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">A full hotel just made space. Infinity is strange.</text>
+<rect x="90" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="172" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="254" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="336" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="418" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="500" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="582" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="664" y="470" width="64" height="64" fill="#58a6ff"/>
+<rect x="746" y="470" width="64" height="64" fill="#58a6ff"/>
+<circle cx="122" cy="400" r="24" fill="#e3b341"/>
+<line x1="122" y1="424" x2="122" y2="466" stroke="#e3b341" stroke-width="3"/>
+<text x="168" y="396" font-size="20" fill="#8b949e">new guest → room 0</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  oneGuest  :  Option ℕ ≃ ℕ</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;1;0;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#3fb950"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 2 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">2.  Infinitely many buses, each infinitely full</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">A convoy arrives: infinitely many buses, each with</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">infinitely many guests. Seat guest s of bus p in room pˢ.</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">Different (prime, seat) pairs never share a room,</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">so every last passenger fits.</text>
+<rect x="90" y="470" width="64" height="64" fill="#3fb950"/>
+<rect x="172" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="254" y="470" width="64" height="64" fill="#3fb950"/>
+<rect x="336" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="418" y="470" width="64" height="64" fill="#3fb950"/>
+<rect x="500" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="582" y="470" width="64" height="64" fill="#3fb950"/>
+<rect x="664" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="746" y="470" width="64" height="64" fill="#3fb950"/>
+<text x="90" y="440" font-size="20" fill="#8b949e">prime-power rooms never collide</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  primeRoom_injective</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;1;0;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#f85149"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 3 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">3.  The one crowd that is turned away</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">Then the real numbers line up outside.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">No list of rooms can ever hold them all (Cantor).</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">There is no way to list ℝ as room 0, 1, 2, …</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">Some infinities are strictly bigger than others.</text>
+<rect x="90" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="172" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="254" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="336" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="418" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="500" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="582" y="470" width="64" height="64" fill="#6e7681"/>
+<rect x="664" y="470" width="64" height="64" fill="#6e7681"/>
+<line x1="780" y1="410" x2="900" y2="520" stroke="#f85149" stroke-width="6"/>
+<line x1="780" y1="520" x2="900" y2="410" stroke="#f85149" stroke-width="6"/>
+<text x="780" y="400" font-size="20" fill="#f85149">ℝ  —  no room</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  reals_do_not_fit</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;1;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#e3b341"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 4 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">4.  The twist that made this a real tour</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">So which guests DO fit? The surprise: it is not about being</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">‘simple’. What matters is being FINITE.</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">Any finite group — however enormous — gets a room.</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">That single idea turned a hotel joke into a tour of</text>
+<text x="60" y="358" font-size="24" fill="#e6edf3">finite groups, all the way up to the biggest one.</text>
+<line x1="110" y1="470" x2="150" y2="512" stroke="#3fb950" stroke-width="8"/>
+<line x1="150" y1="512" x2="240" y2="410" stroke="#3fb950" stroke-width="8"/>
+<text x="270" y="480" font-size="22" fill="#3fb950">finite  ⇒  fits</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  finite_simple_group_fits</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;1;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#f778ba"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 5 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">5.  The largest guest we invite in</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">The Monster group M: the biggest sporadic simple group.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">|M| = 2⁴⁶·3²⁰·5⁹·7⁶·11²·13³·17·19·23·29·31·41·47·59·71</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">Fifteen prime towers (below). It checks in with room</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">to spare — because it is finite.</text>
+<rect x="100" y="140" width="54" height="460" fill="#f778ba"/>
+<rect x="174" y="400" width="54" height="200" fill="#f778ba"/>
+<rect x="248" y="510" width="54" height="90" fill="#f778ba"/>
+<rect x="322" y="540" width="54" height="60" fill="#f778ba"/>
+<rect x="396" y="580" width="54" height="20" fill="#f778ba"/>
+<rect x="470" y="570" width="54" height="30" fill="#f778ba"/>
+<rect x="544" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="618" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="692" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="766" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="840" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="914" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="988" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="1062" y="590" width="54" height="10" fill="#f778ba"/>
+<rect x="1136" y="590" width="54" height="10" fill="#f778ba"/>
+<text x="100" y="628" font-size="18" fill="#8b949e">2  3  5  7 11 13 17 19 23 29 31 41 47 59 71   (tower heights = exponents)</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  monster_fits</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;0;1;0;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#58a6ff"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 6 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">6.  Staring hard at one number, |M|</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">Take the two tallest towers and cross them: 2⁴⁶ by 3²⁰.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">That is 47 × 21 = 987 crossings, one per divisor 2ᵃ·3ᵇ</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">— and 987 happens to be the Fibonacci number F₁₆.</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">Divide those two towers out and the SAME rest R is left.</text>
+<line x1="120" y1="360" x2="120" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="168" y1="360" x2="168" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="216" y1="360" x2="216" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="264" y1="360" x2="264" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="312" y1="360" x2="312" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="360" y1="360" x2="360" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="408" y1="360" x2="408" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="456" y1="360" x2="456" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="504" y1="360" x2="504" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="552" y1="360" x2="552" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="600" y1="360" x2="600" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="648" y1="360" x2="648" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="696" y1="360" x2="696" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="744" y1="360" x2="744" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="792" y1="360" x2="792" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="840" y1="360" x2="840" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="888" y1="360" x2="888" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="936" y1="360" x2="936" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="984" y1="360" x2="984" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="1032" y1="360" x2="1032" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="1080" y1="360" x2="1080" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="360" x2="1080" y2="360" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="386" x2="1080" y2="386" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="412" x2="1080" y2="412" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="438" x2="1080" y2="438" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="464" x2="1080" y2="464" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="490" x2="1080" y2="490" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="516" x2="1080" y2="516" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="542" x2="1080" y2="542" stroke="#58a6ff" stroke-width="1"/>
+<line x1="120" y1="568" x2="1080" y2="568" stroke="#58a6ff" stroke-width="1"/>
+<text x="120" y="348" font-size="18" fill="#8b949e">47 × 21 = 987 crossings = divisors 2ᵃ·3ᵇ</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  interference_fibonacci ,  rest_faithful</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;0;0;1;0;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#e3b341"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 7 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">7.  The 13 leftover primes become a 13-cube</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">R uses 13 more primes (15 − 2 = 13). Each is present or</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">absent, so its squarefree divisors are the 2¹³ = 8192</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">corners of a 13-cube. Lay them on a Hilbert curve and</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">colour each by how many primes it uses. The counts fall</text>
+<text x="60" y="358" font-size="24" fill="#e6edf3">into Pascal’s row 13: 1,13,78,286,715,1287,1716,1716,…</text>
+<circle cx="130" cy="380" r="6" fill="#1f6feb"/>
+<circle cx="146" cy="380" r="6" fill="#388bfd"/>
+<circle cx="162" cy="380" r="6" fill="#388bfd"/>
+<circle cx="178" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="194" cy="380" r="6" fill="#388bfd"/>
+<circle cx="210" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="226" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="242" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="258" cy="380" r="6" fill="#388bfd"/>
+<circle cx="274" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="290" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="306" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="322" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="338" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="354" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="370" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="386" cy="380" r="6" fill="#388bfd"/>
+<circle cx="402" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="418" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="434" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="450" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="466" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="482" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="498" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="514" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="530" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="546" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="562" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="578" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="594" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="610" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="626" cy="380" r="6" fill="#56d364"/>
+<circle cx="642" cy="380" r="6" fill="#388bfd"/>
+<circle cx="658" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="674" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="690" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="706" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="722" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="738" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="754" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="770" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="786" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="802" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="818" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="834" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="850" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="866" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="882" cy="380" r="6" fill="#56d364"/>
+<circle cx="898" cy="380" r="6" fill="#58a6ff"/>
+<circle cx="914" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="930" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="946" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="962" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="978" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="994" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="1010" cy="380" r="6" fill="#56d364"/>
+<circle cx="1026" cy="380" r="6" fill="#79c0ff"/>
+<circle cx="1042" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="1058" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="1074" cy="380" r="6" fill="#56d364"/>
+<circle cx="1090" cy="380" r="6" fill="#a5d6ff"/>
+<circle cx="1106" cy="380" r="6" fill="#56d364"/>
+<circle cx="1122" cy="380" r="6" fill="#56d364"/>
+<circle cx="1138" cy="380" r="6" fill="#3fb950"/>
+<circle cx="130" cy="396" r="6" fill="#388bfd"/>
+<circle cx="146" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="162" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="178" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="194" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="210" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="226" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="242" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="258" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="274" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="290" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="306" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="322" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="338" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="354" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="370" cy="396" r="6" fill="#56d364"/>
+<circle cx="386" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="402" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="418" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="434" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="450" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="466" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="482" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="498" cy="396" r="6" fill="#56d364"/>
+<circle cx="514" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="530" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="546" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="562" cy="396" r="6" fill="#56d364"/>
+<circle cx="578" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="594" cy="396" r="6" fill="#56d364"/>
+<circle cx="610" cy="396" r="6" fill="#56d364"/>
+<circle cx="626" cy="396" r="6" fill="#3fb950"/>
+<circle cx="642" cy="396" r="6" fill="#58a6ff"/>
+<circle cx="658" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="674" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="690" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="706" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="722" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="738" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="754" cy="396" r="6" fill="#56d364"/>
+<circle cx="770" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="786" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="802" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="818" cy="396" r="6" fill="#56d364"/>
+<circle cx="834" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="850" cy="396" r="6" fill="#56d364"/>
+<circle cx="866" cy="396" r="6" fill="#56d364"/>
+<circle cx="882" cy="396" r="6" fill="#3fb950"/>
+<circle cx="898" cy="396" r="6" fill="#79c0ff"/>
+<circle cx="914" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="930" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="946" cy="396" r="6" fill="#56d364"/>
+<circle cx="962" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="978" cy="396" r="6" fill="#56d364"/>
+<circle cx="994" cy="396" r="6" fill="#56d364"/>
+<circle cx="1010" cy="396" r="6" fill="#3fb950"/>
+<circle cx="1026" cy="396" r="6" fill="#a5d6ff"/>
+<circle cx="1042" cy="396" r="6" fill="#56d364"/>
+<circle cx="1058" cy="396" r="6" fill="#56d364"/>
+<circle cx="1074" cy="396" r="6" fill="#3fb950"/>
+<circle cx="1090" cy="396" r="6" fill="#56d364"/>
+<circle cx="1106" cy="396" r="6" fill="#3fb950"/>
+<circle cx="1122" cy="396" r="6" fill="#3fb950"/>
+<circle cx="1138" cy="396" r="6" fill="#e3b341"/>
+<circle cx="130" cy="412" r="6" fill="#388bfd"/>
+<circle cx="146" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="162" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="178" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="194" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="210" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="226" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="242" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="258" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="274" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="290" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="306" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="322" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="338" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="354" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="370" cy="412" r="6" fill="#56d364"/>
+<circle cx="386" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="402" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="418" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="434" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="450" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="466" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="482" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="498" cy="412" r="6" fill="#56d364"/>
+<circle cx="514" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="530" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="546" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="562" cy="412" r="6" fill="#56d364"/>
+<circle cx="578" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="594" cy="412" r="6" fill="#56d364"/>
+<circle cx="610" cy="412" r="6" fill="#56d364"/>
+<circle cx="626" cy="412" r="6" fill="#3fb950"/>
+<circle cx="642" cy="412" r="6" fill="#58a6ff"/>
+<circle cx="658" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="674" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="690" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="706" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="722" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="738" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="754" cy="412" r="6" fill="#56d364"/>
+<circle cx="770" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="786" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="802" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="818" cy="412" r="6" fill="#56d364"/>
+<circle cx="834" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="850" cy="412" r="6" fill="#56d364"/>
+<circle cx="866" cy="412" r="6" fill="#56d364"/>
+<circle cx="882" cy="412" r="6" fill="#3fb950"/>
+<circle cx="898" cy="412" r="6" fill="#79c0ff"/>
+<circle cx="914" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="930" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="946" cy="412" r="6" fill="#56d364"/>
+<circle cx="962" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="978" cy="412" r="6" fill="#56d364"/>
+<circle cx="994" cy="412" r="6" fill="#56d364"/>
+<circle cx="1010" cy="412" r="6" fill="#3fb950"/>
+<circle cx="1026" cy="412" r="6" fill="#a5d6ff"/>
+<circle cx="1042" cy="412" r="6" fill="#56d364"/>
+<circle cx="1058" cy="412" r="6" fill="#56d364"/>
+<circle cx="1074" cy="412" r="6" fill="#3fb950"/>
+<circle cx="1090" cy="412" r="6" fill="#56d364"/>
+<circle cx="1106" cy="412" r="6" fill="#3fb950"/>
+<circle cx="1122" cy="412" r="6" fill="#3fb950"/>
+<circle cx="1138" cy="412" r="6" fill="#e3b341"/>
+<circle cx="130" cy="428" r="6" fill="#58a6ff"/>
+<circle cx="146" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="162" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="178" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="194" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="210" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="226" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="242" cy="428" r="6" fill="#56d364"/>
+<circle cx="258" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="274" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="290" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="306" cy="428" r="6" fill="#56d364"/>
+<circle cx="322" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="338" cy="428" r="6" fill="#56d364"/>
+<circle cx="354" cy="428" r="6" fill="#56d364"/>
+<circle cx="370" cy="428" r="6" fill="#3fb950"/>
+<circle cx="386" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="402" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="418" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="434" cy="428" r="6" fill="#56d364"/>
+<circle cx="450" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="466" cy="428" r="6" fill="#56d364"/>
+<circle cx="482" cy="428" r="6" fill="#56d364"/>
+<circle cx="498" cy="428" r="6" fill="#3fb950"/>
+<circle cx="514" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="530" cy="428" r="6" fill="#56d364"/>
+<circle cx="546" cy="428" r="6" fill="#56d364"/>
+<circle cx="562" cy="428" r="6" fill="#3fb950"/>
+<circle cx="578" cy="428" r="6" fill="#56d364"/>
+<circle cx="594" cy="428" r="6" fill="#3fb950"/>
+<circle cx="610" cy="428" r="6" fill="#3fb950"/>
+<circle cx="626" cy="428" r="6" fill="#e3b341"/>
+<circle cx="642" cy="428" r="6" fill="#79c0ff"/>
+<circle cx="658" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="674" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="690" cy="428" r="6" fill="#56d364"/>
+<circle cx="706" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="722" cy="428" r="6" fill="#56d364"/>
+<circle cx="738" cy="428" r="6" fill="#56d364"/>
+<circle cx="754" cy="428" r="6" fill="#3fb950"/>
+<circle cx="770" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="786" cy="428" r="6" fill="#56d364"/>
+<circle cx="802" cy="428" r="6" fill="#56d364"/>
+<circle cx="818" cy="428" r="6" fill="#3fb950"/>
+<circle cx="834" cy="428" r="6" fill="#56d364"/>
+<circle cx="850" cy="428" r="6" fill="#3fb950"/>
+<circle cx="866" cy="428" r="6" fill="#3fb950"/>
+<circle cx="882" cy="428" r="6" fill="#e3b341"/>
+<circle cx="898" cy="428" r="6" fill="#a5d6ff"/>
+<circle cx="914" cy="428" r="6" fill="#56d364"/>
+<circle cx="930" cy="428" r="6" fill="#56d364"/>
+<circle cx="946" cy="428" r="6" fill="#3fb950"/>
+<circle cx="962" cy="428" r="6" fill="#56d364"/>
+<circle cx="978" cy="428" r="6" fill="#3fb950"/>
+<circle cx="994" cy="428" r="6" fill="#3fb950"/>
+<circle cx="1010" cy="428" r="6" fill="#e3b341"/>
+<circle cx="1026" cy="428" r="6" fill="#56d364"/>
+<circle cx="1042" cy="428" r="6" fill="#3fb950"/>
+<circle cx="1058" cy="428" r="6" fill="#3fb950"/>
+<circle cx="1074" cy="428" r="6" fill="#e3b341"/>
+<circle cx="1090" cy="428" r="6" fill="#3fb950"/>
+<circle cx="1106" cy="428" r="6" fill="#e3b341"/>
+<circle cx="1122" cy="428" r="6" fill="#e3b341"/>
+<circle cx="1138" cy="428" r="6" fill="#f0883e"/>
+<circle cx="130" cy="444" r="6" fill="#388bfd"/>
+<circle cx="146" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="162" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="178" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="194" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="210" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="226" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="242" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="258" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="274" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="290" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="306" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="322" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="338" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="354" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="370" cy="444" r="6" fill="#56d364"/>
+<circle cx="386" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="402" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="418" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="434" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="450" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="466" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="482" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="498" cy="444" r="6" fill="#56d364"/>
+<circle cx="514" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="530" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="546" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="562" cy="444" r="6" fill="#56d364"/>
+<circle cx="578" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="594" cy="444" r="6" fill="#56d364"/>
+<circle cx="610" cy="444" r="6" fill="#56d364"/>
+<circle cx="626" cy="444" r="6" fill="#3fb950"/>
+<circle cx="642" cy="444" r="6" fill="#58a6ff"/>
+<circle cx="658" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="674" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="690" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="706" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="722" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="738" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="754" cy="444" r="6" fill="#56d364"/>
+<circle cx="770" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="786" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="802" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="818" cy="444" r="6" fill="#56d364"/>
+<circle cx="834" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="850" cy="444" r="6" fill="#56d364"/>
+<circle cx="866" cy="444" r="6" fill="#56d364"/>
+<circle cx="882" cy="444" r="6" fill="#3fb950"/>
+<circle cx="898" cy="444" r="6" fill="#79c0ff"/>
+<circle cx="914" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="930" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="946" cy="444" r="6" fill="#56d364"/>
+<circle cx="962" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="978" cy="444" r="6" fill="#56d364"/>
+<circle cx="994" cy="444" r="6" fill="#56d364"/>
+<circle cx="1010" cy="444" r="6" fill="#3fb950"/>
+<circle cx="1026" cy="444" r="6" fill="#a5d6ff"/>
+<circle cx="1042" cy="444" r="6" fill="#56d364"/>
+<circle cx="1058" cy="444" r="6" fill="#56d364"/>
+<circle cx="1074" cy="444" r="6" fill="#3fb950"/>
+<circle cx="1090" cy="444" r="6" fill="#56d364"/>
+<circle cx="1106" cy="444" r="6" fill="#3fb950"/>
+<circle cx="1122" cy="444" r="6" fill="#3fb950"/>
+<circle cx="1138" cy="444" r="6" fill="#e3b341"/>
+<circle cx="130" cy="460" r="6" fill="#58a6ff"/>
+<circle cx="146" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="162" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="178" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="194" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="210" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="226" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="242" cy="460" r="6" fill="#56d364"/>
+<circle cx="258" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="274" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="290" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="306" cy="460" r="6" fill="#56d364"/>
+<circle cx="322" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="338" cy="460" r="6" fill="#56d364"/>
+<circle cx="354" cy="460" r="6" fill="#56d364"/>
+<circle cx="370" cy="460" r="6" fill="#3fb950"/>
+<circle cx="386" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="402" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="418" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="434" cy="460" r="6" fill="#56d364"/>
+<circle cx="450" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="466" cy="460" r="6" fill="#56d364"/>
+<circle cx="482" cy="460" r="6" fill="#56d364"/>
+<circle cx="498" cy="460" r="6" fill="#3fb950"/>
+<circle cx="514" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="530" cy="460" r="6" fill="#56d364"/>
+<circle cx="546" cy="460" r="6" fill="#56d364"/>
+<circle cx="562" cy="460" r="6" fill="#3fb950"/>
+<circle cx="578" cy="460" r="6" fill="#56d364"/>
+<circle cx="594" cy="460" r="6" fill="#3fb950"/>
+<circle cx="610" cy="460" r="6" fill="#3fb950"/>
+<circle cx="626" cy="460" r="6" fill="#e3b341"/>
+<circle cx="642" cy="460" r="6" fill="#79c0ff"/>
+<circle cx="658" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="674" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="690" cy="460" r="6" fill="#56d364"/>
+<circle cx="706" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="722" cy="460" r="6" fill="#56d364"/>
+<circle cx="738" cy="460" r="6" fill="#56d364"/>
+<circle cx="754" cy="460" r="6" fill="#3fb950"/>
+<circle cx="770" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="786" cy="460" r="6" fill="#56d364"/>
+<circle cx="802" cy="460" r="6" fill="#56d364"/>
+<circle cx="818" cy="460" r="6" fill="#3fb950"/>
+<circle cx="834" cy="460" r="6" fill="#56d364"/>
+<circle cx="850" cy="460" r="6" fill="#3fb950"/>
+<circle cx="866" cy="460" r="6" fill="#3fb950"/>
+<circle cx="882" cy="460" r="6" fill="#e3b341"/>
+<circle cx="898" cy="460" r="6" fill="#a5d6ff"/>
+<circle cx="914" cy="460" r="6" fill="#56d364"/>
+<circle cx="930" cy="460" r="6" fill="#56d364"/>
+<circle cx="946" cy="460" r="6" fill="#3fb950"/>
+<circle cx="962" cy="460" r="6" fill="#56d364"/>
+<circle cx="978" cy="460" r="6" fill="#3fb950"/>
+<circle cx="994" cy="460" r="6" fill="#3fb950"/>
+<circle cx="1010" cy="460" r="6" fill="#e3b341"/>
+<circle cx="1026" cy="460" r="6" fill="#56d364"/>
+<circle cx="1042" cy="460" r="6" fill="#3fb950"/>
+<circle cx="1058" cy="460" r="6" fill="#3fb950"/>
+<circle cx="1074" cy="460" r="6" fill="#e3b341"/>
+<circle cx="1090" cy="460" r="6" fill="#3fb950"/>
+<circle cx="1106" cy="460" r="6" fill="#e3b341"/>
+<circle cx="1122" cy="460" r="6" fill="#e3b341"/>
+<circle cx="1138" cy="460" r="6" fill="#f0883e"/>
+<circle cx="130" cy="476" r="6" fill="#58a6ff"/>
+<circle cx="146" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="162" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="178" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="194" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="210" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="226" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="242" cy="476" r="6" fill="#56d364"/>
+<circle cx="258" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="274" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="290" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="306" cy="476" r="6" fill="#56d364"/>
+<circle cx="322" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="338" cy="476" r="6" fill="#56d364"/>
+<circle cx="354" cy="476" r="6" fill="#56d364"/>
+<circle cx="370" cy="476" r="6" fill="#3fb950"/>
+<circle cx="386" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="402" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="418" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="434" cy="476" r="6" fill="#56d364"/>
+<circle cx="450" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="466" cy="476" r="6" fill="#56d364"/>
+<circle cx="482" cy="476" r="6" fill="#56d364"/>
+<circle cx="498" cy="476" r="6" fill="#3fb950"/>
+<circle cx="514" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="530" cy="476" r="6" fill="#56d364"/>
+<circle cx="546" cy="476" r="6" fill="#56d364"/>
+<circle cx="562" cy="476" r="6" fill="#3fb950"/>
+<circle cx="578" cy="476" r="6" fill="#56d364"/>
+<circle cx="594" cy="476" r="6" fill="#3fb950"/>
+<circle cx="610" cy="476" r="6" fill="#3fb950"/>
+<circle cx="626" cy="476" r="6" fill="#e3b341"/>
+<circle cx="642" cy="476" r="6" fill="#79c0ff"/>
+<circle cx="658" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="674" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="690" cy="476" r="6" fill="#56d364"/>
+<circle cx="706" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="722" cy="476" r="6" fill="#56d364"/>
+<circle cx="738" cy="476" r="6" fill="#56d364"/>
+<circle cx="754" cy="476" r="6" fill="#3fb950"/>
+<circle cx="770" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="786" cy="476" r="6" fill="#56d364"/>
+<circle cx="802" cy="476" r="6" fill="#56d364"/>
+<circle cx="818" cy="476" r="6" fill="#3fb950"/>
+<circle cx="834" cy="476" r="6" fill="#56d364"/>
+<circle cx="850" cy="476" r="6" fill="#3fb950"/>
+<circle cx="866" cy="476" r="6" fill="#3fb950"/>
+<circle cx="882" cy="476" r="6" fill="#e3b341"/>
+<circle cx="898" cy="476" r="6" fill="#a5d6ff"/>
+<circle cx="914" cy="476" r="6" fill="#56d364"/>
+<circle cx="930" cy="476" r="6" fill="#56d364"/>
+<circle cx="946" cy="476" r="6" fill="#3fb950"/>
+<circle cx="962" cy="476" r="6" fill="#56d364"/>
+<circle cx="978" cy="476" r="6" fill="#3fb950"/>
+<circle cx="994" cy="476" r="6" fill="#3fb950"/>
+<circle cx="1010" cy="476" r="6" fill="#e3b341"/>
+<circle cx="1026" cy="476" r="6" fill="#56d364"/>
+<circle cx="1042" cy="476" r="6" fill="#3fb950"/>
+<circle cx="1058" cy="476" r="6" fill="#3fb950"/>
+<circle cx="1074" cy="476" r="6" fill="#e3b341"/>
+<circle cx="1090" cy="476" r="6" fill="#3fb950"/>
+<circle cx="1106" cy="476" r="6" fill="#e3b341"/>
+<circle cx="1122" cy="476" r="6" fill="#e3b341"/>
+<circle cx="1138" cy="476" r="6" fill="#f0883e"/>
+<circle cx="130" cy="492" r="6" fill="#79c0ff"/>
+<circle cx="146" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="162" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="178" cy="492" r="6" fill="#56d364"/>
+<circle cx="194" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="210" cy="492" r="6" fill="#56d364"/>
+<circle cx="226" cy="492" r="6" fill="#56d364"/>
+<circle cx="242" cy="492" r="6" fill="#3fb950"/>
+<circle cx="258" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="274" cy="492" r="6" fill="#56d364"/>
+<circle cx="290" cy="492" r="6" fill="#56d364"/>
+<circle cx="306" cy="492" r="6" fill="#3fb950"/>
+<circle cx="322" cy="492" r="6" fill="#56d364"/>
+<circle cx="338" cy="492" r="6" fill="#3fb950"/>
+<circle cx="354" cy="492" r="6" fill="#3fb950"/>
+<circle cx="370" cy="492" r="6" fill="#e3b341"/>
+<circle cx="386" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="402" cy="492" r="6" fill="#56d364"/>
+<circle cx="418" cy="492" r="6" fill="#56d364"/>
+<circle cx="434" cy="492" r="6" fill="#3fb950"/>
+<circle cx="450" cy="492" r="6" fill="#56d364"/>
+<circle cx="466" cy="492" r="6" fill="#3fb950"/>
+<circle cx="482" cy="492" r="6" fill="#3fb950"/>
+<circle cx="498" cy="492" r="6" fill="#e3b341"/>
+<circle cx="514" cy="492" r="6" fill="#56d364"/>
+<circle cx="530" cy="492" r="6" fill="#3fb950"/>
+<circle cx="546" cy="492" r="6" fill="#3fb950"/>
+<circle cx="562" cy="492" r="6" fill="#e3b341"/>
+<circle cx="578" cy="492" r="6" fill="#3fb950"/>
+<circle cx="594" cy="492" r="6" fill="#e3b341"/>
+<circle cx="610" cy="492" r="6" fill="#e3b341"/>
+<circle cx="626" cy="492" r="6" fill="#f0883e"/>
+<circle cx="642" cy="492" r="6" fill="#a5d6ff"/>
+<circle cx="658" cy="492" r="6" fill="#56d364"/>
+<circle cx="674" cy="492" r="6" fill="#56d364"/>
+<circle cx="690" cy="492" r="6" fill="#3fb950"/>
+<circle cx="706" cy="492" r="6" fill="#56d364"/>
+<circle cx="722" cy="492" r="6" fill="#3fb950"/>
+<circle cx="738" cy="492" r="6" fill="#3fb950"/>
+<circle cx="754" cy="492" r="6" fill="#e3b341"/>
+<circle cx="770" cy="492" r="6" fill="#56d364"/>
+<circle cx="786" cy="492" r="6" fill="#3fb950"/>
+<circle cx="802" cy="492" r="6" fill="#3fb950"/>
+<circle cx="818" cy="492" r="6" fill="#e3b341"/>
+<circle cx="834" cy="492" r="6" fill="#3fb950"/>
+<circle cx="850" cy="492" r="6" fill="#e3b341"/>
+<circle cx="866" cy="492" r="6" fill="#e3b341"/>
+<circle cx="882" cy="492" r="6" fill="#f0883e"/>
+<circle cx="898" cy="492" r="6" fill="#56d364"/>
+<circle cx="914" cy="492" r="6" fill="#3fb950"/>
+<circle cx="930" cy="492" r="6" fill="#3fb950"/>
+<circle cx="946" cy="492" r="6" fill="#e3b341"/>
+<circle cx="962" cy="492" r="6" fill="#3fb950"/>
+<circle cx="978" cy="492" r="6" fill="#e3b341"/>
+<circle cx="994" cy="492" r="6" fill="#e3b341"/>
+<circle cx="1010" cy="492" r="6" fill="#f0883e"/>
+<circle cx="1026" cy="492" r="6" fill="#3fb950"/>
+<circle cx="1042" cy="492" r="6" fill="#e3b341"/>
+<circle cx="1058" cy="492" r="6" fill="#e3b341"/>
+<circle cx="1074" cy="492" r="6" fill="#f0883e"/>
+<circle cx="1090" cy="492" r="6" fill="#e3b341"/>
+<circle cx="1106" cy="492" r="6" fill="#f0883e"/>
+<circle cx="1122" cy="492" r="6" fill="#f0883e"/>
+<circle cx="1138" cy="492" r="6" fill="#f778ba"/>
+<text x="130" y="366" font-size="18" fill="#8b949e">8192 corners, coloured by Hamming weight ω</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  restHilbertView_vertexCount_faithful ,  histogram_eq_pascalRow</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;0;0;0;1;0;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#bc8cff"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 8 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">8.  The animation you kept seeing rotate</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">Now relabel the 13 primes — rotate them by one step.</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">The 8192 corners shuffle around… but every colour stays</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3">put, because the colour counts HOW MANY primes, not WHICH.</text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">That invisible move is a real hidden symmetry: C₁₃ inside</text>
+<text x="60" y="358" font-size="24" fill="#e6edf3">S₁₃, of order 2·13! = 12,454,041,600. Only motion shows it.</text>
+<circle cx="150" cy="470" r="22" fill="#388bfd"/>
+<circle cx="228" cy="470" r="22" fill="#58a6ff"/>
+<circle cx="306" cy="470" r="22" fill="#79c0ff"/>
+<circle cx="384" cy="470" r="22" fill="#a5d6ff"/>
+<circle cx="462" cy="470" r="22" fill="#56d364"/>
+<circle cx="540" cy="470" r="22" fill="#3fb950"/>
+<circle cx="618" cy="470" r="30" fill="#e6edf3"/>
+<circle cx="618" cy="470" r="22" fill="#e3b341"/>
+<circle cx="696" cy="470" r="22" fill="#f0883e"/>
+<circle cx="774" cy="470" r="22" fill="#f778ba"/>
+<circle cx="852" cy="470" r="22" fill="#bc8cff"/>
+<circle cx="930" cy="470" r="22" fill="#a371f7"/>
+<circle cx="1008" cy="470" r="22" fill="#8957e5"/>
+<circle cx="1086" cy="470" r="22" fill="#f85149"/>
+<text x="150" y="420" font-size="22" fill="#bc8cff">↻  rotate the 13 axes — colours unchanged</text>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  weight_rot_invariant ,  perm_group_order</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;0;0;0;0;1;0"/>
+</g>
+<g opacity="0">
+<rect x="0" y="0" width="1200" height="10" fill="#3fb950"/>
+<text x="60" y="72" font-size="22" fill="#8b949e">SCENE 9 / 9</text>
+<text x="60" y="126" font-size="38" fill="#e6edf3">9.  That’s the whole story</text>
+<text x="60" y="190" font-size="24" fill="#e6edf3">A hotel joke about infinity  →  what really ‘fits’ (finite)</text>
+<text x="60" y="232" font-size="24" fill="#e6edf3">→  the Monster checks in  →  and its hidden symmetry.</text>
+<text x="60" y="274" font-size="24" fill="#e6edf3"></text>
+<text x="60" y="316" font-size="24" fill="#e6edf3">Everything you just watched is a Lean theorem, checked</text>
+<text x="60" y="358" font-size="24" fill="#e6edf3">with no ‘sorry’. If you’re not confused any more, it worked.</text>
+<line x1="110" y1="470" x2="150" y2="512" stroke="#3fb950" stroke-width="8"/>
+<line x1="150" y1="512" x2="250" y2="400" stroke="#3fb950" stroke-width="8"/>
+<text x="60" y="652" font-size="20" fill="#6e7681">Lean, proved with no ‘sorry’:  every scene above</text>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="52000ms" values="0;0;0;0;0;0;0;0;0;1"/>
+</g>
+</svg>

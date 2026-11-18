@@ -1,0 +1,122 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1120' height='860' viewBox='0 0 1120 860' font-family='sans-serif'>
+  <defs>
+    <marker id='arr' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto-start-end'>
+      <path d='M0,0 L10,5 L0,10 z' fill='#ffd166'/>
+    </marker>
+    <radialGradient id='gPole' cx='50%' cy='50%' r='60%'>
+      <stop offset='0%' stop-color='#ff5d73'/>
+      <stop offset='60%' stop-color='#e8556f'/>
+      <stop offset='100%' stop-color='#7a2130'/>
+    </radialGradient>
+    <radialGradient id='gDisk' cx='40%' cy='34%' r='72%'>
+      <stop offset='0%' stop-color='#7fe3ff'/>
+      <stop offset='60%' stop-color='#3a9fd6'/>
+      <stop offset='100%' stop-color='#123a5e'/>
+    </radialGradient>
+    <linearGradient id='gStrip' x1='0' y1='0' x2='0' y2='1'>
+      <stop offset='0%' stop-color='#12203a'/>
+      <stop offset='100%' stop-color='#0a1224'/>
+    </linearGradient>
+  </defs>
+
+  <rect width='1120' height='860' fill='#080b1a'/>
+  <text x='560' y='42' fill='#e8ecff' font-size='27' text-anchor='middle'>The Hole as a Cusp — the j-invariant as the Match</text>
+  <text x='560' y='68' fill='#9fb0e0' font-size='14' text-anchor='middle'>a simple pole at the cusp is the puncture; j has exactly one   (visualising RequestProject/ModularCusp.lean)</text>
+
+  <!-- ================= LEFT: upper half-plane, cusp at i∞, q = e^{2πiτ} ================= -->
+  <g>
+    <text x='230' y='108' fill='#7fe3ff' font-size='16' text-anchor='middle'>upper half-plane  →  q-disk</text>
+    <text x='230' y='128' fill='#9fb0e0' font-size='12' text-anchor='middle'>q = e^{2πiτ},  cusp i∞ ↦ q = 0</text>
+
+    <!-- strip / fundamental region -->
+    <rect x='120' y='150' width='220' height='150' fill='url(#gStrip)' stroke='#3a4a7a' stroke-width='1.2'/>
+    <line x1='230' y1='150' x2='230' y2='300' stroke='#3a4a7a' stroke-width='1' stroke-dasharray='3 3'/>
+    <text x='230' y='168' fill='#9fb0e0' font-size='11' text-anchor='middle'>τ → i∞  (the cusp)</text>
+    <text x='128' y='296' fill='#63719c' font-size='10'>−1/2</text>
+    <text x='312' y='296' fill='#63719c' font-size='10'>1/2</text>
+
+    <!-- arrow to disk -->
+    <path d='M 350 300 C 385 330, 385 350, 360 372' fill='none' stroke='#ffd166' stroke-width='2.2' marker-end='url(#arr)'/>
+
+    <!-- q-disk with the puncture (hole) at centre -->
+    <circle cx='230' cy='470' r='118' fill='url(#gDisk)' opacity='0.92'/>
+    <circle cx='230' cy='470' r='118' fill='none' stroke='#bfe9ff' stroke-width='1' opacity='0.4'/>
+    <circle cx='230' cy='470' r='79' fill='none' stroke='#bfe9ff' stroke-width='1' opacity='0.28'/>
+    <circle cx='230' cy='470' r='40' fill='none' stroke='#bfe9ff' stroke-width='1' opacity='0.22'/>
+    <!-- the hole: simple pole at q = 0 -->
+    <circle cx='230' cy='470' r='20' fill='#080b1a'/>
+    <circle cx='230' cy='470' r='20' fill='none' stroke='#ff5d73' stroke-width='2.5' stroke-dasharray='5 3'/>
+    <text x='230' y='476' fill='#ff5d73' font-size='15' text-anchor='middle'>q⁻¹</text>
+    <text x='230' y='612' fill='#e8ecff' font-size='13' text-anchor='middle'>one simple pole  ⇔  one hole</text>
+    <text x='230' y='632' fill='#66d9ef' font-size='11' text-anchor='middle'>jCoeff_hasSimplePole</text>
+    <text x='230' y='650' fill='#66d9ef' font-size='11' text-anchor='middle'>jCoeff_not_holomorphic · jCoeff_neg_one</text>
+  </g>
+
+  <!-- ================= CENTER: the q-expansion ledger (principal part = hole) ================= -->
+  <g transform='translate(430,150)'>
+    <text x='140' y='-16' fill='#ffd166' font-size='16' text-anchor='middle'>the q-expansion of j</text>
+    <text x='140' y='4' fill='#9fb0e0' font-size='12' text-anchor='middle'>principal part n&lt;0 is the removed region</text>
+
+    <!-- rows: n | coeff -->
+    <g font-size='13'>
+      <!-- hole row -->
+      <rect x='0' y='20' width='280' height='30' rx='5' fill='#2a1420' stroke='#ff5d73' stroke-width='2' stroke-dasharray='5 3'/>
+      <text x='14' y='40' fill='#ff9db0'>q⁻¹</text>
+      <text x='266' y='40' fill='#ff9db0' text-anchor='end'>1   ← the hole (residue)</text>
+
+      <rect x='0' y='56' width='280' height='28' rx='5' fill='#12203a' stroke='#2a7d46' stroke-width='1.4'/>
+      <text x='14' y='75' fill='#cfe4ff'>q⁰</text>
+      <text x='266' y='75' fill='#7CFFB2' text-anchor='end'>744 = 3·248</text>
+
+      <rect x='0' y='90' width='280' height='28' rx='5' fill='#12203a' stroke='#2a7d46' stroke-width='1.4'/>
+      <text x='14' y='109' fill='#cfe4ff'>q¹</text>
+      <text x='266' y='109' fill='#7CFFB2' text-anchor='end'>196884</text>
+
+      <rect x='0' y='124' width='280' height='28' rx='5' fill='#12203a' stroke='#2a7d46' stroke-width='1.4'/>
+      <text x='14' y='143' fill='#cfe4ff'>q²</text>
+      <text x='266' y='143' fill='#7CFFB2' text-anchor='end'>21493760</text>
+
+      <rect x='0' y='158' width='280' height='28' rx='5' fill='#12203a' stroke='#2a7d46' stroke-width='1.4'/>
+      <text x='14' y='177' fill='#cfe4ff'>q³</text>
+      <text x='266' y='177' fill='#7CFFB2' text-anchor='end'>864299970</text>
+    </g>
+
+    <text x='140' y='214' fill='#9fb0e0' font-size='11' text-anchor='middle'>IsHolomorphicAtCusp ⇔ no n&lt;0 term</text>
+    <text x='140' y='231' fill='#66d9ef' font-size='11' text-anchor='middle'>HasSimplePole.not_holomorphic</text>
+  </g>
+
+  <!-- ================= RIGHT: pole profile ================= -->
+  <g transform='translate(770,150)'>
+    <text x='150' y='-16' fill='#7fe3ff' font-size='16' text-anchor='middle'>simple pole  c₋₁/q,  c₋₁ = 1</text>
+    <line x1='20' y1='20' x2='20' y2='200' stroke='#3a4a7a' stroke-width='1.4'/>
+    <line x1='20' y1='110' x2='300' y2='110' stroke='#3a4a7a' stroke-width='1.4'/>
+    <text x='300' y='104' fill='#9fb0e0' font-size='10' text-anchor='end'>q → 0⁺</text>
+    <!-- 1/q curve -->
+    <path d='M 40 200 C 60 120, 90 60, 150 42 C 210 30, 260 26, 300 24' fill='none' stroke='#ff5d73' stroke-width='2.6'/>
+    <circle cx='20' cy='24' r='4' fill='#ff5d73'/>
+    <text x='150' y='230' fill='#9fb0e0' font-size='11' text-anchor='middle'>deeper terms vanish: n &lt; −1 ⇒ jCoeff n = 0</text>
+  </g>
+
+  <!-- ================= MOONSHINE bars ================= -->
+  <g transform='translate(70,700)'>
+    <text x='0' y='0' fill='#e8ecff' font-size='15'>Monstrous moonshine — cusp coefficients as Monster dimensions (exact, proved)</text>
+    <g font-size='11.5' fill='#cfe4ff'>
+      <text x='0' y='26'>q¹ :  196884 = 196883 + 1</text>
+      <text x='0' y='48' fill='#66d9ef'>jCoeff_one_match · jCoeff_one_eq_anchor</text>
+      <text x='360' y='26'>q² :  21493760 = 21296876 + 196883 + 1</text>
+      <text x='360' y='48' fill='#66d9ef'>jCoeff_two_match</text>
+      <text x='760' y='26'>q³ :  864299970 = 842609326 + 21296876 + 2·196883 + 2·1</text>
+      <text x='760' y='48' fill='#66d9ef'>jCoeff_three_match</text>
+    </g>
+  </g>
+
+  <!-- ================= LEDGER ================= -->
+  <g transform='translate(70,772)'>
+    <rect x='0' y='0' width='500' height='30' rx='6' fill='#12203a' stroke='#2a7d46' stroke-width='2'/>
+    <text x='14' y='20' fill='#7CFFB2' font-size='12'>✓ cuspHoleItem — j models the hole as one simple cusp  (closed)</text>
+    <rect x='520' y='0' width='500' height='30' rx='6' fill='#12203a' stroke='#ff5d73' stroke-width='2' stroke-dasharray='5 3'/>
+    <text x='534' y='20' fill='#ff9db0' font-size='12'>✕ fullMoonshineItem — every coeff a virtual Monster char  (open)</text>
+  </g>
+
+  <text x='560' y='842' fill='#63719c' font-size='11' text-anchor='middle'>cusp_ledger_status: one obligation closed, one left open — the hole is the place where the next transformation enters.</text>
+</svg>

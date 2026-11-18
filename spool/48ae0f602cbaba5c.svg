@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='620' viewBox='0 0 900 620'>
+  <style>
+    text { font-family: 'Bangers','Comic Sans MS','Comic Neue',cursive,sans-serif; }
+  </style>
+  <rect x='0' y='0' width='900' height='620' fill='#fdf3d7'/>
+  <rect x='10' y='10' width='880' height='600' fill='none' stroke='#111' stroke-width='6' rx='16'/>
+  <circle cx='46' cy='48' r='24' fill='#ffd400' stroke='#111' stroke-width='4'/>
+  <text x='46' y='56' font-size='26' text-anchor='middle' fill='#111'>1</text>
+  <text x='90' y='50' font-size='30' fill='#e63946' paint-order='stroke' stroke='#111' stroke-width='1.5'>The session in its space</text>
+  <text x='90' y='84' font-size='23' fill='#1d3557'>S = (session, E)</text>
+  <line x1='40' y1='466' x2='860' y2='466' stroke='#111' stroke-width='2' stroke-dasharray='6 6'/>
+  <text x='46' y='458' font-size='16' fill='#c1272d'>DEFINITION</text>
+  <g transform='translate(450,290)'>
+    <circle r='120' fill='#a8dadc' stroke='#111' stroke-width='4'/>
+    <ellipse rx='120' ry='42' fill='none' stroke='#457b9d' stroke-width='2'/>
+    <ellipse rx='60' ry='120' fill='none' stroke='#457b9d' stroke-width='2'/>
+    <ellipse rx='105' ry='90' fill='none' stroke='#457b9d' stroke-width='2' opacity='0.4'/>
+    <text x='0' y='-135' font-size='20' text-anchor='middle' fill='#111'>E = epistemic space</text>
+    <circle r='12' fill='#e63946' stroke='#111' stroke-width='3'>
+      <animateMotion dur='7s' repeatCount='indefinite' rotate='auto'
+        path='M 0,-120 A 120,120 0 1 1 0,120 A 120,120 0 1 1 0,-120 Z'/>
+    </circle>
+    <text font-size='22' fill='#e63946' paint-order='stroke' stroke='#111' stroke-width='1'>
+      <animateMotion dur='7s' repeatCount='indefinite'
+        path='M 16,-120 A 120,120 0 1 1 16,120 A 120,120 0 1 1 16,-120 Z'/>S</text>
+  </g>
+  <text x='46' y='500' font-size='19' fill='#1d3557'>E  — the epistemic space: an n-dimensional semantic manifold of scale N.</text>
+  <text x='46' y='530' font-size='19' fill='#1d3557'>S  — the session state, a point/orbit evolving inside E over time.</text>
+  <text x='46' y='560' font-size='19' fill='#1d3557'>Lean:  structure EpistemicSpace (n N : Nat);  structure SessionState.</text>
+</svg>

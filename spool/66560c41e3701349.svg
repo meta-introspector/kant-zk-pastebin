@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560" role="img" aria-labelledby="title desc">
+  <title id="title">Möbius Strip Mini Exhibit</title>
+  <desc id="desc">A compact strange-mathematics zoo card showing a paper strip, its half-twist identification, one boundary circuit, and the fact that two seam crossings restore orientation.</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#111936"/><stop offset="1" stop-color="#25164a"/></linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#52d6c8"/><stop offset=".5" stop-color="#e7f5c8"/><stop offset="1" stop-color="#e56bb3"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 Z" fill="#ffd166"/></marker>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="900" height="560" rx="26" fill="url(#night)"/>
+  <g fill="#a8c8ff" opacity=".75"><circle cx="85" cy="94" r="2"/><circle cx="815" cy="94" r="2"/><circle cx="160" cy="470" r="2"/><circle cx="740" cy="470" r="2"/></g>
+  <text x="450" y="54" text-anchor="middle" fill="#fff4cf" font-family="Georgia,serif" font-size="31" font-weight="bold">Möbius Strip Mini Exhibit</text>
+  <text x="450" y="82" text-anchor="middle" fill="#a9c6e8" font-family="sans-serif" font-size="15">one half-twist · one edge · two crossings to return</text>
+
+  <!-- Rectangle presentation -->
+  <g transform="translate(58 125)">
+    <rect width="255" height="145" rx="14" fill="#17284b" stroke="#5e83b8" stroke-width="2"/>
+    <text x="128" y="25" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="17">seam rule</text>
+    <rect x="42" y="46" width="170" height="68" fill="#d9efe6" stroke="#fff"/>
+    <path d="M42 46 L42 114 M212 46 L212 114" stroke="#ff7ab8" stroke-width="6"/>
+    <path d="M23 54 C5 68,5 94,23 107" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M231 107 C249 93,249 68,231 54" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="127" y="137" text-anchor="middle" fill="#bce9ff" font-family="monospace" font-size="14">(0,t) ∼ (1,−t)</text>
+  </g>
+
+  <!-- Central ribbon -->
+  <g filter="url(#glow)">
+    <path d="M335 195 C400 108,500 108,565 195 C630 282,550 363,450 304 C350 245,270 326,335 195 Z" fill="none" stroke="url(#ribbon)" stroke-width="48" stroke-linecap="round"/>
+    <path d="M335 195 C400 108,500 108,565 195 C630 282,550 363,450 304 C350 245,270 326,335 195 Z" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/>
+  </g>
+  <path d="M371 159 C429 116,499 131,547 181" fill="none" stroke="#ffd166" stroke-width="4" marker-end="url(#arrow)"/>
+  <text x="450" y="285" text-anchor="middle" fill="#17213b" font-family="sans-serif" font-size="20" font-weight="bold">½ twist</text>
+
+  <!-- Finite proof diagram -->
+  <g transform="translate(635 125)">
+    <rect width="207" height="145" rx="14" fill="#17284b" stroke="#5e83b8" stroke-width="2"/>
+    <text x="104" y="25" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="17">checked side action</text>
+    <circle cx="50" cy="72" r="25" fill="#3b9f99"/><circle cx="157" cy="72" r="25" fill="#b84f8e"/>
+    <text x="50" y="78" text-anchor="middle" fill="white" font-family="sans-serif">upper</text>
+    <text x="157" y="78" text-anchor="middle" fill="white" font-family="sans-serif">lower</text>
+    <path d="M77 61 C102 42,125 42,145 59" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M145 84 C122 105,98 105,76 86" fill="none" stroke="#ffd166" stroke-width="3" marker-end="url(#arrow)"/>
+    <text x="104" y="128" text-anchor="middle" fill="#bce9ff" font-family="monospace" font-size="14">seam²(s) = s</text>
+  </g>
+
+  <g font-family="sans-serif">
+    <rect x="68" y="405" width="240" height="100" rx="16" fill="#162849" stroke="#52d6c8"/>
+    <text x="188" y="435" text-anchor="middle" fill="#7cecdf" font-size="19" font-weight="bold">ONE BOUNDARY</text>
+    <text x="188" y="462" text-anchor="middle" fill="#e5f2ff" font-size="14">Follow either long edge:</text>
+    <text x="188" y="485" text-anchor="middle" fill="#e5f2ff" font-size="14">the seam carries it to the other.</text>
+
+    <rect x="330" y="405" width="240" height="100" rx="16" fill="#162849" stroke="#ffd166"/>
+    <text x="450" y="435" text-anchor="middle" fill="#ffd166" font-size="19" font-weight="bold">NO FIXED SIDE</text>
+    <text x="450" y="462" text-anchor="middle" fill="#e5f2ff" font-size="14">One circuit swaps upper ↔ lower.</text>
+    <text x="450" y="485" text-anchor="middle" fill="#e5f2ff" font-size="14">There is no consistent global “up.”</text>
+
+    <rect x="592" y="405" width="240" height="100" rx="16" fill="#162849" stroke="#e56bb3"/>
+    <text x="712" y="435" text-anchor="middle" fill="#ff8bc8" font-size="19" font-weight="bold">TWO TO RETURN</text>
+    <text x="712" y="462" text-anchor="middle" fill="#e5f2ff" font-size="14">Cross the seam twice and every</text>
+    <text x="712" y="485" text-anchor="middle" fill="#e5f2ff" font-size="14">side label returns to its start.</text>
+  </g>
+  <text x="450" y="538" text-anchor="middle" fill="#809fc5" font-family="sans-serif" font-size="12">Strange Mathematics Zoo · finite seam model proved in Lean 4</text>
+</svg>

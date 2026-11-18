@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="376" viewBox="0 0 640 376">
+<rect x="0" y="0" width="640" height="376" fill="#12141f"/>
+<text x="12" y="36" fill="#e8ecff" font-family="sans-serif" font-size="20">Meme League — final table</text>
+<text x="12" y="56" fill="#5a6488" font-family="monospace" font-size="12">points = 3·wins + 1·draws  (win-draw-loss)</text>
+<text x="12" y="92" fill="#c8d0f0" font-family="monospace" font-size="14">AMBER</text>
+<rect x="170" y="76" width="0" height="22" rx="3" fill="#ffb14e"><animate attributeName="width" from="0" to="380" dur="600ms" begin="0ms" fill="freeze"/></rect>
+<text x="558" y="92" fill="#e8ecff" font-family="monospace" font-size="13">15 pts (5-0-0)</text>
+<text x="12" y="138" fill="#c8d0f0" font-family="monospace" font-size="14">RUBY</text>
+<rect x="170" y="122" width="0" height="22" rx="3" fill="#ff5d73"><animate attributeName="width" from="0" to="304" dur="600ms" begin="130ms" fill="freeze"/></rect>
+<text x="482" y="138" fill="#e8ecff" font-family="monospace" font-size="13">12 pts (4-0-1)</text>
+<text x="12" y="184" fill="#c8d0f0" font-family="monospace" font-size="14">JADE</text>
+<rect x="170" y="168" width="0" height="22" rx="3" fill="#4ee3a0"><animate attributeName="width" from="0" to="177" dur="600ms" begin="260ms" fill="freeze"/></rect>
+<text x="355" y="184" fill="#e8ecff" font-family="monospace" font-size="13">7 pts (2-1-2)</text>
+<text x="12" y="230" fill="#c8d0f0" font-family="monospace" font-size="14">AZURE</text>
+<rect x="170" y="214" width="0" height="22" rx="3" fill="#4ea8ff"><animate attributeName="width" from="0" to="177" dur="600ms" begin="390ms" fill="freeze"/></rect>
+<text x="355" y="230" fill="#e8ecff" font-family="monospace" font-size="13">7 pts (2-1-2)</text>
+<text x="12" y="276" fill="#c8d0f0" font-family="monospace" font-size="14">VIOLET</text>
+<rect x="170" y="260" width="0" height="22" rx="3" fill="#c084fc"><animate attributeName="width" from="0" to="76" dur="600ms" begin="520ms" fill="freeze"/></rect>
+<text x="254" y="276" fill="#e8ecff" font-family="monospace" font-size="13">3 pts (1-0-4)</text>
+<text x="12" y="322" fill="#c8d0f0" font-family="monospace" font-size="14">ROSE</text>
+<rect x="170" y="306" width="0" height="22" rx="3" fill="#ff8fc7"><animate attributeName="width" from="0" to="0" dur="600ms" begin="650ms" fill="freeze"/></rect>
+<text x="178" y="322" fill="#e8ecff" font-family="monospace" font-size="13">0 pts (0-0-5)</text>
+</svg>

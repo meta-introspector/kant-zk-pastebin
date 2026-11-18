@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="626" viewBox="0 0 1180 626" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1180" height="626" fill="#0e1116"/>
+<text x="590.0" y="40" fill="#e6edf3" font-size="24" text-anchor="middle" font-weight="700">The hotel seats every finite simple group</text>
+<text x="590.0" y="68" fill="#9aa4b2" font-size="16" text-anchor="middle">cyclic simple group ℤ/pℤ rides the prime-p bus: element a ↦ room p^(a+1) — no two ever collide</text>
+<text x="20" y="148" fill="#e5484d" font-size="20" font-weight="700">ℤ/2ℤ</text>
+<line x1="88" y1="142" x2="1110" y2="142" stroke="#232a33" stroke-width="2"/>
+<circle cx="90.0" cy="142" r="13" fill="#e5484d"/>
+<text x="90.0" y="147" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="90.0" y="122" fill="#9aa4b2" font-size="11" text-anchor="middle">2</text>
+<circle cx="117.3" cy="142" r="13" fill="#e5484d"/>
+<text x="117.3" y="147" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="117.3" y="122" fill="#9aa4b2" font-size="11" text-anchor="middle">4</text>
+<text x="20" y="240" fill="#f5a623" font-size="20" font-weight="700">ℤ/3ℤ</text>
+<line x1="88" y1="234" x2="1110" y2="234" stroke="#232a33" stroke-width="2"/>
+<circle cx="105.9" cy="234" r="13" fill="#f5a623"/>
+<text x="105.9" y="239" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="105.9" y="214" fill="#9aa4b2" font-size="11" text-anchor="middle">3</text>
+<circle cx="149.1" cy="234" r="13" fill="#f5a623"/>
+<text x="149.1" y="239" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="149.1" y="214" fill="#9aa4b2" font-size="11" text-anchor="middle">9</text>
+<circle cx="192.3" cy="234" r="13" fill="#f5a623"/>
+<text x="192.3" y="239" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">2</text>
+<text x="192.3" y="214" fill="#9aa4b2" font-size="11" text-anchor="middle">27</text>
+<text x="20" y="332" fill="#2ea043" font-size="20" font-weight="700">ℤ/5ℤ</text>
+<line x1="88" y1="326" x2="1110" y2="326" stroke="#232a33" stroke-width="2"/>
+<circle cx="126.0" cy="326" r="13" fill="#2ea043"/>
+<text x="126.0" y="331" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="126.0" y="306" fill="#9aa4b2" font-size="11" text-anchor="middle">5</text>
+<circle cx="189.3" cy="326" r="13" fill="#2ea043"/>
+<text x="189.3" y="331" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="189.3" y="306" fill="#9aa4b2" font-size="11" text-anchor="middle">25</text>
+<circle cx="252.6" cy="326" r="13" fill="#2ea043"/>
+<text x="252.6" y="331" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">2</text>
+<text x="252.6" y="306" fill="#9aa4b2" font-size="11" text-anchor="middle">125</text>
+<circle cx="315.9" cy="326" r="13" fill="#2ea043"/>
+<text x="315.9" y="331" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">3</text>
+<text x="315.9" y="306" fill="#9aa4b2" font-size="11" text-anchor="middle">625</text>
+<circle cx="379.2" cy="326" r="13" fill="#2ea043"/>
+<text x="379.2" y="331" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">4</text>
+<text x="379.2" y="306" fill="#9aa4b2" font-size="11" text-anchor="middle">3125</text>
+<text x="20" y="424" fill="#3b82f6" font-size="20" font-weight="700">ℤ/7ℤ</text>
+<line x1="88" y1="418" x2="1110" y2="418" stroke="#232a33" stroke-width="2"/>
+<circle cx="139.3" cy="418" r="13" fill="#3b82f6"/>
+<text x="139.3" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="139.3" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">7</text>
+<circle cx="215.8" cy="418" r="13" fill="#3b82f6"/>
+<text x="215.8" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="215.8" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">49</text>
+<circle cx="292.3" cy="418" r="13" fill="#3b82f6"/>
+<text x="292.3" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">2</text>
+<text x="292.3" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">343</text>
+<circle cx="368.8" cy="418" r="13" fill="#3b82f6"/>
+<text x="368.8" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">3</text>
+<text x="368.8" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">2401</text>
+<circle cx="445.4" cy="418" r="13" fill="#3b82f6"/>
+<text x="445.4" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">4</text>
+<text x="445.4" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">16807</text>
+<circle cx="521.9" cy="418" r="13" fill="#3b82f6"/>
+<text x="521.9" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">5</text>
+<text x="521.9" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">117649</text>
+<circle cx="598.4" cy="418" r="13" fill="#3b82f6"/>
+<text x="598.4" y="423" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">6</text>
+<text x="598.4" y="398" fill="#9aa4b2" font-size="11" text-anchor="middle">823543</text>
+<text x="20" y="516" fill="#a855f7" font-size="20" font-weight="700">ℤ/11ℤ</text>
+<line x1="88" y1="510" x2="1110" y2="510" stroke="#232a33" stroke-width="2"/>
+<circle cx="157.0" cy="510" r="13" fill="#a855f7"/>
+<text x="157.0" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">0</text>
+<text x="157.0" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">11</text>
+<circle cx="251.3" cy="510" r="13" fill="#a855f7"/>
+<text x="251.3" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">1</text>
+<text x="251.3" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">121</text>
+<circle cx="345.6" cy="510" r="13" fill="#a855f7"/>
+<text x="345.6" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">2</text>
+<text x="345.6" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">1331</text>
+<circle cx="439.9" cy="510" r="13" fill="#a855f7"/>
+<text x="439.9" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">3</text>
+<text x="439.9" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">14641</text>
+<circle cx="534.2" cy="510" r="13" fill="#a855f7"/>
+<text x="534.2" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">4</text>
+<text x="534.2" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">161051</text>
+<circle cx="628.5" cy="510" r="13" fill="#a855f7"/>
+<text x="628.5" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">5</text>
+<text x="628.5" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">1771561</text>
+<circle cx="722.8" cy="510" r="13" fill="#a855f7"/>
+<text x="722.8" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">6</text>
+<text x="722.8" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">19487171</text>
+<circle cx="817.1" cy="510" r="13" fill="#a855f7"/>
+<text x="817.1" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">7</text>
+<text x="817.1" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">214358881</text>
+<circle cx="911.4" cy="510" r="13" fill="#a855f7"/>
+<text x="911.4" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">8</text>
+<text x="911.4" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">2357947691</text>
+<circle cx="1005.7" cy="510" r="13" fill="#a855f7"/>
+<text x="1005.7" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">9</text>
+<text x="1005.7" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">25937424601</text>
+<circle cx="1100.0" cy="510" r="13" fill="#a855f7"/>
+<text x="1100.0" y="515" fill="#0e1116" font-size="12" text-anchor="middle" font-weight="700">10</text>
+<text x="1100.0" y="490" fill="#9aa4b2" font-size="11" text-anchor="middle">285311670611</text>
+<text x="590.0" y="602" fill="#9aa4b2" font-size="15" text-anchor="middle">room number (log scale) — cyclicPrimeRoom_injective: all of ℤ/2ℤ, ℤ/3ℤ, ℤ/5ℤ, … fit at once</text>
+</svg>

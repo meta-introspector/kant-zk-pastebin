@@ -1,0 +1,389 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1340" viewBox="0 0 1700 1340" role="img" aria-labelledby="title desc">
+<title id="title">The Unified Omnibus — all 27 verified results</title>
+<desc id="desc">An animated bus follows 27 numbered stops. A passenger and theorem field at every stop represent one field of UnitedTheories.TheoryBundle. Check marks appear as the bus picks up each passenger.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#061321"/><stop offset=".55" stop-color="#102a45"/><stop offset="1" stop-color="#211631"/></linearGradient>
+ <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#9bc8e8" opacity=".055"/></pattern>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <style>
+  text{font-family:Inter,ui-sans-serif,system-ui,sans-serif}
+  .stop-title{fill:#f3f8ff;font-size:14px;font-weight:750}
+  .stop-fact{fill:#8fa8bf;font-size:12px;font-family:Cambria,serif}
+  .route{fill:none;stroke:#52718d;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+  .route-dash{fill:none;stroke:#b5d5e9;stroke-width:2;stroke-dasharray:8 13;opacity:.5}
+ </style>
+</defs>
+<rect width="1700" height="1340" fill="url(#bg)"/><rect width="1700" height="1340" fill="url(#grid)"/>
+<text x="80" y="70" fill="#f6fbff" font-size="43" font-weight="900">THE UNIFIED OMNIBUS</text>
+<text x="82" y="108" fill="#a9bfd2" font-size="18">One route · 27 theorem stops · every passenger picked up exactly once</text>
+<g transform="translate(1350 40)"><rect width="270" height="82" rx="16" fill="#0a1c2e" stroke="#65e5aa"/><text x="22" y="32" fill="#65e5aa" font-size="13" font-weight="850">LEAN-CERTIFIED MAP</text><text x="22" y="59" fill="#f2f8ff" font-size="16">length = 27 · Nodup · ∀ p, p ∈ route</text></g>
+<g transform="translate(80 145)">
+  <rect width="1540" height="66" rx="16" fill="#081b2d" stroke="#52718d"/>
+  <text x="20" y="25" fill="#a9bfd2" font-size="12" font-weight="850">HISTORICAL ROLL CALL · A NAME BOARDS ONLY THROUGH A THEOREM STOP</text>
+  <text x="20" y="49" fill="#65e5aa" font-size="15" font-weight="750">✓ HECKE · ✓ HILBERT · ✓ FROBENIUS · ✓ KLEIN · ✓ HOPF · ✓ NOETHER · ✓ RAMANUJAN</text>
+  <text x="1245" y="25" fill="#ff829d" font-size="12" font-weight="750">RAMANUJAN RIDES VIA f(q)</text>
+  <title>Certified by UnitedTheories.historical_boarding_status</title>
+</g>
+<path d="M 150 285 L 430 285 L 710 285 L 990 285 L 1270 285 L 1550 285 L 1540 500 L 1200 500 L 860 500 L 520 500 L 180 500 L 180 715 L 520 715 L 860 715 L 1200 715 L 1540 715 L 1540 930 L 1200 930 L 860 930 L 520 930 L 180 930 L 150 1145 L 430 1145 L 710 1145 L 990 1145 L 1270 1145 L 1550 1145" class="route"/><path d="M 150 285 L 430 285 L 710 285 L 990 285 L 1270 285 L 1550 285 L 1540 500 L 1200 500 L 860 500 L 520 500 L 180 500 L 180 715 L 520 715 L 860 715 L 1200 715 L 1540 715 L 1540 930 L 1200 930 L 860 930 L 520 930 L 180 930 L 150 1145 L 430 1145 L 710 1145 L 990 1145 L 1270 1145 L 1550 1145" class="route-dash"/>
+<g class="stop" aria-label="Stop 1: Maass spectrum">
+      <circle cx="150" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="150" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(115 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="181" cy="255" r="12" fill="#65e5aa"/><path d="M175 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.0000;0.0370;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="150" y="221" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">01</tspan> · Maass spectrum</text>
+      <text x="150" y="239" text-anchor="middle" class="stop-fact">λ = ¼ + r²</text>
+      <title>maassSpectral</title>
+    </g><g class="stop" aria-label="Stop 2: Higher dimensions">
+      <circle cx="430" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="430" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(395 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="461" cy="255" r="12" fill="#65e5aa"/><path d="M455 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.0370;0.0741;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="430" y="360" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">02</tspan> · Higher dimensions</text>
+      <text x="430" y="378" text-anchor="middle" class="stop-fact">λₙ = ((n−1)/2)² + r²</text>
+      <title>higherDimensionalSpectral</title>
+    </g><g class="stop" aria-label="Stop 3: Hejhal reconstruction">
+      <circle cx="710" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="710" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(675 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="741" cy="255" r="12" fill="#65e5aa"/><path d="M735 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.0741;0.1111;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="710" y="221" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">03</tspan> · Hejhal reconstruction</text>
+      <text x="710" y="239" text-anchor="middle" class="stop-fact">SID · Q = I</text>
+      <title>hejhalReconstruction</title>
+    </g><g class="stop" aria-label="Stop 4: Interval products">
+      <circle cx="990" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="990" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(955 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1021" cy="255" r="12" fill="#65e5aa"/><path d="M1015 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1111;0.1481;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="990" y="360" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">04</tspan> · Interval products</text>
+      <text x="990" y="378" text-anchor="middle" class="stop-fact">certified enclosure</text>
+      <title>intervalMultiplication</title>
+    </g><g class="stop" aria-label="Stop 5: Interval sums">
+      <circle cx="1270" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="1270" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(1235 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1301" cy="255" r="12" fill="#65e5aa"/><path d="M1295 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1481;0.1852;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1270" y="221" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">05</tspan> · Interval sums</text>
+      <text x="1270" y="239" text-anchor="middle" class="stop-fact">certified Σ</text>
+      <title>intervalAggregation</title>
+    </g><g class="stop" aria-label="Stop 6: Fricke sign">
+      <circle cx="1550" cy="285" r="20" fill="#0b1d31" stroke="#54d7ff" stroke-width="4"/>
+      <circle cx="1550" cy="285" r="7" fill="#54d7ff"/>
+      <g class="passenger" transform="translate(1515 242)">
+        <circle cy="-8" r="7" fill="#54d7ff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#54d7ff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1581" cy="255" r="12" fill="#65e5aa"/><path d="M1575 255l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.1852;0.2222;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1550" y="360" text-anchor="middle" class="stop-title"><tspan fill="#54d7ff">06</tspan> · Fricke sign</text>
+      <text x="1550" y="378" text-anchor="middle" class="stop-fact">certified detection</text>
+      <title>frickeSignDetection</title>
+    </g><g class="stop" aria-label="Stop 7: Hecke multiplicativity">
+      <circle cx="1540" cy="500" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="1540" cy="500" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(1505 457)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1571" cy="470" r="12" fill="#65e5aa"/><path d="M1565 470l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2222;0.2593;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1540" y="436" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">07</tspan> · Hecke multiplicativity</text>
+      <text x="1540" y="454" text-anchor="middle" class="stop-fact">a(mn) = a(m)a(n)</text>
+      <title>heckeCoprimeMultiplicativity</title>
+    </g><g class="stop" aria-label="Stop 8: Good-prime relation">
+      <circle cx="1200" cy="500" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="1200" cy="500" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(1165 457)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1231" cy="470" r="12" fill="#65e5aa"/><path d="M1225 470l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2593;0.2963;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1200" y="575" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">08</tspan> · Good-prime relation</text>
+      <text x="1200" y="593" text-anchor="middle" class="stop-fact">a(p)² = a(p²) + 1</text>
+      <title>heckeGoodPrimeRelation</title>
+    </g><g class="stop" aria-label="Stop 9: Prime-power recurrence">
+      <circle cx="860" cy="500" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="860" cy="500" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(825 457)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="891" cy="470" r="12" fill="#65e5aa"/><path d="M885 470l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2963;0.3333;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="860" y="436" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">09</tspan> · Prime-power recurrence</text>
+      <text x="860" y="454" text-anchor="middle" class="stop-fact">a(p)a(pᵏ⁺¹) = a(pᵏ⁺²) + a(pᵏ)</text>
+      <title>heckePrimePowerRecurrence</title>
+    </g><g class="stop" aria-label="Stop 10: Hopf antipode">
+      <circle cx="520" cy="500" r="20" fill="#0b1d31" stroke="#f79cff" stroke-width="4"/>
+      <circle cx="520" cy="500" r="7" fill="#f79cff"/>
+      <g class="passenger" transform="translate(485 457)">
+        <circle cy="-8" r="7" fill="#f79cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#f79cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="551" cy="470" r="12" fill="#65e5aa"/><path d="M545 470l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3333;0.3704;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="520" y="575" text-anchor="middle" class="stop-title"><tspan fill="#f79cff">10</tspan> · Hopf antipode</text>
+      <text x="520" y="593" text-anchor="middle" class="stop-fact">m(id ⊗ S)Δ = ηε</text>
+      <title>hopfAntipodeIdentity</title>
+    </g><g class="stop" aria-label="Stop 11: Hilbert basis theorem">
+      <circle cx="180" cy="500" r="20" fill="#0b1d31" stroke="#f79cff" stroke-width="4"/>
+      <circle cx="180" cy="500" r="7" fill="#f79cff"/>
+      <g class="passenger" transform="translate(145 457)">
+        <circle cy="-8" r="7" fill="#f79cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#f79cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="211" cy="470" r="12" fill="#65e5aa"/><path d="M205 470l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.3704;0.4074;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="180" y="436" text-anchor="middle" class="stop-title"><tspan fill="#f79cff">11</tspan> · Hilbert basis theorem</text>
+      <text x="180" y="454" text-anchor="middle" class="stop-fact">every ideal of R[X] is FG</text>
+      <title>noetherianPolynomialIdeals</title>
+    </g><g class="stop" aria-label="Stop 12: Quasimode detection">
+      <circle cx="180" cy="715" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="180" cy="715" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(145 672)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="211" cy="685" r="12" fill="#65e5aa"/><path d="M205 685l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4074;0.4444;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="180" y="790" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">12</tspan> · Quasimode detection</text>
+      <text x="180" y="808" text-anchor="middle" class="stop-fact">nearby spectrum</text>
+      <title>quasimodeDetection</title>
+    </g><g class="stop" aria-label="Stop 13: Spectral concentration">
+      <circle cx="520" cy="715" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="520" cy="715" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(485 672)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="551" cy="685" r="12" fill="#65e5aa"/><path d="M545 685l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4444;0.4815;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="520" y="651" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">13</tspan> · Spectral concentration</text>
+      <text x="520" y="669" text-anchor="middle" class="stop-fact">near energy ≥ 1 − δ</text>
+      <title>quasimodeConcentration</title>
+    </g><g class="stop" aria-label="Stop 14: Database levels">
+      <circle cx="860" cy="715" r="20" fill="#0b1d31" stroke="#9d8cff" stroke-width="4"/>
+      <circle cx="860" cy="715" r="7" fill="#9d8cff"/>
+      <g class="passenger" transform="translate(825 672)">
+        <circle cy="-8" r="7" fill="#9d8cff"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#9d8cff" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="891" cy="685" r="12" fill="#65e5aa"/><path d="M885 685l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.4815;0.5185;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="860" y="790" text-anchor="middle" class="stop-title"><tspan fill="#9d8cff">14</tspan> · Database levels</text>
+      <text x="860" y="808" text-anchor="middle" class="stop-fact">65 levels</text>
+      <title>databaseLevelCount</title>
+    </g><g class="stop" aria-label="Stop 15: Monster irreducibles">
+      <circle cx="1200" cy="715" r="20" fill="#0b1d31" stroke="#ffcc66" stroke-width="4"/>
+      <circle cx="1200" cy="715" r="7" fill="#ffcc66"/>
+      <g class="passenger" transform="translate(1165 672)">
+        <circle cy="-8" r="7" fill="#ffcc66"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ffcc66" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1231" cy="685" r="12" fill="#65e5aa"/><path d="M1225 685l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5185;0.5556;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1200" y="651" text-anchor="middle" class="stop-title"><tspan fill="#ffcc66">15</tspan> · Monster irreducibles</text>
+      <text x="1200" y="669" text-anchor="middle" class="stop-fact">194 degrees</text>
+      <title>monsterIrrepCount</title>
+    </g><g class="stop" aria-label="Stop 16: Degree identity">
+      <circle cx="1540" cy="715" r="20" fill="#0b1d31" stroke="#ffcc66" stroke-width="4"/>
+      <circle cx="1540" cy="715" r="7" fill="#ffcc66"/>
+      <g class="passenger" transform="translate(1505 672)">
+        <circle cy="-8" r="7" fill="#ffcc66"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ffcc66" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1571" cy="685" r="12" fill="#65e5aa"/><path d="M1565 685l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5556;0.5926;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1540" y="790" text-anchor="middle" class="stop-title"><tspan fill="#ffcc66">16</tspan> · Degree identity</text>
+      <text x="1540" y="808" text-anchor="middle" class="stop-fact">Σ dᵢ² = |𝕄|</text>
+      <title>monsterDegreeIdentity</title>
+    </g><g class="stop" aria-label="Stop 17: Character rows">
+      <circle cx="1540" cy="930" r="20" fill="#0b1d31" stroke="#ffcc66" stroke-width="4"/>
+      <circle cx="1540" cy="930" r="7" fill="#ffcc66"/>
+      <g class="passenger" transform="translate(1505 887)">
+        <circle cy="-8" r="7" fill="#ffcc66"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ffcc66" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1571" cy="900" r="12" fill="#65e5aa"/><path d="M1565 900l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5926;0.6296;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1540" y="866" text-anchor="middle" class="stop-title"><tspan fill="#ffcc66">17</tspan> · Character rows</text>
+      <text x="1540" y="884" text-anchor="middle" class="stop-fact">194 rows</text>
+      <title>characterTableRows</title>
+    </g><g class="stop" aria-label="Stop 18: Orthogonality">
+      <circle cx="1200" cy="930" r="20" fill="#0b1d31" stroke="#ffcc66" stroke-width="4"/>
+      <circle cx="1200" cy="930" r="7" fill="#ffcc66"/>
+      <g class="passenger" transform="translate(1165 887)">
+        <circle cy="-8" r="7" fill="#ffcc66"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ffcc66" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1231" cy="900" r="12" fill="#65e5aa"/><path d="M1225 900l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6296;0.6667;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1200" y="1005" text-anchor="middle" class="stop-title"><tspan fill="#ffcc66">18</tspan> · Orthogonality</text>
+      <text x="1200" y="1023" text-anchor="middle" class="stop-fact">⟨χᵢ,χⱼ⟩ = δᵢⱼ</text>
+      <title>characterOrthogonality</title>
+    </g><g class="stop" aria-label="Stop 19: Matrix codec">
+      <circle cx="860" cy="930" r="20" fill="#0b1d31" stroke="#65e5aa" stroke-width="4"/>
+      <circle cx="860" cy="930" r="7" fill="#65e5aa"/>
+      <g class="passenger" transform="translate(825 887)">
+        <circle cy="-8" r="7" fill="#65e5aa"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#65e5aa" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="891" cy="900" r="12" fill="#65e5aa"/><path d="M885 900l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6667;0.7037;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="860" y="866" text-anchor="middle" class="stop-title"><tspan fill="#65e5aa">19</tspan> · Matrix codec</text>
+      <text x="860" y="884" text-anchor="middle" class="stop-fact">exact reconstruction</text>
+      <title>characterCodecLossless</title>
+    </g><g class="stop" aria-label="Stop 20: Serialized codec">
+      <circle cx="520" cy="930" r="20" fill="#0b1d31" stroke="#65e5aa" stroke-width="4"/>
+      <circle cx="520" cy="930" r="7" fill="#65e5aa"/>
+      <g class="passenger" transform="translate(485 887)">
+        <circle cy="-8" r="7" fill="#65e5aa"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#65e5aa" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="551" cy="900" r="12" fill="#65e5aa"/><path d="M545 900l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7037;0.7407;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="520" y="1005" text-anchor="middle" class="stop-title"><tspan fill="#65e5aa">20</tspan> · Serialized codec</text>
+      <text x="520" y="1023" text-anchor="middle" class="stop-fact">exact deserialization</text>
+      <title>serializedCodecLossless</title>
+    </g><g class="stop" aria-label="Stop 21: Minimal latent width">
+      <circle cx="180" cy="930" r="20" fill="#0b1d31" stroke="#65e5aa" stroke-width="4"/>
+      <circle cx="180" cy="930" r="7" fill="#65e5aa"/>
+      <g class="passenger" transform="translate(145 887)">
+        <circle cy="-8" r="7" fill="#65e5aa"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#65e5aa" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="211" cy="900" r="12" fill="#65e5aa"/><path d="M205 900l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7407;0.7778;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="180" y="866" text-anchor="middle" class="stop-title"><tspan fill="#65e5aa">21</tspan> · Minimal latent width</text>
+      <text x="180" y="884" text-anchor="middle" class="stop-fact">width = 15</text>
+      <title>autoencoderWidth</title>
+    </g><g class="stop" aria-label="Stop 22: Entry symmetry codec">
+      <circle cx="150" cy="1145" r="20" fill="#0b1d31" stroke="#65e5aa" stroke-width="4"/>
+      <circle cx="150" cy="1145" r="7" fill="#65e5aa"/>
+      <g class="passenger" transform="translate(115 1102)">
+        <circle cy="-8" r="7" fill="#65e5aa"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#65e5aa" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="181" cy="1115" r="12" fill="#65e5aa"/><path d="M175 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7778;0.8148;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="150" y="1220" text-anchor="middle" class="stop-title"><tspan fill="#65e5aa">22</tspan> · Entry symmetry codec</text>
+      <text x="150" y="1238" text-anchor="middle" class="stop-fact">decode ∘ encode = id</text>
+      <title>entryCodecLossless</title>
+    </g><g class="stop" aria-label="Stop 23: Transition tensor">
+      <circle cx="430" cy="1145" r="20" fill="#0b1d31" stroke="#65e5aa" stroke-width="4"/>
+      <circle cx="430" cy="1145" r="7" fill="#65e5aa"/>
+      <g class="passenger" transform="translate(395 1102)">
+        <circle cy="-8" r="7" fill="#65e5aa"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#65e5aa" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="461" cy="1115" r="12" fill="#65e5aa"/><path d="M455 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8148;0.8519;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="430" y="1081" text-anchor="middle" class="stop-title"><tspan fill="#65e5aa">23</tspan> · Transition tensor</text>
+      <text x="430" y="1099" text-anchor="middle" class="stop-fact">dimensions decode T</text>
+      <title>transitionTensorFromDimensions</title>
+    </g><g class="stop" aria-label="Stop 24: Moonshine bridge">
+      <circle cx="710" cy="1145" r="20" fill="#0b1d31" stroke="#ff829d" stroke-width="4"/>
+      <circle cx="710" cy="1145" r="7" fill="#ff829d"/>
+      <g class="passenger" transform="translate(675 1102)">
+        <circle cy="-8" r="7" fill="#ff829d"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ff829d" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="741" cy="1115" r="12" fill="#65e5aa"/><path d="M735 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8519;0.8889;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="710" y="1220" text-anchor="middle" class="stop-title"><tspan fill="#ff829d">24</tspan> · Moonshine bridge</text>
+      <text x="710" y="1238" text-anchor="middle" class="stop-fact">196884 = 1 + 196883</text>
+      <title>moonshineBridge</title>
+    </g><g class="stop" aria-label="Stop 25: Sporadic census">
+      <circle cx="990" cy="1145" r="20" fill="#0b1d31" stroke="#ff829d" stroke-width="4"/>
+      <circle cx="990" cy="1145" r="7" fill="#ff829d"/>
+      <g class="passenger" transform="translate(955 1102)">
+        <circle cy="-8" r="7" fill="#ff829d"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ff829d" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1021" cy="1115" r="12" fill="#65e5aa"/><path d="M1015 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.8889;0.9259;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="990" y="1081" text-anchor="middle" class="stop-title"><tspan fill="#ff829d">25</tspan> · Sporadic census</text>
+      <text x="990" y="1099" text-anchor="middle" class="stop-fact">26 + Tits = 27</text>
+      <title>sporadicAndTitsCount</title>
+    </g><g class="stop" aria-label="Stop 26: Sporadic shapes">
+      <circle cx="1270" cy="1145" r="20" fill="#0b1d31" stroke="#ff829d" stroke-width="4"/>
+      <circle cx="1270" cy="1145" r="7" fill="#ff829d"/>
+      <g class="passenger" transform="translate(1235 1102)">
+        <circle cy="-8" r="7" fill="#ff829d"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ff829d" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1301" cy="1115" r="12" fill="#65e5aa"/><path d="M1295 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.9259;0.9630;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1270" y="1220" text-anchor="middle" class="stop-title"><tspan fill="#ff829d">26</tspan> · Sporadic shapes</text>
+      <text x="1270" y="1238" text-anchor="middle" class="stop-fact">27 records</text>
+      <title>sporadicShapeCount</title>
+    </g><g class="stop" aria-label="Stop 27: Ramanujan mock theta">
+      <circle cx="1550" cy="1145" r="20" fill="#0b1d31" stroke="#ff829d" stroke-width="4"/>
+      <circle cx="1550" cy="1145" r="7" fill="#ff829d"/>
+      <g class="passenger" transform="translate(1515 1102)">
+        <circle cy="-8" r="7" fill="#ff829d"/><path d="M-10 18Q0 0 10 18" fill="none" stroke="#ff829d" stroke-width="5" stroke-linecap="round"/>
+        <animate attributeName="opacity" values="1;1;.18;.18" keyTimes="0;.03;.05;1" dur="27s" begin="0s" repeatCount="indefinite"/>
+      </g>
+      <g opacity="0"><circle cx="1581" cy="1115" r="12" fill="#65e5aa"/><path d="M1575 1115l4 4 8-9" fill="none" stroke="#082519" stroke-width="3"/>
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.9630;1.0000;1" dur="27s" repeatCount="indefinite"/>
+      </g>
+      <text x="1550" y="1081" text-anchor="middle" class="stop-title"><tspan fill="#ff829d">27</tspan> · Ramanujan mock theta</text>
+      <text x="1550" y="1099" text-anchor="middle" class="stop-fact">first 16 coefficients of f(q)</text>
+      <title>ramanujanMockThetaCoefficients</title>
+    </g>
+<g filter="url(#glow)"><g transform="translate(0 0)">
+      <rect x="-57" y="-30" width="114" height="55" rx="12" fill="#ffd45c" stroke="#fff2b8" stroke-width="2"/>
+      <rect x="-45" y="-20" width="25" height="20" rx="3" fill="#16324d"/><rect x="-13" y="-20" width="25" height="20" rx="3" fill="#16324d"/><rect x="19" y="-20" width="25" height="20" rx="3" fill="#16324d"/>
+      <path d="M-57 7H57" stroke="#8d6715"/><text x="0" y="17" text-anchor="middle" font-size="11" font-weight="900" fill="#493400">OMNIBUS</text>
+      <circle cx="-34" cy="27" r="10" fill="#071727" stroke="#c9e8ff"/><circle cx="35" cy="27" r="10" fill="#071727" stroke="#c9e8ff"/>
+    </g><animateMotion dur="27s" repeatCount="indefinite" path="M 150 285 L 430 285 L 710 285 L 990 285 L 1270 285 L 1550 285 L 1540 500 L 1200 500 L 860 500 L 520 500 L 180 500 L 180 715 L 520 715 L 860 715 L 1200 715 L 1540 715 L 1540 930 L 1200 930 L 860 930 L 520 930 L 180 930 L 150 1145 L 430 1145 L 710 1145 L 990 1145 L 1270 1145 L 1550 1145" keyPoints="0.0 ; 0.038461538461538464 ; 0.07692307692307693 ; 0.11538461538461539 ; 0.15384615384615385 ; 0.19230769230769232 ; 0.23076923076923078 ; 0.2692307692307692 ; 0.3076923076923077 ; 0.34615384615384615 ; 0.38461538461538464 ; 0.4230769230769231 ; 0.46153846153846156 ; 0.5 ; 0.5384615384615384 ; 0.5769230769230769 ; 0.6153846153846154 ; 0.6538461538461539 ; 0.6923076923076923 ; 0.7307692307692307 ; 0.7692307692307693 ; 0.8076923076923077 ; 0.8461538461538461 ; 0.8846153846153846 ; 0.9230769230769231 ; 0.9615384615384616 ; 1.0" keyTimes="0.0 ; 0.038461538461538464 ; 0.07692307692307693 ; 0.11538461538461539 ; 0.15384615384615385 ; 0.19230769230769232 ; 0.23076923076923078 ; 0.2692307692307692 ; 0.3076923076923077 ; 0.34615384615384615 ; 0.38461538461538464 ; 0.4230769230769231 ; 0.46153846153846156 ; 0.5 ; 0.5384615384615384 ; 0.5769230769230769 ; 0.6153846153846154 ; 0.6538461538461539 ; 0.6923076923076923 ; 0.7307692307692307 ; 0.7692307692307693 ; 0.8076923076923077 ; 0.8461538461538461 ; 0.8846153846153846 ; 0.9230769230769231 ; 0.9615384615384616 ; 1.0" calcMode="linear"/></g>
+<g transform="translate(80 1280)"><circle r="7" fill="#54d7ff"/><text x="16" y="5" fill="#adc3d6" font-size="13">analytic</text><circle cx="115" r="7" fill="#9d8cff"/><text x="131" y="5" fill="#adc3d6" font-size="13">arithmetic</text><circle cx="250" r="7" fill="#f79cff"/><text x="266" y="5" fill="#adc3d6" font-size="13">algebra</text><circle cx="350" r="7" fill="#ffcc66"/><text x="366" y="5" fill="#adc3d6" font-size="13">Monster data</text><circle cx="500" r="7" fill="#65e5aa"/><text x="516" y="5" fill="#adc3d6" font-size="13">exact codecs</text><circle cx="645" r="7" fill="#ff829d"/><text x="661" y="5" fill="#adc3d6" font-size="13">symmetry</text></g>
+<text x="1620" y="1285" text-anchor="end" fill="#8fa8bf" font-size="13">SOURCE · UnitedTheories.omnibusRoute</text>
+<text x="850" y="1320" text-anchor="middle" fill="#6f8aa1" font-size="12">Animation restarts after the final pickup · theorem labels and route order are checked against AllTheories.lean</text>
+</svg>

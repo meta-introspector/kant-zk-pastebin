@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="900" height="340" fill="#0d1117"/>
+<title>Animated: the even-rooms maneuver</title>
+<text x="450" y="40" fill="#e6edf3" font-size="24" text-anchor="middle" font-weight="700">The even-rooms maneuver &#8212; make room for a whole bus</text>
+<text x="450" y="66" fill="#8b949e" font-size="15" text-anchor="middle">Everyone in room n moves to room 2n; every odd room is freed.</text>
+<rect x="90" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="120" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 0</text>
+<rect x="172" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="202" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 1</text>
+<rect x="172" y="150" width="60" height="60" rx="8" fill="none" stroke="#3fb950" stroke-width="3" stroke-dasharray="6 5" opacity="0"><animate attributeName="opacity" values="0;0;0;1;0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite"/></rect>
+<rect x="254" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="284" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 2</text>
+<rect x="336" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="366" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 3</text>
+<rect x="336" y="150" width="60" height="60" rx="8" fill="none" stroke="#3fb950" stroke-width="3" stroke-dasharray="6 5" opacity="0"><animate attributeName="opacity" values="0;0;0;1;0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite"/></rect>
+<rect x="418" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="448" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 4</text>
+<rect x="500" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="530" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 5</text>
+<rect x="500" y="150" width="60" height="60" rx="8" fill="none" stroke="#3fb950" stroke-width="3" stroke-dasharray="6 5" opacity="0"><animate attributeName="opacity" values="0;0;0;1;0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite"/></rect>
+<rect x="582" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="612" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 6</text>
+<rect x="664" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="694" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 7</text>
+<rect x="664" y="150" width="60" height="60" rx="8" fill="none" stroke="#3fb950" stroke-width="3" stroke-dasharray="6 5" opacity="0"><animate attributeName="opacity" values="0;0;0;1;0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite"/></rect>
+<rect x="746" y="150" width="60" height="60" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="2.5"/>
+<text x="776" y="232" fill="#8b949e" font-size="13" text-anchor="middle" font-family="monospace">room 8</text>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 0,0; 0,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="120" cy="176" r="12" fill="#f778ba"/><text x="120" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g0</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 82,0; 82,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="202" cy="176" r="12" fill="#f778ba"/><text x="202" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g1</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 164,0; 164,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="284" cy="176" r="12" fill="#f778ba"/><text x="284" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g2</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 246,0; 246,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="366" cy="176" r="12" fill="#f778ba"/><text x="366" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g3</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 328,0; 328,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="448" cy="176" r="12" fill="#f778ba"/><text x="448" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g4</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 410,0; 410,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="530" cy="176" r="12" fill="#f778ba"/><text x="530" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g5</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 492,0; 492,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="612" cy="176" r="12" fill="#f778ba"/><text x="612" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g6</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 574,0; 574,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="694" cy="176" r="12" fill="#f778ba"/><text x="694" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g7</text></g>
+<g><animateTransform attributeName="transform" type="translate" values="0,0; 0,0; 656,0; 656,0; 0,0" keyTimes="0;0.12;0.5;0.85;1" dur="6s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1"/><circle cx="776" cy="176" r="12" fill="#f778ba"/><text x="776" y="201" fill="#fff" font-size="12" text-anchor="middle" font-family="monospace">g8</text></g>
+<text x="834" y="184" fill="#8b949e" font-size="26">&#8230;</text>
+<text x="450" y="326" fill="#6e7681" font-size="13" text-anchor="middle" font-family="monospace">Lean: evenShift_injective &#183; odd_rooms_freed</text>
+</svg>

@@ -1,0 +1,695 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1450.000000' height='1680.000000' viewBox='0 0 1450.000000 1680.000000' font-family='ui-monospace, monospace'>
+<rect width='1450.000000' height='1680.000000' fill='#0b0f1a'/>
+<g stroke='#16203a' stroke-width='1'>
+<line x1='0.000000' y1='0' x2='0.000000' y2='1680.000000'/>
+<line x1='40.000000' y1='0' x2='40.000000' y2='1680.000000'/>
+<line x1='80.000000' y1='0' x2='80.000000' y2='1680.000000'/>
+<line x1='120.000000' y1='0' x2='120.000000' y2='1680.000000'/>
+<line x1='160.000000' y1='0' x2='160.000000' y2='1680.000000'/>
+<line x1='200.000000' y1='0' x2='200.000000' y2='1680.000000'/>
+<line x1='240.000000' y1='0' x2='240.000000' y2='1680.000000'/>
+<line x1='280.000000' y1='0' x2='280.000000' y2='1680.000000'/>
+<line x1='320.000000' y1='0' x2='320.000000' y2='1680.000000'/>
+<line x1='360.000000' y1='0' x2='360.000000' y2='1680.000000'/>
+<line x1='400.000000' y1='0' x2='400.000000' y2='1680.000000'/>
+<line x1='440.000000' y1='0' x2='440.000000' y2='1680.000000'/>
+<line x1='480.000000' y1='0' x2='480.000000' y2='1680.000000'/>
+<line x1='520.000000' y1='0' x2='520.000000' y2='1680.000000'/>
+<line x1='560.000000' y1='0' x2='560.000000' y2='1680.000000'/>
+<line x1='600.000000' y1='0' x2='600.000000' y2='1680.000000'/>
+<line x1='640.000000' y1='0' x2='640.000000' y2='1680.000000'/>
+<line x1='680.000000' y1='0' x2='680.000000' y2='1680.000000'/>
+<line x1='720.000000' y1='0' x2='720.000000' y2='1680.000000'/>
+<line x1='760.000000' y1='0' x2='760.000000' y2='1680.000000'/>
+<line x1='800.000000' y1='0' x2='800.000000' y2='1680.000000'/>
+<line x1='840.000000' y1='0' x2='840.000000' y2='1680.000000'/>
+<line x1='880.000000' y1='0' x2='880.000000' y2='1680.000000'/>
+<line x1='920.000000' y1='0' x2='920.000000' y2='1680.000000'/>
+<line x1='960.000000' y1='0' x2='960.000000' y2='1680.000000'/>
+<line x1='1000.000000' y1='0' x2='1000.000000' y2='1680.000000'/>
+<line x1='1040.000000' y1='0' x2='1040.000000' y2='1680.000000'/>
+<line x1='1080.000000' y1='0' x2='1080.000000' y2='1680.000000'/>
+<line x1='1120.000000' y1='0' x2='1120.000000' y2='1680.000000'/>
+<line x1='1160.000000' y1='0' x2='1160.000000' y2='1680.000000'/>
+<line x1='1200.000000' y1='0' x2='1200.000000' y2='1680.000000'/>
+<line x1='1240.000000' y1='0' x2='1240.000000' y2='1680.000000'/>
+<line x1='1280.000000' y1='0' x2='1280.000000' y2='1680.000000'/>
+<line x1='1320.000000' y1='0' x2='1320.000000' y2='1680.000000'/>
+<line x1='1360.000000' y1='0' x2='1360.000000' y2='1680.000000'/>
+<line x1='1400.000000' y1='0' x2='1400.000000' y2='1680.000000'/>
+<line x1='1440.000000' y1='0' x2='1440.000000' y2='1680.000000'/>
+<line x1='0' y1='0.000000' x2='1450.000000' y2='0.000000'/>
+<line x1='0' y1='40.000000' x2='1450.000000' y2='40.000000'/>
+<line x1='0' y1='80.000000' x2='1450.000000' y2='80.000000'/>
+<line x1='0' y1='120.000000' x2='1450.000000' y2='120.000000'/>
+<line x1='0' y1='160.000000' x2='1450.000000' y2='160.000000'/>
+<line x1='0' y1='200.000000' x2='1450.000000' y2='200.000000'/>
+<line x1='0' y1='240.000000' x2='1450.000000' y2='240.000000'/>
+<line x1='0' y1='280.000000' x2='1450.000000' y2='280.000000'/>
+<line x1='0' y1='320.000000' x2='1450.000000' y2='320.000000'/>
+<line x1='0' y1='360.000000' x2='1450.000000' y2='360.000000'/>
+<line x1='0' y1='400.000000' x2='1450.000000' y2='400.000000'/>
+<line x1='0' y1='440.000000' x2='1450.000000' y2='440.000000'/>
+<line x1='0' y1='480.000000' x2='1450.000000' y2='480.000000'/>
+<line x1='0' y1='520.000000' x2='1450.000000' y2='520.000000'/>
+<line x1='0' y1='560.000000' x2='1450.000000' y2='560.000000'/>
+<line x1='0' y1='600.000000' x2='1450.000000' y2='600.000000'/>
+<line x1='0' y1='640.000000' x2='1450.000000' y2='640.000000'/>
+<line x1='0' y1='680.000000' x2='1450.000000' y2='680.000000'/>
+<line x1='0' y1='720.000000' x2='1450.000000' y2='720.000000'/>
+<line x1='0' y1='760.000000' x2='1450.000000' y2='760.000000'/>
+<line x1='0' y1='800.000000' x2='1450.000000' y2='800.000000'/>
+<line x1='0' y1='840.000000' x2='1450.000000' y2='840.000000'/>
+<line x1='0' y1='880.000000' x2='1450.000000' y2='880.000000'/>
+<line x1='0' y1='920.000000' x2='1450.000000' y2='920.000000'/>
+<line x1='0' y1='960.000000' x2='1450.000000' y2='960.000000'/>
+<line x1='0' y1='1000.000000' x2='1450.000000' y2='1000.000000'/>
+<line x1='0' y1='1040.000000' x2='1450.000000' y2='1040.000000'/>
+<line x1='0' y1='1080.000000' x2='1450.000000' y2='1080.000000'/>
+<line x1='0' y1='1120.000000' x2='1450.000000' y2='1120.000000'/>
+<line x1='0' y1='1160.000000' x2='1450.000000' y2='1160.000000'/>
+<line x1='0' y1='1200.000000' x2='1450.000000' y2='1200.000000'/>
+<line x1='0' y1='1240.000000' x2='1450.000000' y2='1240.000000'/>
+<line x1='0' y1='1280.000000' x2='1450.000000' y2='1280.000000'/>
+<line x1='0' y1='1320.000000' x2='1450.000000' y2='1320.000000'/>
+<line x1='0' y1='1360.000000' x2='1450.000000' y2='1360.000000'/>
+<line x1='0' y1='1400.000000' x2='1450.000000' y2='1400.000000'/>
+<line x1='0' y1='1440.000000' x2='1450.000000' y2='1440.000000'/>
+<line x1='0' y1='1480.000000' x2='1450.000000' y2='1480.000000'/>
+<line x1='0' y1='1520.000000' x2='1450.000000' y2='1520.000000'/>
+<line x1='0' y1='1560.000000' x2='1450.000000' y2='1560.000000'/>
+<line x1='0' y1='1600.000000' x2='1450.000000' y2='1600.000000'/>
+<line x1='0' y1='1640.000000' x2='1450.000000' y2='1640.000000'/>
+</g>
+<text x='725.000000' y='58' text-anchor='middle' font-size='34' font-weight='bold' fill='#ffd166'>THE GRAND MEMORY PALACE</text>
+<text x='725.000000' y='90' text-anchor='middle' font-size='17' fill='#c9d1d9'>What would Grothendieck ask? — every module a room, every name an entry point</text>
+<text x='725.000000' y='114' text-anchor='middle' font-size='13' fill='#7d8aa3'>three wings · 16 rooms · 89 doors · hover any door for its one-line meaning</text>
+<rect x='36.000000' y='150.000000' width='322.000000' height='60.000000' rx='8' fill='#111726' stroke='#ffd166' stroke-width='1.5'/>
+<text x='197.000000' y='177.000000' text-anchor='middle' font-size='19' font-weight='bold' fill='#ffd166'>GROTHENDIECK CORE</text>
+<text x='197.000000' y='197.000000' text-anchor='middle' font-size='12.5' fill='#7d8aa3'>the question, the ontology, the dialectic</text>
+<rect x='36.000000' y='220.000000' width='322.000000' height='184.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='36.000000' y='220.000000' width='322.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='36.000000' y='247.000000' width='322.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='197.000000' y='240.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#ffd166'>Question &amp; Ontology (TBox)</text>
+<g><title>GrothendieckTBox.lean — DL TBox for “What would Grothendieck ask?”</title>
+<rect x='48.000000' y='262.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='262.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='278.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckTBox</text>
+<text x='60.000000' y='293.000000' font-size='10.5' fill='#7d8aa3'>DL TBox for “What would Grothendieck ask?”</text>
+</g>
+<g><title>WikiquoteTBox.lean — DL TBox for the Grothendieck Wikiquote page</title>
+<rect x='48.000000' y='308.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='308.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='324.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>WikiquoteTBox</text>
+<text x='60.000000' y='339.000000' font-size='10.5' fill='#7d8aa3'>DL TBox for the Grothendieck Wikiquote page</text>
+</g>
+<g><title>OntologyNetwork.lean — ontologies joined by explicit interpretations</title>
+<rect x='48.000000' y='354.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='354.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='370.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>OntologyNetwork</text>
+<text x='60.000000' y='385.000000' font-size='10.5' fill='#7d8aa3'>ontologies joined by explicit interpretations</text>
+</g>
+<rect x='36.000000' y='422.000000' width='322.000000' height='184.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='36.000000' y='422.000000' width='322.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='36.000000' y='449.000000' width='322.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='197.000000' y='442.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#ffd166'>Reformulation layer</text>
+<g><title>Reformulation.lean — theories, generalizations, encodings</title>
+<rect x='48.000000' y='464.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='464.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='480.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Reformulation</text>
+<text x='60.000000' y='495.000000' font-size='10.5' fill='#7d8aa3'>theories, generalizations, encodings</text>
+</g>
+<g><title>RewritingCalculus.lean — typed rewriting calculus over theories</title>
+<rect x='48.000000' y='510.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='510.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='526.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>RewritingCalculus</text>
+<text x='60.000000' y='541.000000' font-size='10.5' fill='#7d8aa3'>typed rewriting calculus over theories</text>
+</g>
+<g><title>MathlibBridge.lean — lift a real Mathlib structure into the framework</title>
+<rect x='48.000000' y='556.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='556.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='572.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MathlibBridge</text>
+<text x='60.000000' y='587.000000' font-size='10.5' fill='#7d8aa3'>lift a real Mathlib structure into the framework</text>
+</g>
+<rect x='36.000000' y='624.000000' width='322.000000' height='276.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='36.000000' y='624.000000' width='322.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='36.000000' y='651.000000' width='322.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='197.000000' y='644.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#ffd166'>The dialectic &amp; cycles</text>
+<g><title>Dialectic.lean — thesis → antithesis → synthesis, a spiral</title>
+<rect x='48.000000' y='666.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='666.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='682.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Dialectic</text>
+<text x='60.000000' y='697.000000' font-size='10.5' fill='#7d8aa3'>thesis → antithesis → synthesis, a spiral</text>
+</g>
+<g><title>ExtendedCycle.lean — the idea cycle, glued into the circle</title>
+<rect x='48.000000' y='712.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='712.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='728.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>ExtendedCycle</text>
+<text x='60.000000' y='743.000000' font-size='10.5' fill='#7d8aa3'>the idea cycle, glued into the circle</text>
+</g>
+<g><title>MathematiciansCycle.lean — person → spore → person → spore</title>
+<rect x='48.000000' y='758.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='758.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='774.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MathematiciansCycle</text>
+<text x='60.000000' y='789.000000' font-size='10.5' fill='#7d8aa3'>person → spore → person → spore</text>
+</g>
+<g><title>GrothendieckGraph.lean — the circle, glued into the cycle</title>
+<rect x='48.000000' y='804.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='804.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='820.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckGraph</text>
+<text x='60.000000' y='835.000000' font-size='10.5' fill='#7d8aa3'>the circle, glued into the cycle</text>
+</g>
+<g><title>GrothendieckConvergence.lean — the Grothendieck Convergence — a synthesis</title>
+<rect x='48.000000' y='850.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='850.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='866.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckConvergence</text>
+<text x='60.000000' y='881.000000' font-size='10.5' fill='#7d8aa3'>the Grothendieck Convergence — a synthesis</text>
+</g>
+<rect x='36.000000' y='918.000000' width='322.000000' height='230.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='36.000000' y='918.000000' width='322.000000' height='30.000000' rx='9' fill='#ffd166' opacity='0.16'/>
+<rect x='36.000000' y='945.000000' width='322.000000' height='3' fill='#ffd166' opacity='0.55'/>
+<text x='197.000000' y='938.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#ffd166'>Sea, shadows, otherness</text>
+<g><title>InferenceSea.lean — the inference as a sea: rising, frothing</title>
+<rect x='48.000000' y='960.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='960.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='976.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>InferenceSea</text>
+<text x='60.000000' y='991.000000' font-size='10.5' fill='#7d8aa3'>the inference as a sea: rising, frothing</text>
+</g>
+<g><title>InferenceSeaCrystal.lean — the sea as a skew product with a cocycle</title>
+<rect x='48.000000' y='1006.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='1006.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='1022.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>InferenceSeaCrystal</text>
+<text x='60.000000' y='1037.000000' font-size='10.5' fill='#7d8aa3'>the sea as a skew product with a cocycle</text>
+</g>
+<g><title>ShadowSource.lean — the source of the shadows: the arrow of time</title>
+<rect x='48.000000' y='1052.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='1052.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='1068.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>ShadowSource</text>
+<text x='60.000000' y='1083.000000' font-size='10.5' fill='#7d8aa3'>the source of the shadows: the arrow of time</text>
+</g>
+<g><title>Otherness.lean — otherness as an incompleteness witness</title>
+<rect x='48.000000' y='1098.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='48.000000' y='1098.000000' width='4' height='38.000000' rx='2' fill='#ffd166' opacity='0.7'/>
+<text x='60.000000' y='1114.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Otherness</text>
+<text x='60.000000' y='1129.000000' font-size='10.5' fill='#7d8aa3'>otherness as an incompleteness witness</text>
+</g>
+<rect x='392.000000' y='150.000000' width='322.000000' height='60.000000' rx='8' fill='#111726' stroke='#7ee787' stroke-width='1.5'/>
+<text x='553.000000' y='177.000000' text-anchor='middle' font-size='19' font-weight='bold' fill='#7ee787'>THE GROTHTHREAD</text>
+<text x='553.000000' y='197.000000' text-anchor='middle' font-size='12.5' fill='#7d8aa3'>FRACTRAN biomes, memes, moonshine</text>
+<rect x='392.000000' y='220.000000' width='322.000000' height='230.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='392.000000' y='220.000000' width='322.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='392.000000' y='247.000000' width='322.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='553.000000' y='240.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#7ee787'>Manifestos (SVG / meme)</text>
+<g><title>Grothendieck.lean — GROTHENDIECK WAS RIGHT — an SVG by Lean 4</title>
+<rect x='404.000000' y='262.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='262.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='278.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Grothendieck</text>
+<text x='416.000000' y='293.000000' font-size='10.5' fill='#7d8aa3'>GROTHENDIECK WAS RIGHT — an SVG by Lean 4</text>
+</g>
+<g><title>GrothendieckLesson.lean — a chalkboard lesson, generated by Lean 4</title>
+<rect x='404.000000' y='308.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='308.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='324.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckLesson</text>
+<text x='416.000000' y='339.000000' font-size='10.5' fill='#7d8aa3'>a chalkboard lesson, generated by Lean 4</text>
+</g>
+<g><title>AttachedFiles.lean — the attached files, lifted in</title>
+<rect x='404.000000' y='354.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='354.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='370.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>AttachedFiles</text>
+<text x='416.000000' y='385.000000' font-size='10.5' fill='#7d8aa3'>the attached files, lifted in</text>
+</g>
+<g><title>Meme.lean — the Dawkins meme, and its meta-meme axiom</title>
+<rect x='404.000000' y='400.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='400.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='416.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Meme</text>
+<text x='416.000000' y='431.000000' font-size='10.5' fill='#7d8aa3'>the Dawkins meme, and its meta-meme axiom</text>
+</g>
+<rect x='392.000000' y='468.000000' width='322.000000' height='276.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='392.000000' y='468.000000' width='322.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='392.000000' y='495.000000' width='322.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='553.000000' y='488.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#7ee787'>FRACTRAN biome tree</text>
+<g><title>GrothendieckFractran.lean — a tree of FRACTRANs over a poset of biomes</title>
+<rect x='404.000000' y='510.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='510.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='526.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckFractran</text>
+<text x='416.000000' y='541.000000' font-size='10.5' fill='#7d8aa3'>a tree of FRACTRANs over a poset of biomes</text>
+</g>
+<g><title>IrrepBiomes.lean — the 170 Monster charts as FRACTRAN biomes</title>
+<rect x='404.000000' y='556.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='556.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='572.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>IrrepBiomes</text>
+<text x='416.000000' y='587.000000' font-size='10.5' fill='#7d8aa3'>the 170 Monster charts as FRACTRAN biomes</text>
+</g>
+<g><title>SporeEnv.lean — the spore dropped into the tree's root</title>
+<rect x='404.000000' y='602.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='602.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='618.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SporeEnv</text>
+<text x='416.000000' y='633.000000' font-size='10.5' fill='#7d8aa3'>the spore dropped into the tree's root</text>
+</g>
+<g><title>MycorrhizalChannel.lean — wire the symbiotic channel into the tree</title>
+<rect x='404.000000' y='648.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='648.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='664.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MycorrhizalChannel</text>
+<text x='416.000000' y='679.000000' font-size='10.5' fill='#7d8aa3'>wire the symbiotic channel into the tree</text>
+</g>
+<g><title>SymbioticExchange.lean — arbuscular mycorrhizal exchange</title>
+<rect x='404.000000' y='694.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='694.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='710.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SymbioticExchange</text>
+<text x='416.000000' y='725.000000' font-size='10.5' fill='#7d8aa3'>arbuscular mycorrhizal exchange</text>
+</g>
+<rect x='392.000000' y='762.000000' width='322.000000' height='276.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='392.000000' y='762.000000' width='322.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='392.000000' y='789.000000' width='322.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='553.000000' y='782.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#7ee787'>Monster &amp; moonshine</text>
+<g><title>MonsterTorus.lean — 196883 = 47·59·71 and the CRT torus</title>
+<rect x='404.000000' y='804.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='804.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='820.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterTorus</text>
+<text x='416.000000' y='835.000000' font-size='10.5' fill='#7d8aa3'>196883 = 47·59·71 and the CRT torus</text>
+</g>
+<g><title>Moonshine.lean — Monstrous Moonshine: arithmetic facts</title>
+<rect x='404.000000' y='850.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='850.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='866.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Moonshine</text>
+<text x='416.000000' y='881.000000' font-size='10.5' fill='#7d8aa3'>Monstrous Moonshine: arithmetic facts</text>
+</g>
+<g><title>UmbralMoonshine.lean — what if the shadows had a meaning?</title>
+<rect x='404.000000' y='896.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='896.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='912.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>UmbralMoonshine</text>
+<text x='416.000000' y='927.000000' font-size='10.5' fill='#7d8aa3'>what if the shadows had a meaning?</text>
+</g>
+<g><title>TripleProjection.lean — the one triple, a 15-d object, projected</title>
+<rect x='404.000000' y='942.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='942.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='958.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>TripleProjection</text>
+<text x='416.000000' y='973.000000' font-size='10.5' fill='#7d8aa3'>the one triple, a 15-d object, projected</text>
+</g>
+<g><title>Octonionic.lean — octonions, S⁷→S¹⁵→S⁸, Clifford 8-periodicity</title>
+<rect x='404.000000' y='988.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='988.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1004.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Octonionic</text>
+<text x='416.000000' y='1019.000000' font-size='10.5' fill='#7d8aa3'>octonions, S⁷→S¹⁵→S⁸, Clifford 8-periodicity</text>
+</g>
+<rect x='392.000000' y='1056.000000' width='322.000000' height='506.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='392.000000' y='1056.000000' width='322.000000' height='30.000000' rx='9' fill='#7ee787' opacity='0.16'/>
+<rect x='392.000000' y='1083.000000' width='322.000000' height='3' fill='#7ee787' opacity='0.55'/>
+<text x='553.000000' y='1076.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#7ee787'>Animations, limits, meaning</text>
+<g><title>CollapseAnimation.lean — animated SVG proof of 194 → 170 → 160</title>
+<rect x='404.000000' y='1098.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1098.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1114.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>CollapseAnimation</text>
+<text x='416.000000' y='1129.000000' font-size='10.5' fill='#7d8aa3'>animated SVG proof of 194 → 170 → 160</text>
+</g>
+<g><title>LeechFrame.lean — the 194 → 170 collapse, drawn</title>
+<rect x='404.000000' y='1144.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1144.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1160.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>LeechFrame</text>
+<text x='416.000000' y='1175.000000' font-size='10.5' fill='#7d8aa3'>the 194 → 170 collapse, drawn</text>
+</g>
+<g><title>Complexity.lean — a natural limit to categorical complexity</title>
+<rect x='404.000000' y='1190.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1190.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1206.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Complexity</text>
+<text x='416.000000' y='1221.000000' font-size='10.5' fill='#7d8aa3'>a natural limit to categorical complexity</text>
+</g>
+<g><title>GrothendieckMaximality.lean — constructions as maximal limits</title>
+<rect x='404.000000' y='1236.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1236.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1252.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GrothendieckMaximality</text>
+<text x='416.000000' y='1267.000000' font-size='10.5' fill='#7d8aa3'>constructions as maximal limits</text>
+</g>
+<g><title>Sheaf.lean — the meaning side of the chalkboard</title>
+<rect x='404.000000' y='1282.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1282.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1298.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Sheaf</text>
+<text x='416.000000' y='1313.000000' font-size='10.5' fill='#7d8aa3'>the meaning side of the chalkboard</text>
+</g>
+<g><title>RepToCatFunctor.lean — RepresentationTheory ⤤ CategoryTheory</title>
+<rect x='404.000000' y='1328.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1328.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1344.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>RepToCatFunctor</text>
+<text x='416.000000' y='1359.000000' font-size='10.5' fill='#7d8aa3'>RepresentationTheory ⤤ CategoryTheory</text>
+</g>
+<g><title>Ontology.lean — the 5-level ontology: periodicity collapse</title>
+<rect x='404.000000' y='1374.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1374.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1390.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Ontology</text>
+<text x='416.000000' y='1405.000000' font-size='10.5' fill='#7d8aa3'>the 5-level ontology: periodicity collapse</text>
+</g>
+<g><title>Rendezvous.lean — Rendezvous at Sagittarius B</title>
+<rect x='404.000000' y='1420.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1420.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1436.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Rendezvous</text>
+<text x='416.000000' y='1451.000000' font-size='10.5' fill='#7d8aa3'>Rendezvous at Sagittarius B</text>
+</g>
+<g><title>Parser.lean — real Lean 4 numbers and a parser</title>
+<rect x='404.000000' y='1466.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1466.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1482.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Parser</text>
+<text x='416.000000' y='1497.000000' font-size='10.5' fill='#7d8aa3'>real Lean 4 numbers and a parser</text>
+</g>
+<g><title>Dialectic.lean — Grothendieck's hidden motive</title>
+<rect x='404.000000' y='1512.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='404.000000' y='1512.000000' width='4' height='38.000000' rx='2' fill='#7ee787' opacity='0.7'/>
+<text x='416.000000' y='1528.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Dialectic</text>
+<text x='416.000000' y='1543.000000' font-size='10.5' fill='#7d8aa3'>Grothendieck's hidden motive</text>
+</g>
+<rect x='748.000000' y='150.000000' width='666.000000' height='60.000000' rx='8' fill='#111726' stroke='#79c0ff' stroke-width='1.5'/>
+<text x='1081.000000' y='177.000000' text-anchor='middle' font-size='19' font-weight='bold' fill='#79c0ff'>THE HOPFTHREAD</text>
+<text x='1081.000000' y='197.000000' text-anchor='middle' font-size='12.5' fill='#7d8aa3'>Hopf · octonions · the Monster · physics</text>
+<rect x='748.000000' y='220.000000' width='322.000000' height='552.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='748.000000' y='220.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='748.000000' y='247.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='909.000000' y='240.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Hopf family &amp; universal bundle</text>
+<g><title>Hopf.lean — the classical Hopf fibration S³ → S²</title>
+<rect x='760.000000' y='262.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='262.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='278.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Hopf</text>
+<text x='772.000000' y='293.000000' font-size='10.5' fill='#7d8aa3'>the classical Hopf fibration S³ → S²</text>
+</g>
+<g><title>HopfFamily.lean — the four division-algebra Hopf fibrations</title>
+<rect x='760.000000' y='308.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='308.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='324.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfFamily</text>
+<text x='772.000000' y='339.000000' font-size='10.5' fill='#7d8aa3'>the four division-algebra Hopf fibrations</text>
+</g>
+<g><title>HopfGeneral.lean — complex shells S¹ → S^{2n+1} → ℂPⁿ</title>
+<rect x='760.000000' y='354.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='354.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='370.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfGeneral</text>
+<text x='772.000000' y='385.000000' font-size='10.5' fill='#7d8aa3'>complex shells S¹ → S^{2n+1} → ℂPⁿ</text>
+</g>
+<g><title>HopfQuaternionic.lean — quaternionic shells Sp(1) → S^{4n+3} → ℍPⁿ</title>
+<rect x='760.000000' y='400.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='400.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='416.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfQuaternionic</text>
+<text x='772.000000' y='431.000000' font-size='10.5' fill='#7d8aa3'>quaternionic shells Sp(1) → S^{4n+3} → ℍPⁿ</text>
+</g>
+<g><title>HopfQuaternionConcrete.lean — Sp(1) → S⁷ → S⁴, concrete</title>
+<rect x='760.000000' y='446.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='446.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='462.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfQuaternionConcrete</text>
+<text x='772.000000' y='477.000000' font-size='10.5' fill='#7d8aa3'>Sp(1) → S⁷ → S⁴, concrete</text>
+</g>
+<g><title>HopfOctonionConcrete.lean — the octonionic Hopf map S¹⁵ → S⁸</title>
+<rect x='760.000000' y='492.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='492.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='508.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfOctonionConcrete</text>
+<text x='772.000000' y='523.000000' font-size='10.5' fill='#7d8aa3'>the octonionic Hopf map S¹⁵ → S⁸</text>
+</g>
+<g><title>HopfTower.lean — nested tower toward the universal bundle</title>
+<rect x='760.000000' y='538.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='538.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='554.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfTower</text>
+<text x='772.000000' y='569.000000' font-size='10.5' fill='#7d8aa3'>nested tower toward the universal bundle</text>
+</g>
+<g><title>HopfUniversal.lean — universal S¹ → S^∞ → ℂP^∞ (Milnor)</title>
+<rect x='760.000000' y='584.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='584.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='600.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>HopfUniversal</text>
+<text x='772.000000' y='615.000000' font-size='10.5' fill='#7d8aa3'>universal S¹ → S^∞ → ℂP^∞ (Milnor)</text>
+</g>
+<g><title>UniversalBundleSummary.lean — the universal U(1)-bundle, assembled</title>
+<rect x='760.000000' y='630.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='630.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='646.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>UniversalBundleSummary</text>
+<text x='772.000000' y='661.000000' font-size='10.5' fill='#7d8aa3'>the universal U(1)-bundle, assembled</text>
+</g>
+<g><title>SphereInfContractible.lean — contractibility of S^∞</title>
+<rect x='760.000000' y='676.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='676.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='692.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SphereInfContractible</text>
+<text x='772.000000' y='707.000000' font-size='10.5' fill='#7d8aa3'>contractibility of S^∞</text>
+</g>
+<g><title>UnSphere.lean — U(n) acts transitively on S^{2n-1}</title>
+<rect x='760.000000' y='722.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='722.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='738.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>UnSphere</text>
+<text x='772.000000' y='753.000000' font-size='10.5' fill='#7d8aa3'>U(n) acts transitively on S^{2n-1}</text>
+</g>
+<rect x='748.000000' y='790.000000' width='322.000000' height='598.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='748.000000' y='790.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='748.000000' y='817.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='909.000000' y='810.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>The Monster</text>
+<g><title>MonsterSupersingular.lean — Ogg's primes &amp; the 194×15 p-adic table</title>
+<rect x='760.000000' y='832.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='832.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='848.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterSupersingular</text>
+<text x='772.000000' y='863.000000' font-size='10.5' fill='#7d8aa3'>Ogg's primes &amp; the 194×15 p-adic table</text>
+</g>
+<g><title>MonsterCRT.lean — supersingular CRT coordinates of GOAP</title>
+<rect x='760.000000' y='878.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='878.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='894.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterCRT</text>
+<text x='772.000000' y='909.000000' font-size='10.5' fill='#7d8aa3'>supersingular CRT coordinates of GOAP</text>
+</g>
+<g><title>MonsterColumnSymmetry.lean — the 15 columns carry no symmetry</title>
+<rect x='760.000000' y='924.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='924.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='940.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterColumnSymmetry</text>
+<text x='772.000000' y='955.000000' font-size='10.5' fill='#7d8aa3'>the 15 columns carry no symmetry</text>
+</g>
+<g><title>MonsterDefectZero.lean — where χ (deg 196883) vanishes</title>
+<rect x='760.000000' y='970.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='970.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='986.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterDefectZero</text>
+<text x='772.000000' y='1001.000000' font-size='10.5' fill='#7d8aa3'>where χ (deg 196883) vanishes</text>
+</g>
+<g><title>MonsterValuationRank.lean — rank of the 194×15 matrix is 15</title>
+<rect x='760.000000' y='1016.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1016.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1032.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterValuationRank</text>
+<text x='772.000000' y='1047.000000' font-size='10.5' fill='#7d8aa3'>rank of the 194×15 matrix is 15</text>
+</g>
+<g><title>MonsterPrimeAddressSpace.lean — how each Ogg prime enters, cell by cell</title>
+<rect x='760.000000' y='1062.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1062.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1078.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterPrimeAddressSpace</text>
+<text x='772.000000' y='1093.000000' font-size='10.5' fill='#7d8aa3'>how each Ogg prime enters, cell by cell</text>
+</g>
+<g><title>MonsterPrimeDependency.lean — citation DAG of the existence proof</title>
+<rect x='760.000000' y='1108.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1108.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1124.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterPrimeDependency</text>
+<text x='772.000000' y='1139.000000' font-size='10.5' fill='#7d8aa3'>citation DAG of the existence proof</text>
+</g>
+<g><title>MonsterHopfBott.lean — 15 primes → S¹⁵ → S⁸ → Bott</title>
+<rect x='760.000000' y='1154.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1154.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1170.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MonsterHopfBott</text>
+<text x='772.000000' y='1185.000000' font-size='10.5' fill='#7d8aa3'>15 primes → S¹⁵ → S⁸ → Bott</text>
+</g>
+<g><title>KissingIrrepGap.lean — 71·59·47 lands on the irrep dimension</title>
+<rect x='760.000000' y='1200.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1200.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1216.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>KissingIrrepGap</text>
+<text x='772.000000' y='1231.000000' font-size='10.5' fill='#7d8aa3'>71·59·47 lands on the irrep dimension</text>
+</g>
+<g><title>LeechKissingNumber.lean — kissing number 196560, three shapes</title>
+<rect x='760.000000' y='1246.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1246.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1262.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>LeechKissingNumber</text>
+<text x='772.000000' y='1277.000000' font-size='10.5' fill='#7d8aa3'>kissing number 196560, three shapes</text>
+</g>
+<g><title>Moonshine.lean — the Monster primes, a summary</title>
+<rect x='760.000000' y='1292.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1292.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1308.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Moonshine</text>
+<text x='772.000000' y='1323.000000' font-size='10.5' fill='#7d8aa3'>the Monster primes, a summary</text>
+</g>
+<g><title>UmbralMoonshine.lean — what if the shadows had a meaning?</title>
+<rect x='760.000000' y='1338.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1338.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1354.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>UmbralMoonshine</text>
+<text x='772.000000' y='1369.000000' font-size='10.5' fill='#7d8aa3'>what if the shadows had a meaning?</text>
+</g>
+<rect x='748.000000' y='1406.000000' width='322.000000' height='184.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='748.000000' y='1406.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='748.000000' y='1433.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='909.000000' y='1426.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Planning (GOAP)</text>
+<g><title>GOAP.lean — a formal model of GOAP planning</title>
+<rect x='760.000000' y='1448.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1448.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1464.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GOAP</text>
+<text x='772.000000' y='1479.000000' font-size='10.5' fill='#7d8aa3'>a formal model of GOAP planning</text>
+</g>
+<g><title>GOAPMeta.lean — projection, reachability, fixed point</title>
+<rect x='760.000000' y='1494.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1494.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1510.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GOAPMeta</text>
+<text x='772.000000' y='1525.000000' font-size='10.5' fill='#7d8aa3'>projection, reachability, fixed point</text>
+</g>
+<g><title>FixedPointBridge.lean — two least-fixed-points are one</title>
+<rect x='760.000000' y='1540.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='760.000000' y='1540.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='772.000000' y='1556.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>FixedPointBridge</text>
+<text x='772.000000' y='1571.000000' font-size='10.5' fill='#7d8aa3'>two least-fixed-points are one</text>
+</g>
+<rect x='1092.000000' y='220.000000' width='322.000000' height='230.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1092.000000' y='220.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1092.000000' y='247.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1253.000000' y='240.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Spheres ≅ groups</text>
+<g><title>CP1IsS2.lean — ℂP¹ ≅ S²</title>
+<rect x='1104.000000' y='262.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='262.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='278.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>CP1IsS2</text>
+<text x='1116.000000' y='293.000000' font-size='10.5' fill='#7d8aa3'>ℂP¹ ≅ S²</text>
+</g>
+<g><title>CircleU1.lean — S¹ ≅ U(1)</title>
+<rect x='1104.000000' y='308.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='308.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='324.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>CircleU1</text>
+<text x='1116.000000' y='339.000000' font-size='10.5' fill='#7d8aa3'>S¹ ≅ U(1)</text>
+</g>
+<g><title>SU2.lean — S³ ≅ SU(2)</title>
+<rect x='1104.000000' y='354.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='354.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='370.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SU2</text>
+<text x='1116.000000' y='385.000000' font-size='10.5' fill='#7d8aa3'>S³ ≅ SU(2)</text>
+</g>
+<g><title>DivisionAlgebraSquares.lean — sum-of-squares composition identities</title>
+<rect x='1104.000000' y='400.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='400.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='416.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>DivisionAlgebraSquares</text>
+<text x='1116.000000' y='431.000000' font-size='10.5' fill='#7d8aa3'>sum-of-squares composition identities</text>
+</g>
+<rect x='1092.000000' y='468.000000' width='322.000000' height='322.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1092.000000' y='468.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1092.000000' y='495.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1253.000000' y='488.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Octonions &amp; sedenions</text>
+<g><title>Octonions.lean — Cayley–Dickson construction &amp; norm form</title>
+<rect x='1104.000000' y='510.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='510.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='526.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Octonions</text>
+<text x='1116.000000' y='541.000000' font-size='10.5' fill='#7d8aa3'>Cayley–Dickson construction &amp; norm form</text>
+</g>
+<g><title>Octonionic.lean — the octonionic dimension shadows</title>
+<rect x='1104.000000' y='556.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='556.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='572.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Octonionic</text>
+<text x='1116.000000' y='587.000000' font-size='10.5' fill='#7d8aa3'>the octonionic dimension shadows</text>
+</g>
+<g><title>MoufangOctonion.lean — octonionic Hopf fibre via Moufang</title>
+<rect x='1104.000000' y='602.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='602.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='618.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>MoufangOctonion</text>
+<text x='1116.000000' y='633.000000' font-size='10.5' fill='#7d8aa3'>octonionic Hopf fibre via Moufang</text>
+</g>
+<g><title>SedenionFanoSplit.lean — the 7+8 split of PG(3,2)</title>
+<rect x='1104.000000' y='648.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='648.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='664.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SedenionFanoSplit</text>
+<text x='1116.000000' y='679.000000' font-size='10.5' fill='#7d8aa3'>the 7+8 split of PG(3,2)</text>
+</g>
+<g><title>SedenionOctonionSubalgebras.lean — octonion-subalgebra invariant oᵢ</title>
+<rect x='1104.000000' y='694.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='694.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='710.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SedenionOctonionSubalgebras</text>
+<text x='1116.000000' y='725.000000' font-size='10.5' fill='#7d8aa3'>octonion-subalgebra invariant oᵢ</text>
+</g>
+<g><title>SedenionZeroDivisors.lean — zero-divisor invariants of 15 axes</title>
+<rect x='1104.000000' y='740.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='740.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='756.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SedenionZeroDivisors</text>
+<text x='1116.000000' y='771.000000' font-size='10.5' fill='#7d8aa3'>zero-divisor invariants of 15 axes</text>
+</g>
+<rect x='1092.000000' y='808.000000' width='322.000000' height='230.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1092.000000' y='808.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1092.000000' y='835.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1253.000000' y='828.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Ogg's fifteen primes</text>
+<g><title>OggConductorFormula.lean — Ogg's conductor formula for an elliptic curve</title>
+<rect x='1104.000000' y='850.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='850.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='866.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>OggConductorFormula</text>
+<text x='1116.000000' y='881.000000' font-size='10.5' fill='#7d8aa3'>Ogg's conductor formula for an elliptic curve</text>
+</g>
+<g><title>OggGeometricSpace.lean — the geometric space of the 15 primes</title>
+<rect x='1104.000000' y='896.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='896.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='912.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>OggGeometricSpace</text>
+<text x='1116.000000' y='927.000000' font-size='10.5' fill='#7d8aa3'>the geometric space of the 15 primes</text>
+</g>
+<g><title>S15OggBridge.lean — explicit bridge S¹⁵ → the 15 primes</title>
+<rect x='1104.000000' y='942.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='942.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='958.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>S15OggBridge</text>
+<text x='1116.000000' y='973.000000' font-size='10.5' fill='#7d8aa3'>explicit bridge S¹⁵ → the 15 primes</text>
+</g>
+<g><title>S15OggConnection.lean — can S¹⁵ and the 15 primes connect?</title>
+<rect x='1104.000000' y='988.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='988.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1004.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>S15OggConnection</text>
+<text x='1116.000000' y='1019.000000' font-size='10.5' fill='#7d8aa3'>can S¹⁵ and the 15 primes connect?</text>
+</g>
+<rect x='1092.000000' y='1056.000000' width='322.000000' height='184.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1092.000000' y='1056.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1092.000000' y='1083.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1253.000000' y='1076.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Conway Co₁ → Monster</text>
+<g><title>Co1ToMonsterFusion.lean — Co₁ → M fusion is not a function</title>
+<rect x='1104.000000' y='1098.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1098.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1114.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Co1ToMonsterFusion</text>
+<text x='1116.000000' y='1129.000000' font-size='10.5' fill='#7d8aa3'>Co₁ → M fusion is not a function</text>
+</g>
+<g><title>Co1MonsterFusionRigidity.lean — the complete Co₁ → M partition</title>
+<rect x='1104.000000' y='1144.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1144.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1160.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>Co1MonsterFusionRigidity</text>
+<text x='1116.000000' y='1175.000000' font-size='10.5' fill='#7d8aa3'>the complete Co₁ → M partition</text>
+</g>
+<g><title>GL42AltGroupOrder.lean — |GL(4,2)| = |A₈| at the group level</title>
+<rect x='1104.000000' y='1190.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1190.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1206.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>GL42AltGroupOrder</text>
+<text x='1116.000000' y='1221.000000' font-size='10.5' fill='#7d8aa3'>|GL(4,2)| = |A₈| at the group level</text>
+</g>
+<rect x='1092.000000' y='1258.000000' width='322.000000' height='368.000000' rx='9' fill='#111726' stroke='#26314a' stroke-width='1.2'/>
+<rect x='1092.000000' y='1258.000000' width='322.000000' height='30.000000' rx='9' fill='#79c0ff' opacity='0.16'/>
+<rect x='1092.000000' y='1285.000000' width='322.000000' height='3' fill='#79c0ff' opacity='0.55'/>
+<text x='1253.000000' y='1278.000000' text-anchor='middle' font-size='13.5' font-weight='bold' fill='#79c0ff'>Physics / Standard Model</text>
+<g><title>SMHopfHierarchy.lean — the Standard-Model complex Hopf hierarchy</title>
+<rect x='1104.000000' y='1300.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1300.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1316.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>SMHopfHierarchy</text>
+<text x='1116.000000' y='1331.000000' font-size='10.5' fill='#7d8aa3'>the Standard-Model complex Hopf hierarchy</text>
+</g>
+<g><title>StandardModelQuotient.lean — (U(1)×SU(2)×SU(3))/Γ, Γ ⊆ Z₆</title>
+<rect x='1104.000000' y='1346.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1346.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1362.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>StandardModelQuotient</text>
+<text x='1116.000000' y='1377.000000' font-size='10.5' fill='#7d8aa3'>(U(1)×SU(2)×SU(3))/Γ, Γ ⊆ Z₆</text>
+</g>
+<g><title>StandardModelShells.lean — nested shells S³⊂S⁵⊂S⁷⊂S⁹</title>
+<rect x='1104.000000' y='1392.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1392.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1408.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>StandardModelShells</text>
+<text x='1116.000000' y='1423.000000' font-size='10.5' fill='#7d8aa3'>nested shells S³⊂S⁵⊂S⁷⊂S⁹</text>
+</g>
+<g><title>CSMatterAmplitude.lean — tree-level exact 4-pt amplitude (N=3)</title>
+<rect x='1104.000000' y='1438.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1438.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1454.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>CSMatterAmplitude</text>
+<text x='1116.000000' y='1469.000000' font-size='10.5' fill='#7d8aa3'>tree-level exact 4-pt amplitude (N=3)</text>
+</g>
+<g><title>VerlindeHopf.lean — modular data: SO(3)₂ ≅ SU(2)₄, SO(5)₂</title>
+<rect x='1104.000000' y='1484.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1484.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1500.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>VerlindeHopf</text>
+<text x='1116.000000' y='1515.000000' font-size='10.5' fill='#7d8aa3'>modular data: SO(3)₂ ≅ SU(2)₄, SO(5)₂</text>
+</g>
+<g><title>ReducedChern.lean — reduced Chern classes (Arapura)</title>
+<rect x='1104.000000' y='1530.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1530.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1546.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>ReducedChern</text>
+<text x='1116.000000' y='1561.000000' font-size='10.5' fill='#7d8aa3'>reduced Chern classes (Arapura)</text>
+</g>
+<g><title>ModularLifts.lean — modular/automorphic lifts of the Hopf map</title>
+<rect x='1104.000000' y='1576.000000' width='298.000000' height='38.000000' rx='6' fill='#0e1626' stroke='#26314a' stroke-width='1'/>
+<rect x='1104.000000' y='1576.000000' width='4' height='38.000000' rx='2' fill='#79c0ff' opacity='0.7'/>
+<text x='1116.000000' y='1592.000000' font-size='12.5' font-weight='bold' fill='#c9d1d9'>ModularLifts</text>
+<text x='1116.000000' y='1607.000000' font-size='10.5' fill='#7d8aa3'>modular/automorphic lifts of the Hopf map</text>
+</g>
+<text x='725.000000' y='1666.000000' text-anchor='middle' font-size='12' fill='#7d8aa3'>central question → reformulation → FRACTRAN biomes → the Hopf → Ogg's 15 primes → the Monster</text>
+</svg>

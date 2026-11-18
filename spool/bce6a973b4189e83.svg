@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="390" viewBox="0 0 680 390" font-family="sans-serif">
+  <rect x="0" y="0" width="680" height="390" fill="#0f172a"/>
+  <text x="340" y="44" font-size="24" fill="#f8fafc" text-anchor="middle" font-weight="bold">🏆 Tournament ranking — total wins (out of 500)</text>
+  <text x="20" y="104" font-size="18" fill="#e2e8f0">AllRounder</text>
+  <rect x="160" y="80" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="80" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;378;378" keyTimes="0;0.7;1" dur="4s" begin="0.000000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="102" font-size="17" font-family="monospace" fill="#bbf7d0">450</text>
+  <text x="20" y="154" font-size="18" fill="#e2e8f0">Jabber</text>
+  <rect x="160" y="130" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="130" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;273;273" keyTimes="0;0.7;1" dur="4s" begin="0.250000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="152" font-size="17" font-family="monospace" fill="#bbf7d0">325</text>
+  <text x="20" y="204" font-size="18" fill="#e2e8f0">Heavy</text>
+  <rect x="160" y="180" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="180" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;273;273" keyTimes="0;0.7;1" dur="4s" begin="0.500000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="202" font-size="17" font-family="monospace" fill="#bbf7d0">325</text>
+  <text x="20" y="254" font-size="18" fill="#e2e8f0">Boxer</text>
+  <rect x="160" y="230" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="230" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;231;231" keyTimes="0;0.7;1" dur="4s" begin="0.750000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="252" font-size="17" font-family="monospace" fill="#bbf7d0">275</text>
+  <text x="20" y="304" font-size="18" fill="#e2e8f0">Bruiser</text>
+  <rect x="160" y="280" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="280" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;126;126" keyTimes="0;0.7;1" dur="4s" begin="1.000000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="302" font-size="17" font-family="monospace" fill="#bbf7d0">150</text>
+  <text x="20" y="354" font-size="18" fill="#e2e8f0">Tank</text>
+  <rect x="160" y="330" width="420" height="32" rx="6" fill="#1e293b"/>
+  <rect x="160" y="330" height="32" rx="6" fill="#22c55e">
+    <animate attributeName="width" values="0;42;42" keyTimes="0;0.7;1" dur="4s" begin="1.250000s" fill="freeze"/>
+  </rect>
+  <text x="590" y="352" font-size="17" font-family="monospace" fill="#bbf7d0">50</text>
+  <text x="340" y="376" font-size="13" fill="#64748b" text-anchor="middle">computed by Moveset.ranking over the verified combat semantics</text>
+</svg>

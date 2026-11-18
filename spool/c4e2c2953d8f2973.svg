@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1280" height="560" fill="#0e1116"/>
+<text x="640.0" y="42" fill="#e6edf3" font-size="26" text-anchor="middle" font-weight="700">…all the way up to the Monster |M|</text>
+<text x="640.0" y="72" fill="#9aa4b2" font-size="16" text-anchor="middle">the classification of finite simple groups ends with the Monster — and it, too, checks into a single room</text>
+<line x1="70" y1="360" x2="1210" y2="360" stroke="#232a33" stroke-width="3"/>
+<line x1="70.0" y1="354" x2="70.0" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="70.0" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^0</text>
+<line x1="196.9" y1="354" x2="196.9" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="196.9" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^6</text>
+<line x1="323.8" y1="354" x2="323.8" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="323.8" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^12</text>
+<line x1="450.7" y1="354" x2="450.7" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="450.7" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^18</text>
+<line x1="577.5" y1="354" x2="577.5" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="577.5" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^24</text>
+<line x1="704.4" y1="354" x2="704.4" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="704.4" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^30</text>
+<line x1="831.3" y1="354" x2="831.3" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="831.3" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^36</text>
+<line x1="958.2" y1="354" x2="958.2" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="958.2" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^42</text>
+<line x1="1085.1" y1="354" x2="1085.1" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="1085.1" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^48</text>
+<line x1="1212.0" y1="354" x2="1212.0" y2="366" stroke="#3a4453" stroke-width="2"/>
+<text x="1212.0" y="386" fill="#6b7686" font-size="12" text-anchor="middle">10^54</text>
+<circle cx="76.4" cy="360" r="8" fill="#e5484d"/>
+<line x1="76.4" y1="360" x2="76.4" y2="326" stroke="#e5484d" stroke-width="1.5" opacity="0.5"/>
+<text x="76.4" y="312" fill="#e5484d" font-size="14" text-anchor="middle" font-weight="600">ℤ/2ℤ</text>
+<circle cx="80.1" cy="360" r="8" fill="#f5a623"/>
+<line x1="80.1" y1="360" x2="80.1" y2="412" stroke="#f5a623" stroke-width="1.5" opacity="0.5"/>
+<text x="80.1" y="426" fill="#f5a623" font-size="14" text-anchor="middle" font-weight="600">ℤ/3ℤ</text>
+<circle cx="84.8" cy="360" r="8" fill="#2ea043"/>
+<line x1="84.8" y1="360" x2="84.8" y2="326" stroke="#2ea043" stroke-width="1.5" opacity="0.5"/>
+<text x="84.8" y="312" fill="#2ea043" font-size="14" text-anchor="middle" font-weight="600">ℤ/5ℤ</text>
+<circle cx="87.9" cy="360" r="8" fill="#3b82f6"/>
+<line x1="87.9" y1="360" x2="87.9" y2="412" stroke="#3b82f6" stroke-width="1.5" opacity="0.5"/>
+<text x="87.9" y="426" fill="#3b82f6" font-size="14" text-anchor="middle" font-weight="600">ℤ/7ℤ</text>
+<circle cx="92.0" cy="360" r="8" fill="#a855f7"/>
+<line x1="92.0" y1="360" x2="92.0" y2="326" stroke="#a855f7" stroke-width="1.5" opacity="0.5"/>
+<text x="92.0" y="312" fill="#a855f7" font-size="14" text-anchor="middle" font-weight="600">ℤ/11ℤ</text>
+<circle cx="107.6" cy="360" r="8" fill="#22d3ee"/>
+<line x1="107.6" y1="360" x2="107.6" y2="412" stroke="#22d3ee" stroke-width="1.5" opacity="0.5"/>
+<text x="107.6" y="426" fill="#22d3ee" font-size="14" text-anchor="middle" font-weight="600">A₅</text>
+<circle cx="117.1" cy="360" r="8" fill="#22d3ee"/>
+<line x1="117.1" y1="360" x2="117.1" y2="326" stroke="#22d3ee" stroke-width="1.5" opacity="0.5"/>
+<text x="117.1" y="312" fill="#22d3ee" font-size="14" text-anchor="middle" font-weight="600">PSL(2,7)</text>
+<circle cx="124.1" cy="360" r="8" fill="#22d3ee"/>
+<line x1="124.1" y1="360" x2="124.1" y2="412" stroke="#22d3ee" stroke-width="1.5" opacity="0.5"/>
+<text x="124.1" y="426" fill="#22d3ee" font-size="14" text-anchor="middle" font-weight="600">A₆</text>
+<circle cx="152.4" cy="360" r="8" fill="#f472b6"/>
+<line x1="152.4" y1="360" x2="152.4" y2="326" stroke="#f472b6" stroke-width="1.5" opacity="0.5"/>
+<text x="152.4" y="312" fill="#f472b6" font-size="14" text-anchor="middle" font-weight="600">M₁₁</text>
+<circle cx="175.3" cy="360" r="8" fill="#f472b6"/>
+<line x1="175.3" y1="360" x2="175.3" y2="412" stroke="#f472b6" stroke-width="1.5" opacity="0.5"/>
+<text x="175.3" y="426" fill="#f472b6" font-size="14" text-anchor="middle" font-weight="600">M₁₂</text>
+<text x="704.4" y="346" fill="#6b7686" font-size="13" text-anchor="middle" font-style="italic">… 26 sporadics …</text>
+<circle cx="1210.0" cy="360" r="15" fill="#ffd166"/>
+<line x1="1210.0" y1="360" x2="1210.0" y2="326" stroke="#ffd166" stroke-width="1.5" opacity="0.5"/>
+<text x="1210.0" y="312" fill="#ffd166" font-size="18" text-anchor="middle" font-weight="700">Monster M</text>
+<text x="640.0" y="452" fill="#ffd166" font-size="18" text-anchor="middle" font-weight="700">|M| = 808017424794512875886459904961710757005754368000000000</text>
+<text x="640.0" y="480" fill="#e6edf3" font-size="16" text-anchor="middle">= 2⁴⁶·3²⁰·5⁹·7⁶·11²·13³·17·19·23·29·31·41·47·59·71</text>
+<text x="640.0" y="512" fill="#9aa4b2" font-size="15" text-anchor="middle">every prime here is a 2..71 hotel bus (monsterPrimes_subset_hotelPrimes) — and monster_fits seats all |M| elements</text>
+</svg>

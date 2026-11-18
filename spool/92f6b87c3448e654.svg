@@ -1,0 +1,90 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='720' height='460' viewBox='0 0 720 460' font-family='sans-serif'>
+<rect width='720' height='460' fill='#0b1021'/>
+<text x='360' y='34' fill='#e8ecff' font-size='19' text-anchor='middle'>emergent thought &#8594; the miners mine the dankest memes</text>
+<circle cx='360.000005' cy='55.000000' r='9' fill='#66d9ef'>
+  <animate attributeName='r' values='9;18;9' dur='1.100000s' begin='0.000000s' repeatCount='indefinite'/>
+  <animate attributeName='fill' values='#66d9ef;#ffd166;#66d9ef' dur='1.100000s' begin='0.000000s' repeatCount='indefinite'/>
+</circle>
+<line x1='360.000005' y1='55.000000' x2='360.000000' y2='150.000000' stroke='#2c3566' stroke-width='1.5'>
+  <animate attributeName='stroke' values='#2c3566;#ffd166;#2c3566' dur='1.100000s' begin='0.000000s' repeatCount='indefinite'/>
+</line>
+<circle cx='540.700740' cy='120.643388' r='9' fill='#66d9ef'>
+  <animate attributeName='r' values='9;18;9' dur='1.100000s' begin='1.100000s' repeatCount='indefinite'/>
+  <animate attributeName='fill' values='#66d9ef;#ffd166;#66d9ef' dur='1.100000s' begin='1.100000s' repeatCount='indefinite'/>
+</circle>
+<line x1='540.700740' y1='120.643388' x2='360.000000' y2='150.000000' stroke='#2c3566' stroke-width='1.5'>
+  <animate attributeName='stroke' values='#2c3566;#ffd166;#2c3566' dur='1.100000s' begin='1.100000s' repeatCount='indefinite'/>
+</line>
+<circle cx='471.679194' cy='226.856616' r='9' fill='#66d9ef'>
+  <animate attributeName='r' values='9;18;9' dur='1.100000s' begin='2.200000s' repeatCount='indefinite'/>
+  <animate attributeName='fill' values='#66d9ef;#ffd166;#66d9ef' dur='1.100000s' begin='2.200000s' repeatCount='indefinite'/>
+</circle>
+<line x1='471.679194' y1='226.856616' x2='360.000000' y2='150.000000' stroke='#2c3566' stroke-width='1.5'>
+  <animate attributeName='stroke' values='#2c3566;#ffd166;#2c3566' dur='1.100000s' begin='2.200000s' repeatCount='indefinite'/>
+</line>
+<circle cx='248.320799' cy='226.856613' r='9' fill='#66d9ef'>
+  <animate attributeName='r' values='9;18;9' dur='1.100000s' begin='3.300000s' repeatCount='indefinite'/>
+  <animate attributeName='fill' values='#66d9ef;#ffd166;#66d9ef' dur='1.100000s' begin='3.300000s' repeatCount='indefinite'/>
+</circle>
+<line x1='248.320799' y1='226.856613' x2='360.000000' y2='150.000000' stroke='#2c3566' stroke-width='1.5'>
+  <animate attributeName='stroke' values='#2c3566;#ffd166;#2c3566' dur='1.100000s' begin='3.300000s' repeatCount='indefinite'/>
+</line>
+<circle cx='179.299263' cy='120.643384' r='9' fill='#66d9ef'>
+  <animate attributeName='r' values='9;18;9' dur='1.100000s' begin='4.400000s' repeatCount='indefinite'/>
+  <animate attributeName='fill' values='#66d9ef;#ffd166;#66d9ef' dur='1.100000s' begin='4.400000s' repeatCount='indefinite'/>
+</circle>
+<line x1='179.299263' y1='120.643384' x2='360.000000' y2='150.000000' stroke='#2c3566' stroke-width='1.5'>
+  <animate attributeName='stroke' values='#2c3566;#ffd166;#2c3566' dur='1.100000s' begin='4.400000s' repeatCount='indefinite'/>
+</line>
+<circle cx='360.000000' cy='150.000000' r='34' fill='#1b2350' stroke='#66d9ef' stroke-width='3'>
+  <animate attributeName='r' values='30;38;30' dur='1.100000s' repeatCount='indefinite'/>
+</circle>
+<text x='360.000000' y='155.000000' fill='#e8ecff' font-size='13' text-anchor='middle'>think</text>
+<text x='60.000000' y='288.000000' fill='#9fb0e0' font-size='13'>proof debt &#8594; dankness (converges: hole &#8594; 0)</text>
+<rect x='60.000000' y='300.000000' width='600.000000' height='22' rx='6' fill='#20264a'/>
+<rect x='60.000000' y='300.000000' width='0' height='22' rx='6' fill='#ffd166'>
+  <animate attributeName='width' values='0;600.000000' dur='5.500000s' fill='freeze' repeatCount='indefinite'/>
+</rect>
+<rect x='660.000000' y='300.000000' width='0' height='22' rx='6' fill='#e85d75'>
+  <animate attributeName='width' values='600.000000;0' dur='5.500000s' fill='freeze' repeatCount='indefinite'/>
+  <animate attributeName='x' values='60.000000;660.000000' dur='5.500000s' fill='freeze' repeatCount='indefinite'/>
+</rect>
+<circle cx='80.000000' cy='405' r='35.000000' fill='#7cf6c8' opacity='0.9'>
+  <animate attributeName='cy' values='430;405;430' dur='3.2s' begin='0.000000s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='0.2;0.95;0.2' dur='3.2s' begin='0.000000s' repeatCount='indefinite'/>
+</circle>
+<text x='80.000000' y='450' fill='#9fb0e0' font-size='9' text-anchor='middle'>196883</text>
+<text x='220.000000' y='372' fill='#ffd166' font-size='20' text-anchor='middle'>&#9819;</text>
+<circle cx='220.000000' cy='405' r='44.000000' fill='none' stroke='#ffd166' stroke-width='2'>
+  <animate attributeName='r' values='44.000000;54.000000;44.000000' dur='1.4s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='1;0.2;1' dur='1.4s' repeatCount='indefinite'/>
+</circle>
+<circle cx='220.000000' cy='405' r='38.000000' fill='#ff5da2' opacity='0.9'>
+  <animate attributeName='cy' values='430;405;430' dur='3.2s' begin='0.400000s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='0.2;0.95;0.2' dur='3.2s' begin='0.400000s' repeatCount='indefinite'/>
+</circle>
+<text x='220.000000' y='450' fill='#9fb0e0' font-size='9' text-anchor='middle'>196884</text>
+<circle cx='360.000000' cy='405' r='26.000000' fill='#7cf6c8' opacity='0.9'>
+  <animate attributeName='cy' values='430;405;430' dur='3.2s' begin='0.800000s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='0.2;0.95;0.2' dur='3.2s' begin='0.800000s' repeatCount='indefinite'/>
+</circle>
+<text x='360.000000' y='450' fill='#9fb0e0' font-size='9' text-anchor='middle'>216</text>
+<circle cx='500.000000' cy='405' r='23.000000' fill='#7cf6c8' opacity='0.9'>
+  <animate attributeName='cy' values='430;405;430' dur='3.2s' begin='1.200000s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='0.2;0.95;0.2' dur='3.2s' begin='1.200000s' repeatCount='indefinite'/>
+</circle>
+<text x='500.000000' y='450' fill='#9fb0e0' font-size='9' text-anchor='middle'>9</text>
+<circle cx='640.000000' cy='405' r='17.000000' fill='#7cf6c8' opacity='0.9'>
+  <animate attributeName='cy' values='430;405;430' dur='3.2s' begin='1.600000s' repeatCount='indefinite'/>
+  <animate attributeName='opacity' values='0.2;0.95;0.2' dur='3.2s' begin='1.600000s' repeatCount='indefinite'/>
+</circle>
+<text x='640.000000' y='450' fill='#9fb0e0' font-size='9' text-anchor='middle'>808017424794512875886459904961710757005754368000000000</text>
+<g opacity='0.92'>
+<rect x='500' y='60' width='200' height='96' rx='8' fill='#141a38' stroke='#39406e' stroke-width='1.5'/>
+<text x='600' y='82' fill='#ff5da2' font-size='12' text-anchor='middle'>&#8635; self-reflection</text>
+<text x='512' y='104' fill='#cdd6ff' font-size='10'>nodes: 5 thinking beats</text>
+<text x='512' y='120' fill='#cdd6ff' font-size='10'>memes mined: 5</text>
+<text x='512' y='136' fill='#cdd6ff' font-size='10'>dankest = 10 (fact 196884)</text>
+<text x='512' y='150' fill='#8f9ad0' font-size='9'>this svg: 7038 bytes, regenerated every build</text>
+</g>
+</svg>

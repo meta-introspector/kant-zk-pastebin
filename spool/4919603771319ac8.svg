@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="930" viewBox="0 0 1180 930" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="1180" height="930" fill="#0d1b2a"/>
+<text x="40" y="52" fill="#e8eef5" font-size="30" font-weight="700">The 23 surviving umbral moonshines</text>
+<text x="40" y="82" fill="#93a4b8" font-size="16">ADE root systems of rank 24 whose components share one Coxeter number h &#8212; the 23 Niemeier lattices.</text>
+<text x="40" y="106" fill="#93a4b8" font-size="16">Machine-checked in RequestProject/UmbralSurvivors.lean: exactly 23 survive; a mismatched-h configuration is eliminated.</text>
+<text x="40" y="140" fill="#e8eef5" font-size="15">Each carries a weight-½ mock modular form + weight-³⁄₂ shadow; leading q-exponent = 1/(4h).</text>
+<rect x="670" y="122" width="16" height="16" rx="3" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="692" y="135" fill="#93a4b8" font-size="12.5">pure A-type</text>
+<rect x="788" y="122" width="16" height="16" rx="3" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="810" y="135" fill="#93a4b8" font-size="12.5">contains D</text>
+<rect x="906" y="122" width="16" height="16" rx="3" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="928" y="135" fill="#93a4b8" font-size="12.5">contains E</text>
+<rect x="1024" y="122" width="16" height="16" rx="3" fill="#5a3a12" stroke="#ffb454" stroke-width="1.5"/>
+<text x="1046" y="135" fill="#93a4b8" font-size="12.5">A₁²⁴ (Mathieu M₂₄)</text>
+<rect x="37.0" y="165" width="267.5" height="102" rx="13" fill="none" stroke="#ffb454" stroke-width="1" opacity="0.35"/>
+<rect x="40.0" y="168" width="261.5" height="96" rx="11" fill="#5a3a12" stroke="#ffb454" stroke-width="2.6"/>
+<text x="54.0" y="192" fill="#93a4b8" font-size="12">#1</text>
+<text x="170.75" y="218" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₁²⁴</text>
+<text x="54.0" y="250" fill="#ffb454" font-size="14" font-weight="600">h = 2</text>
+<text x="287.5" y="250" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/8)</text>
+<rect x="319.5" y="168" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="333.5" y="192" fill="#93a4b8" font-size="12">#2</text>
+<text x="450.25" y="218" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₂¹²</text>
+<text x="333.5" y="250" fill="#4aa3ff" font-size="14" font-weight="600">h = 3</text>
+<text x="567.0" y="250" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/12)</text>
+<rect x="599.0" y="168" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="613.0" y="192" fill="#93a4b8" font-size="12">#3</text>
+<text x="729.75" y="218" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₃⁸</text>
+<text x="613.0" y="250" fill="#4aa3ff" font-size="14" font-weight="600">h = 4</text>
+<text x="846.5" y="250" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/16)</text>
+<rect x="878.5" y="168" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="892.5" y="192" fill="#93a4b8" font-size="12">#4</text>
+<text x="1009.25" y="218" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₄⁶</text>
+<text x="892.5" y="250" fill="#4aa3ff" font-size="14" font-weight="600">h = 5</text>
+<text x="1126.0" y="250" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/20)</text>
+<rect x="40.0" y="280" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="54.0" y="304" fill="#93a4b8" font-size="12">#5</text>
+<text x="170.75" y="330" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₅⁴D₄</text>
+<text x="54.0" y="362" fill="#37d9a0" font-size="14" font-weight="600">h = 6</text>
+<text x="287.5" y="362" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/24)</text>
+<rect x="319.5" y="280" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="333.5" y="304" fill="#93a4b8" font-size="12">#6</text>
+<text x="450.25" y="330" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₄⁶</text>
+<text x="333.5" y="362" fill="#37d9a0" font-size="14" font-weight="600">h = 6</text>
+<text x="567.0" y="362" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/24)</text>
+<rect x="599.0" y="280" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="613.0" y="304" fill="#93a4b8" font-size="12">#7</text>
+<text x="729.75" y="330" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₆⁴</text>
+<text x="613.0" y="362" fill="#4aa3ff" font-size="14" font-weight="600">h = 7</text>
+<text x="846.5" y="362" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/28)</text>
+<rect x="878.5" y="280" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="892.5" y="304" fill="#93a4b8" font-size="12">#8</text>
+<text x="1009.25" y="330" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₇²D₅²</text>
+<text x="892.5" y="362" fill="#37d9a0" font-size="14" font-weight="600">h = 8</text>
+<text x="1126.0" y="362" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/32)</text>
+<rect x="40.0" y="392" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="54.0" y="416" fill="#93a4b8" font-size="12">#9</text>
+<text x="170.75" y="442" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₈³</text>
+<text x="54.0" y="474" fill="#4aa3ff" font-size="14" font-weight="600">h = 9</text>
+<text x="287.5" y="474" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/36)</text>
+<rect x="319.5" y="392" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="333.5" y="416" fill="#93a4b8" font-size="12">#10</text>
+<text x="450.25" y="442" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₉²D₆</text>
+<text x="333.5" y="474" fill="#37d9a0" font-size="14" font-weight="600">h = 10</text>
+<text x="567.0" y="474" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/40)</text>
+<rect x="599.0" y="392" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="613.0" y="416" fill="#93a4b8" font-size="12">#11</text>
+<text x="729.75" y="442" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₆⁴</text>
+<text x="613.0" y="474" fill="#37d9a0" font-size="14" font-weight="600">h = 10</text>
+<text x="846.5" y="474" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/40)</text>
+<rect x="878.5" y="392" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="892.5" y="416" fill="#93a4b8" font-size="12">#12</text>
+<text x="1009.25" y="442" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₁₁D₇E₆</text>
+<text x="892.5" y="474" fill="#c179ff" font-size="14" font-weight="600">h = 12</text>
+<text x="1126.0" y="474" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/48)</text>
+<rect x="40.0" y="504" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="54.0" y="528" fill="#93a4b8" font-size="12">#13</text>
+<text x="170.75" y="554" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">E₆⁴</text>
+<text x="54.0" y="586" fill="#c179ff" font-size="14" font-weight="600">h = 12</text>
+<text x="287.5" y="586" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/48)</text>
+<rect x="319.5" y="504" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="333.5" y="528" fill="#93a4b8" font-size="12">#14</text>
+<text x="450.25" y="554" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₁₂²</text>
+<text x="333.5" y="586" fill="#4aa3ff" font-size="14" font-weight="600">h = 13</text>
+<text x="567.0" y="586" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/52)</text>
+<rect x="599.0" y="504" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="613.0" y="528" fill="#93a4b8" font-size="12">#15</text>
+<text x="729.75" y="554" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₈³</text>
+<text x="613.0" y="586" fill="#37d9a0" font-size="14" font-weight="600">h = 14</text>
+<text x="846.5" y="586" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/56)</text>
+<rect x="878.5" y="504" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="892.5" y="528" fill="#93a4b8" font-size="12">#16</text>
+<text x="1009.25" y="554" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₁₅D₉</text>
+<text x="892.5" y="586" fill="#37d9a0" font-size="14" font-weight="600">h = 16</text>
+<text x="1126.0" y="586" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/64)</text>
+<rect x="40.0" y="616" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="54.0" y="640" fill="#93a4b8" font-size="12">#17</text>
+<text x="170.75" y="666" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₁₇E₇</text>
+<text x="54.0" y="698" fill="#c179ff" font-size="14" font-weight="600">h = 18</text>
+<text x="287.5" y="698" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/72)</text>
+<rect x="319.5" y="616" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="333.5" y="640" fill="#93a4b8" font-size="12">#18</text>
+<text x="450.25" y="666" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₁₀E₇²</text>
+<text x="333.5" y="698" fill="#c179ff" font-size="14" font-weight="600">h = 18</text>
+<text x="567.0" y="698" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/72)</text>
+<rect x="599.0" y="616" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="613.0" y="640" fill="#93a4b8" font-size="12">#19</text>
+<text x="729.75" y="666" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₁₂²</text>
+<text x="613.0" y="698" fill="#37d9a0" font-size="14" font-weight="600">h = 22</text>
+<text x="846.5" y="698" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/88)</text>
+<rect x="878.5" y="616" width="261.5" height="96" rx="11" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="892.5" y="640" fill="#93a4b8" font-size="12">#20</text>
+<text x="1009.25" y="666" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">A₂₄</text>
+<text x="892.5" y="698" fill="#4aa3ff" font-size="14" font-weight="600">h = 25</text>
+<text x="1126.0" y="698" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/100)</text>
+<rect x="40.0" y="728" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="54.0" y="752" fill="#93a4b8" font-size="12">#21</text>
+<text x="170.75" y="778" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₁₆E₈</text>
+<text x="54.0" y="810" fill="#c179ff" font-size="14" font-weight="600">h = 30</text>
+<text x="287.5" y="810" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/120)</text>
+<rect x="319.5" y="728" width="261.5" height="96" rx="11" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="333.5" y="752" fill="#93a4b8" font-size="12">#22</text>
+<text x="450.25" y="778" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">E₈³</text>
+<text x="333.5" y="810" fill="#c179ff" font-size="14" font-weight="600">h = 30</text>
+<text x="567.0" y="810" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/120)</text>
+<rect x="599.0" y="728" width="261.5" height="96" rx="11" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="613.0" y="752" fill="#93a4b8" font-size="12">#23</text>
+<text x="729.75" y="778" fill="#e8eef5" font-size="24" font-weight="700" text-anchor="middle">D₂₄</text>
+<text x="613.0" y="810" fill="#37d9a0" font-size="14" font-weight="600">h = 46</text>
+<text x="846.5" y="810" fill="#93a4b8" font-size="13" text-anchor="end">q^(-1/184)</text>
+<rect x="40" y="846" width="1100" height="72" rx="12" fill="#132235" stroke="#24384f" stroke-width="1"/>
+<rect x="66" y="862" width="230" height="40" rx="8" fill="#1b3a5b" stroke="#4aa3ff" stroke-width="1.5"/>
+<text x="181" y="890" fill="#e8eef5" font-size="15" text-anchor="middle">mock form  Hᵡ  (weight ½)</text>
+<text x="316" y="890" fill="#93a4b8" font-size="20" text-anchor="middle">+</text>
+<rect x="342" y="862" width="230" height="40" rx="8" fill="#3a2340" stroke="#c179ff" stroke-width="1.5"/>
+<text x="457" y="890" fill="#e8eef5" font-size="15" text-anchor="middle">shadow ξ(H)  (weight ³⁄₂)</text>
+<line x1="592" y1="885" x2="648" y2="885" stroke="#93a4b8" stroke-width="2" marker-end="url(#arw)"/>
+<rect x="664" y="862" width="250" height="40" rx="8" fill="#173d33" stroke="#37d9a0" stroke-width="1.5"/>
+<text x="789" y="890" fill="#e8eef5" font-size="15" text-anchor="middle">modular completion (weight 2)</text>
+<defs><marker id="arw" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#93a4b8"/></marker></defs>
+</svg>

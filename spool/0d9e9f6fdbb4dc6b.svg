@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1200" viewBox="0 0 1600 1200" role="img" aria-labelledby="title desc">
+<title id="title">The missing row and column: surface classification annex</title>
+<desc id="desc">Four columns continue genus and crosscap complexity. Two closed-surface rows are followed by an honest third row of compact surfaces with one boundary circle.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#071a31"/><stop offset="1" stop-color="#123c3e"/></linearGradient>
+ <linearGradient id="glass"><stop stop-color="#163f55"/><stop offset="1" stop-color="#102c3a"/></linearGradient>
+ <linearGradient id="o"><stop stop-color="#3bc7ac"/><stop offset="1" stop-color="#176f79"/></linearGradient>
+ <linearGradient id="n"><stop stop-color="#ee7891"/><stop offset="1" stop-color="#923f72"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#ffe083"/></marker>
+ <style>.card{fill:url(#glass);stroke:#65cbd0;stroke-width:2}.head{font:700 34px system-ui,sans-serif;fill:#fff}.row{font:700 20px system-ui,sans-serif;fill:#9df5dc}.txt{font:16px system-ui,sans-serif;fill:#d9edef}.small{font:14px system-ui,sans-serif;fill:#bcd6dc}.math{font:italic 18px Georgia,serif;fill:#ffe083}.center{text-anchor:middle}.o{fill:url(#o);stroke:#b5ffea;stroke-width:3}.n{fill:url(#n);stroke:#ffd0c5;stroke-width:3}.hole{fill:#102c3a;stroke:#ffe083;stroke-width:3}.seam{fill:none;stroke:#ffd0c5;stroke-width:3;stroke-dasharray:7 5}.guide{fill:none;stroke:#ffe083;stroke-width:2.5;marker-end:url(#arrow)}</style>
+</defs>
+<rect width="1600" height="1200" fill="url(#bg)"/>
+<circle cx="120" cy="70" r="3" fill="#fff"/><circle cx="1490" cy="180" r="2" fill="#fff"/><circle cx="1320" cy="70" r="2" fill="#fff"/>
+<text x="80" y="62" class="head">THE MISSING ROW &amp; COLUMN</text>
+<text x="80" y="94" class="txt">A continuation of the closed-surface greenhouse — and the boundary door hidden behind it</text>
+<text x="1515" y="70" class="math" text-anchor="end">χ(O(g,b)) = 2 − 2g − b · χ(N(n,b)) = 2 − n − b</text>
+
+<!-- row labels -->
+<text x="74" y="145" class="row">CLOSED · ORIENTABLE</text><text x="1520" y="145" class="small" text-anchor="end">handles g = 0,1,2,3 →</text>
+<text x="74" y="455" class="row" fill="#ffc0aa">CLOSED · NON-ORIENTABLE</text><text x="1520" y="455" class="small" text-anchor="end">crosscaps n = 1,2,3,4 →</text>
+<text x="74" y="765" class="row" fill="#ffe083">THE THIRD ROW · ONE BOUNDARY CIRCLE</text><text x="1520" y="765" class="small" text-anchor="end">puncture once: b = 1</text>
+
+<!-- cards row 1 -->
+<g id="closed-orientable-row">
+ <g transform="translate(70 165)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="o" cx="175" cy="105" rx="92" ry="61"/><text x="175" y="198" class="row center">sphere O(0,0)</text><text x="175" y="226" class="math center">χ = 2</text></g>
+ <g transform="translate(440 165)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="o" cx="175" cy="105" rx="105" ry="64"/><ellipse class="hole" cx="175" cy="105" rx="35" ry="23"/><text x="175" y="198" class="row center">torus O(1,0)</text><text x="175" y="226" class="math center">χ = 0</text></g>
+ <g transform="translate(810 165)"><rect class="card" width="350" height="250" rx="22"/><path class="o" d="M51 108C51 30 161 31 175 87C189 31 299 30 299 108C299 185 189 182 175 129C161 182 51 185 51 108Z"/><ellipse class="hole" cx="112" cy="106" rx="27" ry="20"/><ellipse class="hole" cx="238" cy="106" rx="27" ry="20"/><text x="175" y="198" class="row center">double torus O(2,0)</text><text x="175" y="226" class="math center">χ = −2</text></g>
+ <g id="triple-torus" transform="translate(1180 165)"><rect class="card" width="350" height="250" rx="22" stroke="#ffe083" stroke-width="4"/><path class="o" d="M35 108C35 39 120 32 144 83C158 34 214 34 225 83C252 32 315 45 315 108C315 174 248 183 225 132C211 181 157 181 144 132C117 181 35 176 35 108Z"/><ellipse class="hole" cx="93" cy="107" rx="22" ry="17"/><ellipse class="hole" cx="180" cy="107" rx="22" ry="17"/><ellipse class="hole" cx="267" cy="107" rx="22" ry="17"/><text x="175" y="198" class="row center">triple torus O(3,0)</text><text x="175" y="226" class="math center">χ = −4 · NEW COLUMN</text></g>
+</g>
+
+<!-- cards row 2 -->
+<g id="closed-nonorientable-row">
+ <g transform="translate(70 475)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="n" cx="175" cy="105" rx="92" ry="61"/><path class="seam" d="M83 105Q175 34 267 105Q175 176 83 105"/><text x="175" y="198" class="row center" fill="#ffc0aa">projective plane N(1,0)</text><text x="175" y="226" class="math center">χ = 1</text></g>
+ <g transform="translate(440 475)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="n" cx="175" cy="105" rx="103" ry="62"/><path class="seam" d="M76 91Q130 50 175 105Q220 160 274 91M76 119Q130 160 175 105Q220 50 274 119"/><text x="175" y="198" class="row center" fill="#ffc0aa">Klein bottle N(2,0)</text><text x="175" y="226" class="math center">χ = 0</text></g>
+ <g transform="translate(810 475)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="n" cx="175" cy="105" rx="110" ry="64"/><path class="seam" d="M67 105Q103 48 139 105Q175 162 211 105Q247 48 283 105"/><text x="175" y="198" class="row center" fill="#ffc0aa">triple crosscap N(3,0)</text><text x="175" y="226" class="math center">χ = −1</text></g>
+ <g id="four-crosscap" transform="translate(1180 475)"><rect class="card" width="350" height="250" rx="22" stroke="#ffe083" stroke-width="4"/><ellipse class="n" cx="175" cy="105" rx="112" ry="65"/><path class="seam" d="M65 105Q92 51 120 105Q148 159 175 105Q202 51 230 105Q258 159 285 105"/><text x="175" y="198" class="row center" fill="#ffc0aa">four crosscaps N(4,0)</text><text x="175" y="226" class="math center">χ = −2 · NEW COLUMN</text></g>
+</g>
+
+<!-- third row, each card pairs both punctured families -->
+<g id="boundary-row">
+ <g transform="translate(70 785)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="o" cx="95" cy="92" rx="57" ry="45"/><circle class="hole" cx="95" cy="92" r="15"/><ellipse class="n" cx="255" cy="92" rx="57" ry="45"/><circle class="hole" cx="255" cy="92" r="15"/><path class="seam" d="M200 92Q255 50 310 92"/><text x="175" y="166" class="row center">disk &amp; Möbius strip</text><text x="175" y="195" class="math center">O(0,1): χ=1 · N(1,1): χ=0</text><text x="175" y="225" class="small center">one boundary each</text></g>
+ <g transform="translate(440 785)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="o" cx="95" cy="92" rx="60" ry="46"/><circle class="hole" cx="76" cy="92" r="13"/><circle class="hole" cx="117" cy="92" r="13"/><ellipse class="n" cx="255" cy="92" rx="60" ry="46"/><circle class="hole" cx="255" cy="92" r="15"/><path class="seam" d="M199 83Q255 43 311 83"/><text x="175" y="166" class="row center">punctured genus 1 / N(2)</text><text x="175" y="195" class="math center">χ = −1 · χ = −1</text><text x="175" y="225" class="small center">puncture lowers χ by one</text></g>
+ <g transform="translate(810 785)"><rect class="card" width="350" height="250" rx="22"/><ellipse class="o" cx="95" cy="92" rx="62" ry="47"/><circle class="hole" cx="65" cy="92" r="12"/><circle class="hole" cx="95" cy="92" r="12"/><circle class="hole" cx="125" cy="92" r="12"/><ellipse class="n" cx="255" cy="92" rx="60" ry="46"/><circle class="hole" cx="255" cy="92" r="15"/><path class="seam" d="M199 94Q218 50 237 94Q255 138 274 94Q293 50 311 94"/><text x="175" y="166" class="row center">punctured genus 2 / N(3)</text><text x="175" y="195" class="math center">χ = −3 · χ = −2</text><text x="175" y="225" class="small center">cap boundary: χ rises by one</text></g>
+ <g transform="translate(1180 785)"><rect class="card" width="350" height="250" rx="22" stroke="#ffe083" stroke-width="4"/><ellipse class="o" cx="95" cy="92" rx="64" ry="47"/><circle class="hole" cx="55" cy="92" r="11"/><circle class="hole" cx="82" cy="92" r="11"/><circle class="hole" cx="109" cy="92" r="11"/><circle class="hole" cx="136" cy="92" r="11"/><ellipse class="n" cx="255" cy="92" rx="61" ry="47"/><circle class="hole" cx="255" cy="92" r="15"/><path class="seam" d="M197 94Q212 51 226 94Q241 137 255 94Q269 51 284 94Q298 137 313 94"/><text x="175" y="166" class="row center">punctured new column</text><text x="175" y="195" class="math center">O(3,1): −5 · N(4,1): −3</text><text x="175" y="225" class="small center">both parameters keep going</text></g>
+</g>
+
+<path d="M1390 415V468" class="guide"/><path d="M1390 725V778" class="guide"/>
+<rect x="70" y="1070" width="1460" height="92" rx="20" fill="#092531" stroke="#ffe083" stroke-width="2"/>
+<text x="800" y="1105" class="row center" fill="#ffe083">THE DISCOVERY</text>
+<text x="800" y="1135" class="txt center">The fourth column was waiting forever: genus 3 and crosscap 4. But classification forbids a third closed family.</text>
+<text x="800" y="1157" class="small center">Open the category from “closed” to “with boundary,” and a whole new direction b = 1,2,3,… appears. The third row is its first slice.</text>
+</svg>

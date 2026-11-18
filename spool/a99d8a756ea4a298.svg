@@ -1,0 +1,34 @@
+<svg viewBox="-120 -120 240 240" xmlns="http://www.w3.org/2000/svg" font-family="Inter,Segoe UI,Helvetica,sans-serif">
+<rect x="-120" y="-120" width="240" height="240" fill="#0b0f1a"/>
+<line x1="-120" y1="0" x2="120" y2="0" stroke="#39405a" stroke-width="0.6"/>
+<line x1="0" y1="-120" x2="0" y2="120" stroke="#39405a" stroke-width="0.6"/>
+<line x1="16.86" y1="-26.72" x2="16.86" y2="26.72" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.4" stroke-dasharray="2 3"/>
+<line x1="16.86" y1="-39.14" x2="16.86" y2="39.14" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.4" stroke-dasharray="2 3"/>
+<line x1="26.72" y1="-43.57" x2="26.72" y2="43.57" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.4" stroke-dasharray="2 3"/>
+<line x1="39.14" y1="-43.57" x2="39.14" y2="43.57" stroke="#ffffff" stroke-opacity="0.18" stroke-width="0.4" stroke-dasharray="2 3"/>
+<circle cx="50.57" cy="-0.00" r="4.20" fill="#56b6ff" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="16.86" cy="-26.72" r="3.56" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="16.86" cy="26.72" r="3.56" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="16.86" cy="-39.14" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="16.86" cy="39.14" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="26.72" cy="-43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="26.72" cy="43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="84.28" cy="-0.00" r="3.10" fill="#56b6ff" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="39.14" cy="-43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="39.14" cy="43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="94.14" cy="-0.00" r="3.10" fill="#56b6ff" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<circle cx="104.00" cy="-0.00" r="3.10" fill="#56b6ff" fill-opacity="0.92" stroke="#0b0f1a" stroke-width="0.5"/>
+<g opacity="0.55">
+<animateTransform attributeName="transform" type="scale" values="1 1;1 -1;1 1" dur="4s" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" repeatCount="indefinite"/>
+<circle cx="16.86" cy="-26.72" r="3.56" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="16.86" cy="26.72" r="3.56" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="16.86" cy="-39.14" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="16.86" cy="39.14" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="26.72" cy="-43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="26.72" cy="43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="39.14" cy="-43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+<circle cx="39.14" cy="43.57" r="3.10" fill="#ff5c8a" fill-opacity="0.45"/>
+</g>
+<text x="-114" y="-106" fill="#dfe5f3" font-size="6.2" font-weight="700">Monster irrep #9 — only the real-axis mirror survives</text>
+<text x="-114" y="-95" fill="#8b93ad" font-size="4.4">the ghost copy flips a+bi → a−bi and lands back on the constellation; rotations are broken</text>
+</svg>

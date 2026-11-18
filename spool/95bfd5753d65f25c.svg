@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" font-family="Inter,Segoe UI,Helvetica,Arial,sans-serif">
+<!-- Animated SVG: the OpenCV "shape" of the Monster j-expansion.
+     (n, log c(n)) is rising and log-concave; re-projected against sqrt(n)
+     it straightens onto the Hardy-Ramanujan line log c(n) ~ 4*pi*sqrt(n).
+     c(n) are the genuine j-coefficients (A000521); the rising + log-concave
+     shape is machine-verified in RequestProject/MonsterShape.lean. -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0e1a"/><stop offset="1" stop-color="#131a2e"/></linearGradient>
+<linearGradient id="curvegrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffb454"/><stop offset="0.5" stop-color="#ff7ad9"/><stop offset="1" stop-color="#4ad6ff"/></linearGradient>
+<radialGradient id="dotg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#9be7ff"/><stop offset="1" stop-color="#3aa0ff"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="960" height="640" fill="url(#bg)"/>
+<text x="480.0" y="46" text-anchor="middle" fill="#eaf2ff" font-size="26" font-weight="700">The shape of the Monster j&#8211;expansion</text>
+<text x="480.0" y="72" text-anchor="middle" fill="#8fa6c8" font-size="15">c(n) = coefficient of q&#8319; in j(&#964;)  &#183;  rising &amp; log&#8211;concave, verified in MonsterShape.lean</text>
+<line x1="120" y1="520" x2="844" y2="520" stroke="#3a4a66"/>
+<line x1="120" y1="520" x2="120" y2="90" stroke="#3a4a66"/>
+<text x="62" y="310.0" fill="#8fa6c8" font-size="15" transform="rotate(-90 62 310.0)" text-anchor="middle">log c(n)</text>
+<line x1="120" y1="520.0" x2="844" y2="520.0" stroke="#1d2740" stroke-width="1"/>
+<text x="110" y="524.0" fill="#5f718f" font-size="12" text-anchor="end">10</text>
+<line x1="120" y1="428.7" x2="844" y2="428.7" stroke="#1d2740" stroke-width="1"/>
+<text x="110" y="432.7" fill="#5f718f" font-size="12" text-anchor="end">20</text>
+<line x1="120" y1="337.4" x2="844" y2="337.4" stroke="#1d2740" stroke-width="1"/>
+<text x="110" y="341.4" fill="#5f718f" font-size="12" text-anchor="end">30</text>
+<line x1="120" y1="246.1" x2="844" y2="246.1" stroke="#1d2740" stroke-width="1"/>
+<text x="110" y="250.1" fill="#5f718f" font-size="12" text-anchor="end">40</text>
+<line x1="120" y1="154.8" x2="844" y2="154.8" stroke="#1d2740" stroke-width="1"/>
+<text x="110" y="158.8" fill="#5f718f" font-size="12" text-anchor="end">50</text>
+<g>
+<text x="470.0" y="564" text-anchor="middle" fill="#ffce8a" font-size="17" font-weight="600" opacity="1">x&#8211;axis: n   (grade of the q&#8211;expansion)<animate attributeName="opacity" values="1;1;0;0;0" keyTimes="0;0.567;0.617;1;1" dur="12.0s" repeatCount="indefinite"/></text>
+<text x="470.0" y="564" text-anchor="middle" fill="#7af0ff" font-size="17" font-weight="600" opacity="0">x&#8211;axis: &#8730;n   &#8594; Hardy&#8211;Ramanujan straightening<animate attributeName="opacity" values="0;0;1;1;1" keyTimes="0;0.583;0.642;1;1" dur="12.0s" repeatCount="indefinite"/></text>
+</g>
+<line x1="120.0" y1="510.8" x2="820.0" y2="120.7" stroke="#7af0ff" stroke-width="2.4" stroke-dasharray="8 6" opacity="0"><animate attributeName="opacity" values="0;0;0.95;0.95" keyTimes="0;0.567;0.967;1" dur="12.0s" repeatCount="indefinite"/></line>
+<polyline points="120.00,500.00 156.84,457.15 193.68,423.42 230.53,394.63 267.37,369.06 304.21,345.81 341.05,324.33 377.89,304.28 414.74,285.40 451.58,267.50 488.42,250.43 525.26,234.11 562.11,218.42 598.95,203.31 635.79,188.71 672.63,174.58 709.47,160.87 746.32,147.54 783.16,134.57 820.00,121.93" fill="none" stroke="url(#curvegrad)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity="0" filter="url(#glow)">
+<animate attributeName="opacity" values="0;1;1;1;1" keyTimes="0;0.200;1;1;1" dur="12.0s" repeatCount="indefinite"/>
+<animate attributeName="points" values="120.00,500.00 156.84,457.15 193.68,423.42 230.53,394.63 267.37,369.06 304.21,345.81 341.05,324.33 377.89,304.28 414.74,285.40 451.58,267.50 488.42,250.43 525.26,234.11 562.11,218.42 598.95,203.31 635.79,188.71 672.63,174.58 709.47,160.87 746.32,147.54 783.16,134.57 820.00,121.93;120.00,500.00 156.84,457.15 193.68,423.42 230.53,394.63 267.37,369.06 304.21,345.81 341.05,324.33 377.89,304.28 414.74,285.40 451.58,267.50 488.42,250.43 525.26,234.11 562.11,218.42 598.95,203.31 635.79,188.71 672.63,174.58 709.47,160.87 746.32,147.54 783.16,134.57 820.00,121.93;120.00,500.00 203.51,457.15 267.59,423.42 321.61,394.63 369.20,369.06 412.22,345.81 451.79,324.33 488.62,304.28 523.21,285.40 555.93,267.50 587.04,250.43 616.78,234.11 645.29,218.42 672.73,203.31 699.21,188.71 724.82,174.58 749.63,160.87 773.73,147.54 797.17,134.57 820.00,121.93;120.00,500.00 203.51,457.15 267.59,423.42 321.61,394.63 369.20,369.06 412.22,345.81 451.79,324.33 488.62,304.28 523.21,285.40 555.93,267.50 587.04,250.43 616.78,234.11 645.29,218.42 672.73,203.31 699.21,188.71 724.82,174.58 749.63,160.87 773.73,147.54 797.17,134.57 820.00,121.93" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</polyline>
+<circle cx="120.00" cy="500.00" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.00s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.00s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="120.00;120.00;120.00;120.00" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="156.84" cy="457.15" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.13s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.13s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="156.84;156.84;203.51;203.51" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="193.68" cy="423.42" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.25s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.25s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="193.68;193.68;267.59;267.59" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="230.53" cy="394.63" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.38s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.38s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="230.53;230.53;321.61;321.61" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="267.37" cy="369.06" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.51s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.51s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="267.37;267.37;369.20;369.20" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="304.21" cy="345.81" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.63s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.63s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="304.21;304.21;412.22;412.22" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="341.05" cy="324.33" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.76s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.76s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="341.05;341.05;451.79;451.79" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="377.89" cy="304.28" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="0.88s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="12.88s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="377.89;377.89;488.62;488.62" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="414.74" cy="285.40" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.01s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.01s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="414.74;414.74;523.21;523.21" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="451.58" cy="267.50" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.14s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.14s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="451.58;451.58;555.93;555.93" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="488.42" cy="250.43" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.26s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.26s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="488.42;488.42;587.04;587.04" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="525.26" cy="234.11" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.39s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.39s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="525.26;525.26;616.78;616.78" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="562.11" cy="218.42" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.52s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.52s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="562.11;562.11;645.29;645.29" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="598.95" cy="203.31" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.64s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.64s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="598.95;598.95;672.73;672.73" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="635.79" cy="188.71" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.77s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.77s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="635.79;635.79;699.21;699.21" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="672.63" cy="174.58" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="1.89s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="13.89s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="672.63;672.63;724.82;724.82" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="709.47" cy="160.87" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="2.02s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="14.02s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="709.47;709.47;749.63;749.63" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="746.32" cy="147.54" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="2.15s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="14.15s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="746.32;746.32;773.73;773.73" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="783.16" cy="134.57" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="2.27s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="14.27s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="783.16;783.16;797.17;797.17" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<circle cx="820.00" cy="121.93" r="5.5" fill="url(#dotg)" stroke="#ffffff" stroke-width="0.6" opacity="0">
+<animate attributeName="opacity" begin="2.40s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="opacity" begin="12.0s" dur="0.01s" from="1" to="0" fill="freeze"/>
+<animate attributeName="opacity" begin="14.40s" dur="0.5s" from="0" to="1" fill="freeze"/>
+<animate attributeName="cx" values="820.00;820.00;820.00;820.00" keyTimes="0;0.567;0.683;1" calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1" dur="12.0s" repeatCount="indefinite"/>
+</circle>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.225;0.267;0.567;0.608;1" dur="12.0s" repeatCount="indefinite"/>
+<rect x="560" y="150" rx="9" width="320" height="86" fill="#19233d" stroke="#ffb454" stroke-width="1.3" opacity="0.92"/>
+<text x="720" y="178" text-anchor="middle" fill="#ffce8a" font-size="16" font-weight="700">concave &amp; strictly rising</text>
+<text x="720" y="202" text-anchor="middle" fill="#cfe0ff" font-size="13">c(n&#8722;1)&#183;c(n+1) &#8804; c(n)&#178;  (log&#8211;concave)</text>
+<text x="720" y="222" text-anchor="middle" fill="#8fa6c8" font-size="12">machine&#8211;checked, n = 2&#8230;103</text>
+</g>
+<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.667;0.717;1" dur="12.0s" repeatCount="indefinite"/>
+<rect x="150" y="120" rx="10" width="372" height="104" fill="#10243a" stroke="#7af0ff" stroke-width="1.4" opacity="0.94"/>
+<text x="336" y="150" text-anchor="middle" fill="#9bf3ff" font-size="18" font-weight="700">log c(n) &#8776; 12.305&#183;&#8730;n &#8722; 1.293</text>
+<text x="336" y="178" text-anchor="middle" fill="#cfe0ff" font-size="14">R&#178; = 0.99996   (cv2.fitLine over the real c(n))</text>
+<text x="336" y="204" text-anchor="middle" fill="#8fa6c8" font-size="13">slope 12.305 &#8776; 4&#960; = 12.566  &#8212; the j&#8211;coefficient growth law</text>
+</g>
+<text x="480.0" y="618" text-anchor="middle" fill="#5f718f" font-size="12.5">data: genuine j&#8211;expansion coefficients c(1)&#8230;c(20)  &#183;  fit &amp; shape from opencv_analysis/  &#183;  shape verified in MonsterShape.lean</text>
+</svg>

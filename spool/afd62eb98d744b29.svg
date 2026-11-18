@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='620' viewBox='0 0 900 620'>
+  <style>
+    text { font-family: 'Bangers','Comic Sans MS','Comic Neue',cursive,sans-serif; }
+  </style>
+  <rect x='0' y='0' width='900' height='620' fill='#fdf3d7'/>
+  <rect x='10' y='10' width='880' height='600' fill='none' stroke='#111' stroke-width='6' rx='16'/>
+  <circle cx='46' cy='48' r='24' fill='#ffd400' stroke='#111' stroke-width='4'/>
+  <text x='46' y='56' font-size='26' text-anchor='middle' fill='#111'>8</text>
+  <text x='90' y='50' font-size='30' fill='#e63946' paint-order='stroke' stroke='#111' stroke-width='1.5'>The completion pipeline</text>
+  <text x='90' y='84' font-size='23' fill='#1d3557'>Chat + Proof Debt -&gt; Homotopy -&gt; Certified Object</text>
+  <line x1='40' y1='466' x2='860' y2='466' stroke='#111' stroke-width='2' stroke-dasharray='6 6'/>
+  <text x='46' y='458' font-size='16' fill='#c1272d'>DEFINITION</text>
+  <g>
+    <rect x='40' y='250' width='220' height='90' rx='12' fill='#c8e6c9' stroke='#111' stroke-width='4'/>
+    <text x='150' y='302' font-size='20' text-anchor='middle' fill='#111'>Chat + Proof Debt</text>
+    <rect x='340' y='250' width='220' height='90' rx='12' fill='#c8b6ff' stroke='#111' stroke-width='4'/>
+    <text x='450' y='302' font-size='20' text-anchor='middle' fill='#111'>Homotopy Completion</text>
+    <rect x='640' y='250' width='220' height='90' rx='12' fill='#a8dadc' stroke='#111' stroke-width='4'/>
+    <text x='750' y='302' font-size='20' text-anchor='middle' fill='#111'>Certified Object</text>
+    <rect x='40' y='250' width='220' height='90' rx='12' fill='#ffd400' opacity='0'>
+      <animate attributeName='opacity' values='0;0.65;0' keyTimes='0;0.5;1'
+        dur='6s' begin='0s' repeatCount='indefinite'/>
+    </rect>
+    <rect x='340' y='250' width='220' height='90' rx='12' fill='#ffd400' opacity='0'>
+      <animate attributeName='opacity' values='0;0.65;0' keyTimes='0;0.5;1'
+        dur='6s' begin='2s' repeatCount='indefinite'/>
+    </rect>
+    <rect x='640' y='250' width='220' height='90' rx='12' fill='#ffd400' opacity='0'>
+      <animate attributeName='opacity' values='0;0.65;0' keyTimes='0;0.5;1'
+        dur='6s' begin='4s' repeatCount='indefinite'/>
+    </rect>
+    <path d='M 264,295 L 336,295' stroke='#111' stroke-width='4' marker-end='url(#ar)'/>
+    <path d='M 564,295 L 636,295' stroke='#111' stroke-width='4' marker-end='url(#ar)'/>
+    <defs><marker id='ar' markerWidth='12' markerHeight='12' refX='9' refY='6'
+      orient='auto'><path d='M0,0 L12,6 L0,12 Z' fill='#111'/></marker></defs>
+    <circle r='12' fill='#e63946' stroke='#111' stroke-width='3'>
+      <animateMotion dur='6s' repeatCount='indefinite'
+        path='M 150,340 L 150,420 L 450,420 L 450,340 M 450,340 L 450,420 L 750,420 L 750,340'/>
+    </circle>
+  </g>
+  <text x='46' y='500' font-size='19' fill='#1d3557'>The hole is not an error state but a coordinate in the proof landscape:</text>
+  <text x='46' y='530' font-size='19' fill='#1d3557'>the place where the next transformation enters.</text>
+  <text x='46' y='560' font-size='19' fill='#1d3557'>Chat + debt  ==&gt;  homotopy completion  ==&gt;  certified, closed object.</text>
+</svg>

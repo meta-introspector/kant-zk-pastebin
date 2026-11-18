@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="660" viewBox="0 0 1240 660" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#455a64"/>
+    </marker>
+    <style>
+      .node { rx: 10; ry: 10; stroke-width: 2; }
+      .syscall { fill: #a5d6a7; stroke: #2e7d32; }
+      .direct  { fill: #90caf9; stroke: #1565c0; }
+      .indirect{ fill: #ffcc80; stroke: #ef6c00; }
+      .lbl  { font-size: 12px; fill: #102027; text-anchor: middle; }
+      .sub  { font-size: 9px; fill: #37474f; text-anchor: middle; }
+      .edge { stroke: #455a64; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .title{ font-size: 22px; font-weight: bold; fill: #102027; }
+      .band { font-size: 13px; font-weight: bold; fill: #607d8b; text-anchor: start; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="660" fill="#fafafa"/>
+  <text x="30" y="40" class="title">pi-lemmascript &#183; segment call graph ("windows" found)</text>
+  <text x="30" y="62" class="sub" style="font-size:13px">filter: users of a tool &#8594; map / apply: process them</text>
+
+  <!-- band labels -->
+  <text x="30" y="120" class="band">indirect user</text>
+  <text x="30" y="310" class="band">direct users (call a tool)</text>
+  <text x="30" y="510" class="band">tools &#8211; syscalls (verified primitives)</text>
+
+  <!-- ===== edges (drawn first, under nodes) ===== -->
+  <!-- prepareCompaction -> findCutPoint -->
+  <path class="edge" d="M180,133 L180,277"/>
+  <!-- findCutPoint -> findValidCutPoints / findTurnStartIndex -->
+  <path class="edge" d="M170,323 L110,477"/>
+  <path class="edge" d="M195,323 L258,477"/>
+  <!-- getNewerChangelogEntries -> compareVersions -->
+  <path class="edge" d="M430,323 L430,477"/>
+  <!-- streamWithReasoning -> clampThinkingLevel -->
+  <path class="edge" d="M595,323 L595,477"/>
+  <!-- applyEdits -> applyReplacements -->
+  <path class="edge" d="M760,323 L760,477"/>
+  <!-- ripGrepTool -> truncateHead -->
+  <path class="edge" d="M925,323 L925,477"/>
+  <!-- runBashCommand -> truncateTail -->
+  <path class="edge" d="M1090,323 L1090,477"/>
+
+  <!-- ===== indirect user ===== -->
+  <g>
+    <rect class="node indirect" x="105" y="87" width="150" height="46"/>
+    <text x="180" y="108" class="lbl">prepareCompaction</text>
+    <text x="180" y="124" class="sub">compaction harness</text>
+  </g>
+
+  <!-- ===== direct users ===== -->
+  <g>
+    <rect class="node direct" x="105" y="277" width="150" height="46"/>
+    <text x="180" y="298" class="lbl">findCutPoint</text>
+    <text x="180" y="314" class="sub">composite selector</text>
+  </g>
+  <g>
+    <rect class="node direct" x="355" y="277" width="150" height="46"/>
+    <text x="430" y="296" class="lbl" style="font-size:11px">getNewerChangelog&#8203;Entries</text>
+    <text x="430" y="314" class="sub">changelog filter</text>
+  </g>
+  <g>
+    <rect class="node direct" x="520" y="277" width="150" height="46"/>
+    <text x="595" y="298" class="lbl" style="font-size:11px">streamWithReasoning</text>
+    <text x="595" y="314" class="sub">streaming wrapper</text>
+  </g>
+  <g>
+    <rect class="node direct" x="685" y="277" width="150" height="46"/>
+    <text x="760" y="298" class="lbl">applyEdits</text>
+    <text x="760" y="314" class="sub">edit tool</text>
+  </g>
+  <g>
+    <rect class="node direct" x="850" y="277" width="150" height="46"/>
+    <text x="925" y="298" class="lbl">ripGrepTool</text>
+    <text x="925" y="314" class="sub">search tool</text>
+  </g>
+  <g>
+    <rect class="node direct" x="1015" y="277" width="150" height="46"/>
+    <text x="1090" y="298" class="lbl">runBashCommand</text>
+    <text x="1090" y="314" class="sub">bash exec tool</text>
+  </g>
+
+  <!-- ===== tools / syscalls ===== -->
+  <g>
+    <rect class="node syscall" x="35" y="477" width="150" height="46"/>
+    <text x="110" y="496" class="lbl" style="font-size:11px">findValidCutPoints</text>
+    <text x="110" y="514" class="sub">scan safe cut points</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="183" y="477" width="150" height="46"/>
+    <text x="258" y="496" class="lbl" style="font-size:11px">findTurnStartIndex</text>
+    <text x="258" y="514" class="sub">walk to turn start</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="355" y="477" width="150" height="46"/>
+    <text x="430" y="496" class="lbl">compareVersions</text>
+    <text x="430" y="514" class="sub">semver compare</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="520" y="477" width="150" height="46"/>
+    <text x="595" y="496" class="lbl" style="font-size:11px">clampThinkingLevel</text>
+    <text x="595" y="514" class="sub">clamp reasoning level</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="685" y="477" width="150" height="46"/>
+    <text x="760" y="496" class="lbl" style="font-size:11px">applyReplacements</text>
+    <text x="760" y="514" class="sub">splice edits</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="850" y="477" width="150" height="46"/>
+    <text x="925" y="496" class="lbl">truncateHead</text>
+    <text x="925" y="514" class="sub">keep prefix</text>
+  </g>
+  <g>
+    <rect class="node syscall" x="1015" y="477" width="150" height="46"/>
+    <text x="1090" y="496" class="lbl">truncateTail</text>
+    <text x="1090" y="514" class="sub">keep suffix</text>
+  </g>
+
+  <!-- ===== legend ===== -->
+  <g transform="translate(30,580)">
+    <rect class="node indirect" x="0" y="0" width="22" height="16"/>
+    <text x="30" y="13" class="sub" style="font-size:12px">indirect user (reaches a tool only via an intermediary)</text>
+    <rect class="node direct" x="430" y="0" width="22" height="16"/>
+    <text x="460" y="13" class="sub" style="font-size:12px">direct user (calls a tool)</text>
+    <rect class="node syscall" x="720" y="0" width="22" height="16"/>
+    <text x="750" y="13" class="sub" style="font-size:12px">tool / syscall (verified primitive)</text>
+  </g>
+  <g transform="translate(30,610)">
+    <path class="edge" d="M0,8 L40,8"/>
+    <text x="50" y="12" class="sub" style="font-size:12px">arrow = "calls" (a direct call edge in the agent's source)</text>
+  </g>
+</svg>

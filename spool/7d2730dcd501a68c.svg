@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900.000000" height="506.000000" viewBox="0 0 900.000000 506.000000">
+  <rect width="900.000000" height="506.000000" fill="#0a1424"/>
+  <text x="30" y="40" fill="#e8f0ff" font-size="22" font-family="monospace" font-weight="bold">Bundle-widening audit — does each region's cone reach CompleteLattice?</text>
+  <text x="30" y="66" fill="#8fa8c8" font-size="13" font-family="monospace">green = cone reaches CompleteLattice · red = does not · measured live from the kernel</text>
+  <rect x="30.000000" y="90.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="40.000000" y="114.000000" fill="#e8f0ff" font-size="13" font-family="monospace">Algebra</text>
+  <text x="40.000000" y="133.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 8819</text>
+  <rect x="198.000000" y="90.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="208.000000" y="114.000000" fill="#e8f0ff" font-size="13" font-family="monospace">Analysis</text>
+  <text x="208.000000" y="133.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 23564</text>
+  <rect x="366.000000" y="90.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="376.000000" y="114.000000" fill="#e8f0ff" font-size="13" font-family="monospace">Topology</text>
+  <text x="376.000000" y="133.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 10197</text>
+  <rect x="534.000000" y="90.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="544.000000" y="114.000000" fill="#e8f0ff" font-size="13" font-family="monospace">NumberTheory</text>
+  <text x="544.000000" y="133.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 8423</text>
+  <rect x="702.000000" y="90.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="712.000000" y="114.000000" fill="#e8f0ff" font-size="13" font-family="monospace">LinearAlgebra</text>
+  <text x="712.000000" y="133.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 8082</text>
+  <rect x="30.000000" y="150.000000" width="160.000000" height="52.000000" rx="6" fill="#3d1212" stroke="#ff4d4d" stroke-width="2"/>
+  <text x="40.000000" y="174.000000" fill="#e8f0ff" font-size="13" font-family="monospace">CategoryTheory</text>
+  <text x="40.000000" y="193.000000" fill="#ff4d4d" font-size="11" font-family="monospace">LACKS · cone 362</text>
+  <rect x="198.000000" y="150.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="208.000000" y="174.000000" fill="#e8f0ff" font-size="13" font-family="monospace">Combinatorics</text>
+  <text x="208.000000" y="193.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 2118</text>
+  <rect x="366.000000" y="150.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="376.000000" y="174.000000" fill="#e8f0ff" font-size="13" font-family="monospace">SetTheory</text>
+  <text x="376.000000" y="193.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 5761</text>
+  <rect x="534.000000" y="150.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="544.000000" y="174.000000" fill="#e8f0ff" font-size="13" font-family="monospace">Order</text>
+  <text x="544.000000" y="193.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 408</text>
+  <rect x="702.000000" y="150.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="712.000000" y="174.000000" fill="#e8f0ff" font-size="13" font-family="monospace">GroupTheory</text>
+  <text x="712.000000" y="193.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 11783</text>
+  <rect x="30.000000" y="210.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="40.000000" y="234.000000" fill="#e8f0ff" font-size="13" font-family="monospace">RingTheory</text>
+  <text x="40.000000" y="253.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 5637</text>
+  <rect x="198.000000" y="210.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="208.000000" y="234.000000" fill="#e8f0ff" font-size="13" font-family="monospace">FieldTheory</text>
+  <text x="208.000000" y="253.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 4699</text>
+  <rect x="366.000000" y="210.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="376.000000" y="234.000000" fill="#e8f0ff" font-size="13" font-family="monospace">MeasureTheory</text>
+  <text x="376.000000" y="253.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 23550</text>
+  <rect x="534.000000" y="210.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="544.000000" y="234.000000" fill="#e8f0ff" font-size="13" font-family="monospace">AlgebraicGeometry</text>
+  <text x="544.000000" y="253.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 13559</text>
+  <rect x="702.000000" y="210.000000" width="160.000000" height="52.000000" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="712.000000" y="234.000000" fill="#e8f0ff" font-size="13" font-family="monospace">AlgebraicTopology</text>
+  <text x="712.000000" y="253.000000" fill="#39ff14" font-size="11" font-family="monospace">reaches · cone 10580</text>
+  <text x="30" y="300.000000" fill="#e8f0ff" font-size="18" font-family="monospace" font-weight="bold">Re-audit: narrow (3 landmarks) → widened (6 landmarks)</text>
+  <text x="30" y="348.000000" fill="#e8f0ff" font-size="15" font-family="monospace" font-weight="bold">CategoryTheory</text>
+  <rect x="210" y="330.000000" width="280" height="52" rx="6" fill="#3d1212" stroke="#ff4d4d" stroke-width="2"/>
+  <text x="224" y="350.000000" fill="#8fa8c8" font-size="11" font-family="monospace">narrow · cone 240</text>
+  <text x="224" y="370.000000" fill="#ff4d4d" font-size="12" font-family="monospace">LACKS CompleteLattice</text>
+  <text x="506" y="362.000000" fill="#e8f0ff" font-size="22" font-family="monospace">→</text>
+  <rect x="548" y="330.000000" width="300" height="52" rx="6" fill="#3d1212" stroke="#ff4d4d" stroke-width="2"/>
+  <text x="562" y="350.000000" fill="#8fa8c8" font-size="11" font-family="monospace">widened · cone 362</text>
+  <text x="562" y="370.000000" fill="#ff4d4d" font-size="12" font-family="monospace">LACKS CompleteLattice</text>
+  <text x="210" y="398.000000" fill="#c8d8f0" font-size="12" font-family="monospace">ROBUST absence — survives widening</text>
+  <text x="30" y="426.000000" fill="#e8f0ff" font-size="15" font-family="monospace" font-weight="bold">RingTheory</text>
+  <rect x="210" y="408.000000" width="280" height="52" rx="6" fill="#3d1212" stroke="#ff4d4d" stroke-width="2"/>
+  <text x="224" y="428.000000" fill="#8fa8c8" font-size="11" font-family="monospace">narrow · cone 2074</text>
+  <text x="224" y="448.000000" fill="#ff4d4d" font-size="12" font-family="monospace">LACKS CompleteLattice</text>
+  <text x="506" y="440.000000" fill="#e8f0ff" font-size="22" font-family="monospace">→</text>
+  <rect x="548" y="408.000000" width="300" height="52" rx="6" fill="#123d1f" stroke="#39ff14" stroke-width="2"/>
+  <text x="562" y="428.000000" fill="#8fa8c8" font-size="11" font-family="monospace">widened · cone 5637</text>
+  <text x="562" y="448.000000" fill="#39ff14" font-size="12" font-family="monospace">reaches CompleteLattice</text>
+  <text x="210" y="476.000000" fill="#c8d8f0" font-size="12" font-family="monospace">FLIP — earlier absence was a narrow-bundle artifact</text>
+</svg>

@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="660" viewBox="0 0 960 660" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1021"/>
+      <stop offset="1" stop-color="#161b33"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#21d07a"/>
+      <stop offset="1" stop-color="#0fa3b1"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="960" height="660" fill="url(#bg)"/>
+
+  <!-- title -->
+  <text x="480" y="56" text-anchor="middle" font-size="40" font-weight="800" fill="#ffffff">THE HOPF FAMILY</text>
+  <text x="480" y="86" text-anchor="middle" font-size="19" fill="#9aa7d8">four normed division algebras → four Hopf fibrations</text>
+
+  <!-- ladder rows: fibre ↪ total → base -->
+  <!-- headers -->
+  <text x="150" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#5fd0ff">algebra</text>
+  <text x="360" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#5fd0ff">fibre</text>
+  <text x="560" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#5fd0ff">total space</text>
+  <text x="780" y="135" text-anchor="middle" font-size="17" font-weight="700" fill="#5fd0ff">base</text>
+
+  <!-- row template values -->
+  <!-- R -->
+  <g font-size="26" font-weight="800">
+    <rect x="60" y="152" width="840" height="64" rx="12" fill="#ffffff" opacity="0.05"/>
+    <text x="150" y="194" text-anchor="middle" fill="#ffd35c">ℝ</text>
+    <text x="360" y="194" text-anchor="middle" fill="#e7ecff">S⁰</text>
+    <text x="465" y="190" text-anchor="middle" font-size="22" fill="#7d8ec8">↪</text>
+    <text x="560" y="194" text-anchor="middle" fill="#e7ecff">S¹</text>
+    <text x="665" y="190" text-anchor="middle" font-size="22" fill="#7d8ec8">→</text>
+    <text x="780" y="194" text-anchor="middle" fill="#e7ecff">S¹</text>
+  </g>
+  <!-- C -->
+  <g font-size="26" font-weight="800">
+    <rect x="60" y="224" width="840" height="64" rx="12" fill="#ffffff" opacity="0.05"/>
+    <text x="150" y="266" text-anchor="middle" fill="#ffd35c">ℂ</text>
+    <text x="360" y="266" text-anchor="middle" fill="#e7ecff">S¹</text>
+    <text x="465" y="262" text-anchor="middle" font-size="22" fill="#7d8ec8">↪</text>
+    <text x="560" y="266" text-anchor="middle" fill="#e7ecff">S³</text>
+    <text x="665" y="262" text-anchor="middle" font-size="22" fill="#7d8ec8">→</text>
+    <text x="780" y="266" text-anchor="middle" fill="#e7ecff">S²</text>
+  </g>
+  <!-- H -->
+  <g font-size="26" font-weight="800">
+    <rect x="60" y="296" width="840" height="64" rx="12" fill="#ffffff" opacity="0.05"/>
+    <text x="150" y="338" text-anchor="middle" fill="#ffd35c">ℍ</text>
+    <text x="360" y="338" text-anchor="middle" fill="#e7ecff">S³</text>
+    <text x="465" y="334" text-anchor="middle" font-size="22" fill="#7d8ec8">↪</text>
+    <text x="560" y="338" text-anchor="middle" fill="#e7ecff">S⁷</text>
+    <text x="665" y="334" text-anchor="middle" font-size="22" fill="#7d8ec8">→</text>
+    <text x="780" y="338" text-anchor="middle" fill="#e7ecff">S⁴</text>
+  </g>
+  <!-- O -->
+  <g font-size="26" font-weight="800">
+    <rect x="60" y="368" width="840" height="64" rx="12" fill="#ffffff" opacity="0.07" stroke="#21d07a" stroke-opacity="0.4"/>
+    <text x="150" y="410" text-anchor="middle" fill="#ffd35c">𝕆</text>
+    <text x="360" y="410" text-anchor="middle" fill="#e7ecff">S⁷</text>
+    <text x="465" y="406" text-anchor="middle" font-size="22" fill="#7d8ec8">↪</text>
+    <text x="560" y="410" text-anchor="middle" fill="#e7ecff">S¹⁵</text>
+    <text x="665" y="406" text-anchor="middle" font-size="22" fill="#7d8ec8">→</text>
+    <text x="780" y="410" text-anchor="middle" fill="#e7ecff">S⁸</text>
+  </g>
+
+  <!-- note on octonion row -->
+  <text x="480" y="456" text-anchor="middle" font-size="14" fill="#9aa7d8">
+    fibres = unit-sphere orbits for ℝ, ℂ, ℍ — but 𝕆 is non-associative: S⁷ is a Moufang loop, surjection only
+  </text>
+
+  <!-- Hurwitz punchline -->
+  <text x="480" y="500" text-anchor="middle" font-size="22" font-weight="800" fill="#21d07a">Hurwitz: dimensions 1, 2, 4, 8 — and that's it.</text>
+
+  <!-- stonks / ticker line -->
+  <g filter="url(#glow)">
+    <rect x="170" y="528" width="620" height="64" rx="16" fill="url(#green)"/>
+  </g>
+  <text x="480" y="570" text-anchor="middle" font-size="28" font-weight="900" fill="#06231a">BUY THE LEAN · SELL THE MEME</text>
+
+  <text x="480" y="630" text-anchor="middle" font-size="14" fill="#7d8ec8">
+    hopf_family_data : one theorem, all four fibrations — Lean-checked, no sorry
+  </text>
+</svg>

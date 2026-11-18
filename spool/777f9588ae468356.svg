@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1100" viewBox="0 0 1600 1100" role="img" aria-labelledby="title desc">
+<title id="title">Surface-word genome sequencer</title>
+<desc id="desc">A visual scanner turns standard polygon edge words into orientability, Euler characteristic, cellular boundary columns, and first-homology passports for closed surfaces.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#07152e"/><stop offset="1" stop-color="#102f38"/></linearGradient>
+ <linearGradient id="card"><stop stop-color="#163d50"/><stop offset="1" stop-color="#0b2638"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0 0L9 3L0 6Z" fill="#ffe27d"/></marker>
+ <style>.card{fill:url(#card);stroke:#62d3d0;stroke-width:2}.head{font:700 38px system-ui,sans-serif;fill:#fff}.sub{font:18px system-ui,sans-serif;fill:#bfe2e7}.row{font:700 22px system-ui,sans-serif;fill:#8ff2d1}.pink{fill:#ff9ab0}.txt{font:16px system-ui,sans-serif;fill:#dbecef}.small{font:14px system-ui,sans-serif;fill:#accbd1}.math{font:italic 18px Georgia,serif;fill:#ffe27d}.mono{font:17px ui-monospace,monospace;fill:#fff}.center{text-anchor:middle}.beam{stroke:#ffe27d;stroke-width:3;marker-end:url(#arrow)}.tick{fill:#ffe27d}.gene{fill:#15334b;stroke:#8ff2d1;stroke-width:2}.cross{fill:#482941;stroke:#ff9ab0;stroke-width:2}</style>
+</defs>
+<rect width="1600" height="1100" fill="url(#bg)"/>
+<circle cx="130" cy="55" r="2" fill="#fff"/><circle cx="1450" cy="105" r="3" fill="#fff"/><circle cx="1210" cy="40" r="2" fill="#fff"/>
+<text x="70" y="64" class="head">SURFACE-WORD GENOME SEQUENCER</text>
+<text x="70" y="98" class="sub">Polygon arrows are the DNA; cellular invariants are the readout.</text>
+<text x="1530" y="65" class="math" text-anchor="end">one vertex + m edges + one face ⇒ χ = 2 − m</text>
+
+<g id="orientable-genome"><rect x="70" y="135" width="1460" height="290" rx="24" class="card"/>
+ <text x="105" y="177" class="row">ORIENTABLE CHROMOSOME · paired arrows cancel</text>
+ <text x="105" y="207" class="small">O(g): repeat the commutator block a b A B once per handle</text>
+ <g transform="translate(110 240)"><rect width="250" height="135" rx="16" class="gene"/><text x="125" y="34" class="row center">sphere · g=0</text><text x="125" y="69" class="mono center">word: ε</text><text x="125" y="101" class="math center">χ=2 · H₁=0</text></g>
+ <g transform="translate(390 240)"><rect width="250" height="135" rx="16" class="gene"/><text x="125" y="34" class="row center">torus · g=1</text><text x="125" y="69" class="mono center">a b A B</text><text x="125" y="101" class="math center">∂₂=(0,0) · H₁=ℤ²</text></g>
+ <g transform="translate(670 240)"><rect width="250" height="135" rx="16" class="gene"/><text x="125" y="34" class="row center">double · g=2</text><text x="125" y="69" class="mono center">abAB cdCD</text><text x="125" y="101" class="math center">χ=−2 · H₁=ℤ⁴</text></g>
+ <g transform="translate(950 240)"><rect width="250" height="135" rx="16" class="gene"/><text x="125" y="34" class="row center">triple · g=3</text><text x="125" y="69" class="mono center">3 commutators</text><text x="125" y="101" class="math center">χ=−4 · H₁=ℤ⁶</text></g>
+ <g transform="translate(1230 240)"><rect width="250" height="135" rx="16" class="gene"/><text x="125" y="34" class="row center">quadruple · g=4</text><text x="125" y="69" class="mono center">4 commutators</text><text x="125" y="101" class="math center">χ=−6 · H₁=ℤ⁸</text></g>
+</g>
+
+<g id="nonorientable-genome"><rect x="70" y="450" width="1460" height="290" rx="24" class="card"/>
+ <text x="105" y="492" class="row pink">CROSSCAP CHROMOSOME · repeated arrows reinforce</text>
+ <text x="105" y="522" class="small">N(n): a₀a₀ a₁a₁ … · the boundary column is (2,…,2)</text>
+ <g transform="translate(150 555)"><rect width="290" height="135" rx="16" class="cross"/><text x="145" y="34" class="row pink center">projective plane · n=1</text><text x="145" y="69" class="mono center">a a → (2)</text><text x="145" y="101" class="math center">χ=1 · H₁=ℤ/2</text></g>
+ <g transform="translate(485 555)"><rect width="290" height="135" rx="16" class="cross"/><text x="145" y="34" class="row pink center">Klein bottle · n=2</text><text x="145" y="69" class="mono center">aa bb → (2,2)</text><text x="145" y="101" class="math center">χ=0 · H₁=ℤ ⊕ ℤ/2</text></g>
+ <g transform="translate(820 555)"><rect width="290" height="135" rx="16" class="cross"/><text x="145" y="34" class="row pink center">triple crosscap · n=3</text><text x="145" y="69" class="mono center">3 doubled genes</text><text x="145" y="101" class="math center">χ=−1 · H₁=ℤ² ⊕ ℤ/2</text></g>
+ <g transform="translate(1155 555)"><rect width="290" height="135" rx="16" class="cross"/><text x="145" y="34" class="row pink center">four crosscaps · n=4</text><text x="145" y="69" class="mono center">4 doubled genes</text><text x="145" y="101" class="math center">χ=−2 · H₁=ℤ³ ⊕ ℤ/2</text></g>
+</g>
+
+<g id="scanner"><rect x="70" y="770" width="1460" height="255" rx="24" class="card"/>
+ <text x="105" y="814" class="row">THE SCANNER PIPELINE</text>
+ <g transform="translate(105 845)"><rect width="300" height="125" rx="16" class="gene"/><text x="150" y="32" class="row center">1 · read arrows</text><text x="150" y="65" class="mono center">+1 forward · −1 reverse</text><text x="150" y="96" class="small center">sum once for every edge label</text></g>
+ <line x1="420" y1="907" x2="500" y2="907" class="beam"/>
+ <g transform="translate(515 845)"><rect width="300" height="125" rx="16" class="gene"/><text x="150" y="32" class="row center">2 · boundary column</text><text x="150" y="65" class="mono center">∂₂ : ℤ → ℤᵐ</text><text x="150" y="96" class="small center">gcd reveals cyclic torsion</text></g>
+ <line x1="830" y1="907" x2="910" y2="907" class="beam"/>
+ <g transform="translate(925 845)"><rect width="555" height="125" rx="16" class="gene"/><text x="277" y="32" class="row center">3 · issue the passport</text><text x="277" y="65" class="math center">balanced ⇔ orientable · free rank · torsion · χ</text><text x="277" y="96" class="small center">rotating the word changes no result; reversing it negates ∂₂ only</text></g>
+</g>
+<text x="800" y="1067" class="small center">Machine-readable companion checks both genome ledgers, traversal symmetries, word lengths, and every marked SVG anchor.</text>
+</svg>

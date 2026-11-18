@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1400" height="900" viewBox="0 0 1400 900">
+<title>Monster irrep microscope for the 1A McKay–Thompson series</title>
+<desc>Interactive complex-plane trajectory and 194-channel dimension selector.</desc>
+<rect width="1400" height="900" fill="#07111f"/>
+<style>
+ text{font-family:system-ui,sans-serif;fill:#dbeafe}.muted{fill:#91a4bd}.axis{stroke:#54708f;stroke-width:1}.grid{stroke:#19324c;stroke-width:1}.curve{fill:none;stroke:#f8fafc;stroke-width:2}.channel{fill:none;stroke-width:3}.dot{cursor:pointer;stroke:#07111f;stroke-width:1}.selected{stroke:white;stroke-width:3}.button{fill:#173250;stroke:#4f7094;cursor:pointer}.button:hover{fill:#244b72}.panel{fill:#0c1d31;stroke:#294763}.warning{fill:#ffdda1}.label{font-size:14px}.small{font-size:12px}.title{font-size:25px;font-weight:700}
+</style>
+<text x="35" y="38" class="title">Monster 1A irrep microscope</text>
+<text x="35" y="64" class="muted label">Actual truncated T₁A trajectory (white) + selected exploratory channel dᵢq (colored)</text>
+<rect x="30" y="82" width="925" height="610" rx="10" class="panel"/>
+<g id="plot" transform="translate(55 105)">
+ <rect width="875" height="560" fill="#081625"/>
+ <g id="grid"></g><path id="jcurve" class="curve"/><path id="chanCurve" class="channel"/>
+ <circle id="jmark" r="6" fill="#fff"/><circle id="chanMark" r="7"/>
+ <text x="12" y="24" class="small" id="scaleText"/>
+</g>
+<rect x="980" y="82" width="390" height="610" rx="10" class="panel"/>
+<text x="1005" y="116" font-size="18" font-weight="700">Controls</text>
+<text x="1005" y="148" class="label">Irrep index (0-based)</text>
+<rect id="prev" x="1005" y="160" width="54" height="32" rx="6" class="button"/><text x="1022" y="182">◀</text>
+<rect id="next" x="1290" y="160" width="54" height="32" rx="6" class="button"/><text x="1308" y="182">▶</text>
+<text id="irrepText" x="1080" y="183" font-size="17"/>
+<text x="1005" y="225" class="label">τ = x + iy</text>
+<text id="tauText" x="1005" y="250" font-size="17"/>
+<text x="1005" y="280" class="small muted">Click in the plot: horizontal → x, vertical → y.</text>
+<text x="1005" y="315" class="label">View</text>
+<rect id="fitBoth" x="1005" y="327" width="155" height="36" rx="6" class="button"/><text x="1026" y="351">fit j + channel</text>
+<rect id="fitJ" x="1178" y="327" width="166" height="36" rx="6" class="button"/><text x="1218" y="351">fit j only</text>
+<rect id="fitC" x="1005" y="375" width="155" height="36" rx="6" class="button"/><text x="1021" y="399">fit channel only</text>
+<rect id="zoomIn" x="1178" y="375" width="78" height="36" rx="6" class="button"/><text x="1200" y="399">zoom +</text>
+<rect id="zoomOut" x="1266" y="375" width="78" height="36" rx="6" class="button"/><text x="1285" y="399">zoom −</text>
+<text x="1005" y="448" class="label" font-weight="700">Selected contribution at τ</text>
+<text id="values" x="1005" y="474" class="small"/>
+<text x="1005" y="535" class="warning small">Caveat: dᵢq is an all-once exploratory channel.</text>
+<text x="1005" y="555" class="warning small">It is not the real multiplicity series Σₙmₙ,ᵢdᵢqⁿ.</text>
+<text x="1005" y="590" class="small muted">At fixed τ all dᵢq have the same complex phase.</text>
+<text x="1005" y="610" class="small muted">They differ only in radius, so they do not partition</text>
+<text x="1005" y="630" class="small muted">the j-plane. Selecting a dot isolates one channel.</text>
+<text x="35" y="727" font-size="18" font-weight="700">194 irreducible dimensions (log₁₀ scale; click a colored dot)</text>
+<rect x="30" y="745" width="1340" height="120" rx="10" class="panel"/>
+<g id="spectrum" transform="translate(50 760)"></g>
+<script><![CDATA[
+const dims=["1","196883","21296876","842609326","18538750076","19360062527","293553734298","3879214937598","36173193327999","125510727015275","190292345709543","222879856734249","1044868466775133","1109944460516150","2374124840062976","8980616927734375","8980616927734375","15178147608537368","39660520552077425","60359800576579350","251098487132187500","290568421805921077","336041615485626050","2500435234254428856","2986480825407204125","3503434660075044981","3503434660075044981","3605718753596953125","8456836343580310400","8754193822112578125","28585990950721640625","30815545786259524745","31569817307122699605","47377503606648784400","49609712911192813665","77316619273928125000","130415350420342968750","155943076739182582850","172399434201593354756","172399434201593354756","286243267692724486144","286243267692724486144","379913824694312370176","640558364167263622626","640558364167263622626","643356925889917747200","691170144025469730622","691170144025469730622","776097192277137500000","918438233727730974720","1201241700908448332364","1353006807137391674268","1480279477146615234375","1480279477146615234375","1768130802583126953125","1768130802583126953125","2351753641814605348320","2382987417506242421875","4567199176912486400000","4567199176912486400000","5578077210155766091776","6566555764392010419123","7226910362631220625000","10145274012943412428800","12810005542623250817856","19795913912408993711352","21803647757861753437500","24670833602960142274950","31714653744947491918600","41209556844092914062500","42940402913709544921875","42940402913709544921875","60683762052057587326065","70660346341309333984375","70660346341309333984375","86551489469233273849000","91068387388302451493925","114212876389603002704448","115192831837135016250000","146575737439884098045700","149614794149226010902528","149614794149226010902528","161649111002260792968750","161649111002260792968750","191259085113459945312500","191259085113459945312500","218028402153522030021875","220326476909636307378168","260799524107083767968750","260799524107083767968750","261575621299360905468750","277540481294528814140625","303379038247015811718750","331150814995116217581480","351532203382732066094400","391009081837477378329600","392611651975065600000000","433528694560598978525184","597787522207315571077947","597787522207315571077947","600020772685064502392907","626877403613887304040448","626877403613887304040448","655159231073705404921875","689763222744895005949242","689763222744895005949242","689766726179555080994223","689766726179555080994223","1037605886984697481755304","1361549126105752982272875","1599110387863558882812500","1662686180483865572016128","2181694185821505680397072","2216343020913351966796875","2477548750555298068681032","3282510540283631442175104","3537292796538741415074900","3619209050774375426792424","4004308274823270400000000","4239315652979009728125000","4926670174323484069683200","5334046162969208352215625","5514132424881463208443904","5514132424881463208443904","5514132424881463208443904","7118465328761788475375616","7375892500409609408203125","7567151576542452425781250","7567151576542452425781250","7850934959207940600000000","8394037047155083487634450","8874260875527017936065100","9416031858681585751556096","9479495745805305653125000","9592298143650890255171584","9592298143650890255171584","9592584386918582979657728","10023854998171489083984375","12650882100466187033706250","14930164283563048960000000","16109407269221032565630370","22626621365160537099927552","24546384719289825598186695","27501917609709102247187500","29734941419909382162874368","33684388830359981044531200","33722191327002668157047380","37310715211546624000000000","38471795739256565080575180","41738941151243953804687500","41762322738385820195625000","42001454087954515167503490","42601474860639579669896397","43527130990147981755651072","50572542024949598403750000","51324350389558097414062500","56356433273146675005489152","58437394633227526183321600","62038057486792249132974080","63750812845035828079008441","64326163427522624205703125","66550339514356152000000000","69084859008005036431224066","74612213529720383654779356","77423398454853064646282250","83974774459050335630859375","86206621680977834911875000","88943820620288343261672393","103354104243912727763091456","115165062362004433625000000","121170799240938738783416925","124058385593021471188320256","124982156072747647257292800","125517264890136048242396811","129572518017902934396764160","130287135266837289237316743","135226984222789977095703125","136107644194473772613203125","136574874874360806036041889","136574874874360806036041889","138988549876584520148320256","161561864971171113287540625","163216709667196367710937500","172248852397651745653437500","173865305251972140447265625","175867626988794162227008203","177966317773633111417870812","198203900044423845494482560","200390867219082687273984375","203314261261157852274218750","207467089840006711558593750","212490247553365721772656250","241866941438795926688759808","258823477531055064045234375"];
+const coeff=[24,196884,21493760,864299970,20245856256,333202640600,4252023300096,44656994071935,401490886656000,3176440229784420,22567393309593600,146211911499519294,874313719685775360,4872010111798142520,25497827389410525184,126142916465781843075];
+const W=875,H=560,NS='http://www.w3.org/2000/svg'; let idx=1,x=0,y=1,mode='both',zoom=1;
+function color(i){return `hsl(${(i*137.508)%360},78%,62%)`}
+function C(re,im){return {re,im}} function add(a,b){return C(a.re+b.re,a.im+b.im)} function mul(a,b){return C(a.re*b.re-a.im*b.im,a.re*b.im+a.im*b.re)}
+function qAt(xx,yy){let m=Math.exp(-2*Math.PI*yy),a=2*Math.PI*xx;return C(m*Math.cos(a),m*Math.sin(a))}
+function inv(a){let s=a.re*a.re+a.im*a.im;return C(a.re/s,-a.im/s)}
+function t1a(q){let s=add(inv(q),C(coeff[0],0)),p=C(1,0);for(let n=1;n<coeff.length;n++){p=mul(p,q);s=add(s,C(coeff[n]*p.re,coeff[n]*p.im))}return s}
+function channel(i,q){return C(Number(dims[i])*q.re,Number(dims[i])*q.im)}
+let jpts=[],cpts=[],range=1;
+function sample(){jpts=[];cpts=[];for(let k=0;k<=500;k++){let xx=-.5+k/500,q=qAt(xx,y);jpts.push(t1a(q));cpts.push(channel(idx,q))}}
+function chooseRange(){let a=mode==='j'?jpts:mode==='channel'?cpts:jpts.concat(cpts);range=Math.max(1,...a.map(z=>Math.max(Math.abs(z.re),Math.abs(z.im))))*1.12/zoom}
+function sx(v){return W/2+v/range*(W*.46)} function sy(v){return H/2-v/range*(H*.46)}
+function path(ps){return ps.map((z,k)=>(k?'L':'M')+sx(z.re).toFixed(2)+' '+sy(z.im).toFixed(2)).join(' ')}
+function line(x1,y1,x2,y2,cl){let l=document.createElementNS(NS,'line');l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('class',cl);return l}
+function renderGrid(){let g=document.getElementById('grid');g.textContent='';g.append(line(0,H/2,W,H/2,'axis'),line(W/2,0,W/2,H,'axis'));for(let k=1;k<5;k++){let d=k*W/10;g.append(line(W/2-d,0,W/2-d,H,'grid'),line(W/2+d,0,W/2+d,H,'grid'));}}
+function fmt(z){return `${z.re.toExponential(5)} ${z.im<0?'−':'+'} ${Math.abs(z.im).toExponential(5)}i`}
+function render(){sample();chooseRange();renderGrid();let jc=document.getElementById('jcurve'),cc=document.getElementById('chanCurve');jc.setAttribute('d',path(jpts));cc.setAttribute('d',path(cpts));cc.setAttribute('stroke',color(idx));let q=qAt(x,y),j=t1a(q),c=channel(idx,q);for(const [id,z] of [['jmark',j],['chanMark',c]]){let e=document.getElementById(id);e.setAttribute('cx',sx(z.re));e.setAttribute('cy',sy(z.im))}document.getElementById('chanMark').setAttribute('fill',color(idx));document.getElementById('irrepText').textContent=`#${idx}   d = ${dims[idx]}`;document.getElementById('tauText').textContent=`${x.toFixed(4)} + ${y.toFixed(4)} i`;document.getElementById('values').textContent=`dᵢq = ${fmt(c)} | T₁A ≈ ${fmt(j)}`;document.getElementById('scaleText').textContent=`complex axes ±${range.toExponential(3)} (${mode}, zoom ${zoom.toFixed(2)}×)`;document.querySelectorAll('.dot').forEach((e,i)=>e.setAttribute('class','dot'+(i===idx?' selected':''))}
+function buildSpectrum(){let g=document.getElementById('spectrum'),max=Math.log10(Number(dims[dims.length-1]));dims.forEach((d,i)=>{let c=document.createElementNS(NS,'circle');c.setAttribute('cx',i/193*1300);c.setAttribute('cy',87-Math.log10(Number(d))/max*77);c.setAttribute('r',i===idx?6:4);c.setAttribute('fill',color(i));c.setAttribute('class','dot');c.addEventListener('click',()=>{idx=i;render()});let t=document.createElementNS(NS,'title');t.textContent=`irrep ${i}, dimension ${d}`;c.append(t);g.append(c)})}
+function click(id,f){document.getElementById(id).addEventListener('click',f)}
+click('prev',()=>{idx=(idx+193)%194;render()});click('next',()=>{idx=(idx+1)%194;render()});click('fitBoth',()=>{mode='both';zoom=1;render()});click('fitJ',()=>{mode='j';zoom=1;render()});click('fitC',()=>{mode='channel';zoom=1;render()});click('zoomIn',()=>{zoom*=2;render()});click('zoomOut',()=>{zoom/=2;render()});
+document.getElementById('plot').addEventListener('click',e=>{let r=e.currentTarget.getBoundingClientRect();x=Math.max(-.5,Math.min(.5,(e.clientX-r.left)/r.width-0.5));y=Math.max(.72,Math.min(2,2-(e.clientY-r.top)/r.height*1.28));render()});buildSpectrum();render();
+]]></script>
+</svg>

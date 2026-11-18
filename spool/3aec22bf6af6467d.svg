@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1500" viewBox="0 0 1500 1500" font-family="Georgia, serif">
+<rect width="1500" height="1500" fill="#0b1020"/>
+<circle cx="750.0" cy="750.0" r="215" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="430" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="645" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="860" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="1075" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="1290" fill="none" stroke="#1c2540" stroke-width="1"/>
+<text x="750.0" y="48" fill="#7ec46a" font-size="34" font-weight="bold" text-anchor="middle">UniMath Comic — Ch. 53: The Mercer Oak</text>
+<text x="750.0" y="84" fill="#9fb4d8" font-size="20" text-anchor="middle">All roads lead to the Mercer Oak — a c. 300-year-old white oak, the living centre of Princeton</text>
+<line x1="750.0" y1="750.0" x2="808.0" y2="543.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="750.0" y1="750.0" x2="952.6" y2="822.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="750.0" y1="750.0" x2="535.5" y2="764.7" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="750.0" y1="750.0" x2="720.7" y2="537.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="808.0" y1="543.0" x2="808.6" y2="324.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="808.0" y1="543.0" x2="921.3" y2="355.6" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="952.6" y1="822.0" x2="1101.3" y2="502.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="952.6" y1="822.0" x2="1155.2" y2="894.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="952.6" y1="822.0" x2="973.4" y2="1117.4" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="952.6" y1="822.0" x2="866.0" y2="1164.1" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="952.6" y1="822.0" x2="750.0" y2="1180.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="535.5" y1="764.7" x2="634.0" y2="1164.1" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="535.5" y1="764.7" x2="526.6" y2="1117.4" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="535.5" y1="764.7" x2="435.7" y2="1043.5" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="535.5" y1="764.7" x2="368.2" y2="947.8" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="535.5" y1="764.7" x2="368.2" y2="552.2" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1155.2" y1="894.0" x2="1393.5" y2="706.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1155.2" y1="894.0" x2="1381.5" y2="881.2" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1155.2" y1="894.0" x2="1276.9" y2="1122.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="973.4" y1="1117.4" x2="1085.1" y2="1301.1" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="866.0" y1="1164.1" x2="924.0" y2="1371.1" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1101.3" y1="502.0" x2="1157.1" y2="249.7" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1101.3" y1="502.0" x2="1276.9" y2="378.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1101.3" y1="502.0" x2="1357.8" y2="534.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="552.2" x2="118.5" y2="881.2" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="552.2" x2="106.5" y2="706.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="552.2" x2="142.2" y2="534.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="552.2" x2="223.1" y2="378.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="552.2" x2="414.9" y2="198.9" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="368.2" y1="947.8" x2="177.3" y2="1046.7" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1393.5" y1="706.0" x2="1608.0" y2="691.3" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1608.0" y1="691.3" x2="1822.5" y2="676.6" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1822.5" y1="676.6" x2="2037.0" y2="662.0" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="414.9" y1="198.9" x2="207.3" y2="82.9" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="414.9" y1="198.9" x2="407.4" y2="-38.8" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1276.9" y1="1122.0" x2="1513.6" y2="1145.7" stroke="#3a5a2f" stroke-width="2"/>
+<line x1="1276.9" y1="1122.0" x2="1378.5" y2="1337.0" stroke="#3a5a2f" stroke-width="2"/>
+<circle cx="750.0" cy="750.0" r="90" fill="#7ec46a" stroke="#1d3d12" stroke-width="5"/>
+<text x="750.0" y="745.3" fill="#1d3d12" font-size="22" font-weight="bold" text-anchor="middle">The</text>
+<text x="750.0" y="769.3" fill="#1d3d12" font-size="22" font-weight="bold" text-anchor="middle">Mercer Oak</text>
+<circle cx="808.0" cy="543.0" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="808.0" y="539.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Princeton</text>
+<text x="808.0" y="557.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Battlefield</text>
+<circle cx="808.6" cy="324.0" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="808.6" y="329.0" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Hugh Mercer</text>
+<circle cx="921.3" cy="355.6" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="921.3" y="360.6" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Washington</text>
+<circle cx="952.6" cy="822.0" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="952.6" y="818.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Institute for</text>
+<text x="952.6" y="836.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Advanced Study</text>
+<circle cx="1101.3" cy="502.0" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="1101.3" y="507.0" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Einstein</text>
+<circle cx="1157.1" cy="249.7" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1157.1" y="254.7" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Riemann</text>
+<circle cx="1276.9" cy="378.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1276.9" y="383.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Minkowski</text>
+<circle cx="1357.8" cy="534.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1357.8" y="539.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Lorentz</text>
+<circle cx="1155.2" cy="894.0" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="1155.2" y="899.0" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Gödel</text>
+<circle cx="1393.5" cy="706.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1393.5" y="711.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Cantor</text>
+<circle cx="1608.0" cy="691.3" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1608.0" y="696.3" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Boole</text>
+<circle cx="1822.5" cy="676.6" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1822.5" y="681.6" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Leibniz</text>
+<circle cx="2037.0" cy="662.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="2037.0" y="667.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Aristotle</text>
+<circle cx="1381.5" cy="881.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1381.5" y="886.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Tarski</text>
+<circle cx="1276.9" cy="1122.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1276.9" y="1127.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Hofstadter</text>
+<circle cx="1513.6" cy="1145.7" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1513.6" y="1150.7" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Escher</text>
+<circle cx="1378.5" cy="1337.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1378.5" y="1342.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Bach</text>
+<circle cx="973.4" cy="1117.4" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="973.4" y="1122.4" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">von Neumann</text>
+<circle cx="1085.1" cy="1301.1" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1085.1" y="1306.1" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Hilbert</text>
+<circle cx="866.0" cy="1164.1" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="866.0" y="1169.1" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Voevodsky</text>
+<circle cx="924.0" cy="1371.1" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="924.0" y="1376.1" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Grothendieck</text>
+<circle cx="750.0" cy="1180.0" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="750.0" y="1185.0" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Flexner</text>
+<circle cx="535.5" cy="764.7" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="535.5" y="761.0" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Princeton</text>
+<text x="535.5" y="779.0" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">University</text>
+<circle cx="634.0" cy="1164.1" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="634.0" y="1169.1" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Wilson</text>
+<circle cx="526.6" cy="1117.4" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="526.6" y="1122.4" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Church</text>
+<circle cx="435.7" cy="1043.5" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="435.7" y="1048.5" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Turing</text>
+<circle cx="368.2" cy="947.8" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="368.2" y="952.8" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Nash</text>
+<circle cx="177.3" cy="1046.7" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="177.3" y="1051.7" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Dawkins</text>
+<circle cx="368.2" cy="552.2" r="46" fill="#d8b16a" stroke="#5a3a08" stroke-width="3"/>
+<text x="368.2" y="557.2" fill="#5a3a08" font-size="15" font-weight="bold" text-anchor="middle">Conway</text>
+<circle cx="118.5" cy="881.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="118.5" y="886.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Klein</text>
+<circle cx="106.5" cy="706.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="106.5" y="711.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Norton</text>
+<circle cx="142.2" cy="534.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="142.2" y="539.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">McKay</text>
+<circle cx="223.1" cy="378.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="223.1" y="383.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Thompson</text>
+<circle cx="414.9" cy="198.9" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="414.9" y="203.9" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Borcherds</text>
+<circle cx="207.3" cy="82.9" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="207.3" y="87.9" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Kac</text>
+<circle cx="407.4" cy="-38.8" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="407.4" y="-33.8" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Moody</text>
+<circle cx="720.7" cy="537.0" r="60" fill="#b8e986" stroke="#2f5413" stroke-width="3"/>
+<text x="720.7" y="533.3" fill="#2f5413" font-size="16" font-weight="bold" text-anchor="middle">Living</text>
+<text x="720.7" y="551.3" fill="#2f5413" font-size="16" font-weight="bold" text-anchor="middle">Scion</text>
+<circle cx="60" cy="1340" r="12" fill="#7ec46a" stroke="#000" stroke-width="1"/>
+<text x="84" y="1345" fill="#dfe7f5" font-size="18">The Mercer Oak — the living focus point (root)</text>
+<circle cx="60" cy="1370" r="12" fill="#7ec8ff" stroke="#000" stroke-width="1"/>
+<text x="84" y="1375" fill="#dfe7f5" font-size="18">Princeton anchors (Battlefield, IAS, University)</text>
+<circle cx="60" cy="1400" r="12" fill="#b8e986" stroke="#000" stroke-width="1"/>
+<text x="84" y="1405" fill="#dfe7f5" font-size="18">The living scion — grown from the oak's own acorn</text>
+<circle cx="60" cy="1430" r="12" fill="#d8b16a" stroke="#000" stroke-width="1"/>
+<text x="84" y="1435" fill="#dfe7f5" font-size="18">Residents who worked on Princeton soil</text>
+<circle cx="60" cy="1460" r="12" fill="#e8c4ff" stroke="#000" stroke-width="1"/>
+<text x="84" y="1465" fill="#dfe7f5" font-size="18">Intellectual ancestors, carried there by lineage</text>
+</svg>

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="900" viewBox="0 0 1400 900" role="img" aria-labelledby="title desc">
+<title id="title">The 2-adic Fire-Salamander House</title>
+<desc id="desc">A machine-readable zoo exhibit explaining why an infinite leftward binary tail of ones is minus one in the 2-adic number system.</desc>
+<defs>
+ <linearGradient id="night" x2="0" y2="1"><stop stop-color="#10172f"/><stop offset="1" stop-color="#222348"/></linearGradient>
+ <linearGradient id="ember" x2="1"><stop stop-color="#ffb13b"/><stop offset="1" stop-color="#f0544f"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#71e5dd" stop-opacity=".42"/><stop offset="1" stop-color="#17213c" stop-opacity="0"/></radialGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5 0 10z" fill="#ffd166"/></marker>
+ <style>.panel{fill:#17213c;stroke:#6277a5;stroke-width:2}.h{font:700 25px Georgia,serif;fill:#fff3c4}.t{font:16px sans-serif;fill:#dce8ff}.s{font:13px sans-serif;fill:#aebddb}.math{font:700 24px Georgia,serif;fill:#ffd166}.badge{fill:#f0544f;stroke:#ffd166;stroke-width:2}.line{fill:none;stroke:#ffd166;stroke-width:3;marker-end:url(#arrow)}</style>
+</defs>
+<rect width="1400" height="900" fill="url(#night)"/><circle cx="700" cy="430" r="500" fill="url(#pool)"/>
+<path d="M0 115Q180 70 350 112T700 105 1050 118 1400 90V0H0Z" fill="#0a1025"/>
+<text x="700" y="54" text-anchor="middle" font-family="Georgia,serif" font-size="38" font-weight="700" fill="#fff3c4">THE 2-ADIC FIRE-SALAMANDER HOUSE</text>
+<text x="700" y="84" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="3" fill="#71e5dd">DISTANCE BY DIVISIBILITY • DIGITS GROW TO THE LEFT</text>
+
+<g id="ordinary-number-line" transform="translate(70 120)" data-anchor="90,95">
+ <rect class="panel" width="390" height="320" rx="22"/><text class="h" x="25" y="40">1 · Two kinds of telescope</text>
+ <text class="t" x="25" y="75">Ordinary closeness asks:</text><text class="math" x="25" y="110">is |x − y| tiny?</text>
+ <path d="M35 145H355" stroke="#aebddb" stroke-width="3"/><g fill="#dce8ff" font-family="sans-serif" font-size="13"><text x="30" y="170">−1</text><text x="186" y="170">0</text><text x="345" y="170">1</text></g>
+ <text class="t" x="25" y="210">2-adic closeness asks:</text><text class="math" x="25" y="245">is x − y divisible by 2ᵏ?</text>
+ <text class="s" x="25" y="280">More factors of 2 means closer—even when</text><text class="s" x="25" y="301">the ordinary difference is enormous.</text>
+</g>
+
+<g id="residue-staircase" transform="translate(500 120)" data-anchor="455,95" data-truncations="1 3 7 15 31 63">
+ <rect class="panel" width="830" height="320" rx="22"/><text class="h" x="25" y="40">2 · The all-ones residue staircase</text>
+ <text class="s" x="25" y="67">Each new lantern adds one binary digit on the left.</text>
+ <g transform="translate(35 95)" font-family="monospace" text-anchor="middle">
+  <g transform="translate(0 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">1</text><text class="s" x="45" y="92">1₂</text></g>
+  <g transform="translate(120 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">3</text><text class="s" x="45" y="92">11₂</text></g>
+  <g transform="translate(240 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">7</text><text class="s" x="45" y="92">111₂</text></g>
+  <g transform="translate(360 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">15</text><text class="s" x="45" y="92">1111₂</text></g>
+  <g transform="translate(480 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">31</text><text class="s" x="45" y="92">11111₂</text></g>
+  <g transform="translate(600 0)"><circle class="badge" cx="45" cy="42" r="31"/><text x="45" y="48" fill="white" font-size="20">63</text><text class="s" x="45" y="92">111111₂</text></g>
+ </g>
+ <path class="line" d="M110 250H745"/><text class="math" x="415" y="295" text-anchor="middle">aₙ = 2ⁿ − 1</text>
+</g>
+
+<g id="salamander-proof" transform="translate(70 475)" data-anchor="90,500" data-identity="ones-plus-one-is-power-of-two">
+ <rect class="panel" width="470" height="320" rx="22"/><text class="h" x="25" y="40">3 · The carry-breathing resident</text>
+ <g transform="translate(82 130)" filter="url(#glow)">
+  <path d="M35 30Q78-18 145 15Q190 35 223 5Q210 47 168 57Q112 78 55 59Q12 81-10 57Q15 56 35 30Z" fill="url(#ember)" stroke="#ffd166" stroke-width="3"/>
+  <circle cx="68" cy="24" r="5" fill="#10172f"/><path d="M50 55l-25 35M95 63l-4 37M145 59l18 35M180 47l35 26" stroke="#ffb13b" stroke-width="12" stroke-linecap="round"/>
+ </g>
+ <text class="math" x="25" y="235">111…111₂ + 1 = 100…000₂</text>
+ <text class="t" x="25" y="270">So aₙ + 1 = 2ⁿ, hence aₙ ≡ −1 (mod 2ⁿ).</text>
+ <text class="s" x="25" y="300">The carry runs through every visible one.</text>
+</g>
+
+<g id="limit-chamber" transform="translate(580 475)" data-anchor="580,500">
+ <rect class="panel" width="750" height="320" rx="22"/><text class="h" x="25" y="40">4 · The strange limit</text>
+ <text x="375" y="112" text-anchor="middle" font-family="monospace" font-size="38" font-weight="700" fill="#71e5dd">…111111₂ = −1</text>
+ <text class="t" x="35" y="160">Not an ordinary convergent series. It is a compatible tower of residues:</text>
+ <text class="math" x="375" y="205" text-anchor="middle">2ⁿ⁺¹ − 1 ≡ 2ⁿ − 1  (mod 2ⁿ)</text>
+ <text class="t" x="35" y="250">At every finite 2-adic precision, the tail and −1 are indistinguishable.</text>
+ <text class="s" x="35" y="285">Keeper’s warning: changing the notion of distance changes which infinite journeys converge.</text>
+</g>
+
+<g id="proof-seal" transform="translate(525 824)" data-anchor="700,850">
+ <rect width="350" height="50" rx="25" fill="#0a1025" stroke="#71e5dd" stroke-width="2"/><text x="175" y="21" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#aebddb">LEAN-CHECKED RESIDENT RECORD</text><text x="175" y="39" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ffd166">6 truncations • compatibility • precision law</text>
+</g>
+<metadata>onesTruncation(n)=2^n-1; displayedTruncations=1,3,7,15,31,63; viewBox=0,0,1400,900</metadata>
+</svg>

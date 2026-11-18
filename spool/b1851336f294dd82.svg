@@ -1,0 +1,1609 @@
+<svg width='1440.000000' height='980.000000' viewBox='0 0 1440.000000 980.000000' xmlns='http://www.w3.org/2000/svg'>
+<rect width='100%' height='100%' fill='#11111b'/>
+<text x='720.000000' y='44' fill='#f9e2af' font-family='monospace' font-size='23' text-anchor='middle' font-weight='bold'>SORT &amp; PROJECT : EACH NODE GETS A UNIQUE CRT ADDRESS</text>
+<text x='720.000000' y='72' fill='#cdd6f4' font-family='monospace' font-size='13' text-anchor='middle'>available primes kept = 47 · 59 · 71 = 196883 (the Monster anchor) — fewest primes giving every node a distinct CRT signature</text>
+<text x='720.000000' y='94' fill='#a6e3a1' font-family='monospace' font-size='12' text-anchor='middle'>297 nodes -> 297 distinct signatures  (ALL UNIQUE -- CRT injective)</text>
+<circle cx='56.000000' cy='122.000000' r='5' fill='#89b4fa'/>
+<text x='65.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Main</text>
+<circle cx='98.000000' cy='122.000000' r='5' fill='#a6e3a1'/>
+<text x='107.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Holograms</text>
+<circle cx='175.000000' cy='122.000000' r='5' fill='#f9e2af'/>
+<text x='184.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Anchor</text>
+<circle cx='231.000000' cy='122.000000' r='5' fill='#fab387'/>
+<text x='240.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Irreps</text>
+<circle cx='287.000000' cy='122.000000' r='5' fill='#f38ba8'/>
+<text x='296.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Schema</text>
+<circle cx='343.000000' cy='122.000000' r='5' fill='#cba6f7'/>
+<text x='352.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>AristoTask</text>
+<circle cx='427.000000' cy='122.000000' r='5' fill='#94e2d5'/>
+<text x='436.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Visualization</text>
+<circle cx='532.000000' cy='122.000000' r='5' fill='#eba0ac'/>
+<text x='541.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>ProofGraph</text>
+<circle cx='616.000000' cy='122.000000' r='5' fill='#f5c2e7'/>
+<text x='625.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>QuineComic</text>
+<circle cx='700.000000' cy='122.000000' r='5' fill='#9399b2'/>
+<text x='709.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Folding</text>
+<circle cx='763.000000' cy='122.000000' r='5' fill='#9399b2'/>
+<text x='772.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>QExpansion</text>
+<circle cx='847.000000' cy='122.000000' r='5' fill='#9399b2'/>
+<text x='856.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>Projection</text>
+<circle cx='931.000000' cy='122.000000' r='5' fill='#9399b2'/>
+<text x='940.000000' y='126.000000' fill='#a6adc8' font-family='monospace' font-size='10'>CrtProjection</text>
+<text x='316.800000' y='132.000000' fill='#f9e2af' font-family='monospace' font-size='16' text-anchor='middle' font-weight='bold'>mod 47</text>
+<line x1='316.800000' y1='150.000000' x2='316.800000' y2='620.000000' stroke='#45475a' stroke-width='1.5'/>
+<line x1='312.800000' y1='150.000000' x2='320.800000' y2='150.000000' stroke='#585b70' stroke-width='1'/>
+<text x='307.800000' y='153.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>0</text>
+<line x1='312.800000' y1='250.000000' x2='320.800000' y2='250.000000' stroke='#585b70' stroke-width='1'/>
+<text x='307.800000' y='253.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>10</text>
+<line x1='312.800000' y1='350.000000' x2='320.800000' y2='350.000000' stroke='#585b70' stroke-width='1'/>
+<text x='307.800000' y='353.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>20</text>
+<line x1='312.800000' y1='450.000000' x2='320.800000' y2='450.000000' stroke='#585b70' stroke-width='1'/>
+<text x='307.800000' y='453.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>30</text>
+<line x1='312.800000' y1='550.000000' x2='320.800000' y2='550.000000' stroke='#585b70' stroke-width='1'/>
+<text x='307.800000' y='553.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>40</text>
+<text x='720.000000' y='132.000000' fill='#f9e2af' font-family='monospace' font-size='16' text-anchor='middle' font-weight='bold'>mod 59</text>
+<line x1='720.000000' y1='150.000000' x2='720.000000' y2='620.000000' stroke='#45475a' stroke-width='1.5'/>
+<line x1='716.000000' y1='150.000000' x2='724.000000' y2='150.000000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='153.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>0</text>
+<line x1='716.000000' y1='229.660000' x2='724.000000' y2='229.660000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='232.660000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>10</text>
+<line x1='716.000000' y1='309.320000' x2='724.000000' y2='309.320000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='312.320000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>20</text>
+<line x1='716.000000' y1='388.980000' x2='724.000000' y2='388.980000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='391.980000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>30</text>
+<line x1='716.000000' y1='468.640000' x2='724.000000' y2='468.640000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='471.640000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>40</text>
+<line x1='716.000000' y1='548.310000' x2='724.000000' y2='548.310000' stroke='#585b70' stroke-width='1'/>
+<text x='711.000000' y='551.310000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>50</text>
+<text x='1123.200000' y='132.000000' fill='#f9e2af' font-family='monospace' font-size='16' text-anchor='middle' font-weight='bold'>mod 71</text>
+<line x1='1123.200000' y1='150.000000' x2='1123.200000' y2='620.000000' stroke='#45475a' stroke-width='1.5'/>
+<line x1='1119.200000' y1='150.000000' x2='1127.200000' y2='150.000000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='153.000000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>0</text>
+<line x1='1119.200000' y1='216.200000' x2='1127.200000' y2='216.200000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='219.200000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>10</text>
+<line x1='1119.200000' y1='282.390000' x2='1127.200000' y2='282.390000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='285.390000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>20</text>
+<line x1='1119.200000' y1='348.590000' x2='1127.200000' y2='348.590000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='351.590000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>30</text>
+<line x1='1119.200000' y1='414.790000' x2='1127.200000' y2='414.790000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='417.790000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>40</text>
+<line x1='1119.200000' y1='480.990000' x2='1127.200000' y2='480.990000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='483.990000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>50</text>
+<line x1='1119.200000' y1='547.180000' x2='1127.200000' y2='547.180000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='550.180000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>60</text>
+<line x1='1119.200000' y1='613.380000' x2='1127.200000' y2='613.380000' stroke='#585b70' stroke-width='1'/>
+<text x='1114.200000' y='616.380000' fill='#585b70' font-family='monospace' font-size='8' text-anchor='end'>70</text>
+<polyline points='316.800000,150.000000 720.000000,150.000000 1123.200000,150.000000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='150.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,157.970000 1123.200000,156.620000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='156.620000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,165.930000 1123.200000,163.240000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='165.930000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='163.240000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,173.900000 1123.200000,169.860000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='173.900000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='169.860000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,181.860000 1123.200000,176.480000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='181.860000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='176.480000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,189.830000 1123.200000,183.100000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='189.830000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='183.100000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,197.800000 1123.200000,189.720000' fill='none' stroke='#89b4fa' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='720.000000' cy='197.800000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<circle cx='1123.200000' cy='189.720000' r='2.3' fill='#89b4fa' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,205.760000 1123.200000,196.340000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='205.760000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='196.340000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,213.730000 1123.200000,202.960000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='213.730000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='202.960000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,221.690000 1123.200000,209.580000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='221.690000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='209.580000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,229.660000 1123.200000,216.200000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='229.660000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='216.200000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,237.630000 1123.200000,222.820000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='237.630000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='222.820000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,245.590000 1123.200000,229.440000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='245.590000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='229.440000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,253.560000 1123.200000,236.060000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='253.560000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='236.060000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,261.530000 1123.200000,242.680000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='261.530000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='242.680000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,269.490000 1123.200000,249.300000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='269.490000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='249.300000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,277.460000 1123.200000,255.920000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='277.460000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='255.920000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,285.420000 1123.200000,262.540000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='285.420000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='262.540000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,293.390000 1123.200000,269.150000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='293.390000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='269.150000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,301.360000 1123.200000,275.770000' fill='none' stroke='#a6e3a1' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='720.000000' cy='301.360000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<circle cx='1123.200000' cy='275.770000' r='2.3' fill='#a6e3a1' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,309.320000 1123.200000,282.390000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='309.320000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='282.390000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,317.290000 1123.200000,289.010000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='317.290000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='289.010000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,325.250000 1123.200000,295.630000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='325.250000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='295.630000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,333.220000 1123.200000,302.250000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='333.220000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='302.250000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,341.190000 1123.200000,308.870000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='341.190000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='308.870000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,349.150000 1123.200000,315.490000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='349.150000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='315.490000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,357.120000 1123.200000,322.110000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='357.120000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='322.110000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,365.080000 1123.200000,328.730000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='365.080000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='328.730000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,373.050000 1123.200000,335.350000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='373.050000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='335.350000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,381.020000 1123.200000,341.970000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='381.020000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='341.970000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,388.980000 1123.200000,348.590000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='388.980000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='348.590000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,396.950000 1123.200000,355.210000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='396.950000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='355.210000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,404.920000 1123.200000,361.830000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='404.920000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='361.830000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,412.880000 1123.200000,368.450000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='412.880000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='368.450000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,420.850000 1123.200000,375.070000' fill='none' stroke='#f9e2af' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='720.000000' cy='420.850000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<circle cx='1123.200000' cy='375.070000' r='2.3' fill='#f9e2af' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,428.810000 1123.200000,381.690000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='428.810000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='381.690000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,436.780000 1123.200000,388.310000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='436.780000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='388.310000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,444.750000 1123.200000,394.930000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='444.750000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='394.930000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,452.710000 1123.200000,401.550000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='452.710000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='401.550000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,460.680000 1123.200000,408.170000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='460.680000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='408.170000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,468.640000 1123.200000,414.790000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='468.640000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='414.790000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,476.610000 1123.200000,421.410000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='476.610000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='421.410000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,484.580000 1123.200000,428.030000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='484.580000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='428.030000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,492.540000 1123.200000,434.650000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='492.540000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='434.650000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,500.510000 1123.200000,441.270000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='500.510000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='441.270000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,508.470000 1123.200000,447.890000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='508.470000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='447.890000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,516.440000 1123.200000,454.510000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='516.440000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='454.510000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,524.410000 1123.200000,461.130000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='524.410000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='461.130000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,532.370000 1123.200000,467.750000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='532.370000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='467.750000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,540.340000 1123.200000,474.370000' fill='none' stroke='#fab387' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='720.000000' cy='540.340000' r='2.3' fill='#fab387' opacity='0.9'/>
+<circle cx='1123.200000' cy='474.370000' r='2.3' fill='#fab387' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,548.310000 1123.200000,480.990000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='548.310000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='480.990000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,556.270000 1123.200000,487.610000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='556.270000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='487.610000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,564.240000 1123.200000,494.230000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='564.240000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='494.230000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,572.200000 1123.200000,500.850000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='572.200000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='500.850000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,580.170000 1123.200000,507.460000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='580.170000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='507.460000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,588.140000 1123.200000,514.080000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='588.140000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='514.080000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,596.100000 1123.200000,520.700000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='596.100000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='520.700000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,604.070000 1123.200000,527.320000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='604.070000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='527.320000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,612.030000 1123.200000,533.940000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='612.030000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='533.940000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,150.000000 1123.200000,540.560000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='540.560000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,157.970000 1123.200000,547.180000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='547.180000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,165.930000 1123.200000,553.800000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='165.930000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='553.800000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,173.900000 1123.200000,560.420000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='173.900000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='560.420000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,181.860000 1123.200000,567.040000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='181.860000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='567.040000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,189.830000 1123.200000,573.660000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='189.830000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='573.660000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,197.800000 1123.200000,580.280000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='197.800000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='580.280000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,205.760000 1123.200000,586.900000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='205.760000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='586.900000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,213.730000 1123.200000,593.520000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='213.730000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='593.520000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,221.690000 1123.200000,600.140000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='221.690000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='600.140000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,229.660000 1123.200000,606.760000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='229.660000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='606.760000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,237.630000 1123.200000,613.380000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='237.630000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='613.380000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,245.590000 1123.200000,150.000000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='245.590000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='150.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,253.560000 1123.200000,156.620000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='253.560000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='156.620000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,261.530000 1123.200000,163.240000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='261.530000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='163.240000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,269.490000 1123.200000,169.860000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='269.490000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='169.860000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,277.460000 1123.200000,176.480000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='277.460000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='176.480000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,285.420000 1123.200000,183.100000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='285.420000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='183.100000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,293.390000 1123.200000,189.720000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='293.390000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='189.720000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,301.360000 1123.200000,196.340000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='301.360000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='196.340000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,309.320000 1123.200000,202.960000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='309.320000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='202.960000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,317.290000 1123.200000,209.580000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='317.290000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='209.580000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,325.250000 1123.200000,216.200000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='325.250000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='216.200000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,333.220000 1123.200000,222.820000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='333.220000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='222.820000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,341.190000 1123.200000,229.440000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='341.190000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='229.440000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,349.150000 1123.200000,236.060000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='349.150000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='236.060000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,357.120000 1123.200000,242.680000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='357.120000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='242.680000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,365.080000 1123.200000,249.300000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='365.080000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='249.300000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,373.050000 1123.200000,255.920000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='373.050000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='255.920000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,381.020000 1123.200000,262.540000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='381.020000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='262.540000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,388.980000 1123.200000,269.150000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='388.980000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='269.150000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,396.950000 1123.200000,275.770000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='396.950000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='275.770000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,404.920000 1123.200000,282.390000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='404.920000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='282.390000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,412.880000 1123.200000,289.010000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='412.880000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='289.010000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,420.850000 1123.200000,295.630000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='420.850000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='295.630000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,428.810000 1123.200000,302.250000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='428.810000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='302.250000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,436.780000 1123.200000,308.870000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='436.780000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='308.870000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,444.750000 1123.200000,315.490000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='444.750000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='315.490000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,452.710000 1123.200000,322.110000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='452.710000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='322.110000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,460.680000 1123.200000,328.730000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='460.680000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='328.730000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,468.640000 1123.200000,335.350000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='468.640000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='335.350000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,476.610000 1123.200000,341.970000' fill='none' stroke='#f38ba8' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='720.000000' cy='476.610000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<circle cx='1123.200000' cy='341.970000' r='2.3' fill='#f38ba8' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,484.580000 1123.200000,348.590000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='484.580000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='348.590000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,492.540000 1123.200000,355.210000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='492.540000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='355.210000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,500.510000 1123.200000,361.830000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='500.510000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='361.830000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,508.470000 1123.200000,368.450000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='508.470000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='368.450000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,516.440000 1123.200000,375.070000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='516.440000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='375.070000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,524.410000 1123.200000,381.690000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='524.410000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='381.690000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,532.370000 1123.200000,388.310000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='532.370000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='388.310000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,540.340000 1123.200000,394.930000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='540.340000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='394.930000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,548.310000 1123.200000,401.550000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='548.310000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='401.550000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,556.270000 1123.200000,408.170000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='556.270000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='408.170000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,564.240000 1123.200000,414.790000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='564.240000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='414.790000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,572.200000 1123.200000,421.410000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='572.200000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='421.410000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,580.170000 1123.200000,428.030000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='580.170000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='428.030000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,588.140000 1123.200000,434.650000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='588.140000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='434.650000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,596.100000 1123.200000,441.270000' fill='none' stroke='#cba6f7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='720.000000' cy='596.100000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<circle cx='1123.200000' cy='441.270000' r='2.3' fill='#cba6f7' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,604.070000 1123.200000,447.890000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='604.070000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='447.890000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,612.030000 1123.200000,454.510000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='612.030000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='454.510000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,150.000000 1123.200000,461.130000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='461.130000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,157.970000 1123.200000,467.750000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='467.750000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,165.930000 1123.200000,474.370000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='165.930000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='474.370000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,173.900000 1123.200000,480.990000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='173.900000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='480.990000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,181.860000 1123.200000,487.610000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='181.860000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='487.610000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,189.830000 1123.200000,494.230000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='189.830000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='494.230000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,197.800000 1123.200000,500.850000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='197.800000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='500.850000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,205.760000 1123.200000,507.460000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='205.760000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='507.460000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,213.730000 1123.200000,514.080000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='213.730000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='514.080000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,221.690000 1123.200000,520.700000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='221.690000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='520.700000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,229.660000 1123.200000,527.320000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='229.660000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='527.320000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,237.630000 1123.200000,533.940000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='237.630000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='533.940000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,245.590000 1123.200000,540.560000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='245.590000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='540.560000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,253.560000 1123.200000,547.180000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='253.560000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='547.180000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,261.530000 1123.200000,553.800000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='261.530000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='553.800000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,269.490000 1123.200000,560.420000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='269.490000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='560.420000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,277.460000 1123.200000,567.040000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='277.460000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='567.040000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,285.420000 1123.200000,573.660000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='285.420000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='573.660000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,293.390000 1123.200000,580.280000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='293.390000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='580.280000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,301.360000 1123.200000,586.900000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='301.360000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='586.900000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,309.320000 1123.200000,593.520000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='309.320000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='593.520000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,317.290000 1123.200000,600.140000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='317.290000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='600.140000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,325.250000 1123.200000,606.760000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='325.250000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='606.760000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,333.220000 1123.200000,613.380000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='333.220000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='613.380000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,341.190000 1123.200000,150.000000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='341.190000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='150.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,349.150000 1123.200000,156.620000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='349.150000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='156.620000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,357.120000 1123.200000,163.240000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='357.120000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='163.240000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,365.080000 1123.200000,169.860000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='365.080000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='169.860000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,373.050000 1123.200000,176.480000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='373.050000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='176.480000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,381.020000 1123.200000,183.100000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='381.020000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='183.100000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,388.980000 1123.200000,189.720000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='388.980000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='189.720000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,396.950000 1123.200000,196.340000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='396.950000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='196.340000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,404.920000 1123.200000,202.960000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='404.920000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='202.960000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,412.880000 1123.200000,209.580000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='412.880000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='209.580000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,420.850000 1123.200000,216.200000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='420.850000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='216.200000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,428.810000 1123.200000,222.820000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='428.810000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='222.820000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,436.780000 1123.200000,229.440000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='436.780000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='229.440000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,444.750000 1123.200000,236.060000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='444.750000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='236.060000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,452.710000 1123.200000,242.680000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='452.710000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='242.680000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,460.680000 1123.200000,249.300000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='460.680000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='249.300000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,468.640000 1123.200000,255.920000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='468.640000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='255.920000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,476.610000 1123.200000,262.540000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='476.610000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='262.540000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,484.580000 1123.200000,269.150000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='484.580000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='269.150000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,492.540000 1123.200000,275.770000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='492.540000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='275.770000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,500.510000 1123.200000,282.390000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='500.510000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='282.390000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,508.470000 1123.200000,289.010000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='508.470000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='289.010000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,516.440000 1123.200000,295.630000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='516.440000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='295.630000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,524.410000 1123.200000,302.250000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='524.410000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='302.250000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,532.370000 1123.200000,308.870000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='532.370000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='308.870000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,540.340000 1123.200000,315.490000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='540.340000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='315.490000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,548.310000 1123.200000,322.110000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='548.310000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='322.110000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,556.270000 1123.200000,328.730000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='556.270000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='328.730000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,564.240000 1123.200000,335.350000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='564.240000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='335.350000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,572.200000 1123.200000,341.970000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='572.200000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='341.970000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,580.170000 1123.200000,348.590000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='580.170000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='348.590000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,588.140000 1123.200000,355.210000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='588.140000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='355.210000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,596.100000 1123.200000,361.830000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='596.100000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='361.830000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,604.070000 1123.200000,368.450000' fill='none' stroke='#94e2d5' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='720.000000' cy='604.070000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<circle cx='1123.200000' cy='368.450000' r='2.3' fill='#94e2d5' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,612.030000 1123.200000,375.070000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='612.030000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='375.070000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,150.000000 1123.200000,381.690000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='381.690000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,157.970000 1123.200000,388.310000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='388.310000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,165.930000 1123.200000,394.930000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='165.930000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='394.930000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,173.900000 1123.200000,401.550000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='173.900000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='401.550000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,181.860000 1123.200000,408.170000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='181.860000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='408.170000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,189.830000 1123.200000,414.790000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='189.830000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='414.790000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,197.800000 1123.200000,421.410000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='197.800000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='421.410000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,205.760000 1123.200000,428.030000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='205.760000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='428.030000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,213.730000 1123.200000,434.650000' fill='none' stroke='#eba0ac' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='720.000000' cy='213.730000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<circle cx='1123.200000' cy='434.650000' r='2.3' fill='#eba0ac' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,221.690000 1123.200000,441.270000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='221.690000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='441.270000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,229.660000 1123.200000,447.890000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='229.660000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='447.890000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,237.630000 1123.200000,454.510000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='237.630000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='454.510000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,245.590000 1123.200000,461.130000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='245.590000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='461.130000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,253.560000 1123.200000,467.750000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='253.560000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='467.750000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,261.530000 1123.200000,474.370000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='261.530000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='474.370000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,269.490000 1123.200000,480.990000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='269.490000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='480.990000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,277.460000 1123.200000,487.610000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='277.460000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='487.610000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,285.420000 1123.200000,494.230000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='285.420000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='494.230000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,293.390000 1123.200000,500.850000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='293.390000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='500.850000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,301.360000 1123.200000,507.460000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='301.360000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='507.460000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,309.320000 1123.200000,514.080000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='309.320000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='514.080000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,317.290000 1123.200000,520.700000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='317.290000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='520.700000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,325.250000 1123.200000,527.320000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='325.250000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='527.320000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,333.220000 1123.200000,533.940000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='333.220000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='533.940000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,341.190000 1123.200000,540.560000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='341.190000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='540.560000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,349.150000 1123.200000,547.180000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='349.150000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='547.180000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,357.120000 1123.200000,553.800000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='357.120000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='553.800000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,365.080000 1123.200000,560.420000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='365.080000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='560.420000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,373.050000 1123.200000,567.040000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='373.050000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='567.040000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,381.020000 1123.200000,573.660000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='381.020000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='573.660000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,388.980000 1123.200000,580.280000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='388.980000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='580.280000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,396.950000 1123.200000,586.900000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='396.950000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='586.900000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,404.920000 1123.200000,593.520000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='404.920000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='593.520000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,412.880000 1123.200000,600.140000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='412.880000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='600.140000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,420.850000 1123.200000,606.760000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='420.850000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='606.760000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,428.810000 1123.200000,613.380000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='428.810000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='613.380000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,436.780000 1123.200000,150.000000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='436.780000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='150.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,444.750000 1123.200000,156.620000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='444.750000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='156.620000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,452.710000 1123.200000,163.240000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='452.710000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='163.240000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,460.680000 1123.200000,169.860000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='460.680000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='169.860000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,468.640000 1123.200000,176.480000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='468.640000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='176.480000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,476.610000 1123.200000,183.100000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='476.610000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='183.100000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,484.580000 1123.200000,189.720000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='484.580000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='189.720000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,492.540000 1123.200000,196.340000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='492.540000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='196.340000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,500.510000 1123.200000,202.960000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='500.510000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='202.960000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,508.470000 1123.200000,209.580000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='508.470000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='209.580000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,516.440000 1123.200000,216.200000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='516.440000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='216.200000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,524.410000 1123.200000,222.820000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='524.410000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='222.820000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,532.370000 1123.200000,229.440000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='532.370000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='229.440000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,540.340000 1123.200000,236.060000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='540.340000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='236.060000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,548.310000 1123.200000,242.680000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='548.310000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='242.680000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,556.270000 1123.200000,249.300000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='556.270000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='249.300000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,564.240000 1123.200000,255.920000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='564.240000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='255.920000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,572.200000 1123.200000,262.540000' fill='none' stroke='#f5c2e7' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='720.000000' cy='572.200000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<circle cx='1123.200000' cy='262.540000' r='2.3' fill='#f5c2e7' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,580.170000 1123.200000,269.150000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='580.170000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='269.150000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,588.140000 1123.200000,275.770000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='588.140000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='275.770000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,596.100000 1123.200000,282.390000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='596.100000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='282.390000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,604.070000 1123.200000,289.010000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='604.070000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='289.010000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,612.030000 1123.200000,295.630000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='612.030000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='295.630000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,150.000000 1123.200000,302.250000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='302.250000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,157.970000 1123.200000,308.870000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='308.870000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,165.930000 1123.200000,315.490000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='165.930000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='315.490000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,173.900000 1123.200000,322.110000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='173.900000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='322.110000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,181.860000 1123.200000,328.730000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='181.860000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='328.730000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,189.830000 1123.200000,335.350000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='189.830000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='335.350000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,197.800000 1123.200000,341.970000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='197.800000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='341.970000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,205.760000 1123.200000,348.590000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='205.760000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='348.590000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,213.730000 1123.200000,355.210000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='213.730000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='355.210000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,221.690000 1123.200000,361.830000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='221.690000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='361.830000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,229.660000 1123.200000,368.450000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='229.660000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='368.450000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,237.630000 1123.200000,375.070000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='237.630000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='375.070000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,245.590000 1123.200000,381.690000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='245.590000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='381.690000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,253.560000 1123.200000,388.310000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='253.560000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='388.310000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,300.000000 720.000000,261.530000 1123.200000,394.930000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='300.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='261.530000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='394.930000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,310.000000 720.000000,269.490000 1123.200000,401.550000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='310.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='269.490000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='401.550000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,320.000000 720.000000,277.460000 1123.200000,408.170000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='320.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='277.460000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='408.170000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,330.000000 720.000000,285.420000 1123.200000,414.790000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='330.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='285.420000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='414.790000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,340.000000 720.000000,293.390000 1123.200000,421.410000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='340.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='293.390000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='421.410000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,350.000000 720.000000,301.360000 1123.200000,428.030000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='350.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='301.360000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='428.030000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,360.000000 720.000000,309.320000 1123.200000,434.650000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='360.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='309.320000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='434.650000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,370.000000 720.000000,317.290000 1123.200000,441.270000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='370.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='317.290000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='441.270000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,380.000000 720.000000,325.250000 1123.200000,447.890000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='380.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='325.250000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='447.890000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,390.000000 720.000000,333.220000 1123.200000,454.510000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='390.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='333.220000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='454.510000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,400.000000 720.000000,341.190000 1123.200000,461.130000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='400.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='341.190000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='461.130000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,410.000000 720.000000,349.150000 1123.200000,467.750000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='410.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='349.150000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='467.750000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,420.000000 720.000000,357.120000 1123.200000,474.370000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='420.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='357.120000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='474.370000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,430.000000 720.000000,365.080000 1123.200000,480.990000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='430.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='365.080000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='480.990000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,440.000000 720.000000,373.050000 1123.200000,487.610000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='440.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='373.050000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='487.610000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,450.000000 720.000000,381.020000 1123.200000,494.230000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='450.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='381.020000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='494.230000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,460.000000 720.000000,388.980000 1123.200000,500.850000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='460.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='388.980000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='500.850000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,470.000000 720.000000,396.950000 1123.200000,507.460000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='470.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='396.950000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='507.460000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,480.000000 720.000000,404.920000 1123.200000,514.080000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='480.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='404.920000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='514.080000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,490.000000 720.000000,412.880000 1123.200000,520.700000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='490.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='412.880000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='520.700000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,500.000000 720.000000,420.850000 1123.200000,527.320000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='500.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='420.850000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='527.320000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,510.000000 720.000000,428.810000 1123.200000,533.940000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='510.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='428.810000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='533.940000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,520.000000 720.000000,436.780000 1123.200000,540.560000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='520.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='436.780000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='540.560000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,530.000000 720.000000,444.750000 1123.200000,547.180000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='530.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='444.750000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='547.180000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,540.000000 720.000000,452.710000 1123.200000,553.800000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='540.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='452.710000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='553.800000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,550.000000 720.000000,460.680000 1123.200000,560.420000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='550.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='460.680000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='560.420000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,560.000000 720.000000,468.640000 1123.200000,567.040000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='560.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='468.640000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='567.040000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,570.000000 720.000000,476.610000 1123.200000,573.660000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='570.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='476.610000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='573.660000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,580.000000 720.000000,484.580000 1123.200000,580.280000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='580.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='484.580000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='580.280000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,590.000000 720.000000,492.540000 1123.200000,586.900000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='590.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='492.540000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='586.900000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,600.000000 720.000000,500.510000 1123.200000,593.520000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='600.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='500.510000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='593.520000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,610.000000 720.000000,508.470000 1123.200000,600.140000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='610.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='508.470000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='600.140000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,150.000000 720.000000,516.440000 1123.200000,606.760000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='150.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='516.440000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='606.760000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,160.000000 720.000000,524.410000 1123.200000,613.380000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='160.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='524.410000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='613.380000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,170.000000 720.000000,532.370000 1123.200000,150.000000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='170.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='532.370000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='150.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,180.000000 720.000000,540.340000 1123.200000,156.620000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='180.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='540.340000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='156.620000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,190.000000 720.000000,548.310000 1123.200000,163.240000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='190.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='548.310000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='163.240000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,200.000000 720.000000,556.270000 1123.200000,169.860000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='200.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='556.270000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='169.860000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,210.000000 720.000000,564.240000 1123.200000,176.480000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='210.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='564.240000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='176.480000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,220.000000 720.000000,572.200000 1123.200000,183.100000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='220.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='572.200000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='183.100000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,230.000000 720.000000,580.170000 1123.200000,189.720000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='230.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='580.170000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='189.720000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,240.000000 720.000000,588.140000 1123.200000,196.340000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='240.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='588.140000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='196.340000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,250.000000 720.000000,596.100000 1123.200000,202.960000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='250.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='596.100000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='202.960000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,260.000000 720.000000,604.070000 1123.200000,209.580000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='260.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='604.070000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='209.580000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,270.000000 720.000000,612.030000 1123.200000,216.200000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='270.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='612.030000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='216.200000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,280.000000 720.000000,150.000000 1123.200000,222.820000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='280.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='150.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='222.820000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<polyline points='316.800000,290.000000 720.000000,157.970000 1123.200000,229.440000' fill='none' stroke='#9399b2' stroke-width='0.6' opacity='0.20'/>
+<circle cx='316.800000' cy='290.000000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='720.000000' cy='157.970000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<circle cx='1123.200000' cy='229.440000' r='2.3' fill='#9399b2' opacity='0.9'/>
+<text x='50.000000' y='714.000000' fill='#f9e2af' font-family='monospace' font-size='15' font-weight='bold'>SORTED j-INVARIANT q-EXPANSION  c(0..168)</text>
+<text x='410.000000' y='714.000000' fill='#a6adc8' font-family='monospace' font-size='11'>ascending (already monotone) — bar height ∝ log c(n)</text>
+<line x1='50.000000' y1='890.000000' x2='1390.000000' y2='890.000000' stroke='#45475a' stroke-width='1'/>
+<rect x='50.000000' y='883.080000' width='7.530000' height='6.920000' fill='#89b4fa' opacity='0.8'/>
+<rect x='57.930000' y='877.250000' width='7.530000' height='12.750000' fill='#89b4fa' opacity='0.8'/>
+<rect x='65.860000' y='872.340000' width='7.530000' height='17.660000' fill='#89b4fa' opacity='0.8'/>
+<rect x='73.790000' y='868.470000' width='7.530000' height='21.530000' fill='#89b4fa' opacity='0.8'/>
+<rect x='81.720000' y='865.180000' width='7.530000' height='24.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='89.640000' y='862.250000' width='7.530000' height='27.750000' fill='#89b4fa' opacity='0.8'/>
+<rect x='97.570000' y='859.580000' width='7.530000' height='30.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='105.500000' y='857.120000' width='7.530000' height='32.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='113.430000' y='854.820000' width='7.530000' height='35.180000' fill='#89b4fa' opacity='0.8'/>
+<rect x='121.360000' y='852.660000' width='7.530000' height='37.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='129.290000' y='850.610000' width='7.530000' height='39.390000' fill='#89b4fa' opacity='0.8'/>
+<rect x='137.220000' y='848.650000' width='7.530000' height='41.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='145.150000' y='846.780000' width='7.530000' height='43.220000' fill='#89b4fa' opacity='0.8'/>
+<rect x='153.080000' y='844.990000' width='7.530000' height='45.010000' fill='#89b4fa' opacity='0.8'/>
+<rect x='161.010000' y='843.260000' width='7.530000' height='46.740000' fill='#89b4fa' opacity='0.8'/>
+<rect x='168.930000' y='841.580000' width='7.530000' height='48.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='176.860000' y='839.960000' width='7.530000' height='50.040000' fill='#89b4fa' opacity='0.8'/>
+<rect x='184.790000' y='838.390000' width='7.530000' height='51.610000' fill='#89b4fa' opacity='0.8'/>
+<rect x='192.720000' y='836.870000' width='7.530000' height='53.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='200.650000' y='835.380000' width='7.530000' height='54.620000' fill='#89b4fa' opacity='0.8'/>
+<rect x='208.580000' y='833.930000' width='7.530000' height='56.070000' fill='#89b4fa' opacity='0.8'/>
+<rect x='216.510000' y='832.520000' width='7.530000' height='57.480000' fill='#89b4fa' opacity='0.8'/>
+<rect x='224.440000' y='831.140000' width='7.530000' height='58.860000' fill='#89b4fa' opacity='0.8'/>
+<rect x='232.370000' y='829.790000' width='7.530000' height='60.210000' fill='#89b4fa' opacity='0.8'/>
+<rect x='240.300000' y='828.460000' width='7.530000' height='61.540000' fill='#89b4fa' opacity='0.8'/>
+<rect x='248.220000' y='827.170000' width='7.530000' height='62.830000' fill='#89b4fa' opacity='0.8'/>
+<rect x='256.150000' y='825.900000' width='7.530000' height='64.100000' fill='#89b4fa' opacity='0.8'/>
+<rect x='264.080000' y='824.650000' width='7.530000' height='65.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='272.010000' y='823.420000' width='7.530000' height='66.580000' fill='#89b4fa' opacity='0.8'/>
+<rect x='279.940000' y='822.220000' width='7.530000' height='67.780000' fill='#89b4fa' opacity='0.8'/>
+<rect x='287.870000' y='821.040000' width='7.530000' height='68.960000' fill='#89b4fa' opacity='0.8'/>
+<rect x='295.800000' y='819.870000' width='7.530000' height='70.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='303.730000' y='818.730000' width='7.530000' height='71.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='311.660000' y='817.600000' width='7.530000' height='72.400000' fill='#89b4fa' opacity='0.8'/>
+<rect x='319.590000' y='816.480000' width='7.530000' height='73.520000' fill='#89b4fa' opacity='0.8'/>
+<rect x='327.510000' y='815.390000' width='7.530000' height='74.610000' fill='#89b4fa' opacity='0.8'/>
+<rect x='335.440000' y='814.310000' width='7.530000' height='75.690000' fill='#89b4fa' opacity='0.8'/>
+<rect x='343.370000' y='813.240000' width='7.530000' height='76.760000' fill='#89b4fa' opacity='0.8'/>
+<rect x='351.300000' y='812.190000' width='7.530000' height='77.810000' fill='#89b4fa' opacity='0.8'/>
+<rect x='359.230000' y='811.150000' width='7.530000' height='78.850000' fill='#89b4fa' opacity='0.8'/>
+<rect x='367.160000' y='810.120000' width='7.530000' height='79.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='375.090000' y='809.110000' width='7.530000' height='80.890000' fill='#89b4fa' opacity='0.8'/>
+<rect x='383.020000' y='808.110000' width='7.530000' height='81.890000' fill='#89b4fa' opacity='0.8'/>
+<rect x='390.950000' y='807.120000' width='7.530000' height='82.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='398.880000' y='806.140000' width='7.530000' height='83.860000' fill='#89b4fa' opacity='0.8'/>
+<rect x='406.800000' y='805.170000' width='7.530000' height='84.830000' fill='#89b4fa' opacity='0.8'/>
+<rect x='414.730000' y='804.210000' width='7.530000' height='85.790000' fill='#89b4fa' opacity='0.8'/>
+<rect x='422.660000' y='803.270000' width='7.530000' height='86.730000' fill='#89b4fa' opacity='0.8'/>
+<rect x='430.590000' y='802.330000' width='7.530000' height='87.670000' fill='#89b4fa' opacity='0.8'/>
+<rect x='438.520000' y='801.400000' width='7.530000' height='88.600000' fill='#89b4fa' opacity='0.8'/>
+<rect x='446.450000' y='800.480000' width='7.530000' height='89.520000' fill='#89b4fa' opacity='0.8'/>
+<rect x='454.380000' y='799.570000' width='7.530000' height='90.430000' fill='#89b4fa' opacity='0.8'/>
+<rect x='462.310000' y='798.670000' width='7.530000' height='91.330000' fill='#89b4fa' opacity='0.8'/>
+<rect x='470.240000' y='797.780000' width='7.530000' height='92.220000' fill='#89b4fa' opacity='0.8'/>
+<rect x='478.170000' y='796.900000' width='7.530000' height='93.100000' fill='#89b4fa' opacity='0.8'/>
+<rect x='486.090000' y='796.020000' width='7.530000' height='93.980000' fill='#89b4fa' opacity='0.8'/>
+<rect x='494.020000' y='795.150000' width='7.530000' height='94.850000' fill='#89b4fa' opacity='0.8'/>
+<rect x='501.950000' y='794.290000' width='7.530000' height='95.710000' fill='#89b4fa' opacity='0.8'/>
+<rect x='509.880000' y='793.440000' width='7.530000' height='96.560000' fill='#89b4fa' opacity='0.8'/>
+<rect x='517.810000' y='792.590000' width='7.530000' height='97.410000' fill='#89b4fa' opacity='0.8'/>
+<rect x='525.740000' y='791.750000' width='7.530000' height='98.250000' fill='#89b4fa' opacity='0.8'/>
+<rect x='533.670000' y='790.920000' width='7.530000' height='99.080000' fill='#89b4fa' opacity='0.8'/>
+<rect x='541.600000' y='790.100000' width='7.530000' height='99.900000' fill='#89b4fa' opacity='0.8'/>
+<rect x='549.530000' y='789.280000' width='7.530000' height='100.720000' fill='#89b4fa' opacity='0.8'/>
+<rect x='557.460000' y='788.470000' width='7.530000' height='101.530000' fill='#89b4fa' opacity='0.8'/>
+<rect x='565.380000' y='787.660000' width='7.530000' height='102.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='573.310000' y='786.860000' width='7.530000' height='103.140000' fill='#89b4fa' opacity='0.8'/>
+<rect x='581.240000' y='786.060000' width='7.530000' height='103.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='589.170000' y='785.280000' width='7.530000' height='104.720000' fill='#89b4fa' opacity='0.8'/>
+<rect x='597.100000' y='784.490000' width='7.530000' height='105.510000' fill='#89b4fa' opacity='0.8'/>
+<rect x='605.030000' y='783.720000' width='7.530000' height='106.280000' fill='#89b4fa' opacity='0.8'/>
+<rect x='612.960000' y='782.940000' width='7.530000' height='107.060000' fill='#89b4fa' opacity='0.8'/>
+<rect x='620.890000' y='782.180000' width='7.530000' height='107.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='628.820000' y='781.420000' width='7.530000' height='108.580000' fill='#89b4fa' opacity='0.8'/>
+<rect x='636.750000' y='780.660000' width='7.530000' height='109.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='644.670000' y='779.910000' width='7.530000' height='110.090000' fill='#89b4fa' opacity='0.8'/>
+<rect x='652.600000' y='779.160000' width='7.530000' height='110.840000' fill='#89b4fa' opacity='0.8'/>
+<rect x='660.530000' y='778.420000' width='7.530000' height='111.580000' fill='#89b4fa' opacity='0.8'/>
+<rect x='668.460000' y='777.690000' width='7.530000' height='112.310000' fill='#89b4fa' opacity='0.8'/>
+<rect x='676.390000' y='776.950000' width='7.530000' height='113.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='684.320000' y='776.230000' width='7.530000' height='113.770000' fill='#89b4fa' opacity='0.8'/>
+<rect x='692.250000' y='775.500000' width='7.530000' height='114.500000' fill='#89b4fa' opacity='0.8'/>
+<rect x='700.180000' y='774.790000' width='7.530000' height='115.210000' fill='#89b4fa' opacity='0.8'/>
+<rect x='708.110000' y='774.070000' width='7.530000' height='115.930000' fill='#89b4fa' opacity='0.8'/>
+<rect x='716.040000' y='773.360000' width='7.530000' height='116.640000' fill='#89b4fa' opacity='0.8'/>
+<rect x='723.960000' y='772.660000' width='7.530000' height='117.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='731.890000' y='771.950000' width='7.530000' height='118.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='739.820000' y='771.260000' width='7.530000' height='118.740000' fill='#89b4fa' opacity='0.8'/>
+<rect x='747.750000' y='770.560000' width='7.530000' height='119.440000' fill='#89b4fa' opacity='0.8'/>
+<rect x='755.680000' y='769.870000' width='7.530000' height='120.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='763.610000' y='769.190000' width='7.530000' height='120.810000' fill='#89b4fa' opacity='0.8'/>
+<rect x='771.540000' y='768.500000' width='7.530000' height='121.500000' fill='#89b4fa' opacity='0.8'/>
+<rect x='779.470000' y='767.830000' width='7.530000' height='122.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='787.400000' y='767.150000' width='7.530000' height='122.850000' fill='#89b4fa' opacity='0.8'/>
+<rect x='795.330000' y='766.480000' width='7.530000' height='123.520000' fill='#89b4fa' opacity='0.8'/>
+<rect x='803.250000' y='765.810000' width='7.530000' height='124.190000' fill='#89b4fa' opacity='0.8'/>
+<rect x='811.180000' y='765.150000' width='7.530000' height='124.850000' fill='#89b4fa' opacity='0.8'/>
+<rect x='819.110000' y='764.490000' width='7.530000' height='125.510000' fill='#89b4fa' opacity='0.8'/>
+<rect x='827.040000' y='763.830000' width='7.530000' height='126.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='834.970000' y='763.170000' width='7.530000' height='126.830000' fill='#89b4fa' opacity='0.8'/>
+<rect x='842.900000' y='762.520000' width='7.530000' height='127.480000' fill='#89b4fa' opacity='0.8'/>
+<rect x='850.830000' y='761.880000' width='7.530000' height='128.120000' fill='#89b4fa' opacity='0.8'/>
+<rect x='858.760000' y='761.230000' width='7.530000' height='128.770000' fill='#89b4fa' opacity='0.8'/>
+<rect x='866.690000' y='760.590000' width='7.530000' height='129.410000' fill='#89b4fa' opacity='0.8'/>
+<rect x='874.620000' y='759.950000' width='7.530000' height='130.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='882.540000' y='759.320000' width='7.530000' height='130.680000' fill='#89b4fa' opacity='0.8'/>
+<rect x='890.470000' y='758.680000' width='7.530000' height='131.320000' fill='#89b4fa' opacity='0.8'/>
+<rect x='898.400000' y='758.050000' width='7.530000' height='131.950000' fill='#89b4fa' opacity='0.8'/>
+<rect x='906.330000' y='757.430000' width='7.530000' height='132.570000' fill='#89b4fa' opacity='0.8'/>
+<rect x='914.260000' y='756.800000' width='7.530000' height='133.200000' fill='#89b4fa' opacity='0.8'/>
+<rect x='922.190000' y='756.180000' width='7.530000' height='133.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='930.120000' y='755.560000' width='7.530000' height='134.440000' fill='#89b4fa' opacity='0.8'/>
+<rect x='938.050000' y='754.950000' width='7.530000' height='135.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='945.980000' y='754.340000' width='7.530000' height='135.660000' fill='#89b4fa' opacity='0.8'/>
+<rect x='953.910000' y='753.730000' width='7.530000' height='136.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='961.830000' y='753.120000' width='7.530000' height='136.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='969.760000' y='752.510000' width='7.530000' height='137.490000' fill='#89b4fa' opacity='0.8'/>
+<rect x='977.690000' y='751.910000' width='7.530000' height='138.090000' fill='#89b4fa' opacity='0.8'/>
+<rect x='985.620000' y='751.310000' width='7.530000' height='138.690000' fill='#89b4fa' opacity='0.8'/>
+<rect x='993.550000' y='750.710000' width='7.530000' height='139.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1001.480000' y='750.120000' width='7.530000' height='139.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1009.410000' y='749.530000' width='7.530000' height='140.470000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1017.340000' y='748.940000' width='7.530000' height='141.060000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1025.270000' y='748.350000' width='7.530000' height='141.650000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1033.200000' y='747.770000' width='7.530000' height='142.230000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1041.120000' y='747.180000' width='7.530000' height='142.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1049.050000' y='746.600000' width='7.530000' height='143.400000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1056.980000' y='746.020000' width='7.530000' height='143.980000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1064.910000' y='745.450000' width='7.530000' height='144.550000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1072.840000' y='744.870000' width='7.530000' height='145.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1080.770000' y='744.300000' width='7.530000' height='145.700000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1088.700000' y='743.730000' width='7.530000' height='146.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1096.630000' y='743.170000' width='7.530000' height='146.830000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1104.560000' y='742.600000' width='7.530000' height='147.400000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1112.490000' y='742.040000' width='7.530000' height='147.960000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1120.410000' y='741.480000' width='7.530000' height='148.520000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1128.340000' y='740.920000' width='7.530000' height='149.080000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1136.270000' y='740.360000' width='7.530000' height='149.640000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1144.200000' y='739.810000' width='7.530000' height='150.190000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1152.130000' y='739.250000' width='7.530000' height='150.750000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1160.060000' y='738.700000' width='7.530000' height='151.300000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1167.990000' y='738.150000' width='7.530000' height='151.850000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1175.920000' y='737.610000' width='7.530000' height='152.390000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1183.850000' y='737.060000' width='7.530000' height='152.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1191.780000' y='736.520000' width='7.530000' height='153.480000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1199.700000' y='735.980000' width='7.530000' height='154.020000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1207.630000' y='735.440000' width='7.530000' height='154.560000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1215.560000' y='734.900000' width='7.530000' height='155.100000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1223.490000' y='734.360000' width='7.530000' height='155.640000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1231.420000' y='733.830000' width='7.530000' height='156.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1239.350000' y='733.300000' width='7.530000' height='156.700000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1247.280000' y='732.770000' width='7.530000' height='157.230000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1255.210000' y='732.240000' width='7.530000' height='157.760000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1263.140000' y='731.710000' width='7.530000' height='158.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1271.070000' y='731.190000' width='7.530000' height='158.810000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1278.990000' y='730.660000' width='7.530000' height='159.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1286.920000' y='730.140000' width='7.530000' height='159.860000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1294.850000' y='729.620000' width='7.530000' height='160.380000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1302.780000' y='729.100000' width='7.530000' height='160.900000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1310.710000' y='728.580000' width='7.530000' height='161.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1318.640000' y='728.070000' width='7.530000' height='161.930000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1326.570000' y='727.550000' width='7.530000' height='162.450000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1334.500000' y='727.040000' width='7.530000' height='162.960000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1342.430000' y='726.530000' width='7.530000' height='163.470000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1350.360000' y='726.020000' width='7.530000' height='163.980000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1358.280000' y='725.510000' width='7.530000' height='164.490000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1366.210000' y='725.010000' width='7.530000' height='164.990000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1374.140000' y='724.500000' width='7.530000' height='165.500000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1382.070000' y='724.000000' width='7.530000' height='166.000000' fill='#89b4fa' opacity='0.8'/>
+<text x='50.000000' y='928.000000' fill='#f9e2af' font-family='monospace' font-size='15' font-weight='bold'>SORTED 170 DISTINCT IRREP DEGREES</text>
+<text x='410.000000' y='928.000000' fill='#a6adc8' font-family='monospace' font-size='11'>ascending (reordered from A001379) — bar height ∝ log dim</text>
+<line x1='50.000000' y1='1104.000000' x2='1390.000000' y2='1104.000000' stroke='#45475a' stroke-width='1'/>
+<rect x='50.000000' y='1102.110000' width='7.480000' height='1.890000' fill='#89b4fa' opacity='0.8'/>
+<rect x='57.880000' y='1070.730000' width='7.480000' height='33.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='65.760000' y='1057.940000' width='7.480000' height='46.060000' fill='#89b4fa' opacity='0.8'/>
+<rect x='73.650000' y='1047.900000' width='7.480000' height='56.100000' fill='#89b4fa' opacity='0.8'/>
+<rect x='81.530000' y='1039.470000' width='7.480000' height='64.530000' fill='#89b4fa' opacity='0.8'/>
+<rect x='89.410000' y='1039.350000' width='7.480000' height='64.650000' fill='#89b4fa' opacity='0.8'/>
+<rect x='97.290000' y='1031.930000' width='7.480000' height='72.070000' fill='#89b4fa' opacity='0.8'/>
+<rect x='105.180000' y='1024.880000' width='7.480000' height='79.120000' fill='#89b4fa' opacity='0.8'/>
+<rect x='113.060000' y='1018.790000' width='7.480000' height='85.210000' fill='#89b4fa' opacity='0.8'/>
+<rect x='120.940000' y='1015.390000' width='7.480000' height='88.610000' fill='#89b4fa' opacity='0.8'/>
+<rect x='128.820000' y='1014.260000' width='7.480000' height='89.740000' fill='#89b4fa' opacity='0.8'/>
+<rect x='136.710000' y='1013.830000' width='7.480000' height='90.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='144.590000' y='1009.610000' width='7.480000' height='94.390000' fill='#89b4fa' opacity='0.8'/>
+<rect x='152.470000' y='1009.440000' width='7.480000' height='94.560000' fill='#89b4fa' opacity='0.8'/>
+<rect x='160.350000' y='1007.370000' width='7.480000' height='96.630000' fill='#89b4fa' opacity='0.8'/>
+<rect x='168.240000' y='1003.740000' width='7.480000' height='100.260000' fill='#89b4fa' opacity='0.8'/>
+<rect x='176.120000' y='1002.300000' width='7.480000' height='101.700000' fill='#89b4fa' opacity='0.8'/>
+<rect x='184.000000' y='999.680000' width='7.480000' height='104.320000' fill='#89b4fa' opacity='0.8'/>
+<rect x='191.880000' y='998.540000' width='7.480000' height='105.460000' fill='#89b4fa' opacity='0.8'/>
+<rect x='199.760000' y='994.650000' width='7.480000' height='109.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='207.650000' y='994.250000' width='7.480000' height='109.750000' fill='#89b4fa' opacity='0.8'/>
+<rect x='215.530000' y='993.850000' width='7.480000' height='110.150000' fill='#89b4fa' opacity='0.8'/>
+<rect x='223.410000' y='988.370000' width='7.480000' height='115.630000' fill='#89b4fa' opacity='0.8'/>
+<rect x='231.290000' y='987.890000' width='7.480000' height='116.110000' fill='#89b4fa' opacity='0.8'/>
+<rect x='239.180000' y='987.450000' width='7.480000' height='116.550000' fill='#89b4fa' opacity='0.8'/>
+<rect x='247.060000' y='987.370000' width='7.480000' height='116.630000' fill='#89b4fa' opacity='0.8'/>
+<rect x='254.940000' y='985.050000' width='7.480000' height='118.950000' fill='#89b4fa' opacity='0.8'/>
+<rect x='262.820000' y='984.950000' width='7.480000' height='119.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='270.710000' y='981.720000' width='7.480000' height='122.280000' fill='#89b4fa' opacity='0.8'/>
+<rect x='278.590000' y='981.520000' width='7.480000' height='122.480000' fill='#89b4fa' opacity='0.8'/>
+<rect x='286.470000' y='981.450000' width='7.480000' height='122.550000' fill='#89b4fa' opacity='0.8'/>
+<rect x='294.350000' y='980.340000' width='7.480000' height='123.660000' fill='#89b4fa' opacity='0.8'/>
+<rect x='302.240000' y='980.220000' width='7.480000' height='123.780000' fill='#89b4fa' opacity='0.8'/>
+<rect x='310.120000' y='979.010000' width='7.480000' height='124.990000' fill='#89b4fa' opacity='0.8'/>
+<rect x='318.000000' y='977.580000' width='7.480000' height='126.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='325.880000' y='977.090000' width='7.480000' height='126.910000' fill='#89b4fa' opacity='0.8'/>
+<rect x='333.760000' y='976.820000' width='7.480000' height='127.180000' fill='#89b4fa' opacity='0.8'/>
+<rect x='341.650000' y='975.430000' width='7.480000' height='128.570000' fill='#89b4fa' opacity='0.8'/>
+<rect x='349.530000' y='974.660000' width='7.480000' height='129.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='357.410000' y='973.240000' width='7.480000' height='130.760000' fill='#89b4fa' opacity='0.8'/>
+<rect x='365.290000' y='973.220000' width='7.480000' height='130.780000' fill='#89b4fa' opacity='0.8'/>
+<rect x='373.180000' y='973.030000' width='7.480000' height='130.970000' fill='#89b4fa' opacity='0.8'/>
+<rect x='381.060000' y='972.710000' width='7.480000' height='131.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='388.940000' y='972.250000' width='7.480000' height='131.750000' fill='#89b4fa' opacity='0.8'/>
+<rect x='396.820000' y='971.520000' width='7.480000' height='132.480000' fill='#89b4fa' opacity='0.8'/>
+<rect x='404.710000' y='971.190000' width='7.480000' height='132.810000' fill='#89b4fa' opacity='0.8'/>
+<rect x='412.590000' y='970.950000' width='7.480000' height='133.050000' fill='#89b4fa' opacity='0.8'/>
+<rect x='420.470000' y='970.460000' width='7.480000' height='133.540000' fill='#89b4fa' opacity='0.8'/>
+<rect x='428.350000' y='969.690000' width='7.480000' height='134.310000' fill='#89b4fa' opacity='0.8'/>
+<rect x='436.240000' y='969.650000' width='7.480000' height='134.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='444.120000' y='967.870000' width='7.480000' height='136.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='452.000000' y='967.330000' width='7.480000' height='136.670000' fill='#89b4fa' opacity='0.8'/>
+<rect x='459.880000' y='966.880000' width='7.480000' height='137.120000' fill='#89b4fa' opacity='0.8'/>
+<rect x='467.760000' y='966.620000' width='7.480000' height='137.380000' fill='#89b4fa' opacity='0.8'/>
+<rect x='475.650000' y='965.700000' width='7.480000' height='138.300000' fill='#89b4fa' opacity='0.8'/>
+<rect x='483.530000' y='965.060000' width='7.480000' height='138.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='491.410000' y='963.870000' width='7.480000' height='140.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='499.290000' y='963.610000' width='7.480000' height='140.390000' fill='#89b4fa' opacity='0.8'/>
+<rect x='507.180000' y='963.270000' width='7.480000' height='140.730000' fill='#89b4fa' opacity='0.8'/>
+<rect x='515.060000' y='962.580000' width='7.480000' height='141.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='522.940000' y='961.870000' width='7.480000' height='142.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='530.820000' y='961.760000' width='7.480000' height='142.240000' fill='#89b4fa' opacity='0.8'/>
+<rect x='538.710000' y='960.810000' width='7.480000' height='143.190000' fill='#89b4fa' opacity='0.8'/>
+<rect x='546.590000' y='960.400000' width='7.480000' height='143.600000' fill='#89b4fa' opacity='0.8'/>
+<rect x='554.470000' y='959.840000' width='7.480000' height='144.160000' fill='#89b4fa' opacity='0.8'/>
+<rect x='562.350000' y='959.710000' width='7.480000' height='144.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='570.240000' y='959.090000' width='7.480000' height='144.910000' fill='#89b4fa' opacity='0.8'/>
+<rect x='578.120000' y='959.060000' width='7.480000' height='144.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='586.000000' y='958.410000' width='7.480000' height='145.590000' fill='#89b4fa' opacity='0.8'/>
+<rect x='593.880000' y='958.350000' width='7.480000' height='145.650000' fill='#89b4fa' opacity='0.8'/>
+<rect x='601.760000' y='958.140000' width='7.480000' height='145.860000' fill='#89b4fa' opacity='0.8'/>
+<rect x='609.650000' y='957.680000' width='7.480000' height='146.320000' fill='#89b4fa' opacity='0.8'/>
+<rect x='617.530000' y='957.320000' width='7.480000' height='146.680000' fill='#89b4fa' opacity='0.8'/>
+<rect x='625.410000' y='957.290000' width='7.480000' height='146.710000' fill='#89b4fa' opacity='0.8'/>
+<rect x='633.290000' y='956.830000' width='7.480000' height='147.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='641.180000' y='956.830000' width='7.480000' height='147.170000' fill='#89b4fa' opacity='0.8'/>
+<rect x='649.060000' y='956.660000' width='7.480000' height='147.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='656.940000' y='956.420000' width='7.480000' height='147.580000' fill='#89b4fa' opacity='0.8'/>
+<rect x='664.820000' y='956.180000' width='7.480000' height='147.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='672.710000' y='956.020000' width='7.480000' height='147.980000' fill='#89b4fa' opacity='0.8'/>
+<rect x='680.590000' y='955.730000' width='7.480000' height='148.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='688.470000' y='955.720000' width='7.480000' height='148.280000' fill='#89b4fa' opacity='0.8'/>
+<rect x='696.350000' y='955.450000' width='7.480000' height='148.550000' fill='#89b4fa' opacity='0.8'/>
+<rect x='704.240000' y='954.570000' width='7.480000' height='149.430000' fill='#89b4fa' opacity='0.8'/>
+<rect x='712.120000' y='954.560000' width='7.480000' height='149.440000' fill='#89b4fa' opacity='0.8'/>
+<rect x='720.000000' y='954.440000' width='7.480000' height='149.560000' fill='#89b4fa' opacity='0.8'/>
+<rect x='727.880000' y='954.320000' width='7.480000' height='149.680000' fill='#89b4fa' opacity='0.8'/>
+<rect x='735.760000' y='954.180000' width='7.480000' height='149.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='743.650000' y='954.180000' width='7.480000' height='149.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='751.530000' y='953.060000' width='7.480000' height='150.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='759.410000' y='952.320000' width='7.480000' height='151.680000' fill='#89b4fa' opacity='0.8'/>
+<rect x='767.290000' y='951.880000' width='7.480000' height='152.120000' fill='#89b4fa' opacity='0.8'/>
+<rect x='775.180000' y='951.780000' width='7.480000' height='152.220000' fill='#89b4fa' opacity='0.8'/>
+<rect x='783.060000' y='951.040000' width='7.480000' height='152.960000' fill='#89b4fa' opacity='0.8'/>
+<rect x='790.940000' y='950.990000' width='7.480000' height='153.010000' fill='#89b4fa' opacity='0.8'/>
+<rect x='798.820000' y='950.690000' width='7.480000' height='153.310000' fill='#89b4fa' opacity='0.8'/>
+<rect x='806.710000' y='949.920000' width='7.480000' height='154.080000' fill='#89b4fa' opacity='0.8'/>
+<rect x='814.590000' y='949.720000' width='7.480000' height='154.280000' fill='#89b4fa' opacity='0.8'/>
+<rect x='822.470000' y='949.650000' width='7.480000' height='154.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='830.350000' y='949.380000' width='7.480000' height='154.620000' fill='#89b4fa' opacity='0.8'/>
+<rect x='838.240000' y='949.220000' width='7.480000' height='154.780000' fill='#89b4fa' opacity='0.8'/>
+<rect x='846.120000' y='948.810000' width='7.480000' height='155.190000' fill='#89b4fa' opacity='0.8'/>
+<rect x='854.000000' y='948.600000' width='7.480000' height='155.400000' fill='#89b4fa' opacity='0.8'/>
+<rect x='861.880000' y='948.510000' width='7.480000' height='155.490000' fill='#89b4fa' opacity='0.8'/>
+<rect x='869.760000' y='947.810000' width='7.480000' height='156.190000' fill='#89b4fa' opacity='0.8'/>
+<rect x='877.650000' y='947.710000' width='7.480000' height='156.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='885.530000' y='947.640000' width='7.480000' height='156.360000' fill='#89b4fa' opacity='0.8'/>
+<rect x='893.410000' y='947.540000' width='7.480000' height='156.460000' fill='#89b4fa' opacity='0.8'/>
+<rect x='901.290000' y='947.360000' width='7.480000' height='156.640000' fill='#89b4fa' opacity='0.8'/>
+<rect x='909.180000' y='947.210000' width='7.480000' height='156.790000' fill='#89b4fa' opacity='0.8'/>
+<rect x='917.060000' y='947.040000' width='7.480000' height='156.960000' fill='#89b4fa' opacity='0.8'/>
+<rect x='924.940000' y='947.030000' width='7.480000' height='156.970000' fill='#89b4fa' opacity='0.8'/>
+<rect x='932.820000' y='946.990000' width='7.480000' height='157.010000' fill='#89b4fa' opacity='0.8'/>
+<rect x='940.710000' y='946.990000' width='7.480000' height='157.010000' fill='#89b4fa' opacity='0.8'/>
+<rect x='948.590000' y='946.870000' width='7.480000' height='157.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='956.470000' y='946.240000' width='7.480000' height='157.760000' fill='#89b4fa' opacity='0.8'/>
+<rect x='964.350000' y='945.790000' width='7.480000' height='158.210000' fill='#89b4fa' opacity='0.8'/>
+<rect x='972.240000' y='945.580000' width='7.480000' height='158.420000' fill='#89b4fa' opacity='0.8'/>
+<rect x='980.120000' y='944.650000' width='7.480000' height='159.350000' fill='#89b4fa' opacity='0.8'/>
+<rect x='988.000000' y='944.430000' width='7.480000' height='159.570000' fill='#89b4fa' opacity='0.8'/>
+<rect x='995.880000' y='944.120000' width='7.480000' height='159.880000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1003.760000' y='943.910000' width='7.480000' height='160.090000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1011.650000' y='943.570000' width='7.480000' height='160.430000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1019.530000' y='943.560000' width='7.480000' height='160.440000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1027.410000' y='943.290000' width='7.480000' height='160.710000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1035.290000' y='943.200000' width='7.480000' height='160.800000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1043.180000' y='942.980000' width='7.480000' height='161.020000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1051.060000' y='942.980000' width='7.480000' height='161.020000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1058.940000' y='942.960000' width='7.480000' height='161.040000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1066.820000' y='942.920000' width='7.480000' height='161.080000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1074.710000' y='942.870000' width='7.480000' height='161.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1082.590000' y='942.460000' width='7.480000' height='161.540000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1090.470000' y='942.420000' width='7.480000' height='161.580000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1098.350000' y='942.160000' width='7.480000' height='161.840000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1106.240000' y='942.060000' width='7.480000' height='161.940000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1114.120000' y='941.900000' width='7.480000' height='162.100000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1122.000000' y='941.820000' width='7.480000' height='162.180000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1129.880000' y='941.800000' width='7.480000' height='162.200000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1137.760000' y='941.710000' width='7.480000' height='162.290000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1145.650000' y='941.610000' width='7.480000' height='162.390000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1153.530000' y='941.400000' width='7.480000' height='162.600000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1161.410000' y='941.290000' width='7.480000' height='162.710000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1169.290000' y='941.070000' width='7.480000' height='162.930000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1177.180000' y='941.000000' width='7.480000' height='163.000000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1185.060000' y='940.920000' width='7.480000' height='163.080000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1192.940000' y='940.510000' width='7.480000' height='163.490000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1200.820000' y='940.210000' width='7.480000' height='163.790000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1208.710000' y='940.070000' width='7.480000' height='163.930000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1216.590000' y='940.010000' width='7.480000' height='163.990000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1224.470000' y='939.990000' width='7.480000' height='164.010000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1232.350000' y='939.980000' width='7.480000' height='164.020000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1240.240000' y='939.890000' width='7.480000' height='164.110000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1248.120000' y='939.870000' width='7.480000' height='164.130000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1256.000000' y='939.770000' width='7.480000' height='164.230000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1263.880000' y='939.750000' width='7.480000' height='164.250000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1271.760000' y='939.740000' width='7.480000' height='164.260000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1279.650000' y='939.700000' width='7.480000' height='164.300000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1287.530000' y='939.290000' width='7.480000' height='164.710000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1295.410000' y='939.260000' width='7.480000' height='164.740000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1303.290000' y='939.110000' width='7.480000' height='164.890000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1311.180000' y='939.090000' width='7.480000' height='164.910000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1319.060000' y='939.050000' width='7.480000' height='164.950000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1326.940000' y='939.020000' width='7.480000' height='164.980000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1334.820000' y='938.730000' width='7.480000' height='165.270000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1342.710000' y='938.700000' width='7.480000' height='165.300000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1350.590000' y='938.660000' width='7.480000' height='165.340000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1358.470000' y='938.600000' width='7.480000' height='165.400000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1366.350000' y='938.540000' width='7.480000' height='165.460000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1374.240000' y='938.180000' width='7.480000' height='165.820000' fill='#89b4fa' opacity='0.8'/>
+<rect x='1382.120000' y='938.000000' width='7.480000' height='166.000000' fill='#89b4fa' opacity='0.8'/>
+</svg>

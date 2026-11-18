@@ -1,0 +1,253 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 760" width="2400" height="1520">
+  <defs>
+    <radialGradient id="bgGlow" cx="38%" cy="34%" r="85%">
+      <stop offset="0%" stop-color="#182338"/>
+      <stop offset="60%" stop-color="#0d1424"/>
+      <stop offset="100%" stop-color="#070a12"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.4" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <defs>
+    <filter id="sglow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffd166"/>
+      <stop offset="50%" stop-color="#f6a5c0"/>
+      <stop offset="100%" stop-color="#7ee0ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="760" fill="url(#bgGlow)"/>
+  <g filter="url(#glow)">
+  <path d="M 6 12 L 6 32 L 44 32 L 44 12 L 82 12 L 120 12 L 120 32 L 82 32 L 82 52 L 120 52 L 120 72 L 82 72 L 44 72 L 44 52 L 6 52 L 6 72 L 6 92 L 44 92 L 44 112 L 6 112 L 6 132 L 6 152 L 44 152 L 44 132 L 82 132 L 82 152 L 120 152 L 120 132 L 120 112 L 82 112 L 82 92 L 120 92 L 158 92 L 196 92 L 196 112 L 158 112 L 158 132 L 158 152 L 196 152 L 196 132 L 234 132 L 234 152 L 272 152 L 272 132 L 272 112 L 234 112 L 234 92 L 272 92 L 272 72 L 272 52 L 234 52 L 234 72 L 196 72 L 158 72 L 158 52 L 196 52 L 196 32 L 158 32 L 158 12 L 196 12 L 234 12 L 234 32 L 272 32 L 272 12 L 310 12 L 348 12 L 348 32 L 310 32 L 310 52 L 310 72 L 348 72 L 348 52 L 386 52 L 386 72 L 424 72 L 424 52 L 424 32 L 386 32 L 386 12 L 424 12 L 462 12 L 462 32 L 500 32 L 500 12 L 538 12 L 576 12 L 576 32 L 538 32 L 538 52 L 576 52 L 576 72 L 538 72 L 500 72 L 500 52 L 462 52 L 462 72 L 462 92 L 462 112 L 500 112 L 500 92 L 538 92 L 576 92 L 576 112 L 538 112 L 538 132 L 576 132 L 576 152 L 538 152 L 500 152 L 500 132 L 462 132 L 462 152 L 424 152 L 386 152 L 386 132 L 424 132 L 424 112 L 424 92 L 386 92 L 386 112 L 348 112 L 348 92 L 310 92 L 310 112 L 310 132 L 348 132 L 348 152 L 310 152 L 310 172 L 348 172 L 348 192 L 310 192 L 310 212 L 310 232 L 348 232 L 348 212 L 386 212 L 386 232 L 424 232 L 424 212 L 424 192 L 386 192 L 386 172 L 424 172 L 462 172 L 462 192 L 500 192 L 500 172 L 538 172 L 576 172 L 576 192 L 538 192 L 538 212 L 576 212 L 576 232 L 538 232 L 500 232 L 500 212 L 462 212 L 462 232 L 462 252 L 462 272 L 500 272 L 500 252 L 538 252 L 576 252 L 576 272 L 538 272 L 538 292 L 576 292 L 576 312 L 538 312 L 500 312 L 500 292 L 462 292 L 462 312 L 424 312 L 386 312 L 386 292 L 424 292 L 424 272 L 424 252 L 386 252 L 386 272 L 348 272 L 348 252 L 310 252 L 310 272 L 310 292 L 348 292 L 348 312 L 310 312 L 272 312 L 272 292 L 234 292 L 234 312 L 196 312 L 158 312 L 158 292 L 196 292 L 196 272 L 158 272 L 158 252 L 196 252 L 234 252 L 234 272 L 272 272 L 272 252 L 272 232 L 234 232 L 234 212 L 272 212 L 272 192 L 272 172 L 234 172 L 234 192 L 196 192 L 196 172 L 158 172 L 158 192 L 158 212 L 196 212 L 196 232 L 158 232 L 120 232 L 82 232 L 82 212 L 120 212 L 120 192 L 120 172 L 82 172 L 82 192 L 44 192 L 44 172 L 6 172 L 6 192 L 6 212 L 44 212 L 44 232 L 6 232 L 6 252 L 6 272 L 44 272 L 44 252 L 82 252 L 120 252 L 120 272 L 82 272 L 82 292 L 120 292 L 120 312 L 82 312 L 44 312 L 44 292 L 6 292 L 6 312 L 6 332 L 44 332 L 44 352 L 6 352 L 6 372 L 6 392 L 44 392 L 44 372 L 82 372 L 82 392 L 120 392 L 120 372 L 120 352 L 82 352 L 82 332 L 120 332 L 158 332 L 158 352 L 196 352 L 196 332 L 234 332 L 272 332 L 272 352 L 234 352 L 234 372 L 272 372 L 272 392 L 234 392 L 196 392 L 196 372 L 158 372 L 158 392 L 158 412 L 158 432 L 196 432 L 196 412 L 234 412 L 272 412 L 272 432 L 234 432 L 234 452 L 272 452 L 272 472 L 234 472 L 196 472 L 196 452 L 158 452 L 158 472 L 120 472 L 82 472 L 82 452 L 120 452 L 120 432 L 120 412 L 82 412 L 82 432 L 44 432 L 44 412 L 6 412 L 6 432 L 6 452 L 44 452 L 44 472 L 6 472 L 6 492 L 6 512 L 44 512 L 44 492 L 82 492 L 120 492 L 120 512 L 82 512 L 82 532 L 120 532 L 120 552 L 82 552 L 44 552 L 44 532 L 6 532 L 6 552 L 6 572 L 44 572 L 44 592 L 6 592 L 6 612 L 6 632 L 44 632 L 44 612 L 82 612 L 82 632 L 120 632 L 120 612 L 120 592 L 82 592 L 82 572 L 120 572 L 158 572 L 196 572 L 196 592 L 158 592 L 158 612 L 158 632 L 196 632 L 196 612 L 234 612 L 234 632 L 272 632 L 272 612 L 272 592 L 234 592 L 234 572 L 272 572 L 272 552 L 272 532 L 234 532 L 234 552 L 196 552 L 158 552 L 158 532 L 196 532 L 196 512 L 158 512 L 158 492 L 196 492 L 234 492 L 234 512 L 272 512 L 272 492 L 310 492 L 310 512 L 348 512 L 348 492 L 386 492 L 424 492 L 424 512 L 386 512 L 386 532 L 424 532 L 424 552 L 386 552 L 348 552 L 348 532 L 310 532 L 310 552 L 310 572 L 348 572 L 348 592 L 310 592 L 310 612 L 310 632 L 348 632 L 348 612 L 386 612 L 386 632 L 424 632 L 424 612 L 424 592 L 386 592 L 386 572 L 424 572 L 462 572 L 500 572 L 500 592 L 462 592 L 462 612 L 462 632 L 500 632 L 500 612 L 538 612 L 538 632 L 576 632 L 576 612 L 576 592 L 538 592 L 538 572 L 576 572 L 576 552 L 576 532 L 538 532 L 538 552 L 500 552 L 462 552 L 462 532 L 500 532 L 500 512 L 462 512 L 462 492 L 500 492 L 538 492 L 538 512 L 576 512 L 576 492 L 576 472 L 538 472 L 538 452 L 576 452 L 576 432 L 576 412 L 538 412 L 538 432 L 500 432 L 500 412 L 462 412 L 462 432 L 462 452 L 500 452 L 500 472 L 462 472 L 424 472 L 424 452 L 386 452 L 386 472 L 348 472 L 310 472 L 310 452 L 348 452 L 348 432 L 310 432 L 310 412 L 348 412 L 386 412 L 386 432 L 424 432 L 424 412 L 424 392 L 424 372 L 386 372 L 386 392 L 348 392 L 310 392 L 310 372 L 348 372 L 348 352 L 310 352 L 310 332 L 348 332 L 386 332 L 386 352 L 424 352 L 424 332 L 462 332 L 500 332 L 500 352 L 462 352 L 462 372 L 462 392 L 500 392 L 500 372 L 538 372 L 538 392 L 576 392 L 576 372 L 576 352 L 538 352 L 538 332 L 576 332 L 614 332 L 652 332 L 652 352 L 614 352 L 614 372 L 614 392 L 652 392 L 652 372 L 690 372 L 690 392 L 728 392 L 728 372 L 728 352 L 690 352 L 690 332 L 728 332 L 766 332 L 766 352 L 804 352 L 804 332 L 842 332 L 880 332 L 880 352 L 842 352 L 842 372 L 880 372 L 880 392 L 842 392 L 804 392 L 804 372 L 766 372 L 766 392 L 766 412 L 766 432 L 804 432 L 804 412 L 842 412 L 880 412 L 880 432 L 842 432 L 842 452 L 880 452 L 880 472 L 842 472 L 804 472 L 804 452 L 766 452 L 766 472 L 728 472 L 690 472 L 690 452 L 728 452 L 728 432 L 728 412 L 690 412 L 690 432 L 652 432 L 652 412 L 614 412 L 614 432 L 614 452 L 652 452 L 652 472 L 614 472 L 614 492 L 614 512 L 652 512 L 652 492 L 690 492 L 728 492 L 728 512 L 690 512 L 690 532 L 728 532 L 728 552 L 690 552 L 652 552 L 652 532 L 614 532 L 614 552 L 614 572 L 652 572 L 652 592 L 614 592 L 614 612 L 614 632 L 652 632 L 652 612 L 690 612 L 690 632 L 728 632 L 728 612 L 728 592 L 690 592 L 690 572 L 728 572 L 766 572 L 804 572 L 804 592 L 766 592 L 766 612 L 766 632 L 804 632 L 804 612 L 842 612 L 842 632 L 880 632 L 880 612 L 880 592 L 842 592 L 842 572 L 880 572 L 880 552 L 880 532 L 842 532 L 842 552 L 804 552 L 766 552 L 766 532 L 804 532 L 804 512 L 766 512 L 766 492 L 804 492 L 842 492 L 842 512 L 880 512 L 880 492 L 918 492 L 918 512 L 956 512 L 956 492 L 994 492 L 1032 492 L 1032 512 L 994 512 L 994 532 L 1032 532 L 1032 552 L 994 552 L 956 552 L 956 532 L 918 532 L 918 552 L 918 572 L 956 572 L 956 592 L 918 592 L 918 612 L 918 632 L 956 632 L 956 612 L 994 612 L 994 632 L 1032 632 L 1032 612 L 1032 592 L 994 592 L 994 572 L 1032 572 L 1070 572 L 1108 572 L 1108 592 L 1070 592 L 1070 612 L 1070 632 L 1108 632 L 1108 612 L 1146 612 L 1146 632 L 1184 632 L 1184 612 L 1184 592 L 1146 592 L 1146 572 L 1184 572 L 1184 552 L 1184 532 L 1146 532 L 1146 552 L 1108 552 L 1070 552 L 1070 532 L 1108 532 L 1108 512 L 1070 512 L 1070 492 L 1108 492 L 1146 492 L 1146 512 L 1184 512 L 1184 492 L 1184 472 L 1146 472 L 1146 452 L 1184 452 L 1184 432 L 1184 412 L 1146 412 L 1146 432 L 1108 432 L 1108 412 L 1070 412 L 1070 432 L 1070 452 L 1108 452 L 1108 472 L 1070 472 L 1032 472 L 1032 452 L 994 452 L 994 472 L 956 472 L 918 472 L 918 452 L 956 452 L 956 432 L 918 432 L 918 412 L 956 412 L 994 412 L 994 432 L 1032 432 L 1032 412 L 1032 392 L 1032 372 L 994 372 L 994 392 L 956 392 L 918 392 L 918 372 L 956 372 L 956 352 L 918 352 L 918 332 L 956 332 L 994 332 L 994 352 L 1032 352 L 1032 332 L 1070 332 L 1108 332 L 1108 352 L 1070 352 L 1070 372 L 1070 392 L 1108 392 L 1108 372 L 1146 372 L 1146 392 L 1184 392 L 1184 372 L 1184 352 L 1146 352 L 1146 332 L 1184 332 L 1184 312 L 1184 292 L 1146 292 L 1146 312 L 1108 312 L 1070 312 L 1070 292 L 1108 292 L 1108 272 L 1070 272 L 1070 252 L 1108 252 L 1146 252 L 1146 272 L 1184 272 L 1184 252 L 1184 232 L 1146 232 L 1146 212 L 1184 212 L 1184 192 L 1184 172 L 1146 172 L 1146 192 L 1108 192 L 1108 172 L 1070 172 L 1070 192 L 1070 212 L 1108 212 L 1108 232 L 1070 232 L 1032 232 L 994 232 L 994 212 L 1032 212 L 1032 192 L 1032 172 L 994 172 L 994 192 L 956 192 L 956 172 L 918 172 L 918 192 L 918 212 L 956 212 L 956 232 L 918 232 L 918 252 L 918 272 L 956 272 L 956 252 L 994 252 L 1032 252 L 1032 272 L 994 272 L 994 292 L 1032 292 L 1032 312 L 994 312 L 956 312 L 956 292 L 918 292 L 918 312 L 880 312 L 842 312 L 842 292 L 880 292 L 880 272 L 880 252 L 842 252 L 842 272 L 804 272 L 804 252 L 766 252 L 766 272 L 766 292 L 804 292 L 804 312 L 766 312 L 728 312 L 728 292 L 690 292 L 690 312 L 652 312 L 614 312 L 614 292 L 652 292 L 652 272 L 614 272 L 614 252 L 652 252 L 690 252 L 690 272 L 728 272 L 728 252 L 728 232 L 728 212 L 690 212 L 690 232 L 652 232 L 614 232 L 614 212 L 652 212 L 652 192 L 614 192 L 614 172 L 652 172 L 690 172 L 690 192 L 728 192 L 728 172 L 766 172 L 804 172 L 804 192 L 766 192 L 766 212 L 766 232 L 804 232 L 804 212 L 842 212 L 842 232 L 880 232 L 880 212 L 880 192 L 842 192 L 842 172 L 880 172 L 880 152 L 842 152 L 842 132 L 880 132 L 880 112 L 880 92 L 842 92 L 842 112 L 804 112 L 804 92 L 766 92 L 766 112 L 766 132 L 804 132 L 804 152 L 766 152 L 728 152 L 728 132 L 690 132 L 690 152 L 652 152 L 614 152 L 614 132 L 652 132 L 652 112 L 614 112 L 614 92 L 652 92 L 690 92 L 690 112 L 728 112 L 728 92 L 728 72 L 728 52 L 690 52 L 690 72 L 652 72 L 614 72 L 614 52 L 652 52 L 652 32 L 614 32 L 614 12 L 652 12 L 690 12 L 690 32 L 728 32 L 728 12 L 766 12 L 804 12 L 804 32 L 766 32 L 766 52 L 766 72 L 804 72 L 804 52 L 842 52 L 842 72 L 880 72 L 880 52 L 880 32 L 842 32 L 842 12 L 880 12 L 918 12 L 918 32 L 956 32 L 956 12 L 994 12 L 1032 12 L 1032 32 L 994 32 L 994 52 L 1032 52 L 1032 72 L 994 72 L 956 72 L 956 52 L 918 52 L 918 72 L 918 92 L 956 92 L 956 112 L 918 112 L 918 132 L 918 152 L 956 152 L 956 132 L 994 132 L 994 152 L 1032 152 L 1032 132 L 1032 112 L 994 112 L 994 92 L 1032 92 L 1070 92 L 1108 92 L 1108 112 L 1070 112 L 1070 132 L 1070 152 L 1108 152 L 1108 132 L 1146 132 L 1146 152 L 1184 152 L 1184 132 L 1184 112 L 1146 112 L 1146 92 L 1184 92 L 1184 72 L 1184 52 L 1146 52 L 1146 72 L 1108 72 L 1070 72 L 1070 52 L 1108 52 L 1108 32 L 1070 32 L 1070 12 L 1108 12 L 1146 12 L 1146 32 L 1184 32 L 1184 12 " fill="none" stroke="#1b2942" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.40"/>
+  <path id="hp" d="M 6 12 L 6 32 L 44 32 L 44 12 L 82 12 L 120 12 L 120 32 L 82 32 L 82 52 L 120 52 L 120 72 L 82 72 L 44 72 L 44 52 L 6 52 L 6 72 L 6 92 L 44 92 L 44 112 L 6 112 L 6 132 L 6 152 L 44 152 L 44 132 L 82 132 L 82 152 L 120 152 L 120 132 L 120 112 L 82 112 L 82 92 L 120 92 L 158 92 L 196 92 L 196 112 L 158 112 L 158 132 L 158 152 L 196 152 L 196 132 L 234 132 L 234 152 L 272 152 L 272 132 L 272 112 L 234 112 L 234 92 L 272 92 L 272 72 L 272 52 L 234 52 L 234 72 L 196 72 L 158 72 L 158 52 L 196 52 L 196 32 L 158 32 L 158 12 L 196 12 L 234 12 L 234 32 L 272 32 L 272 12 L 310 12 L 348 12 L 348 32 L 310 32 L 310 52 L 310 72 L 348 72 L 348 52 L 386 52 L 386 72 L 424 72 L 424 52 L 424 32 L 386 32 L 386 12 L 424 12 L 462 12 L 462 32 L 500 32 L 500 12 L 538 12 L 576 12 L 576 32 L 538 32 L 538 52 L 576 52 L 576 72 L 538 72 L 500 72 L 500 52 L 462 52 L 462 72 L 462 92 L 462 112 L 500 112 L 500 92 L 538 92 L 576 92 L 576 112 L 538 112 L 538 132 L 576 132 L 576 152 L 538 152 L 500 152 L 500 132 L 462 132 L 462 152 L 424 152 L 386 152 L 386 132 L 424 132 L 424 112 L 424 92 L 386 92 L 386 112 L 348 112 L 348 92 L 310 92 L 310 112 L 310 132 L 348 132 L 348 152 L 310 152 L 310 172 L 348 172 L 348 192 L 310 192 L 310 212 L 310 232 L 348 232 L 348 212 L 386 212 L 386 232 L 424 232 L 424 212 L 424 192 L 386 192 L 386 172 L 424 172 L 462 172 L 462 192 L 500 192 L 500 172 L 538 172 L 576 172 L 576 192 L 538 192 L 538 212 L 576 212 L 576 232 L 538 232 L 500 232 L 500 212 L 462 212 L 462 232 L 462 252 L 462 272 L 500 272 L 500 252 L 538 252 L 576 252 L 576 272 L 538 272 L 538 292 L 576 292 L 576 312 L 538 312 L 500 312 L 500 292 L 462 292 L 462 312 L 424 312 L 386 312 L 386 292 L 424 292 L 424 272 L 424 252 L 386 252 L 386 272 L 348 272 L 348 252 L 310 252 L 310 272 L 310 292 L 348 292 L 348 312 L 310 312 L 272 312 L 272 292 L 234 292 L 234 312 L 196 312 L 158 312 L 158 292 L 196 292 L 196 272 L 158 272 L 158 252 L 196 252 L 234 252 L 234 272 L 272 272 L 272 252 L 272 232 L 234 232 L 234 212 L 272 212 L 272 192 L 272 172 L 234 172 L 234 192 L 196 192 L 196 172 L 158 172 L 158 192 L 158 212 L 196 212 L 196 232 L 158 232 L 120 232 L 82 232 L 82 212 L 120 212 L 120 192 L 120 172 L 82 172 L 82 192 L 44 192 L 44 172 L 6 172 L 6 192 L 6 212 L 44 212 L 44 232 L 6 232 L 6 252 L 6 272 L 44 272 L 44 252 L 82 252 L 120 252 L 120 272 L 82 272 L 82 292 L 120 292 L 120 312 L 82 312 L 44 312 L 44 292 L 6 292 L 6 312 L 6 332 L 44 332 L 44 352 L 6 352 L 6 372 L 6 392 L 44 392 L 44 372 L 82 372 L 82 392 L 120 392 L 120 372 L 120 352 L 82 352 L 82 332 L 120 332 L 158 332 L 158 352 L 196 352 L 196 332 L 234 332 L 272 332 L 272 352 L 234 352 L 234 372 L 272 372 L 272 392 L 234 392 L 196 392 L 196 372 L 158 372 L 158 392 L 158 412 L 158 432 L 196 432 L 196 412 L 234 412 L 272 412 L 272 432 L 234 432 L 234 452 L 272 452 L 272 472 L 234 472 L 196 472 L 196 452 L 158 452 L 158 472 L 120 472 L 82 472 L 82 452 L 120 452 L 120 432 L 120 412 L 82 412 L 82 432 L 44 432 L 44 412 L 6 412 L 6 432 L 6 452 L 44 452 L 44 472 L 6 472 L 6 492 L 6 512 L 44 512 L 44 492 L 82 492 L 120 492 L 120 512 L 82 512 L 82 532 L 120 532 L 120 552 L 82 552 L 44 552 L 44 532 L 6 532 L 6 552 L 6 572 L 44 572 L 44 592 L 6 592 L 6 612 L 6 632 L 44 632 L 44 612 L 82 612 L 82 632 L 120 632 L 120 612 L 120 592 L 82 592 L 82 572 L 120 572 L 158 572 L 196 572 L 196 592 L 158 592 L 158 612 L 158 632 L 196 632 L 196 612 L 234 612 L 234 632 L 272 632 L 272 612 L 272 592 L 234 592 L 234 572 L 272 572 L 272 552 L 272 532 L 234 532 L 234 552 L 196 552 L 158 552 L 158 532 L 196 532 L 196 512 L 158 512 L 158 492 L 196 492 L 234 492 L 234 512 L 272 512 L 272 492 L 310 492 L 310 512 L 348 512 L 348 492 L 386 492 L 424 492 L 424 512 L 386 512 L 386 532 L 424 532 L 424 552 L 386 552 L 348 552 L 348 532 L 310 532 L 310 552 L 310 572 L 348 572 L 348 592 L 310 592 L 310 612 L 310 632 L 348 632 L 348 612 L 386 612 L 386 632 L 424 632 L 424 612 L 424 592 L 386 592 L 386 572 L 424 572 L 462 572 L 500 572 L 500 592 L 462 592 L 462 612 L 462 632 L 500 632 L 500 612 L 538 612 L 538 632 L 576 632 L 576 612 L 576 592 L 538 592 L 538 572 L 576 572 L 576 552 L 576 532 L 538 532 L 538 552 L 500 552 L 462 552 L 462 532 L 500 532 L 500 512 L 462 512 L 462 492 L 500 492 L 538 492 L 538 512 L 576 512 L 576 492 L 576 472 L 538 472 L 538 452 L 576 452 L 576 432 L 576 412 L 538 412 L 538 432 L 500 432 L 500 412 L 462 412 L 462 432 L 462 452 L 500 452 L 500 472 L 462 472 L 424 472 L 424 452 L 386 452 L 386 472 L 348 472 L 310 472 L 310 452 L 348 452 L 348 432 L 310 432 L 310 412 L 348 412 L 386 412 L 386 432 L 424 432 L 424 412 L 424 392 L 424 372 L 386 372 L 386 392 L 348 392 L 310 392 L 310 372 L 348 372 L 348 352 L 310 352 L 310 332 L 348 332 L 386 332 L 386 352 L 424 352 L 424 332 L 462 332 L 500 332 L 500 352 L 462 352 L 462 372 L 462 392 L 500 392 L 500 372 L 538 372 L 538 392 L 576 392 L 576 372 L 576 352 L 538 352 L 538 332 L 576 332 L 614 332 L 652 332 L 652 352 L 614 352 L 614 372 L 614 392 L 652 392 L 652 372 L 690 372 L 690 392 L 728 392 L 728 372 L 728 352 L 690 352 L 690 332 L 728 332 L 766 332 L 766 352 L 804 352 L 804 332 L 842 332 L 880 332 L 880 352 L 842 352 L 842 372 L 880 372 L 880 392 L 842 392 L 804 392 L 804 372 L 766 372 L 766 392 L 766 412 L 766 432 L 804 432 L 804 412 L 842 412 L 880 412 L 880 432 L 842 432 L 842 452 L 880 452 L 880 472 L 842 472 L 804 472 L 804 452 L 766 452 L 766 472 L 728 472 L 690 472 L 690 452 L 728 452 L 728 432 L 728 412 L 690 412 L 690 432 L 652 432 L 652 412 L 614 412 L 614 432 L 614 452 L 652 452 L 652 472 L 614 472 L 614 492 L 614 512 L 652 512 L 652 492 L 690 492 L 728 492 L 728 512 L 690 512 L 690 532 L 728 532 L 728 552 L 690 552 L 652 552 L 652 532 L 614 532 L 614 552 L 614 572 L 652 572 L 652 592 L 614 592 L 614 612 L 614 632 L 652 632 L 652 612 L 690 612 L 690 632 L 728 632 L 728 612 L 728 592 L 690 592 L 690 572 L 728 572 L 766 572 L 804 572 L 804 592 L 766 592 L 766 612 L 766 632 L 804 632 L 804 612 L 842 612 L 842 632 L 880 632 L 880 612 L 880 592 L 842 592 L 842 572 L 880 572 L 880 552 L 880 532 L 842 532 L 842 552 L 804 552 L 766 552 L 766 532 L 804 532 L 804 512 L 766 512 L 766 492 L 804 492 L 842 492 L 842 512 L 880 512 L 880 492 L 918 492 L 918 512 L 956 512 L 956 492 L 994 492 L 1032 492 L 1032 512 L 994 512 L 994 532 L 1032 532 L 1032 552 L 994 552 L 956 552 L 956 532 L 918 532 L 918 552 L 918 572 L 956 572 L 956 592 L 918 592 L 918 612 L 918 632 L 956 632 L 956 612 L 994 612 L 994 632 L 1032 632 L 1032 612 L 1032 592 L 994 592 L 994 572 L 1032 572 L 1070 572 L 1108 572 L 1108 592 L 1070 592 L 1070 612 L 1070 632 L 1108 632 L 1108 612 L 1146 612 L 1146 632 L 1184 632 L 1184 612 L 1184 592 L 1146 592 L 1146 572 L 1184 572 L 1184 552 L 1184 532 L 1146 532 L 1146 552 L 1108 552 L 1070 552 L 1070 532 L 1108 532 L 1108 512 L 1070 512 L 1070 492 L 1108 492 L 1146 492 L 1146 512 L 1184 512 L 1184 492 L 1184 472 L 1146 472 L 1146 452 L 1184 452 L 1184 432 L 1184 412 L 1146 412 L 1146 432 L 1108 432 L 1108 412 L 1070 412 L 1070 432 L 1070 452 L 1108 452 L 1108 472 L 1070 472 L 1032 472 L 1032 452 L 994 452 L 994 472 L 956 472 L 918 472 L 918 452 L 956 452 L 956 432 L 918 432 L 918 412 L 956 412 L 994 412 L 994 432 L 1032 432 L 1032 412 L 1032 392 L 1032 372 L 994 372 L 994 392 L 956 392 L 918 392 L 918 372 L 956 372 L 956 352 L 918 352 L 918 332 L 956 332 L 994 332 L 994 352 L 1032 352 L 1032 332 L 1070 332 L 1108 332 L 1108 352 L 1070 352 L 1070 372 L 1070 392 L 1108 392 L 1108 372 L 1146 372 L 1146 392 L 1184 392 L 1184 372 L 1184 352 L 1146 352 L 1146 332 L 1184 332 L 1184 312 L 1184 292 L 1146 292 L 1146 312 L 1108 312 L 1070 312 L 1070 292 L 1108 292 L 1108 272 L 1070 272 L 1070 252 L 1108 252 L 1146 252 L 1146 272 L 1184 272 L 1184 252 L 1184 232 L 1146 232 L 1146 212 L 1184 212 L 1184 192 L 1184 172 L 1146 172 L 1146 192 L 1108 192 L 1108 172 L 1070 172 L 1070 192 L 1070 212 L 1108 212 L 1108 232 L 1070 232 L 1032 232 L 994 232 L 994 212 L 1032 212 L 1032 192 L 1032 172 L 994 172 L 994 192 L 956 192 L 956 172 L 918 172 L 918 192 L 918 212 L 956 212 L 956 232 L 918 232 L 918 252 L 918 272 L 956 272 L 956 252 L 994 252 L 1032 252 L 1032 272 L 994 272 L 994 292 L 1032 292 L 1032 312 L 994 312 L 956 312 L 956 292 L 918 292 L 918 312 L 880 312 L 842 312 L 842 292 L 880 292 L 880 272 L 880 252 L 842 252 L 842 272 L 804 272 L 804 252 L 766 252 L 766 272 L 766 292 L 804 292 L 804 312 L 766 312 L 728 312 L 728 292 L 690 292 L 690 312 L 652 312 L 614 312 L 614 292 L 652 292 L 652 272 L 614 272 L 614 252 L 652 252 L 690 252 L 690 272 L 728 272 L 728 252 L 728 232 L 728 212 L 690 212 L 690 232 L 652 232 L 614 232 L 614 212 L 652 212 L 652 192 L 614 192 L 614 172 L 652 172 L 690 172 L 690 192 L 728 192 L 728 172 L 766 172 L 804 172 L 804 192 L 766 192 L 766 212 L 766 232 L 804 232 L 804 212 L 842 212 L 842 232 L 880 232 L 880 212 L 880 192 L 842 192 L 842 172 L 880 172 L 880 152 L 842 152 L 842 132 L 880 132 L 880 112 L 880 92 L 842 92 L 842 112 L 804 112 L 804 92 L 766 92 L 766 112 L 766 132 L 804 132 L 804 152 L 766 152 L 728 152 L 728 132 L 690 132 L 690 152 L 652 152 L 614 152 L 614 132 L 652 132 L 652 112 L 614 112 L 614 92 L 652 92 L 690 92 L 690 112 L 728 112 L 728 92 L 728 72 L 728 52 L 690 52 L 690 72 L 652 72 L 614 72 L 614 52 L 652 52 L 652 32 L 614 32 L 614 12 L 652 12 L 690 12 L 690 32 L 728 32 L 728 12 L 766 12 L 804 12 L 804 32 L 766 32 L 766 52 L 766 72 L 804 72 L 804 52 L 842 52 L 842 72 L 880 72 L 880 52 L 880 32 L 842 32 L 842 12 L 880 12 L 918 12 L 918 32 L 956 32 L 956 12 L 994 12 L 1032 12 L 1032 32 L 994 32 L 994 52 L 1032 52 L 1032 72 L 994 72 L 956 72 L 956 52 L 918 52 L 918 72 L 918 92 L 956 92 L 956 112 L 918 112 L 918 132 L 918 152 L 956 152 L 956 132 L 994 132 L 994 152 L 1032 152 L 1032 132 L 1032 112 L 994 112 L 994 92 L 1032 92 L 1070 92 L 1108 92 L 1108 112 L 1070 112 L 1070 132 L 1070 152 L 1108 152 L 1108 132 L 1146 132 L 1146 152 L 1184 152 L 1184 132 L 1184 112 L 1146 112 L 1146 92 L 1184 92 L 1184 72 L 1184 52 L 1146 52 L 1146 72 L 1108 72 L 1070 72 L 1070 52 L 1108 52 L 1108 32 L 1070 32 L 1070 12 L 1108 12 L 1146 12 L 1146 32 L 1184 32 L 1184 12 " fill="none" stroke="#4f83c2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1000" stroke-dasharray="1000 1000" stroke-dashoffset="1000" opacity="0.9">
+    <animate attributeName="stroke-dashoffset" values="1000;0;0;1000" keyTimes="0;0.8;0.95;1" dur="24s" repeatCount="indefinite"/>
+  </path>
+  </g>
+  <g filter="url(#glow)">
+  <circle r="6" fill="#eaf6ff">
+    <animateMotion dur="24s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0" keyTimes="0;0.8;0.95;1">
+      <mpath href="#hp" xlink:href="#hp"/>
+    </animateMotion>
+  </circle>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.00;0.04;0.97;1"/>
+  <text x="40" y="52" fill="url(#titleGrad)" font-family="monospace" font-size="30">MONSTROUS  MOONSHINE</text>
+  <text x="42" y="78" fill="#9fb3d1" font-family="monospace" font-size="14">one line threading two worlds — Klein's j-invariant and the Monster M</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.00;0.04;0.97;1"/>
+  <rect x="742" y="20" width="438" height="150" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#2f4166" stroke-width="1.5"/>
+  <text x="758" y="44" fill="#7ee0ff" font-family="monospace" font-size="13">WHAT MOVES — AND WHY</text>
+  <text x="758" y="64" fill="#cdd9ee" font-family="monospace" font-size="12">• dot: the Hilbert index d, drawn 1-D → 2-D</text>
+  <text x="758" y="82" fill="#cdd9ee" font-family="monospace" font-size="12">• playhead: which chapter you are in (below)</text>
+  <text x="758" y="100" fill="#cdd9ee" font-family="monospace" font-size="12">• spark ring: McKay's identity firing</text>
+  <text x="758" y="118" fill="#cdd9ee" font-family="monospace" font-size="12">• ladder rows: coefficients → Monster dims</text>
+  <text x="758" y="136" fill="#cdd9ee" font-family="monospace" font-size="12">• markers ①–⑤: where each pop-up fires on the line</text>
+  <text x="758" y="154" fill="#cdd9ee" font-family="monospace" font-size="12">• clock: the playhead's value, t / 24 s (below)</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.16;0.20;0.97;1"/>
+  <rect x="30" y="150" width="350" height="250" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#3a4d74" stroke-width="1.5"/>
+  <text x="52" y="188" fill="#ffd166" font-family="monospace" font-size="20">2 . THE j-FUNCTION</text>
+  <text x="52" y="212" fill="#9fb3d1" font-family="monospace" font-size="13">Klein's modular invariant</text>
+  <text x="52" y="248" fill="#dfe6f2" font-family="monospace" font-size="15">j(q) = 1/q + 744</text>
+  <text x="52" y="272" fill="#9fe2b0" font-family="monospace" font-size="15">     + 196884 q</text>
+  <text x="52" y="296" fill="#dfe6f2" font-family="monospace" font-size="15">     + 21493760 q²</text>
+  <text x="52" y="320" fill="#dfe6f2" font-family="monospace" font-size="15">     + 864299970 q³ + …</text>
+  <text x="52" y="356" fill="#7f93b4" font-family="monospace" font-size="12">one function, encoding every</text>
+  <text x="52" y="374" fill="#7f93b4" font-family="monospace" font-size="12">elliptic curve up to symmetry</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.36;0.40;0.56;0.59"/>
+  <line x1="380" y1="275" x2="425" y2="275" stroke="#7ee0ff" stroke-width="2.5" stroke-dasharray="8 8" stroke-linecap="round">
+    <animate attributeName="stroke-dashoffset" values="32;0" dur="1.1s" repeatCount="indefinite"/>
+  </line>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.36;0.40;0.97;1"/>
+  <rect x="425" y="150" width="350" height="250" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#7a6a2a" stroke-width="1.5"/>
+  <text x="600" y="188" fill="#ffd166" font-family="monospace" font-size="20" text-anchor="middle">3 . McKAY'S SPARK</text>
+  <text x="600" y="210" fill="#9fb3d1" font-family="monospace" font-size="13" text-anchor="middle">John McKay, 1978</text>
+  <g filter="url(#sglow)">
+    <text x="600" y="278" fill="#eaf6ff" font-family="monospace" font-size="56" text-anchor="middle" font-weight="bold">196884</text>
+  </g>
+  <circle cx="600" cy="262" r="0" fill="none" stroke="#ffd166" stroke-width="3">
+    <animate attributeName="r" dur="24s" repeatCount="indefinite" values="0;0;14;70;70" keyTimes="0;0.44;0.48;0.56;1"/>
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;0.95;0;0" keyTimes="0;0.44;0.48;0.56;1"/>
+  </circle>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.44;0.48;0.97;1"/>
+  <text x="600" y="318" fill="#ffd166" font-family="monospace" font-size="26" text-anchor="middle">= 1 + 196883</text>
+  </g>
+  <text x="600" y="348" fill="#9fe2b0" font-family="monospace" font-size="13" text-anchor="middle">j-coefficient</text>
+  <text x="600" y="366" fill="#9fe2b0" font-family="monospace" font-size="13" text-anchor="middle">= trivial rep ⊕ smallest Monster rep</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.36;0.40;0.56;0.59"/>
+  <line x1="775" y1="275" x2="820" y2="275" stroke="#f6a5c0" stroke-width="2.5" stroke-dasharray="8 8" stroke-linecap="round">
+    <animate attributeName="stroke-dashoffset" values="32;0" dur="1.1s" repeatCount="indefinite"/>
+  </line>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.56;0.60;0.97;1"/>
+  <rect x="820" y="150" width="350" height="250" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#5a3a5a" stroke-width="1.5"/>
+  <text x="842" y="188" fill="#f6a5c0" font-family="monospace" font-size="20">4 . THE MONSTER  M</text>
+  <text x="842" y="212" fill="#9fb3d1" font-family="monospace" font-size="13">largest sporadic simple group</text>
+  <text x="842" y="248" fill="#dfe6f2" font-family="monospace" font-size="15">smallest dimensions:</text>
+  <text x="842" y="272" fill="#9fe2b0" font-family="monospace" font-size="15">  1, 196883, 21296876,</text>
+  <text x="842" y="296" fill="#9fe2b0" font-family="monospace" font-size="15">  842609326, …</text>
+  <text x="842" y="328" fill="#dfe6f2" font-family="monospace" font-size="12">|M| = 2⁴⁶·3²⁰·5⁹·7⁶·11²·13³</text>
+  <text x="842" y="346" fill="#dfe6f2" font-family="monospace" font-size="12">      ·17·19·23·29·31·41·47·59·71</text>
+  <text x="842" y="374" fill="#7ee0ff" font-family="monospace" font-size="14">d(|M|) = 424,488,960 divisors</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.78;0.97;1"/>
+  <rect x="30" y="412" width="1140" height="200" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#2a5a52" stroke-width="1.5"/>
+  <text x="54" y="446" fill="#7ee0ff" font-family="monospace" font-size="18">5 . MOONSHINE — every j-coefficient is a sum of Monster dimensions</text>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.78;0.81;0.97;1"/>
+  <text x="70" y="478" fill="#dfe6f2" font-family="monospace" font-size="15">196884   = 1 + 196883</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.83;0.86;0.97;1"/>
+  <text x="70" y="502" fill="#dfe6f2" font-family="monospace" font-size="15">21493760 = 1 + 196883 + 21296876</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.88;0.91;0.97;1"/>
+  <text x="70" y="526" fill="#dfe6f2" font-family="monospace" font-size="15">864299970 = 2·1 + 2·196883 + 21296876 + 842609326</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.92;0.95;0.97;1"/>
+  <text x="70" y="562" fill="#f6a5c0" font-family="monospace" font-size="13">McKay–Thompson series Tg : 194 conjugacy classes → 171 distinct Hauptmoduls</text>
+  <text x="70" y="584" fill="#9fe2b0" font-family="monospace" font-size="13">T2A = 1/q + 4372 q + 96256 q² + …    with    4372 = 1 + 4371  (Baby Monster)</text>
+  </g>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.00;0.04;0.97;1"/>
+  <circle cx="107" cy="152" r="11" fill="none" stroke="#7ee0ff" stroke-width="2.5" opacity="0.95">
+    <animate attributeName="r" values="11;15;11" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="107" cy="152" r="4" fill="#7ee0ff"/>
+  <circle cx="123" cy="138" r="9" fill="#0c1424" stroke="#7ee0ff" stroke-width="1.5"/>
+  <text x="123" y="142" fill="#7ee0ff" font-family="monospace" font-size="12" text-anchor="middle">1</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.16;0.20;0.97;1"/>
+  <circle cx="6" cy="322" r="11" fill="none" stroke="#9fe2b0" stroke-width="2.5" opacity="0.95">
+    <animate attributeName="r" values="11;15;11" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="6" cy="322" r="4" fill="#9fe2b0"/>
+  <circle cx="22" cy="308" r="9" fill="#0c1424" stroke="#9fe2b0" stroke-width="1.5"/>
+  <text x="22" y="312" fill="#9fe2b0" font-family="monospace" font-size="12" text-anchor="middle">2</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.36;0.40;0.97;1"/>
+  <circle cx="595" cy="332" r="11" fill="none" stroke="#ffd166" stroke-width="2.5" opacity="0.95">
+    <animate attributeName="r" values="11;15;11" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="595" cy="332" r="4" fill="#ffd166"/>
+  <circle cx="611" cy="318" r="9" fill="#0c1424" stroke="#ffd166" stroke-width="1.5"/>
+  <text x="611" y="322" fill="#ffd166" font-family="monospace" font-size="12" text-anchor="middle">3</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.56;0.60;0.97;1"/>
+  <circle cx="1184" cy="323" r="11" fill="none" stroke="#f6a5c0" stroke-width="2.5" opacity="0.95">
+    <animate attributeName="r" values="11;15;11" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1184" cy="323" r="4" fill="#f6a5c0"/>
+  <circle cx="1168" cy="309" r="9" fill="#0c1424" stroke="#f6a5c0" stroke-width="1.5"/>
+  <text x="1168" y="313" fill="#f6a5c0" font-family="monospace" font-size="12" text-anchor="middle">4</text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.78;0.97;1"/>
+  <circle cx="1082" cy="152" r="11" fill="none" stroke="#7ee0ff" stroke-width="2.5" opacity="0.95">
+    <animate attributeName="r" values="11;15;11" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="1082" cy="152" r="4" fill="#7ee0ff"/>
+  <circle cx="1098" cy="138" r="9" fill="#0c1424" stroke="#7ee0ff" stroke-width="1.5"/>
+  <text x="1098" y="142" fill="#7ee0ff" font-family="monospace" font-size="12" text-anchor="middle">5</text>
+  </g>
+  <rect x="30" y="616" width="250" height="52" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#2f4166" stroke-width="1.5"/>
+  <text x="44" y="636" fill="#7ee0ff" font-family="monospace" font-size="13">PLAYHEAD VALUE</text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="1">t = 0 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0000;0.0416"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 1 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0416;0.0833"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 2 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.0833;0.1250"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 3 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1250;0.1666"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 4 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.1666;0.2083"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 5 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2083;0.2500"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 6 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2500;0.2916"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 7 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.2916;0.3333"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 8 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3333;0.3750"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 9 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.3750;0.4166"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 10 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4166;0.4583"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 11 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.4583;0.5000"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 12 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5000;0.5416"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 13 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5416;0.5833"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 14 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.5833;0.6250"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 15 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6250;0.6666"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 16 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.6666;0.7083"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 17 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7083;0.7500"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 18 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7500;0.7916"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 19 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.7916;0.8333"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 20 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8333;0.8750"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 21 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.8750;0.9166"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 22 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.9166;0.9583"/></text>
+  <text x="44" y="656" fill="#eaf6ff" font-family="monospace" font-size="15" opacity="0">t = 23 s / 24 s<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.9583;1.0000"/></text>
+  <rect x="300" y="616" width="690" height="52" rx="16" ry="16" fill="#0c1424" fill-opacity="0.82" stroke="#2f4166" stroke-width="1.5"/>
+  <text x="316" y="636" fill="#7ee0ff" font-family="monospace" font-size="13">TIMING</text>
+  <text x="316" y="656" fill="#cdd9ee" font-family="monospace" font-size="12">one 24 s loop, playhead = time -> story:  1 . 0s   2 . 3.8s   3 . 8.6s (spark 10.6s)   4 . 13.4s   5 . 17.8s</text>
+  <line x1="84" y1="670" x2="948" y2="670" stroke="#23334f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="84" cy="670" r="5" fill="#33507a"/>
+  <text x="84" y="700" fill="#8aa0c4" font-family="monospace" font-size="13" text-anchor="middle">1</text>
+  <circle cx="252" cy="670" r="5" fill="#33507a"/>
+  <text x="252" y="700" fill="#8aa0c4" font-family="monospace" font-size="13" text-anchor="middle">2</text>
+  <circle cx="492" cy="670" r="5" fill="#33507a"/>
+  <text x="492" y="700" fill="#8aa0c4" font-family="monospace" font-size="13" text-anchor="middle">3</text>
+  <circle cx="732" cy="670" r="5" fill="#33507a"/>
+  <text x="732" y="700" fill="#8aa0c4" font-family="monospace" font-size="13" text-anchor="middle">4</text>
+  <circle cx="948" cy="670" r="5" fill="#33507a"/>
+  <text x="948" y="700" fill="#8aa0c4" font-family="monospace" font-size="13" text-anchor="middle">5</text>
+  <g filter="url(#sglow)">
+    <circle cy="670" r="8" fill="#7ee0ff">
+      <animate attributeName="cx" dur="24s" repeatCount="indefinite" calcMode="linear" values="84;948;948;84" keyTimes="0;0.9;0.97;1"/>
+    </circle>
+  </g>
+  <g>
+    <animateTransform attributeName="transform" type="translate" dur="24s" repeatCount="indefinite" calcMode="linear" values="84 654;948 654;948 654;84 654" keyTimes="0;0.9;0.97;1"/>
+    <text x="0" y="0" fill="#eaf6ff" font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold" opacity="1">CH 1<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0;0.16"/></text>
+    <text x="0" y="0" fill="#eaf6ff" font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold" opacity="0">CH 2<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.16;0.36"/></text>
+    <text x="0" y="0" fill="#eaf6ff" font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold" opacity="0">CH 3<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.36;0.56"/></text>
+    <text x="0" y="0" fill="#eaf6ff" font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold" opacity="0">CH 4<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.56;0.74"/></text>
+    <text x="0" y="0" fill="#eaf6ff" font-family="monospace" font-size="13" text-anchor="middle" font-weight="bold" opacity="0">CH 5<animate attributeName="opacity" dur="24s" repeatCount="indefinite" calcMode="discrete" values="0;1;0" keyTimes="0;0.74;1"/></text>
+  </g>
+  <g opacity="1">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.02;0.05;0.16;0.19"/>
+  <text x="516" y="738" fill="#cdd9ee" font-family="monospace" font-size="15" text-anchor="middle">1 · ONE LINE — the dot draws the Hilbert curve index by index: a 1-D address (d = 0,1,2,…) filling 2-D space.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.16;0.19;0.36;0.39"/>
+  <text x="516" y="738" fill="#cdd9ee" font-family="monospace" font-size="15" text-anchor="middle">2 · THE j-FUNCTION — Klein's modular invariant; its q-expansion coefficients are 1, 196884, 21493760, …</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.36;0.39;0.56;0.59"/>
+  <text x="516" y="738" fill="#cdd9ee" font-family="monospace" font-size="15" text-anchor="middle">3 · McKAY'S SPARK (1978) — 196884 = 1 + 196883: the j-coefficient equals 1 plus the Monster's smallest dimension.</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.56;0.59;0.74;0.77"/>
+  <text x="516" y="738" fill="#cdd9ee" font-family="monospace" font-size="15" text-anchor="middle">4 · THE MONSTER M — the largest sporadic simple group; irreducible dimensions 1, 196883, 21296876, …</text>
+  </g>
+  <g opacity="0">
+    <animate attributeName="opacity" dur="24s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;0.74;0.77;0.97;1"/>
+  <text x="516" y="738" fill="#cdd9ee" font-family="monospace" font-size="15" text-anchor="middle">5 · MOONSHINE — every j-coefficient resolves into a sum of Monster dimensions (the ladder above).</text>
+  </g>
+  <text x="40" y="752" fill="#5f6f8a" font-family="monospace" font-size="11">All coefficients, dimensions and the divisor count are machine-checked in RequestProject.{MonsterMcKayThompson, MonsterDegreeSum, MonsterDivisors}.</text>
+</svg>

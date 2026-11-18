@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1180" viewBox="0 0 1320 1180" font-family="Georgia, 'Times New Roman', serif">
+<defs>
+  <radialGradient id="bg" cx="50%" cy="28%" r="95%">
+    <stop offset="0%" stop-color="#160d2e"/>
+    <stop offset="50%" stop-color="#0a0a1f"/>
+    <stop offset="100%" stop-color="#04040c"/>
+  </radialGradient>
+  <linearGradient id="loopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#6fd0ff"/>
+    <stop offset="50%" stop-color="#9b8cff"/>
+    <stop offset="100%" stop-color="#ff8ad8"/>
+  </linearGradient>
+  <linearGradient id="monGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop offset="0%" stop-color="#ff7ad0"/>
+    <stop offset="50%" stop-color="#b06bff"/>
+    <stop offset="100%" stop-color="#5ad6ff"/>
+  </linearGradient>
+  <radialGradient id="nodeReal" cx="35%" cy="30%" r="80%">
+    <stop offset="0%" stop-color="#bfeaff"/>
+    <stop offset="100%" stop-color="#2a78b8"/>
+  </radialGradient>
+  <radialGradient id="nodeImg" cx="35%" cy="30%" r="80%">
+    <stop offset="0%" stop-color="#ffd0ef"/>
+    <stop offset="100%" stop-color="#b03c8e"/>
+  </radialGradient>
+  <radialGradient id="nodeBiome" cx="35%" cy="30%" r="80%">
+    <stop offset="0%" stop-color="#e9d4ff"/>
+    <stop offset="100%" stop-color="#7a44c8"/>
+  </radialGradient>
+  <radialGradient id="nodeId" cx="35%" cy="30%" r="80%">
+    <stop offset="0%" stop-color="#fff0c2"/>
+    <stop offset="100%" stop-color="#e0a52a"/>
+  </radialGradient>
+  <radialGradient id="monster" cx="42%" cy="34%" r="78%">
+    <stop offset="0%" stop-color="#ffe0f4"/>
+    <stop offset="45%" stop-color="#c07aff"/>
+    <stop offset="100%" stop-color="#3a1c6e"/>
+  </radialGradient>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7"
+          markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#9b8cff"/>
+  </marker>
+  <marker id="arrowClose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8"
+          markerHeight="8" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#ffd24a"/>
+  </marker>
+  <marker id="arrowSm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6"
+          markerHeight="6" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#7ad6ff"/>
+  </marker>
+  <marker id="arrowGold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7"
+          markerHeight="7" orient="auto-start-reverse">
+    <path d="M0 0 L10 5 L0 10 z" fill="#ffd24a"/>
+  </marker>
+  <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+    <feGaussianBlur stdDeviation="3.2" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="softglow" x="-80%" y="-80%" width="260%" height="260%">
+    <feGaussianBlur stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
+<rect width="1320" height="1180" fill="url(#bg)"/>
+<g><circle cx="93.5" cy="512.8" r="0.67" fill="#ffffff" opacity="0.38"/><circle cx="338.0" cy="1016.6" r="1.02" fill="#ffffff" opacity="0.55"/><circle cx="1223.0" cy="584.0" r="0.92" fill="#ffffff" opacity="0.19"/><circle cx="1035.2" cy="82.0" r="0.80" fill="#ffffff" opacity="0.22"/><circle cx="961.2" cy="540.4" r="0.96" fill="#ffffff" opacity="0.43"/><circle cx="1112.6" cy="1156.2" r="0.81" fill="#ffffff" opacity="0.63"/><circle cx="937.2" cy="822.8" r="1.47" fill="#ffffff" opacity="0.24"/><circle cx="420.3" cy="569.9" r="0.74" fill="#ffffff" opacity="0.29"/><circle cx="263.2" cy="1087.1" r="1.47" fill="#ffffff" opacity="0.63"/><circle cx="1047.6" cy="479.3" r="0.74" fill="#ffffff" opacity="0.35"/><circle cx="22.7" cy="139.1" r="0.92" fill="#ffffff" opacity="0.36"/><circle cx="862.8" cy="661.7" r="0.51" fill="#ffffff" opacity="0.61"/><circle cx="562.4" cy="564.3" r="0.81" fill="#ffffff" opacity="0.33"/><circle cx="1214.1" cy="1140.0" r="0.60" fill="#ffffff" opacity="0.65"/><circle cx="1070.1" cy="971.8" r="0.71" fill="#ffffff" opacity="0.64"/><circle cx="768.3" cy="540.9" r="0.44" fill="#ffffff" opacity="0.42"/><circle cx="230.4" cy="340.1" r="1.35" fill="#ffffff" opacity="0.32"/><circle cx="1075.2" cy="432.7" r="0.53" fill="#ffffff" opacity="0.35"/><circle cx="220.6" cy="181.4" r="1.14" fill="#ffffff" opacity="0.52"/><circle cx="241.0" cy="861.0" r="0.99" fill="#ffffff" opacity="0.18"/><circle cx="131.2" cy="828.2" r="1.40" fill="#ffffff" opacity="0.60"/><circle cx="792.1" cy="78.5" r="1.22" fill="#ffffff" opacity="0.16"/><circle cx="1028.8" cy="104.9" r="1.47" fill="#ffffff" opacity="0.40"/><circle cx="284.9" cy="116.9" r="0.69" fill="#ffffff" opacity="0.53"/><circle cx="355.1" cy="92.7" r="1.23" fill="#ffffff" opacity="0.22"/><circle cx="222.3" cy="250.1" r="0.56" fill="#ffffff" opacity="0.26"/><circle cx="93.6" cy="15.7" r="0.53" fill="#ffffff" opacity="0.35"/><circle cx="1217.0" cy="986.7" r="1.01" fill="#ffffff" opacity="0.21"/><circle cx="1227.4" cy="316.0" r="0.97" fill="#ffffff" opacity="0.45"/><circle cx="550.5" cy="269.2" r="1.39" fill="#ffffff" opacity="0.18"/><circle cx="449.6" cy="814.4" r="0.71" fill="#ffffff" opacity="0.13"/><circle cx="108.6" cy="856.8" r="0.97" fill="#ffffff" opacity="0.33"/><circle cx="1111.7" cy="763.1" r="0.62" fill="#ffffff" opacity="0.24"/><circle cx="1176.4" cy="479.7" r="1.01" fill="#ffffff" opacity="0.33"/><circle cx="1241.9" cy="719.0" r="1.31" fill="#ffffff" opacity="0.36"/><circle cx="902.7" cy="88.8" r="0.54" fill="#ffffff" opacity="0.29"/><circle cx="381.8" cy="1126.0" r="0.65" fill="#ffffff" opacity="0.44"/><circle cx="1151.2" cy="632.9" r="1.39" fill="#ffffff" opacity="0.53"/><circle cx="991.3" cy="169.0" r="0.73" fill="#ffffff" opacity="0.62"/><circle cx="504.3" cy="899.3" r="1.10" fill="#ffffff" opacity="0.69"/><circle cx="719.2" cy="1134.2" r="1.31" fill="#ffffff" opacity="0.53"/><circle cx="1264.2" cy="797.9" r="0.89" fill="#ffffff" opacity="0.60"/><circle cx="935.0" cy="664.4" r="1.22" fill="#ffffff" opacity="0.43"/><circle cx="1180.5" cy="625.7" r="1.39" fill="#ffffff" opacity="0.38"/><circle cx="1068.9" cy="40.0" r="1.44" fill="#ffffff" opacity="0.20"/><circle cx="529.7" cy="318.7" r="1.30" fill="#ffffff" opacity="0.51"/><circle cx="564.2" cy="95.3" r="0.92" fill="#ffffff" opacity="0.62"/><circle cx="1141.6" cy="376.7" r="1.48" fill="#ffffff" opacity="0.29"/><circle cx="1247.7" cy="128.4" r="0.44" fill="#ffffff" opacity="0.48"/><circle cx="414.3" cy="723.5" r="0.95" fill="#ffffff" opacity="0.24"/><circle cx="1194.8" cy="24.2" r="0.73" fill="#ffffff" opacity="0.45"/><circle cx="817.9" cy="383.0" r="0.71" fill="#ffffff" opacity="0.22"/><circle cx="1087.9" cy="462.2" r="0.63" fill="#ffffff" opacity="0.63"/><circle cx="1032.6" cy="1036.9" r="1.01" fill="#ffffff" opacity="0.69"/><circle cx="541.6" cy="1064.3" r="1.46" fill="#ffffff" opacity="0.47"/><circle cx="670.1" cy="739.6" r="1.16" fill="#ffffff" opacity="0.26"/><circle cx="1315.5" cy="861.9" r="1.43" fill="#ffffff" opacity="0.62"/><circle cx="253.1" cy="34.4" r="0.68" fill="#ffffff" opacity="0.58"/><circle cx="1251.6" cy="285.3" r="0.80" fill="#ffffff" opacity="0.12"/><circle cx="458.9" cy="177.6" r="1.10" fill="#ffffff" opacity="0.48"/><circle cx="1206.1" cy="140.6" r="0.71" fill="#ffffff" opacity="0.25"/><circle cx="845.4" cy="523.1" r="1.07" fill="#ffffff" opacity="0.12"/><circle cx="278.2" cy="617.0" r="1.16" fill="#ffffff" opacity="0.57"/><circle cx="202.4" cy="630.6" r="0.67" fill="#ffffff" opacity="0.50"/><circle cx="1165.4" cy="199.1" r="0.46" fill="#ffffff" opacity="0.31"/><circle cx="1163.9" cy="36.5" r="0.51" fill="#ffffff" opacity="0.34"/><circle cx="534.6" cy="1020.0" r="0.41" fill="#ffffff" opacity="0.67"/><circle cx="389.9" cy="1143.6" r="1.15" fill="#ffffff" opacity="0.21"/><circle cx="237.3" cy="1160.7" r="0.68" fill="#ffffff" opacity="0.30"/><circle cx="992.0" cy="360.4" r="1.46" fill="#ffffff" opacity="0.20"/><circle cx="123.6" cy="1126.6" r="0.88" fill="#ffffff" opacity="0.57"/><circle cx="414.1" cy="934.1" r="0.94" fill="#ffffff" opacity="0.19"/><circle cx="640.3" cy="681.9" r="1.44" fill="#ffffff" opacity="0.64"/><circle cx="1207.3" cy="832.8" r="1.25" fill="#ffffff" opacity="0.45"/><circle cx="795.3" cy="860.7" r="0.96" fill="#ffffff" opacity="0.36"/><circle cx="768.7" cy="432.3" r="0.83" fill="#ffffff" opacity="0.39"/><circle cx="323.4" cy="171.8" r="1.16" fill="#ffffff" opacity="0.22"/><circle cx="335.8" cy="373.4" r="1.02" fill="#ffffff" opacity="0.36"/><circle cx="184.0" cy="774.3" r="1.18" fill="#ffffff" opacity="0.12"/><circle cx="521.8" cy="330.4" r="1.09" fill="#ffffff" opacity="0.41"/><circle cx="873.6" cy="556.5" r="0.68" fill="#ffffff" opacity="0.25"/><circle cx="104.3" cy="971.0" r="1.05" fill="#ffffff" opacity="0.32"/><circle cx="778.6" cy="1120.5" r="1.08" fill="#ffffff" opacity="0.22"/><circle cx="122.2" cy="452.6" r="1.32" fill="#ffffff" opacity="0.45"/><circle cx="759.6" cy="10.7" r="1.13" fill="#ffffff" opacity="0.29"/><circle cx="168.6" cy="359.7" r="0.82" fill="#ffffff" opacity="0.14"/><circle cx="236.2" cy="703.9" r="0.93" fill="#ffffff" opacity="0.50"/><circle cx="577.1" cy="1162.3" r="0.77" fill="#ffffff" opacity="0.15"/><circle cx="338.1" cy="292.6" r="1.44" fill="#ffffff" opacity="0.14"/><circle cx="1288.9" cy="1131.1" r="1.19" fill="#ffffff" opacity="0.34"/><circle cx="1227.8" cy="929.0" r="0.83" fill="#ffffff" opacity="0.42"/><circle cx="684.2" cy="134.1" r="1.36" fill="#ffffff" opacity="0.15"/><circle cx="106.9" cy="866.6" r="1.15" fill="#ffffff" opacity="0.52"/><circle cx="63.5" cy="456.7" r="1.40" fill="#ffffff" opacity="0.27"/><circle cx="253.6" cy="317.5" r="1.36" fill="#ffffff" opacity="0.24"/><circle cx="315.7" cy="584.3" r="0.98" fill="#ffffff" opacity="0.34"/><circle cx="83.1" cy="589.2" r="0.44" fill="#ffffff" opacity="0.65"/><circle cx="909.2" cy="628.8" r="1.12" fill="#ffffff" opacity="0.40"/><circle cx="1206.2" cy="616.5" r="1.27" fill="#ffffff" opacity="0.20"/><circle cx="512.5" cy="652.8" r="1.27" fill="#ffffff" opacity="0.16"/><circle cx="869.5" cy="1101.4" r="0.72" fill="#ffffff" opacity="0.39"/><circle cx="809.5" cy="994.7" r="0.79" fill="#ffffff" opacity="0.37"/><circle cx="1000.7" cy="927.0" r="0.55" fill="#ffffff" opacity="0.43"/><circle cx="798.0" cy="55.9" r="0.74" fill="#ffffff" opacity="0.38"/><circle cx="726.7" cy="196.7" r="1.10" fill="#ffffff" opacity="0.34"/><circle cx="1012.1" cy="1047.7" r="1.18" fill="#ffffff" opacity="0.19"/><circle cx="539.3" cy="228.3" r="1.15" fill="#ffffff" opacity="0.30"/><circle cx="1090.9" cy="217.3" r="0.57" fill="#ffffff" opacity="0.57"/><circle cx="1099.4" cy="1123.1" r="0.50" fill="#ffffff" opacity="0.33"/><circle cx="617.5" cy="310.1" r="1.27" fill="#ffffff" opacity="0.31"/><circle cx="375.8" cy="591.8" r="1.16" fill="#ffffff" opacity="0.49"/><circle cx="315.0" cy="416.3" r="1.37" fill="#ffffff" opacity="0.58"/><circle cx="430.5" cy="1008.2" r="0.42" fill="#ffffff" opacity="0.51"/><circle cx="1126.4" cy="1118.4" r="1.25" fill="#ffffff" opacity="0.27"/><circle cx="1236.9" cy="751.0" r="1.15" fill="#ffffff" opacity="0.41"/><circle cx="1053.3" cy="882.9" r="1.36" fill="#ffffff" opacity="0.39"/><circle cx="407.0" cy="441.0" r="0.72" fill="#ffffff" opacity="0.17"/><circle cx="153.2" cy="497.1" r="0.86" fill="#ffffff" opacity="0.55"/><circle cx="384.0" cy="258.4" r="1.25" fill="#ffffff" opacity="0.14"/><circle cx="1037.3" cy="264.2" r="0.97" fill="#ffffff" opacity="0.66"/><circle cx="297.4" cy="185.6" r="1.31" fill="#ffffff" opacity="0.41"/><circle cx="375.6" cy="325.8" r="0.95" fill="#ffffff" opacity="0.14"/><circle cx="1264.2" cy="970.2" r="0.64" fill="#ffffff" opacity="0.43"/><circle cx="1021.6" cy="874.6" r="1.17" fill="#ffffff" opacity="0.50"/><circle cx="1177.0" cy="835.1" r="1.06" fill="#ffffff" opacity="0.44"/><circle cx="124.0" cy="674.4" r="0.92" fill="#ffffff" opacity="0.22"/><circle cx="736.3" cy="5.3" r="0.84" fill="#ffffff" opacity="0.69"/><circle cx="660.0" cy="391.2" r="1.19" fill="#ffffff" opacity="0.55"/><circle cx="456.6" cy="47.2" r="1.40" fill="#ffffff" opacity="0.33"/><circle cx="1194.0" cy="955.3" r="1.22" fill="#ffffff" opacity="0.69"/><circle cx="598.7" cy="786.2" r="0.50" fill="#ffffff" opacity="0.43"/><circle cx="377.6" cy="931.7" r="0.92" fill="#ffffff" opacity="0.22"/><circle cx="379.0" cy="527.3" r="0.85" fill="#ffffff" opacity="0.45"/><circle cx="374.4" cy="164.9" r="1.44" fill="#ffffff" opacity="0.17"/><circle cx="321.4" cy="1014.9" r="1.11" fill="#ffffff" opacity="0.53"/><circle cx="1201.8" cy="910.6" r="0.76" fill="#ffffff" opacity="0.56"/><circle cx="1215.2" cy="930.7" r="1.01" fill="#ffffff" opacity="0.16"/><circle cx="101.0" cy="857.8" r="1.13" fill="#ffffff" opacity="0.70"/><circle cx="411.3" cy="492.2" r="0.72" fill="#ffffff" opacity="0.49"/><circle cx="535.0" cy="707.7" r="0.78" fill="#ffffff" opacity="0.66"/><circle cx="1157.4" cy="995.8" r="1.14" fill="#ffffff" opacity="0.46"/><circle cx="436.9" cy="1032.5" r="0.62" fill="#ffffff" opacity="0.53"/><circle cx="797.2" cy="871.4" r="0.72" fill="#ffffff" opacity="0.58"/><circle cx="65.0" cy="421.1" r="1.18" fill="#ffffff" opacity="0.67"/><circle cx="847.3" cy="335.3" r="1.15" fill="#ffffff" opacity="0.38"/><circle cx="1031.1" cy="561.5" r="0.73" fill="#ffffff" opacity="0.48"/><circle cx="507.5" cy="620.8" r="0.76" fill="#ffffff" opacity="0.18"/><circle cx="369.7" cy="1012.0" r="0.74" fill="#ffffff" opacity="0.20"/><circle cx="507.4" cy="661.9" r="0.71" fill="#ffffff" opacity="0.31"/><circle cx="236.4" cy="109.7" r="0.93" fill="#ffffff" opacity="0.41"/><circle cx="1186.5" cy="426.8" r="1.09" fill="#ffffff" opacity="0.60"/><circle cx="158.6" cy="763.0" r="0.83" fill="#ffffff" opacity="0.16"/><circle cx="119.1" cy="788.6" r="0.79" fill="#ffffff" opacity="0.59"/><circle cx="1316.7" cy="664.3" r="1.37" fill="#ffffff" opacity="0.19"/><circle cx="908.0" cy="571.2" r="0.66" fill="#ffffff" opacity="0.65"/><circle cx="714.6" cy="575.1" r="0.49" fill="#ffffff" opacity="0.51"/><circle cx="1072.7" cy="177.1" r="1.29" fill="#ffffff" opacity="0.52"/><circle cx="834.4" cy="480.2" r="1.07" fill="#ffffff" opacity="0.39"/><circle cx="227.1" cy="991.0" r="1.28" fill="#ffffff" opacity="0.17"/><circle cx="270.1" cy="1049.4" r="0.61" fill="#ffffff" opacity="0.58"/></g>
+<text x="660.0" y="60" text-anchor="middle" fill="#f1ecff" font-size="33" letter-spacing="1.4">The Heart of the Multiverse: the Identity Biome</text>
+<text x="660.0" y="92" text-anchor="middle" fill="#b6a9e0" font-size="16" font-style="italic">the world of class 1A is the j-function: 196884 = 196883 + 1</text>
+<text x="46" y="44" fill="#7d6fb5" font-size="14" letter-spacing="2">MULTIVERSE OF THE MONSTER</text>
+<text x="1274" y="44" text-anchor="end" fill="#7d6fb5" font-size="14" letter-spacing="2">PAGE 6 / 6</text>
+<circle cx="660.0" cy="470" r="70" fill="url(#monster)" stroke="#e6c2ff" stroke-width="2" filter="url(#softglow)"/>
+<polygon points="660.0,361.5 675.3,393.1 701.5,369.8 703.6,404.8 736.7,393.3 725.2,426.4 760.2,428.5 736.9,454.7 768.5,470.0 736.9,485.3 760.2,511.5 725.2,513.6 736.7,546.7 703.6,535.2 701.5,570.2 675.3,546.9 660.0,578.5 644.7,546.9 618.5,570.2 616.4,535.2 583.3,546.7 594.8,513.6 559.8,511.5 583.1,485.3 551.5,470.0 583.1,454.7 559.8,428.5 594.8,426.4 583.3,393.3 616.4,404.8 618.5,369.8 644.7,393.1" fill="none" stroke="url(#monGrad)" stroke-width="1.4" opacity="0.65"/>
+<text x="660.0" y="466" text-anchor="middle" fill="#fff4ff" font-size="17" font-weight="bold">M</text>
+<text x="660.0" y="485" text-anchor="middle" fill="#ffe6fb" font-size="10.5">the Monster</text>
+<circle cx="660.0" cy="470.0" r="150.0" fill="none" stroke="#ffd24a" stroke-width="3.0" opacity="0.85"/>
+<circle cx="660.0" cy="320.0" r="4.4" fill="url(#nodeId)" stroke="#fff0c2" stroke-width="0.8"/>
+<circle cx="735.0" cy="340.1" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="789.9" cy="395.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="810.0" cy="470.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="789.9" cy="545.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="735.0" cy="599.9" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="660.0" cy="620.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="585.0" cy="599.9" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="530.1" cy="545.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="510.0" cy="470.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="530.1" cy="395.0" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<circle cx="585.0" cy="340.1" r="3.0" fill="url(#nodeBiome)" stroke="#cdbcff" stroke-width="0.6"/>
+<text x="660.0" y="292" text-anchor="middle" fill="#ffd24a" font-size="18">biome 1A &#8212; the identity series</text>
+<text x="660.0" y="740" text-anchor="middle" fill="#fff0c2" font-size="46" letter-spacing="1">196884  =  196883  +  1</text>
+<text x="660.0" y="784" text-anchor="middle" fill="#bfe4ff" font-size="16" font-style="italic">first j-coefficient  =  smallest faithful Monster dimension  +  the trivial representation</text>
+<rect x="140.39999999999998" y="850" width="300" height="96" rx="12" fill="#140d28" stroke="#e0a52a" stroke-width="1.5"/>
+<text x="290.4" y="884" text-anchor="middle" fill="#e0a52a" font-size="26">196884</text>
+<text x="290.4" y="910" text-anchor="middle" fill="#cdbcff" font-size="12.5">T1A_c1: first coefficient</text>
+<text x="290.4" y="928" text-anchor="middle" fill="#cdbcff" font-size="12.5">of the j-function (J = j−744)</text>
+<rect x="510.0" y="850" width="300" height="96" rx="12" fill="#140d28" stroke="#b06bff" stroke-width="1.5"/>
+<text x="660.0" y="884" text-anchor="middle" fill="#b06bff" font-size="26">196883</text>
+<text x="660.0" y="910" text-anchor="middle" fill="#cdbcff" font-size="12.5">monsterDim1: dimension of the</text>
+<text x="660.0" y="928" text-anchor="middle" fill="#cdbcff" font-size="12.5">smallest faithful Monster irrep</text>
+<rect x="879.6000000000001" y="850" width="300" height="96" rx="12" fill="#140d28" stroke="#5ad6ff" stroke-width="1.5"/>
+<text x="1029.6000000000001" y="884" text-anchor="middle" fill="#5ad6ff" font-size="26">1</text>
+<text x="1029.6000000000001" y="910" text-anchor="middle" fill="#cdbcff" font-size="12.5">monsterDim0: the trivial</text>
+<text x="1029.6000000000001" y="928" text-anchor="middle" fill="#cdbcff" font-size="12.5">representation</text>
+<text x="660.0" y="138" text-anchor="middle" fill="#d8ccff" font-size="15" font-style="italic">McKay’s 1978 glance that opened Monstrous Moonshine &#8212; the first universe’s home</text>
+<text x="660.0" y="1158" text-anchor="middle" fill="#5a5680" font-size="11.5">Machine-checked in RequestProject/*.lean &#8212; T1A_c1=196884, identity_biome_is_j, mckay (196884=196883+1), monsterDim0=1</text>
+</svg>

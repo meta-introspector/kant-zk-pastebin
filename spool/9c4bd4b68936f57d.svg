@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="400" viewBox="0 0 1120 400">
+<rect width="1120" height="400" fill="#0d1117"/>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 0 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(((λ (λ (λ (λ ((3 1) ((2 1) 0)))))) (λ (λ (1 (1 0))))) (λ (λ (1 (1 0)))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="0" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="1;0;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 1 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">((λ (λ (λ (((λ (λ (1 (1 0)))) 1) ((2 1) 0))))) (λ (λ (1 (1 0)))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="173" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;1;0;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 2 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(λ (λ (((λ (λ (1 (1 0)))) 1) (((λ (λ (1 (1 0)))) 1) 0))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="346" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;0;1;0;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 3 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(λ (λ ((λ (2 (2 0))) (((λ (λ (1 (1 0)))) 1) 0))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="520" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;0;0;1;0;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 4 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(λ (λ (1 (1 (((λ (λ (1 (1 0)))) 1) 0)))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="693" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;0;0;0;1;0;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 5 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(λ (λ (1 (1 ((λ (2 (2 0))) 0)))))</text>
+<text x="40" y="260" font-size="22" fill="#ffd166">redex found   →   apply β-contraction</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="866" height="16" fill="#58a6ff"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;0;0;0;0;1;0"/>
+</g>
+<g opacity="0">
+<text x="40" y="56" font-size="26" fill="#e6edf3">Lean kernel  —  β-reduction  —  checking   2 + 2  ≟  4</text>
+<text x="40" y="104" font-size="20" fill="#8b949e">kernel step 6 / 6</text>
+<text x="40" y="196" font-size="22" fill="#79b8ff">(λ (λ (1 (1 (1 (1 0))))))</text>
+<text x="40" y="260" font-size="22" fill="#7ee787">normal form = Church 4     ✓   2 + 2 = 4  is definitionally true</text>
+<rect x="40" y="320" width="1040" height="16" fill="#161b22"/>
+<rect x="40" y="320" width="1040" height="16" fill="#7ee787"/>
+<animate attributeName="opacity" calcMode="discrete" repeatCount="indefinite" dur="9800ms" values="0;0;0;0;0;0;1"/>
+</g>
+</svg>

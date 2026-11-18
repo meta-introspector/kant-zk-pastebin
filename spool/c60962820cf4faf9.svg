@@ -1,0 +1,337 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1140" viewBox="0 0 1480 1140">
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <text x="740" y="46" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="30" font-weight="700" fill="#f0f6fc">SOLFUNMEME — the entire system</text>
+  <text x="740" y="80" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="16" fill="#8b949e">54 machine-checked Lean modules, glued by restriction relationships</text>
+  <line x1="740" y1="560" x2="740" y2="132" stroke="#f0b429" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.5">
+    <animate attributeName="stroke-dashoffset" values="28;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#f0b429">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 740 132 L 740 560"/>
+  </circle>
+  <line x1="740" y1="560" x2="180" y2="452" stroke="#39d353" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.5">
+    <animate attributeName="stroke-dashoffset" values="28;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#39d353">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 180 452 L 740 560"/>
+  </circle>
+  <line x1="740" y1="560" x2="1300" y2="402" stroke="#58a6ff" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.5">
+    <animate attributeName="stroke-dashoffset" values="28;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#58a6ff">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 1300 402 L 740 560"/>
+  </circle>
+  <line x1="740" y1="560" x2="360" y2="842" stroke="#a371f7" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.5">
+    <animate attributeName="stroke-dashoffset" values="28;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#a371f7">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 360 842 L 740 560"/>
+  </circle>
+  <line x1="740" y1="560" x2="1100" y2="792" stroke="#f0883e" stroke-width="2.5" stroke-dasharray="7 7" opacity="0.5">
+    <animate attributeName="stroke-dashoffset" values="28;0" dur="1.6s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4.5" fill="#f0883e">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 1100 792 L 740 560"/>
+  </circle>
+  <g transform="translate(740,560)">
+    <circle cx="0" cy="0" r="120" fill="none" stroke="#f0b429" stroke-width="2" opacity="0.3">
+      <animate attributeName="r" values="110;134;110" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.12;0.5;0.12" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <g stroke="#a371f7" stroke-width="5" fill="none" stroke-linecap="round">
+      <path d="M -60 45 Q -110 95 -95 150"/>
+      <path d="M -30 55 Q -55 120 -30 165"/>
+      <path d="M 0 58 Q 0 125 0 170"/>
+      <path d="M 30 55 Q 55 120 30 165"/>
+      <path d="M 60 45 Q 110 95 95 150"/>
+      <animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="3.5s" repeatCount="indefinite"/>
+    </g>
+    <ellipse cx="0" cy="0" rx="98" ry="62" fill="#0d1117" stroke="#39d353" stroke-width="4"/>
+    <circle cx="0" cy="0" r="36" fill="#58a6ff"/>
+    <circle cx="0" cy="0" r="16" fill="#0d1117">
+      <animate attributeName="r" values="16;13;16" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="11" cy="-11" r="6" fill="#f0f6fc"/>
+    <text x="0" y="212" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="22" font-weight="700" fill="#f0b429">The Monster — revealed</text>
+  </g>
+  <rect x="590" y="110" width="300" height="220" rx="14" fill="#0f141b" fill-opacity="0.92" stroke="#f0b429" stroke-width="2"/>
+  <text x="606" y="138" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700" fill="#f0b429">The Monster, revealed</text>
+  <g opacity="0.35">
+    <circle cx="604" cy="158" r="3" fill="#f0b429"/>
+    <text x="614" y="162" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Monster</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="0ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="180" r="3" fill="#f0b429"/>
+    <text x="614" y="184" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MonsterCRT</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="140ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="202" r="3" fill="#f0b429"/>
+    <text x="614" y="206" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MonsterRegisters</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="280ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="224" r="3" fill="#f0b429"/>
+    <text x="614" y="228" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MonsterSmooth</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="420ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="246" r="3" fill="#f0b429"/>
+    <text x="614" y="250" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Moonshine</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="560ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="268" r="3" fill="#f0b429"/>
+    <text x="614" y="272" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Supersingular</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="700ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="290" r="3" fill="#f0b429"/>
+    <text x="614" y="294" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">PrimeVectorMatch</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="840ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="604" cy="312" r="3" fill="#f0b429"/>
+    <text x="614" y="316" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">RisingSea</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="980ms" repeatCount="indefinite"/>
+  </g>
+  <rect x="30" y="430" width="300" height="308" rx="14" fill="#0f141b" fill-opacity="0.92" stroke="#39d353" stroke-width="2"/>
+  <text x="46" y="458" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700" fill="#39d353">Restriction &amp; Gluing</text>
+  <g opacity="0.35">
+    <circle cx="44" cy="478" r="3" fill="#39d353"/>
+    <text x="54" y="482" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Restriction</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="0ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="500" r="3" fill="#39d353"/>
+    <text x="54" y="504" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">GaloisRestriction</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="140ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="522" r="3" fill="#39d353"/>
+    <text x="54" y="526" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">RevealedClosure</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="280ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="544" r="3" fill="#39d353"/>
+    <text x="54" y="548" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">RevealedLattice</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="420ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="566" r="3" fill="#39d353"/>
+    <text x="54" y="570" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">RevealedOrderIso</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="560ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="588" r="3" fill="#39d353"/>
+    <text x="54" y="592" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">InvariantLadder</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="700ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="610" r="3" fill="#39d353"/>
+    <text x="54" y="614" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Conservation</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="840ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="632" r="3" fill="#39d353"/>
+    <text x="54" y="636" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Coherence</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="980ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="654" r="3" fill="#39d353"/>
+    <text x="54" y="658" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Extraction</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1120ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="676" r="3" fill="#39d353"/>
+    <text x="54" y="680" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">PrattTower</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1260ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="698" r="3" fill="#39d353"/>
+    <text x="54" y="702" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Hologram</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1400ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="44" cy="720" r="3" fill="#39d353"/>
+    <text x="54" y="724" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">UniverseOfUniverses</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1540ms" repeatCount="indefinite"/>
+  </g>
+  <rect x="1150" y="380" width="300" height="286" rx="14" fill="#0f141b" fill-opacity="0.92" stroke="#58a6ff" stroke-width="2"/>
+  <text x="1166" y="408" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700" fill="#58a6ff">Representation &amp; Pipelines</text>
+  <g opacity="0.35">
+    <circle cx="1164" cy="428" r="3" fill="#58a6ff"/>
+    <text x="1174" y="432" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Pipeline</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="0ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="450" r="3" fill="#58a6ff"/>
+    <text x="1174" y="454" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">VerificationPipeline</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="140ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="472" r="3" fill="#58a6ff"/>
+    <text x="1174" y="476" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Diagram</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="280ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="494" r="3" fill="#58a6ff"/>
+    <text x="1174" y="498" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MemeToLean</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="420ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="516" r="3" fill="#58a6ff"/>
+    <text x="1174" y="520" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">DescriptionToCode</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="560ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="538" r="3" fill="#58a6ff"/>
+    <text x="1174" y="542" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MetaCoq</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="700ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="560" r="3" fill="#58a6ff"/>
+    <text x="1174" y="564" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ArgumentOfKnowledge</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="840ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="582" r="3" fill="#58a6ff"/>
+    <text x="1174" y="586" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">LogoActuators</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="980ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="604" r="3" fill="#58a6ff"/>
+    <text x="1174" y="608" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">SVG</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1120ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="626" r="3" fill="#58a6ff"/>
+    <text x="1174" y="630" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">GenesisTranscript</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1260ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="1164" cy="648" r="3" fill="#58a6ff"/>
+    <text x="1174" y="652" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">HeroJourney</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1400ms" repeatCount="indefinite"/>
+  </g>
+  <rect x="210" y="820" width="300" height="242" rx="14" fill="#0f141b" fill-opacity="0.92" stroke="#a371f7" stroke-width="2"/>
+  <text x="226" y="848" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700" fill="#a371f7">Foundations: ZOS &amp; Kernel</text>
+  <g opacity="0.35">
+    <circle cx="224" cy="868" r="3" fill="#a371f7"/>
+    <text x="234" y="872" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Solfunmeme</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="0ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="890" r="3" fill="#a371f7"/>
+    <text x="234" y="894" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ZOS1</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="140ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="912" r="3" fill="#a371f7"/>
+    <text x="234" y="916" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ZOS1Ext</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="280ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="934" r="3" fill="#a371f7"/>
+    <text x="234" y="938" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ZOS1Ext2</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="420ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="956" r="3" fill="#a371f7"/>
+    <text x="234" y="960" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Sovereign</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="560ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="978" r="3" fill="#a371f7"/>
+    <text x="234" y="982" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Kernel</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="700ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="1000" r="3" fill="#a371f7"/>
+    <text x="234" y="1004" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Bootstrap</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="840ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="1022" r="3" fill="#a371f7"/>
+    <text x="234" y="1026" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MinimalRepresentation</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="980ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="224" cy="1044" r="3" fill="#a371f7"/>
+    <text x="234" y="1048" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">MemeEconomyOfMathlib</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1120ms" repeatCount="indefinite"/>
+  </g>
+  <rect x="950" y="770" width="300" height="352" rx="14" fill="#0f141b" fill-opacity="0.92" stroke="#f0883e" stroke-width="2"/>
+  <text x="966" y="798" font-family="ui-sans-serif,system-ui,sans-serif" font-size="17" font-weight="700" fill="#f0883e">Governance &amp; Proof Economy</text>
+  <g opacity="0.35">
+    <circle cx="964" cy="818" r="3" fill="#f0883e"/>
+    <text x="974" y="822" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">DAOGuard</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="0ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="840" r="3" fill="#f0883e"/>
+    <text x="974" y="844" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Legislature</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="140ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="862" r="3" fill="#f0883e"/>
+    <text x="974" y="866" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">SeparationOfPowers</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="280ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="884" r="3" fill="#f0883e"/>
+    <text x="974" y="888" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">OODA</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="420ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="906" r="3" fill="#f0883e"/>
+    <text x="974" y="910" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Miners</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="560ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="928" r="3" fill="#f0883e"/>
+    <text x="974" y="932" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Staking</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="700ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="950" r="3" fill="#f0883e"/>
+    <text x="974" y="954" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ProofGate</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="840ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="972" r="3" fill="#f0883e"/>
+    <text x="974" y="976" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ExpertReview</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="980ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="994" r="3" fill="#f0883e"/>
+    <text x="974" y="998" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">DelegatedLaw</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1120ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="1016" r="3" fill="#f0883e"/>
+    <text x="974" y="1020" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">FullDisclosure</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1260ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="1038" r="3" fill="#f0883e"/>
+    <text x="974" y="1042" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Simulation</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1400ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="1060" r="3" fill="#f0883e"/>
+    <text x="974" y="1064" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">Anchor</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1540ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="1082" r="3" fill="#f0883e"/>
+    <text x="974" y="1086" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">HomomorphicHiding</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1680ms" repeatCount="indefinite"/>
+  </g>
+  <g opacity="0.35">
+    <circle cx="964" cy="1104" r="3" fill="#f0883e"/>
+    <text x="974" y="1108" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="13" fill="#c9d1d9">ZkEncoding</text>
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="3.5s" begin="1820ms" repeatCount="indefinite"/>
+  </g>
+  <text x="740" y="1122" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="15" font-style="italic" fill="#6e7681">"the Monster group is revealed in more and more restriction relationships that glue the data"</text>
+</svg>

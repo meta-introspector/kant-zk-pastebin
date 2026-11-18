@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" font-family="sans-serif">
+  <rect width="760" height="470" fill="white"/>
+  <text x="380" y="26" text-anchor="middle" font-size="17" font-weight="bold">Reconstructing M24 from the H(tau) irrep set: error vs. resolution</text>
+  <line x1="70" y1="400" x2="690" y2="400" stroke="black"/>
+  <line x1="70" y1="40" x2="70" y2="400" stroke="#c0392b"/>
+  <line x1="690" y1="40" x2="690" y2="400" stroke="#2471a3"/>
+  <text x="380" y="440" text-anchor="middle" font-size="13">resolution k = number of M24 irreps included (ascending)</text>
+  <text x="24" y="220" text-anchor="middle" font-size="13" fill="#c0392b" transform="rotate(-90 24 220)">error E_k = |M24| - sum d^2  (log10)</text>
+  <text x="742" y="220" text-anchor="middle" font-size="13" fill="#2471a3" transform="rotate(90 742 220)">divisibility failures f_k</text>
+  <line x1="70.000000" y1="400" x2="70.000000" y2="405" stroke="black"/>
+  <text x="70.000000" y="418" text-anchor="middle" font-size="11">1</text>
+  <line x1="169.200000" y1="400" x2="169.200000" y2="405" stroke="black"/>
+  <text x="169.200000" y="418" text-anchor="middle" font-size="11">5</text>
+  <line x1="293.200000" y1="400" x2="293.200000" y2="405" stroke="black"/>
+  <text x="293.200000" y="418" text-anchor="middle" font-size="11">10</text>
+  <line x1="417.200000" y1="400" x2="417.200000" y2="405" stroke="black"/>
+  <text x="417.200000" y="418" text-anchor="middle" font-size="11">15</text>
+  <line x1="541.200000" y1="400" x2="541.200000" y2="405" stroke="black"/>
+  <text x="541.200000" y="418" text-anchor="middle" font-size="11">20</text>
+  <line x1="665.200000" y1="400" x2="665.200000" y2="405" stroke="black"/>
+  <text x="665.200000" y="418" text-anchor="middle" font-size="11">25</text>
+  <line x1="690.000000" y1="400" x2="690.000000" y2="405" stroke="black"/>
+  <text x="690.000000" y="418" text-anchor="middle" font-size="11">26</text>
+  <polyline fill="none" stroke="#c0392b" stroke-width="2" points="70.000000,40.050000 94.800000,40.050000 119.600000,40.050000 144.400000,40.050000 169.200000,40.050000 194.000000,40.060000 218.800000,40.060000 243.600000,40.070000 268.400000,40.090000 293.200000,40.130000 318.000000,40.180000 342.800000,40.250000 367.600000,40.330000 392.400000,40.410000 417.200000,40.490000 442.000000,40.580000 466.800000,40.700000 491.600000,40.950000 516.400000,41.280000 541.200000,41.710000 566.000000,42.640000 590.800000,43.760000 615.600000,46.590000 640.400000,50.250000 665.200000,55.290000 690.000000,400.000000"/>
+  <circle cx="70.000000" cy="40.050000" r="3" fill="#c0392b"/>
+  <circle cx="94.800000" cy="40.050000" r="3" fill="#c0392b"/>
+  <circle cx="119.600000" cy="40.050000" r="3" fill="#c0392b"/>
+  <circle cx="144.400000" cy="40.050000" r="3" fill="#c0392b"/>
+  <circle cx="169.200000" cy="40.050000" r="3" fill="#c0392b"/>
+  <circle cx="194.000000" cy="40.060000" r="3" fill="#c0392b"/>
+  <circle cx="218.800000" cy="40.060000" r="3" fill="#c0392b"/>
+  <circle cx="243.600000" cy="40.070000" r="3" fill="#c0392b"/>
+  <circle cx="268.400000" cy="40.090000" r="3" fill="#c0392b"/>
+  <circle cx="293.200000" cy="40.130000" r="3" fill="#c0392b"/>
+  <circle cx="318.000000" cy="40.180000" r="3" fill="#c0392b"/>
+  <circle cx="342.800000" cy="40.250000" r="3" fill="#c0392b"/>
+  <circle cx="367.600000" cy="40.330000" r="3" fill="#c0392b"/>
+  <circle cx="392.400000" cy="40.410000" r="3" fill="#c0392b"/>
+  <circle cx="417.200000" cy="40.490000" r="3" fill="#c0392b"/>
+  <circle cx="442.000000" cy="40.580000" r="3" fill="#c0392b"/>
+  <circle cx="466.800000" cy="40.700000" r="3" fill="#c0392b"/>
+  <circle cx="491.600000" cy="40.950000" r="3" fill="#c0392b"/>
+  <circle cx="516.400000" cy="41.280000" r="3" fill="#c0392b"/>
+  <circle cx="541.200000" cy="41.710000" r="3" fill="#c0392b"/>
+  <circle cx="566.000000" cy="42.640000" r="3" fill="#c0392b"/>
+  <circle cx="590.800000" cy="43.760000" r="3" fill="#c0392b"/>
+  <circle cx="615.600000" cy="46.590000" r="3" fill="#c0392b"/>
+  <circle cx="640.400000" cy="50.250000" r="3" fill="#c0392b"/>
+  <circle cx="665.200000" cy="55.290000" r="3" fill="#c0392b"/>
+  <circle cx="690.000000" cy="400.000000" r="3" fill="#c0392b"/>
+  <polyline fill="none" stroke="#2471a3" stroke-width="2" stroke-dasharray="5,3" points="70.000000,400.000000 94.800000,384.350000 119.600000,368.700000 144.400000,353.040000 169.200000,337.390000 194.000000,321.740000 218.800000,306.090000 243.600000,321.740000 268.400000,274.780000 293.200000,259.130000 318.000000,243.480000 342.800000,227.830000 367.600000,212.170000 392.400000,196.520000 417.200000,180.870000 442.000000,165.220000 466.800000,149.570000 491.600000,133.910000 516.400000,118.260000 541.200000,102.610000 566.000000,86.960000 590.800000,71.300000 615.600000,55.650000 640.400000,40.000000 665.200000,86.960000 690.000000,400.000000"/>
+  <circle cx="70.000000" cy="400.000000" r="3" fill="#2471a3"/>
+  <circle cx="94.800000" cy="384.350000" r="3" fill="#2471a3"/>
+  <circle cx="119.600000" cy="368.700000" r="3" fill="#2471a3"/>
+  <circle cx="144.400000" cy="353.040000" r="3" fill="#2471a3"/>
+  <circle cx="169.200000" cy="337.390000" r="3" fill="#2471a3"/>
+  <circle cx="194.000000" cy="321.740000" r="3" fill="#2471a3"/>
+  <circle cx="218.800000" cy="306.090000" r="3" fill="#2471a3"/>
+  <circle cx="243.600000" cy="321.740000" r="3" fill="#2471a3"/>
+  <circle cx="268.400000" cy="274.780000" r="3" fill="#2471a3"/>
+  <circle cx="293.200000" cy="259.130000" r="3" fill="#2471a3"/>
+  <circle cx="318.000000" cy="243.480000" r="3" fill="#2471a3"/>
+  <circle cx="342.800000" cy="227.830000" r="3" fill="#2471a3"/>
+  <circle cx="367.600000" cy="212.170000" r="3" fill="#2471a3"/>
+  <circle cx="392.400000" cy="196.520000" r="3" fill="#2471a3"/>
+  <circle cx="417.200000" cy="180.870000" r="3" fill="#2471a3"/>
+  <circle cx="442.000000" cy="165.220000" r="3" fill="#2471a3"/>
+  <circle cx="466.800000" cy="149.570000" r="3" fill="#2471a3"/>
+  <circle cx="491.600000" cy="133.910000" r="3" fill="#2471a3"/>
+  <circle cx="516.400000" cy="118.260000" r="3" fill="#2471a3"/>
+  <circle cx="541.200000" cy="102.610000" r="3" fill="#2471a3"/>
+  <circle cx="566.000000" cy="86.960000" r="3" fill="#2471a3"/>
+  <circle cx="590.800000" cy="71.300000" r="3" fill="#2471a3"/>
+  <circle cx="615.600000" cy="55.650000" r="3" fill="#2471a3"/>
+  <circle cx="640.400000" cy="40.000000" r="3" fill="#2471a3"/>
+  <circle cx="665.200000" cy="86.960000" r="3" fill="#2471a3"/>
+  <circle cx="690.000000" cy="400.000000" r="3" fill="#2471a3"/>
+  <text x="684.000000" y="395" text-anchor="end" font-size="11" fill="green">k=26: E=0, f=0 (genuine group)</text>
+  <rect x="90" y="52" width="14" height="3" fill="#c0392b"/>
+  <text x="110" y="58" font-size="12">error E_k (log10 scale, left)</text>
+  <rect x="90" y="70" width="14" height="3" fill="#2471a3"/>
+  <text x="110" y="76" font-size="12">divisibility failures f_k (right)</text>
+</svg>

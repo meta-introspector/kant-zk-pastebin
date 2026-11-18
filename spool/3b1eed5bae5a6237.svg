@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 580" width="640" height="580" font-family="Georgia, 'Times New Roman', serif">
+  <title>A number rewrites itself into its prime motifs (proved in Lean)</title>
+  <rect width="640" height="580" fill="#0a0e17"/>
+  <text x="320" y="44" text-anchor="middle" font-size="28" fill="#ff9ec2">THE SELF-MODIFYING CASCADE</text>
+  <text x="320" y="74" text-anchor="middle" font-size="17" fill="#c9d3e6">rule applied each frame:   n  ↦  minFac(n) × ( n / minFac(n) )</text>
+  <text x="320" y="100" text-anchor="middle" font-size="15" fill="#9aa6bd">5040 = 7! dissolves into its motifs, then multiplies back to 5040</text>
+  <rect x="200" y="118" width="240" height="2" fill="#26324a"/>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.0s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="150" text-anchor="end" font-size="26" fill="#c9d3e6">5040</text>
+  <text x="275" y="150" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="150" text-anchor="middle" font-size="28" fill="#7fd4ff">2</text>
+  <text x="362" y="150" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="150" text-anchor="start" font-size="26" fill="#7dffce">2520</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="0.6s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="196" text-anchor="end" font-size="26" fill="#c9d3e6">2520</text>
+  <text x="275" y="196" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="196" text-anchor="middle" font-size="28" fill="#7fd4ff">2</text>
+  <text x="362" y="196" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="196" text-anchor="start" font-size="26" fill="#7dffce">1260</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.2s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="242" text-anchor="end" font-size="26" fill="#c9d3e6">1260</text>
+  <text x="275" y="242" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="242" text-anchor="middle" font-size="28" fill="#7fd4ff">2</text>
+  <text x="362" y="242" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="242" text-anchor="start" font-size="26" fill="#7dffce">630</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="1.8s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="288" text-anchor="end" font-size="26" fill="#c9d3e6">630</text>
+  <text x="275" y="288" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="288" text-anchor="middle" font-size="28" fill="#7fd4ff">2</text>
+  <text x="362" y="288" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="288" text-anchor="start" font-size="26" fill="#7dffce">315</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="2.4s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="334" text-anchor="end" font-size="26" fill="#c9d3e6">315</text>
+  <text x="275" y="334" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="334" text-anchor="middle" font-size="28" fill="#a8f0b0">3</text>
+  <text x="362" y="334" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="334" text-anchor="start" font-size="26" fill="#7dffce">105</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.0s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="380" text-anchor="end" font-size="26" fill="#c9d3e6">105</text>
+  <text x="275" y="380" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="380" text-anchor="middle" font-size="28" fill="#a8f0b0">3</text>
+  <text x="362" y="380" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="380" text-anchor="start" font-size="26" fill="#7dffce">35</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="3.6s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="426" text-anchor="end" font-size="26" fill="#c9d3e6">35</text>
+  <text x="275" y="426" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="426" text-anchor="middle" font-size="28" fill="#ffd98f">5</text>
+  <text x="362" y="426" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="426" text-anchor="start" font-size="26" fill="#7dffce">7</text>
+  </g>
+  <g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="4.2s" dur="0.4s" fill="freeze"/>
+  <text x="250" y="472" text-anchor="end" font-size="26" fill="#c9d3e6">7</text>
+  <text x="275" y="472" text-anchor="middle" font-size="24" fill="#6b7793">=</text>
+  <text x="330" y="472" text-anchor="middle" font-size="28" fill="#c8a6ff">7</text>
+  <text x="362" y="472" text-anchor="middle" font-size="24" fill="#6b7793">×</text>
+  <text x="470" y="472" text-anchor="start" font-size="26" fill="#7dffce">1</text>
+  </g>
+  <text x="320" y="546" text-anchor="middle" font-size="15" fill="#9aa6bd">proved: cascade_trace_eq, cascade_product, cascade_uses_all_urmemes</text>
+  <text x="320" y="568" text-anchor="middle" font-size="14" fill="#6b7793">5040 = 2^4 . 3^2 . 5 . 7  — all four ur-memes appear</text>
+</svg>

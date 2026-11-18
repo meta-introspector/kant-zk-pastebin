@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="760" viewBox="0 0 1560 760" font-family="Helvetica,Arial,sans-serif">
+<rect width="1560" height="760" fill="#0d1117"/>
+<text x="780.0" y="40" fill="#e6edf3" font-size="26" font-weight="bold" text-anchor="middle">The 15 pegs of the Monster — divisors per area (powers of each prime)</text>
+<text x="780.0" y="68" fill="#8b949e" font-size="15" text-anchor="middle">peg = supersingular prime p with p^e ∥ |M|; area count = e+1 single-prime divisors p^0..p^e; product over pegs = total divisors of |M| = 424,488,960</text>
+<line x1="50" y1="654" x2="1550" y2="654" stroke="#30363d" stroke-width="3"/>
+<rect x="78.8" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="116.7" y="80.0" width="4" height="564.0" fill="#484f58"/>
+<rect x="82.7" y="632.0" width="72.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="83.0" y="620.0" width="71.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="83.4" y="608.0" width="70.6" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="83.7" y="596.0" width="69.9" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="84.1" y="584.0" width="69.2" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="84.4" y="572.0" width="68.5" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="84.8" y="560.0" width="67.8" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="85.1" y="548.0" width="67.1" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="85.5" y="536.0" width="66.4" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="85.8" y="524.0" width="65.7" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="86.2" y="512.0" width="65.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="86.5" y="500.0" width="64.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="86.9" y="488.0" width="63.6" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="87.2" y="476.0" width="62.9" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="87.6" y="464.0" width="62.2" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="87.9" y="452.0" width="61.5" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="88.3" y="440.0" width="60.8" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="88.6" y="428.0" width="60.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="89.0" y="416.0" width="59.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="89.3" y="404.0" width="58.6" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="89.7" y="392.0" width="57.9" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="90.1" y="380.0" width="57.2" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="90.4" y="368.0" width="56.5" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="90.8" y="356.0" width="55.8" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="91.1" y="344.0" width="55.1" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="91.5" y="332.0" width="54.4" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="91.8" y="320.0" width="53.7" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="92.2" y="308.0" width="53.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="92.5" y="296.0" width="52.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="92.9" y="284.0" width="51.6" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="93.2" y="272.0" width="50.9" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="93.6" y="260.0" width="50.2" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="93.9" y="248.0" width="49.5" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="94.3" y="236.0" width="48.8" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="94.6" y="224.0" width="48.1" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="95.0" y="212.0" width="47.4" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="95.3" y="200.0" width="46.7" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="95.7" y="188.0" width="46.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="96.0" y="176.0" width="45.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="96.4" y="164.0" width="44.5" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="96.7" y="152.0" width="43.8" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="97.1" y="140.0" width="43.1" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="97.5" y="128.0" width="42.4" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="97.8" y="116.0" width="41.7" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="98.2" y="104.0" width="41.0" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="98.5" y="92.0" width="40.3" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="98.9" y="80.0" width="39.6" height="10" rx="4" fill="#f26d6d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="118.7" y="70.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">47</text>
+<text x="118.7" y="678" fill="#f26d6d" font-size="15" font-weight="bold" text-anchor="middle">2<tspan baseline-shift="super" font-size="10">46</tspan></text>
+<text x="118.7" y="696" fill="#8b949e" font-size="11" text-anchor="middle">47 divisors</text>
+<rect x="176.1" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="214.0" y="392.0" width="4" height="252.0" fill="#484f58"/>
+<rect x="180.0" y="632.0" width="72.0" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="180.8" y="620.0" width="70.4" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="181.6" y="608.0" width="68.8" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="182.4" y="596.0" width="67.2" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="183.2" y="584.0" width="65.5" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="184.0" y="572.0" width="63.9" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="184.8" y="560.0" width="62.3" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="185.7" y="548.0" width="60.7" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="186.5" y="536.0" width="59.1" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="187.3" y="524.0" width="57.4" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="188.1" y="512.0" width="55.8" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="188.9" y="500.0" width="54.2" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="189.7" y="488.0" width="52.6" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="190.5" y="476.0" width="51.0" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="191.3" y="464.0" width="49.3" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="192.1" y="452.0" width="47.7" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="193.0" y="440.0" width="46.1" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="193.8" y="428.0" width="44.5" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="194.6" y="416.0" width="42.9" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="195.4" y="404.0" width="41.2" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="196.2" y="392.0" width="39.6" height="10" rx="4" fill="#f2a26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="216.0" y="382.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">21</text>
+<text x="216.0" y="678" fill="#f2a26d" font-size="15" font-weight="bold" text-anchor="middle">3<tspan baseline-shift="super" font-size="10">20</tspan></text>
+<text x="216.0" y="696" fill="#8b949e" font-size="11" text-anchor="middle">21 divisors</text>
+<rect x="273.4" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="311.3" y="524.0" width="4" height="120.0" fill="#484f58"/>
+<rect x="277.3" y="632.0" width="72.0" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="279.1" y="620.0" width="68.4" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="280.9" y="608.0" width="64.8" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="282.7" y="596.0" width="61.2" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="284.5" y="584.0" width="57.6" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="286.3" y="572.0" width="54.0" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="288.1" y="560.0" width="50.4" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="289.9" y="548.0" width="46.8" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="291.7" y="536.0" width="43.2" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="293.5" y="524.0" width="39.6" height="10" rx="4" fill="#f2d76d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="313.3" y="514.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">10</text>
+<text x="313.3" y="678" fill="#f2d76d" font-size="15" font-weight="bold" text-anchor="middle">5<tspan baseline-shift="super" font-size="10">9</tspan></text>
+<text x="313.3" y="696" fill="#8b949e" font-size="11" text-anchor="middle">10 divisors</text>
+<rect x="370.8" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="408.7" y="560.0" width="4" height="84.0" fill="#484f58"/>
+<rect x="374.7" y="632.0" width="72.0" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="377.4" y="620.0" width="66.6" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="380.1" y="608.0" width="61.2" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="382.8" y="596.0" width="55.8" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="385.5" y="584.0" width="50.4" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="388.2" y="572.0" width="45.0" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="390.9" y="560.0" width="39.6" height="10" rx="4" fill="#d7f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="410.7" y="550.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">7</text>
+<text x="410.7" y="678" fill="#d7f26d" font-size="15" font-weight="bold" text-anchor="middle">7<tspan baseline-shift="super" font-size="10">6</tspan></text>
+<text x="410.7" y="696" fill="#8b949e" font-size="11" text-anchor="middle">7 divisors</text>
+<rect x="468.1" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="506.0" y="608.0" width="4" height="36.0" fill="#484f58"/>
+<rect x="472.0" y="632.0" width="72.0" height="10" rx="4" fill="#a2f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="480.1" y="620.0" width="55.8" height="10" rx="4" fill="#a2f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="488.2" y="608.0" width="39.6" height="10" rx="4" fill="#a2f26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="508.0" y="598.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">3</text>
+<text x="508.0" y="678" fill="#a2f26d" font-size="15" font-weight="bold" text-anchor="middle">11<tspan baseline-shift="super" font-size="10">2</tspan></text>
+<text x="508.0" y="696" fill="#8b949e" font-size="11" text-anchor="middle">3 divisors</text>
+<rect x="565.4" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="603.3" y="596.0" width="4" height="48.0" fill="#484f58"/>
+<rect x="569.3" y="632.0" width="72.0" height="10" rx="4" fill="#6df26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="574.7" y="620.0" width="61.2" height="10" rx="4" fill="#6df26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="580.1" y="608.0" width="50.4" height="10" rx="4" fill="#6df26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="585.5" y="596.0" width="39.6" height="10" rx="4" fill="#6df26d" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="605.3" y="586.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">4</text>
+<text x="605.3" y="678" fill="#6df26d" font-size="15" font-weight="bold" text-anchor="middle">13<tspan baseline-shift="super" font-size="10">3</tspan></text>
+<text x="605.3" y="696" fill="#8b949e" font-size="11" text-anchor="middle">4 divisors</text>
+<rect x="662.8" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="700.7" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="666.7" y="632.0" width="72.0" height="10" rx="4" fill="#6df2a2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="682.9" y="620.0" width="39.6" height="10" rx="4" fill="#6df2a2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="702.7" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="702.7" y="678" fill="#6df2a2" font-size="15" font-weight="bold" text-anchor="middle">17<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="702.7" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="760.1" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="798.0" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="764.0" y="632.0" width="72.0" height="10" rx="4" fill="#6df2d7" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="780.2" y="620.0" width="39.6" height="10" rx="4" fill="#6df2d7" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="800.0" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="800.0" y="678" fill="#6df2d7" font-size="15" font-weight="bold" text-anchor="middle">19<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="800.0" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="857.4" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="895.3" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="861.3" y="632.0" width="72.0" height="10" rx="4" fill="#6dd7f2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="877.5" y="620.0" width="39.6" height="10" rx="4" fill="#6dd7f2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="897.3" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="897.3" y="678" fill="#6dd7f2" font-size="15" font-weight="bold" text-anchor="middle">23<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="897.3" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="954.8" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="992.7" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="958.7" y="632.0" width="72.0" height="10" rx="4" fill="#6da2f2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="974.9" y="620.0" width="39.6" height="10" rx="4" fill="#6da2f2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="994.7" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="994.7" y="678" fill="#6da2f2" font-size="15" font-weight="bold" text-anchor="middle">29<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="994.7" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="1052.1" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="1090.0" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="1056.0" y="632.0" width="72.0" height="10" rx="4" fill="#6d6df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="1072.2" y="620.0" width="39.6" height="10" rx="4" fill="#6d6df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="1092.0" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="1092.0" y="678" fill="#6d6df2" font-size="15" font-weight="bold" text-anchor="middle">31<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="1092.0" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="1149.4" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="1187.3" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="1153.3" y="632.0" width="72.0" height="10" rx="4" fill="#a26df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="1169.5" y="620.0" width="39.6" height="10" rx="4" fill="#a26df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="1189.3" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="1189.3" y="678" fill="#a26df2" font-size="15" font-weight="bold" text-anchor="middle">41<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="1189.3" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="1246.8" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="1284.7" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="1250.7" y="632.0" width="72.0" height="10" rx="4" fill="#d76df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="1266.9" y="620.0" width="39.6" height="10" rx="4" fill="#d76df2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="1286.7" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="1286.7" y="678" fill="#d76df2" font-size="15" font-weight="bold" text-anchor="middle">47<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="1286.7" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="1344.1" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="1382.0" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="1348.0" y="632.0" width="72.0" height="10" rx="4" fill="#f26dd7" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="1364.2" y="620.0" width="39.6" height="10" rx="4" fill="#f26dd7" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="1384.0" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="1384.0" y="678" fill="#f26dd7" font-size="15" font-weight="bold" text-anchor="middle">59<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="1384.0" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="1441.4" y="644" width="79.8" height="10" rx="3" fill="#21262d" stroke="#30363d"/>
+<rect x="1479.3" y="620.0" width="4" height="24.0" fill="#484f58"/>
+<rect x="1445.3" y="632.0" width="72.0" height="10" rx="4" fill="#f26da2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<rect x="1461.5" y="620.0" width="39.6" height="10" rx="4" fill="#f26da2" fill-opacity="0.85" stroke="#0d1117" stroke-width="0.7"/>
+<text x="1481.3" y="610.0" fill="#e6edf3" font-size="20" font-weight="bold" text-anchor="middle">2</text>
+<text x="1481.3" y="678" fill="#f26da2" font-size="15" font-weight="bold" text-anchor="middle">71<tspan baseline-shift="super" font-size="10">1</tspan></text>
+<text x="1481.3" y="696" fill="#8b949e" font-size="11" text-anchor="middle">2 divisors</text>
+<rect x="50" y="714" width="1500" height="34" rx="6" fill="#161b22" stroke="#30363d"/>
+<text x="780.0" y="736" fill="#e6edf3" font-size="14" text-anchor="middle">τ(|M|) = 47 × 21 × 10 × 7 × 3 × 4 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 × 2 = 424,488,960</text>
+</svg>

@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 820" font-family="ui-sans-serif,Segoe UI,Helvetica,Arial,sans-serif">
+<style>text{fill:#e8edf5}.bg{fill:#0b1020}.n_quiver{opacity:0;animation:n_quiver 18.0s ease-out infinite}@keyframes n_quiver{0%,0.00%{opacity:0;transform:scale(0.1)}0.00%{opacity:1;transform:scale(1.4)}2.00%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_catStruct{opacity:0;animation:n_catStruct 18.0s ease-out infinite}@keyframes n_catStruct{0%,2.17%{opacity:0;transform:scale(0.1)}2.57%{opacity:1;transform:scale(1.4)}4.57%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_prefunctor{opacity:0;animation:n_prefunctor 18.0s ease-out infinite}@keyframes n_prefunctor{0%,4.74%{opacity:0;transform:scale(0.1)}5.14%{opacity:1;transform:scale(1.4)}7.14%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_category{opacity:0;animation:n_category 18.0s ease-out infinite}@keyframes n_category{0%,7.31%{opacity:0;transform:scale(0.1)}7.71%{opacity:1;transform:scale(1.4)}9.71%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_iso{opacity:0;animation:n_iso 18.0s ease-out infinite}@keyframes n_iso{0%,9.89%{opacity:0;transform:scale(0.1)}10.29%{opacity:1;transform:scale(1.4)}12.29%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_functor{opacity:0;animation:n_functor 18.0s ease-out infinite}@keyframes n_functor{0%,12.46%{opacity:0;transform:scale(0.1)}12.86%{opacity:1;transform:scale(1.4)}14.86%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_natTrans{opacity:0;animation:n_natTrans 18.0s ease-out infinite}@keyframes n_natTrans{0%,15.03%{opacity:0;transform:scale(0.1)}15.43%{opacity:1;transform:scale(1.4)}17.43%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.n_equivalence{opacity:0;animation:n_equivalence 18.0s ease-out infinite}@keyframes n_equivalence{0%,17.60%{opacity:0;transform:scale(0.1)}18.00%{opacity:1;transform:scale(1.4)}20.00%,92.00%{opacity:1;transform:scale(1)}99.00%,100%{opacity:0;transform:scale(1)}}.e_0{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_0 18.0s ease-in-out infinite}@keyframes e_0{0%,17.80%{stroke-dashoffset:var(--len);opacity:0}18.00%{stroke-dashoffset:var(--len);opacity:1}24.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_0{opacity:0;animation:h_0 18.0s ease-in-out infinite}@keyframes h_0{0%,23.60%{opacity:0}24.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_1{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_1 18.0s ease-in-out infinite}@keyframes e_1{0%,23.80%{stroke-dashoffset:var(--len);opacity:0}24.00%{stroke-dashoffset:var(--len);opacity:1}30.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_1{opacity:0;animation:h_1 18.0s ease-in-out infinite}@keyframes h_1{0%,29.60%{opacity:0}30.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_2{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_2 18.0s ease-in-out infinite}@keyframes e_2{0%,29.80%{stroke-dashoffset:var(--len);opacity:0}30.00%{stroke-dashoffset:var(--len);opacity:1}36.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_2{opacity:0;animation:h_2 18.0s ease-in-out infinite}@keyframes h_2{0%,35.60%{opacity:0}36.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_3{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_3 18.0s ease-in-out infinite}@keyframes e_3{0%,47.80%{stroke-dashoffset:var(--len);opacity:0}48.00%{stroke-dashoffset:var(--len);opacity:1}54.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_3{opacity:0;animation:h_3 18.0s ease-in-out infinite}@keyframes h_3{0%,53.60%{opacity:0}54.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_4{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_4 18.0s ease-in-out infinite}@keyframes e_4{0%,41.80%{stroke-dashoffset:var(--len);opacity:0}42.00%{stroke-dashoffset:var(--len);opacity:1}48.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_4{opacity:0;animation:h_4 18.0s ease-in-out infinite}@keyframes h_4{0%,47.60%{opacity:0}48.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_5{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_5 18.0s ease-in-out infinite}@keyframes e_5{0%,35.80%{stroke-dashoffset:var(--len);opacity:0}36.00%{stroke-dashoffset:var(--len);opacity:1}42.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_5{opacity:0;animation:h_5 18.0s ease-in-out infinite}@keyframes h_5{0%,41.60%{opacity:0}42.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_6{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_6 18.0s ease-in-out infinite}@keyframes e_6{0%,53.80%{stroke-dashoffset:var(--len);opacity:0}54.00%{stroke-dashoffset:var(--len);opacity:1}60.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_6{opacity:0;animation:h_6 18.0s ease-in-out infinite}@keyframes h_6{0%,59.60%{opacity:0}60.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_7{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_7 18.0s ease-in-out infinite}@keyframes e_7{0%,65.80%{stroke-dashoffset:var(--len);opacity:0}66.00%{stroke-dashoffset:var(--len);opacity:1}72.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_7{opacity:0;animation:h_7 18.0s ease-in-out infinite}@keyframes h_7{0%,71.60%{opacity:0}72.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_8{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_8 18.0s ease-in-out infinite}@keyframes e_8{0%,71.80%{stroke-dashoffset:var(--len);opacity:0}72.00%{stroke-dashoffset:var(--len);opacity:1}78.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_8{opacity:0;animation:h_8 18.0s ease-in-out infinite}@keyframes h_8{0%,77.60%{opacity:0}78.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}.e_9{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:0;animation:e_9 18.0s ease-in-out infinite}@keyframes e_9{0%,59.80%{stroke-dashoffset:var(--len);opacity:0}60.00%{stroke-dashoffset:var(--len);opacity:1}66.00%,92.00%{stroke-dashoffset:0;opacity:1}99.00%,100%{stroke-dashoffset:0;opacity:0}}.h_9{opacity:0;animation:h_9 18.0s ease-in-out infinite}@keyframes h_9{0%,65.60%{opacity:0}66.00%,92.00%{opacity:1}99.00%,100%{opacity:0}}</style>
+<rect class="bg" x="0" y="0" width="1180" height="820"/>
+<g stroke="#161e36" stroke-width="1">
+<line x1="150.0" y1="110" x2="150.0" y2="724"/>
+<line x1="261.4" y1="110" x2="261.4" y2="724"/>
+<line x1="372.9" y1="110" x2="372.9" y2="724"/>
+<line x1="484.3" y1="110" x2="484.3" y2="724"/>
+<line x1="595.7" y1="110" x2="595.7" y2="724"/>
+<line x1="707.1" y1="110" x2="707.1" y2="724"/>
+<line x1="818.6" y1="110" x2="818.6" y2="724"/>
+<line x1="930.0" y1="110" x2="930.0" y2="724"/>
+<line x1="150" y1="724.0" x2="930" y2="724.0"/>
+<line x1="150" y1="601.2" x2="930" y2="601.2"/>
+<line x1="150" y1="478.4" x2="930" y2="478.4"/>
+<line x1="150" y1="355.6" x2="930" y2="355.6"/>
+<line x1="150" y1="232.8" x2="930" y2="232.8"/>
+<line x1="150" y1="110.0" x2="930" y2="110.0"/>
+</g>
+<rect x="135.0" y="110" width="30" height="614" fill="#f6c945" opacity="0.07"/>
+<text x="150" y="46" font-size="25" font-weight="700">Filling the CategoryTheory Quiver</text>
+<text x="150" y="72" font-size="14" fill="#9fb0d0">the declaration spine of DeclLocus.lean, drawn arrow-by-arrow in construction order (dependency &#8594; dependent)</text>
+<line class="e_0" style="--len:96.4" x1="156.5" y1="712.8" x2="204.9" y2="629.4" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_0" points="204.9,629.4 204.7,639.7 196.1,634.6" fill="#9fb6f0"/>
+<line class="e_1" style="--len:172.0" x1="159.9" y1="715.6" x2="291.4" y2="604.7" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_1" points="291.4,604.7 287.7,614.4 281.3,606.7" fill="#9fb6f0"/>
+<line class="e_2" style="--len:172.0" x1="225.4" y1="602.8" x2="356.8" y2="491.9" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_2" points="356.8,491.9 353.2,501.6 346.7,493.9" fill="#9fb6f0"/>
+<line class="e_3" style="--len:220.5" x1="384.2" y1="472.1" x2="577.3" y2="365.7" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_3" points="577.3,365.7 571.9,374.5 567.0,365.7" fill="#9fb6f0"/>
+<line class="e_4" style="--len:338.3" x1="317.5" y1="583.0" x2="579.5" y2="368.9" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_4" points="579.5,368.9 575.6,378.5 569.3,370.7" fill="#9fb6f0"/>
+<line class="e_5" style="--len:131.8" x1="381.6" y1="468.8" x2="470.2" y2="371.2" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_5" points="470.2,371.2 467.8,381.2 460.4,374.5" fill="#9fb6f0"/>
+<line class="e_6" style="--len:131.8" x1="604.5" y1="346.0" x2="693.0" y2="248.4" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_6" points="693.0,248.4 690.7,258.4 683.3,251.7" fill="#9fb6f0"/>
+<line class="e_7" style="--len:380.8" x1="606.2" y1="347.9" x2="913.1" y2="122.4" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_7" points="913.1,122.4 908.8,131.8 902.9,123.7" fill="#9fb6f0"/>
+<line class="e_8" style="--len:220.5" x1="718.5" y1="226.5" x2="911.6" y2="120.1" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_8" points="911.6,120.1 906.1,128.9 901.3,120.1" fill="#9fb6f0"/>
+<line class="e_9" style="--len:474.9" x1="495.7" y1="349.3" x2="911.6" y2="120.1" stroke="#6f8fe0" stroke-width="2.4" stroke-linecap="round"/>
+<polygon class="h_9" points="911.6,120.1 906.1,128.9 901.3,120.1" fill="#9fb6f0"/>
+<g transform="translate(150.0 724.0)">
+<g class="n_quiver" style="transform-origin:0 0">
+<circle r="13.0" fill="#f6c945" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Quiver</text>
+</g></g>
+<g transform="translate(215.4 611.2)">
+<g class="n_catStruct" style="transform-origin:0 0">
+<circle r="13.0" fill="#7CFFB2" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">CategoryStruct</text>
+</g></g>
+<g transform="translate(307.4 591.2)">
+<g class="n_prefunctor" style="transform-origin:0 0">
+<circle r="13.0" fill="#5ec8ff" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Prefunctor</text>
+</g></g>
+<g transform="translate(372.9 478.4)">
+<g class="n_category" style="transform-origin:0 0">
+<circle r="13.0" fill="#7CFFB2" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Category</text>
+</g></g>
+<g transform="translate(484.3 355.6)">
+<g class="n_iso" style="transform-origin:0 0">
+<circle r="13.0" fill="#ff8fb0" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Iso</text>
+</g></g>
+<g transform="translate(595.7 355.6)">
+<g class="n_functor" style="transform-origin:0 0">
+<circle r="13.0" fill="#5ec8ff" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Functor</text>
+</g></g>
+<g transform="translate(707.1 232.8)">
+<g class="n_natTrans" style="transform-origin:0 0">
+<circle r="13.0" fill="#9b8cff" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">NatTrans</text>
+</g></g>
+<g transform="translate(930.0 110.0)">
+<g class="n_equivalence" style="transform-origin:0 0">
+<circle r="13.0" fill="#ffd27f" stroke="#0b1020" stroke-width="2"/>
+<text x="21.0" y="5" font-size="14.5" font-weight="600" fill="#dbe3f4">Equivalence</text>
+</g></g>
+<rect x="952" y="102" width="226" height="162" rx="8" fill="#0f1730" stroke="#26314f"/>
+<circle cx="966" cy="122" r="7" fill="#f6c945"/>
+<text x="982" y="126" font-size="12.5" fill="#cdd6ea">Quiver  (base, x = 0)</text>
+<circle cx="966" cy="146" r="7" fill="#7CFFB2"/>
+<text x="982" y="150" font-size="12.5" fill="#cdd6ea">composition side</text>
+<circle cx="966" cy="170" r="7" fill="#5ec8ff"/>
+<text x="982" y="174" font-size="12.5" fill="#cdd6ea">quiver-map side</text>
+<circle cx="966" cy="194" r="7" fill="#ff8fb0"/>
+<text x="982" y="198" font-size="12.5" fill="#cdd6ea">Iso</text>
+<circle cx="966" cy="218" r="7" fill="#9b8cff"/>
+<text x="982" y="222" font-size="12.5" fill="#cdd6ea">NatTrans</text>
+<circle cx="966" cy="242" r="7" fill="#ffd27f"/>
+<text x="982" y="246" font-size="12.5" fill="#cdd6ea">Equivalence (top)</text>
+<text x="150" y="774" font-size="11.5" fill="#6b7796">8 declarations &#183; 10 dependency arrows (= directDeps, each anchored to a real Mathlib field) &#183; nodes at verified locus (footprint, rank)</text>
+<text x="150" y="792" font-size="11.5" fill="#6b7796">CategoryStruct &amp; Prefunctor share locus (1,1) (locus_not_injective); nudged apart only for display &#183; loops every 18s, no JavaScript</text>
+</svg>

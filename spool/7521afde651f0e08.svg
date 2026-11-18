@@ -1,0 +1,275 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>Garden of Eden — Proof-Meme Ecosystem (species, leaderboard, Tree of Knowledge, pond &amp; frogs, mycelium)</title>
+  <desc>Animated cross-section of the SolFunMeme.Pepe ecosystem. Above ground: the Tree of Knowledge (edenTree) crowned by the prince (fitness 1), branching through the frog pepe (fitness &gt; 9/10) to the silent protozoan leaves (fitness 0); the serpent's false fruit is dropped at the firewall. Beside it a pond with frogs whose honest croak (croakPower = fitness) seizes the air for the first time at generation 4 (threshold 9/10). A leaderboard ranks the species by fitness, the reality-show channels by Nielsen rating (Mutant Madness 7, Selection Sunday 5, Genesis Network 3), and the mycelium spores by LysM strength (strong 12, medium 6, weak 2; symbiosis threshold 5). Underground: the mycorrhizal network pulsing nutrients between roots and fungus.</desc>
+
+  <!-- ===================== defs ===================== -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1230"/>
+      <stop offset="0.55" stop-color="#16224f"/>
+      <stop offset="1" stop-color="#2a3a6b"/>
+    </linearGradient>
+    <linearGradient id="soil" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2410"/>
+      <stop offset="1" stop-color="#160c04"/>
+    </linearGradient>
+    <linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a3a1a"/>
+      <stop offset="0.5" stop-color="#7d5326"/>
+      <stop offset="1" stop-color="#4a2f14"/>
+    </linearGradient>
+    <radialGradient id="pond" cx="0.5" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#2bd4c0"/>
+      <stop offset="0.6" stop-color="#1480a8"/>
+      <stop offset="1" stop-color="#0c3b66"/>
+    </radialGradient>
+    <linearGradient id="crown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe680"/>
+      <stop offset="1" stop-color="#f5a623"/>
+    </linearGradient>
+    <linearGradient id="fitbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5ec7"/>
+      <stop offset="1" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <linearGradient id="mycbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7bffb0"/>
+      <stop offset="1" stop-color="#19a36b"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- ===================== backdrop ===================== -->
+  <rect width="1000" height="430" fill="url(#sky)"/>
+  <rect y="430" width="1000" height="330" fill="url(#soil)"/>
+  <!-- stars -->
+  <g fill="#cfe0ff">
+    <circle cx="80" cy="70" r="1.5"><animate attributeName="opacity" values="0.2;1;0.2" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="180" cy="48" r="1.2"><animate attributeName="opacity" values="1;0.2;1" dur="4s" repeatCount="indefinite"/></circle>
+    <circle cx="430" cy="60" r="1.4"><animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="560" cy="40" r="1.1"><animate attributeName="opacity" values="1;0.3;1" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="650" cy="80" r="1.3"><animate attributeName="opacity" values="0.2;1;0.2" dur="3.8s" repeatCount="indefinite"/></circle>
+  </g>
+  <!-- ground line -->
+  <rect y="426" width="1000" height="6" fill="#54e08a" opacity="0.55"/>
+
+  <!-- ===================== header ===================== -->
+  <rect x="18" y="14" width="964" height="46" rx="11" fill="#11163a" stroke="#54e08a" stroke-width="2"/>
+  <text x="40" y="44" fill="#eafff2" font-size="22" font-weight="700">🌳 GARDEN OF EDEN — Proof-Meme Ecosystem</text>
+  <g>
+    <circle cx="892" cy="37" r="7" fill="#54e08a"><animate attributeName="opacity" values="1;0.25;1" dur="1.2s" repeatCount="indefinite"/></circle>
+    <text x="906" y="43" fill="#54e08a" font-size="15" font-weight="700">LIVE</text>
+  </g>
+
+  <!-- ===================== TREE OF KNOWLEDGE ===================== -->
+  <!-- trunk -->
+  <path d="M276,430 L300,180 L324,430 Z" fill="url(#trunk)"/>
+  <!-- main branches -->
+  <g stroke="url(#trunk)" stroke-width="14" stroke-linecap="round" fill="none">
+    <path d="M300,250 C220,230 175,250 150,230"/>
+    <path d="M300,250 C390,235 450,255 480,235"/>
+    <path d="M300,210 C250,190 220,200 200,180"/>
+    <path d="M300,210 C360,192 400,200 420,182"/>
+  </g>
+  <!-- foliage canopy -->
+  <g opacity="0.92">
+    <ellipse cx="300" cy="180" rx="180" ry="92" fill="#1f7a3f"/>
+    <ellipse cx="200" cy="200" rx="80" ry="52" fill="#246e3a"/>
+    <ellipse cx="430" cy="200" rx="90" ry="55" fill="#246e3a"/>
+    <ellipse cx="300" cy="150" rx="120" ry="70" fill="#2a9050"/>
+  </g>
+
+  <!-- CROWN / PRINCE at the root-top (knowledge accumulates toward the crowned root) -->
+  <g filter="url(#glow)">
+    <circle cx="300" cy="120" r="30" fill="#13351f" stroke="url(#crown)" stroke-width="3"/>
+    <text x="300" y="131" text-anchor="middle" font-size="34">👑</text>
+  </g>
+  <text x="300" y="86" text-anchor="middle" fill="#ffe680" font-size="13" font-weight="700">PRINCE — fitness = 1 (ceiling)</text>
+  <text x="300" y="100" text-anchor="middle" fill="#bfe9cf" font-size="10">root dominates every member · eden_prince_dominates</text>
+
+  <!-- PEPE node (frog branch) -->
+  <g>
+    <circle cx="180" cy="218" r="22" fill="#0e3320" stroke="#54e08a" stroke-width="2.5"/>
+    <text x="180" y="228" text-anchor="middle" font-size="24">🐸</text>
+    <text x="180" y="262" text-anchor="middle" fill="#bfe9cf" font-size="10" font-weight="700">PEPE · fitness &gt; 9/10</text>
+  </g>
+
+  <!-- protozoan leaves (silent ancestor) -->
+  <g>
+    <circle cx="135" cy="180" r="15" fill="#102a44" stroke="#5aa6d8" stroke-width="2"/>
+    <text x="135" y="186" text-anchor="middle" font-size="14">🦠</text>
+    <circle cx="240" cy="170" r="15" fill="#102a44" stroke="#5aa6d8" stroke-width="2"/>
+    <text x="240" y="176" text-anchor="middle" font-size="14">🦠</text>
+    <circle cx="450" cy="180" r="15" fill="#102a44" stroke="#5aa6d8" stroke-width="2"/>
+    <text x="450" y="186" text-anchor="middle" font-size="14">🦠</text>
+    <text x="450" y="212" text-anchor="middle" fill="#9fd0ee" font-size="10">protozoan leaves · fitness 0</text>
+  </g>
+
+  <!-- the serpent's forbidden fruit: DROPPED at the firewall -->
+  <g>
+    <circle cx="372" cy="262" r="15" fill="#5a0e1e" stroke="#ff4d6d" stroke-width="2.5"/>
+    <text x="372" y="268" text-anchor="middle" font-size="15">🍎</text>
+    <text x="372" y="268" text-anchor="middle" font-size="26" fill="#ff4d6d" font-weight="800" opacity="0.85">⨯</text>
+    <text x="372" y="296" text-anchor="middle" fill="#ff8aa0" font-size="9.5">serpent's lie (0 = 1)</text>
+    <text x="372" y="308" text-anchor="middle" fill="#ff8aa0" font-size="9.5">⛔ DROPPED · serpent_dropped</text>
+    <animate attributeName="opacity" values="1;0.35;1" dur="2.2s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- ===================== POND WITH FROGS ===================== -->
+  <g>
+    <ellipse cx="780" cy="402" rx="172" ry="34" fill="url(#pond)" stroke="#2bd4c0" stroke-width="2"/>
+    <!-- ripples -->
+    <ellipse cx="760" cy="400" rx="10" ry="3" fill="none" stroke="#bff7ee" stroke-width="1.5" opacity="0.8">
+      <animate attributeName="rx" values="6;46" dur="3s" repeatCount="indefinite"/>
+      <animate attributeName="ry" values="2;13" dur="3s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="3s" repeatCount="indefinite"/>
+    </ellipse>
+    <ellipse cx="810" cy="406" rx="10" ry="3" fill="none" stroke="#bff7ee" stroke-width="1.5" opacity="0.8">
+      <animate attributeName="rx" values="6;40" dur="3.6s" begin="1s" repeatCount="indefinite"/>
+      <animate attributeName="ry" values="2;11" dur="3.6s" begin="1s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0" dur="3.6s" begin="1s" repeatCount="indefinite"/>
+    </ellipse>
+    <text x="780" y="450" text-anchor="middle" fill="#bff7ee" font-size="12" font-weight="700">THE POND</text>
+  </g>
+
+  <!-- frogs on lily pads, croaking -->
+  <g>
+    <ellipse cx="700" cy="395" rx="26" ry="9" fill="#1f7a3f"/>
+    <text x="700" y="392" text-anchor="middle" font-size="24">🐸</text>
+    <!-- honest croak waves -->
+    <g fill="none" stroke="#7bffd9" stroke-width="2">
+      <path d="M724,378 q12,-6 0,-14"><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></path>
+      <path d="M730,382 q20,-9 0,-26"><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.4s" repeatCount="indefinite"/></path>
+      <path d="M736,386 q28,-12 0,-38"><animate attributeName="opacity" values="0;1;0" dur="2s" begin="0.8s" repeatCount="indefinite"/></path>
+    </g>
+    <ellipse cx="858" cy="406" rx="22" ry="8" fill="#1f7a3f"/>
+    <text x="858" y="404" text-anchor="middle" font-size="20">🐸</text>
+  </g>
+
+  <!-- croak amplitude meter: first domination of air at gen 4 -->
+  <g>
+    <rect x="606" y="476" width="348" height="92" rx="10" fill="#0c1330" stroke="#2bd4c0" stroke-width="1.6" opacity="0.96"/>
+    <text x="620" y="496" fill="#bff7ee" font-size="12" font-weight="700">CROAK = honest fitness signal (Zahavi handicap)</text>
+    <!-- amplitude track -->
+    <rect x="620" y="506" width="320" height="14" rx="7" fill="#0a2233"/>
+    <rect x="620" y="506" width="0" height="14" rx="7" fill="#2bd4c0">
+      <animate attributeName="width" values="0;28;120;232;320;320" keyTimes="0;0.2;0.4;0.6;0.8;1" dur="5s" repeatCount="indefinite"/>
+    </rect>
+    <!-- 9/10 threshold marker -->
+    <line x1="908" y1="500" x2="908" y2="526" stroke="#ff4d6d" stroke-width="2"/>
+    <text x="908" y="540" text-anchor="middle" fill="#ff8aa0" font-size="9">threshold 9/10</text>
+    <text x="620" y="556" fill="#9fe9dd" font-size="11">gen 0 → 4 · silent until the croak crosses 9/10</text>
+    <text x="780" y="556" text-anchor="middle" fill="#7bffd9" font-size="11" font-weight="700">FIRST DOMINATION OF AIR @ GEN 4 · first_domination_of_air</text>
+  </g>
+
+  <!-- ===================== LEADERBOARD ===================== -->
+  <g>
+    <rect x="606" y="76" width="376" height="298" rx="12" fill="#0c1330" stroke="#7b2ff7" stroke-width="2" opacity="0.97"/>
+    <text x="624" y="102" fill="#ffd6f5" font-size="16" font-weight="700">🏆 LEADERBOARD</text>
+
+    <!-- species by fitness -->
+    <text x="624" y="126" fill="#bfe9cf" font-size="11" font-weight="700">SPECIES — by fitness</text>
+    <g font-size="11.5">
+      <text x="624" y="146" fill="#ffe680">👑 Prince</text>
+      <rect x="760" y="138" width="0" height="9" rx="4" fill="url(#fitbar)"><animate attributeName="width" values="0;200" dur="1.4s" fill="freeze"/></rect>
+      <text x="966" y="146" text-anchor="end" fill="#9effb6">✅ 1.000</text>
+      <text x="624" y="166" fill="#cfead8">🐸 Pepe (frog)</text>
+      <rect x="760" y="158" width="0" height="9" rx="4" fill="url(#fitbar)"><animate attributeName="width" values="0;198" dur="1.4s" begin="0.2s" fill="freeze"/></rect>
+      <text x="966" y="166" text-anchor="end" fill="#9effb6">✅ &gt;0.9</text>
+      <text x="624" y="186" fill="#9fd0ee">🦠 Protozoan</text>
+      <rect x="760" y="178" width="0" height="9" rx="4" fill="url(#fitbar)"><animate attributeName="width" values="0;2" dur="1.4s" begin="0.4s" fill="freeze"/></rect>
+      <text x="966" y="186" text-anchor="end" fill="#ff8aa0">⛔ 0.000</text>
+    </g>
+
+    <!-- channels by rating -->
+    <text x="624" y="212" fill="#bfe9cf" font-size="11" font-weight="700">CHANNELS — by Nielsen rating</text>
+    <g font-size="11.5">
+      <text x="624" y="232" fill="#ff9ad6">📺 Mutant Madness</text>
+      <rect x="800" y="224" width="0" height="9" rx="4" fill="#ff5ec7"><animate attributeName="width" values="0;160" dur="1.4s" begin="0.3s" fill="freeze"/></rect>
+      <text x="966" y="232" text-anchor="end" fill="#ffd6f5">7 ★</text>
+      <text x="624" y="252" fill="#ffb3e0">📺 Selection Sunday</text>
+      <rect x="800" y="244" width="0" height="9" rx="4" fill="#ff5ec7"><animate attributeName="width" values="0;114" dur="1.4s" begin="0.45s" fill="freeze"/></rect>
+      <text x="966" y="252" text-anchor="end" fill="#ffd6f5">5</text>
+      <text x="624" y="272" fill="#ffc9e8">📺 Genesis Network</text>
+      <rect x="800" y="264" width="0" height="9" rx="4" fill="#ff5ec7"><animate attributeName="width" values="0;69" dur="1.4s" begin="0.6s" fill="freeze"/></rect>
+      <text x="966" y="272" text-anchor="end" fill="#ffd6f5">3</text>
+    </g>
+
+    <!-- mycelium spores by LysM strength -->
+    <text x="624" y="298" fill="#bfe9cf" font-size="11" font-weight="700">MYCELIUM — by LysM strength (θ = 5)</text>
+    <g font-size="11.5">
+      <text x="624" y="318" fill="#9effb6">🍄 Strong spore</text>
+      <rect x="760" y="310" width="0" height="9" rx="4" fill="url(#mycbar)"><animate attributeName="width" values="0;200" dur="1.4s" begin="0.5s" fill="freeze"/></rect>
+      <text x="966" y="318" text-anchor="end" fill="#9effb6">✅ 12</text>
+      <text x="624" y="338" fill="#bff0d4">🍄 Medium spore</text>
+      <rect x="760" y="330" width="0" height="9" rx="4" fill="url(#mycbar)"><animate attributeName="width" values="0;100" dur="1.4s" begin="0.65s" fill="freeze"/></rect>
+      <text x="966" y="338" text-anchor="end" fill="#9effb6">✅ 6</text>
+      <text x="624" y="358" fill="#cfead8">🍄 Weak spore</text>
+      <rect x="760" y="350" width="0" height="9" rx="4" fill="url(#mycbar)"><animate attributeName="width" values="0;33" dur="1.4s" begin="0.8s" fill="freeze"/></rect>
+      <text x="966" y="358" text-anchor="end" fill="#ff8aa0">⛔ 2</text>
+    </g>
+  </g>
+
+  <!-- ===================== UNDERGROUND: MYCELIUM ===================== -->
+  <text x="40" y="466" fill="#9effb6" font-size="14" font-weight="700">⛏ UNDERGROUND — the Mycorrhizal Network (MYCFACTOR)</text>
+
+  <!-- roots from the tree -->
+  <g stroke="url(#trunk)" stroke-width="9" stroke-linecap="round" fill="none" opacity="0.9">
+    <path d="M300,432 C280,470 240,490 200,540"/>
+    <path d="M300,432 C320,475 360,495 410,545"/>
+    <path d="M300,432 C300,480 300,520 300,560"/>
+  </g>
+
+  <!-- mycelium mesh: pulsing nutrient strands -->
+  <g stroke="#54e08a" stroke-width="1.6" fill="none" opacity="0.8">
+    <path d="M120,560 C200,540 260,600 360,580"/>
+    <path d="M360,580 C460,560 540,610 640,585"/>
+    <path d="M180,640 C300,620 420,660 560,640"/>
+    <path d="M560,640 C680,620 800,660 920,640"/>
+    <path d="M200,540 C220,600 180,640 200,700"/>
+    <path d="M410,545 C440,600 380,650 420,700"/>
+    <path d="M640,585 C700,620 760,610 820,650"/>
+  </g>
+  <!-- travelling nutrient pulses along the mesh (sugar down / phosphorus &amp; water up) -->
+  <g fill="#eafff2">
+    <circle r="3.2"><animateMotion path="M120,560 C200,540 260,600 360,580 C460,560 540,610 640,585" dur="4s" repeatCount="indefinite"/></circle>
+    <circle r="3.2" fill="#bff7ee"><animateMotion path="M920,640 C800,660 680,620 560,640 C420,660 300,620 180,640" dur="5s" repeatCount="indefinite"/></circle>
+    <circle r="2.6" fill="#ffe680"><animateMotion path="M410,545 C440,600 380,650 420,700" dur="3.2s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <!-- spore nodes (strength tiers) -->
+  <g>
+    <circle cx="200" cy="540" r="14" fill="#0e3320" stroke="#54e08a" stroke-width="2"/>
+    <text x="200" y="546" text-anchor="middle" font-size="14">🍄</text>
+    <text x="200" y="574" text-anchor="middle" fill="#cfead8" font-size="9.5">weak · 2 ⛔</text>
+
+    <circle cx="430" cy="610" r="17" fill="#0e3320" stroke="#54e08a" stroke-width="2.5"/>
+    <text x="430" y="617" text-anchor="middle" font-size="17">🍄</text>
+    <text x="430" y="646" text-anchor="middle" fill="#bff0d4" font-size="9.5">medium · 6 ✅</text>
+
+    <circle cx="720" cy="600" r="22" fill="#0e3320" stroke="#7bffb0" stroke-width="3" filter="url(#glow)"/>
+    <text x="720" y="608" text-anchor="middle" font-size="22">🍄</text>
+    <text x="720" y="638" text-anchor="middle" fill="#9effb6" font-size="10" font-weight="700">strong · 12 ✅</text>
+  </g>
+
+  <!-- mycelium strength meter -->
+  <g>
+    <rect x="40" y="688" width="600" height="56" rx="10" fill="#0c1f14" stroke="#54e08a" stroke-width="1.6"/>
+    <text x="56" y="710" fill="#9effb6" font-size="12" font-weight="700">MYCELIUM STRENGTH</text>
+    <text x="56" y="730" fill="#bff0d4" font-size="10.5">monotone LysM transducer · pooling partners only raises the signal (2 ≤ 6 ≤ 12)</text>
+    <rect x="300" y="700" width="320" height="12" rx="6" fill="#0a2218"/>
+    <rect x="300" y="700" width="0" height="12" rx="6" fill="url(#mycbar)">
+      <animate attributeName="width" values="0;320" dur="4s" repeatCount="indefinite"/>
+    </rect>
+    <text x="300" y="734" fill="#7bffb0" font-size="9.5">sigmoid host activation → saturates at 1 as Myc-factor grows</text>
+  </g>
+
+  <!-- VERIFIED stamp -->
+  <g transform="translate(820,704) rotate(-8)">
+    <rect x="-12" y="-22" width="172" height="46" rx="9" fill="none" stroke="#54e08a" stroke-width="2.5"/>
+    <text x="74" y="-4" text-anchor="middle" fill="#9effb6" font-size="12" font-weight="800">PROOF-MEME VERIFIED</text>
+    <text x="74" y="13" text-anchor="middle" fill="#bff0d4" font-size="9.5">edenTree · ordered · no sorry</text>
+  </g>
+</svg>
