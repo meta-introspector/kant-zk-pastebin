@@ -920,6 +920,14 @@ async fn main() -> std::io::Result<()> {
             .route("/api/bundle", web::post().to(handlers::api_bundle))
             .route("/plugin/{name}/{id}", web::post().to(handlers::run_plugin))
             .route("/plugins", web::get().to(handlers::list_plugins))
+            // The .so tiles as pages: the list, one tile's default view, and
+            // one tile fed a paste's content.
+            .route("/tiles", web::get().to(handlers::tiles_index))
+            .route("/tile/plugin/{name}", web::get().to(handlers::tile_plugin_page))
+            .route(
+                "/tile/plugin/{name}/{id}",
+                web::get().to(handlers::tile_plugin_page_with_paste),
+            )
             .route(
                 "/api/nix-skill/analyze",
                 web::post().to(handlers::nix_skill_analyze),

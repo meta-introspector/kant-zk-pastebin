@@ -93,6 +93,10 @@ impl Plugin for TilePlugin {
         "Dynamically loaded tile plugin from .so"
     }
 
+    fn is_tile(&self) -> bool {
+        true
+    }
+
     fn execute(&self, input: &PluginInput) -> PluginResult {
         // The tile ABI is one string: the paste's own content (see
         // `PluginInput::tile_input`), so a tile that reads input as a CID,

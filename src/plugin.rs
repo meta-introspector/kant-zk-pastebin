@@ -11,6 +11,12 @@ pub trait Plugin: Send + Sync {
     fn description(&self) -> &str;
     /// Execute plugin on content, returns key-value results
     fn execute(&self, input: &PluginInput) -> PluginResult;
+    /// Whether this is a tile: a plugin loaded from a `.so` that renders a
+    /// whole view for a paste, rather than computing a result to embed.
+    /// Tiles are the ones `/tiles` lists and `/tile/plugin/<name>` serves.
+    fn is_tile(&self) -> bool {
+        false
+    }
 }
 
 /// Input passed to plugins

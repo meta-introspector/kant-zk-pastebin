@@ -356,6 +356,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/gallery">🖼️ Gallery</a>
 <a href="{base_path}/git-browse">📁 Git</a>
 <a href="{base_path}/splitter/">✂️ Splitter</a>
+<a href="{base_path}/tiles">🧱 Tiles</a>
 <a href="{base_path}/openapi.json">📖 API</a>
 <a href="{base_path}/tile/ipfs">📦 IPFS</a>
 <a href="{base_path}/tile/task-attachments">📋 Tasks</a>
@@ -4699,6 +4700,261 @@ pub async fn run_plugin(
         Err(e) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e}))),
     }
 }
+
+// ═════════════════════════════════════════════════════════════════════
+// Tiles — the .so plugins, served as pages
+// ═════════════════════════════════════════════════════════════════════
+
+/// Every registered tile as `(name, description)`, sorted by name.
+fn registered_tiles(registry: &plugin::PluginRegistry) -> Vec<(String, String)> {
+    let mut tiles: Vec<(String, String)> = registry
+        .list()
+        .into_iter()
+        .filter(|(name, _, _)| registry.get(name).map(|p| p.is_tile()).unwrap_or(false))
+        .map(|(name, _, desc)| (name.to_string(), desc.to_string()))
+        .collect();
+    tiles.sort();
+    tiles
+}
+
+/// GET /tiles — the tiles this process loaded, each linking to its page.
+pub async fn tiles_index(
+    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+) -> ActixResult<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let reg = registry.lock().unwrap();
+    let tiles = registered_tiles(&reg);
+
+    let rows = if tiles.is_empty() {
+        "<tr><td colspan=\"2\" class=\"empty\">No tiles loaded — point TILES_DIR at a directory of tile .so files.</td></tr>".to_string()
+    } else {
+        tiles
+            .iter()
+            .map(|(name, desc)| {
+                format!(
+                    "<tr><td><a href=\"{base}/tile/plugin/{name}\">{name}</a></td><td>{desc}</td></tr>",
+                    base = base_path,
+                    name = html_escape(name),
+                    desc = html_escape(desc)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+
+    let html = format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiles</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #e0e0e0; }}
+  h1 {{ color: #4cc9f0; border-bottom: 2px solid #4cc9f0; padding-bottom: 10px; }}
+  a {{ color: #4cc9f0; }}
+  .nav {{ margin-bottom: 16px; }}
+  .nav a {{ margin-right: 15px; }}
+  table {{ border-collapse: collapse; width: 100%; }}
+  td, th {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3a5e; }}
+  th {{ color: #4cc9f0; }}
+  .empty {{ color: #6c757d; text-align: center; padding: 30px; }}
+  code {{ background: #0f1524; padding: 2px 5px; border-radius: 3px; }}
+</style>
+</head>
+<body>
+<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a></div>
+<h1>🧱 Tiles</h1>
+<p>{count} tile(s) loaded from <code>TILES_DIR</code>. Each renders a paste against its own meaning of the
+paste's content; open one for its empty-input view, or with a paste id to see it fed that paste.</p>
+<table>
+<tr><th>Tile</th><th>Description</th></tr>
+{rows}
+</table>
+<p>The same tiles are callable over the API: <code>POST {base_path}/plugin/&lt;tile&gt;/&lt;paste id&gt;</code>.</p>
+</body>
+</html>"#,
+        base_path = base_path,
+        count = tiles.len(),
+        rows = rows
+    );
+
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(html))
+}
+
+/// Render one tile as a page, with `paste_id` as its input (empty for none).
+fn tile_page(
+    req: &HttpRequest,
+    name: &str,
+    paste_id: &str,
+    registry: &plugin::PluginRegistry,
+) -> HttpResponse {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+
+    let not_found = |msg: String| {
+        HttpResponse::NotFound()
+            .content_type("text/html; charset=utf-8")
+            .body(format!(
+                "<!DOCTYPE html><html><head><meta charset=\"UTF-8\"><title>Tile not found</title></head>\
+<body style=\"font-family:monospace;background:#0a0a0a;color:#0f0;padding:20px\">\
+<p>{msg}</p><p><a href=\"{base}/tiles\" style=\"color:#0ff\">🧱 All tiles</a></p></body></html>",
+                msg = msg,
+                base = base_path
+            ))
+    };
+
+    if !registry.get(name).map(|p| p.is_tile()).unwrap_or(false) {
+        return not_found(format!("No tile named <code>{}</code>.", html_escape(name)));
+    }
+
+    let content = if paste_id.is_empty() {
+        Vec::new()
+    } else {
+        match storage::load_content(paste_id) {
+            Some(content) => content.into_bytes(),
+            None => {
+                return not_found(format!(
+                    "No paste with id <code>{}</code>.",
+                    html_escape(paste_id)
+                ))
+            }
+        }
+    };
+
+    let base_url = normalized_base_url(req, &base_path);
+    let input = plugin::PluginInput {
+        id: paste_id.to_string(),
+        content,
+        mime: "text/plain".into(),
+        url: if paste_id.is_empty() {
+            format!("{}/", base_url)
+        } else {
+            format!("{}/paste/{}", base_url, encode(paste_id))
+        },
+        extra: HashMap::new(),
+    };
+
+    let (body, details) = match registry.execute(name, &input) {
+        Ok(map) => {
+            let mut meta: Vec<String> = map
+                .iter()
+                .filter(|(k, _)| k.as_str() != "html")
+                .map(|(k, v)| format!("{}: {}", k, v))
+                .collect();
+            meta.sort();
+            match map.get("html") {
+                Some(html) => {
+                    let details = if meta.is_empty() {
+                        String::new()
+                    } else {
+                        format!(
+                            "<details><summary>meta</summary><pre>{}</pre></details>",
+                            html_escape(&meta.join("\n"))
+                        )
+                    };
+                    (html.clone(), details)
+                }
+                None => (
+                    format!("<pre>{}</pre>", html_escape(&meta.join("\n"))),
+                    String::new(),
+                ),
+            }
+        }
+        Err(e) => (
+            format!("<p class=\"err\">tile error: {}</p>", html_escape(&e)),
+            String::new(),
+        ),
+    };
+
+    let paste_link = if paste_id.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "<a href=\"{base}/paste/{id}\">📄 {id}</a>",
+            base = base_path,
+            id = html_escape(&encode(paste_id))
+        )
+    };
+    let value_attr = if paste_id.is_empty() {
+        String::new()
+    } else {
+        format!("value=\"{}\"", html_escape(paste_id))
+    };
+
+    let html = format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{name} · Tiles</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #e0e0e0; }}
+  h1 {{ color: #4cc9f0; border-bottom: 2px solid #4cc9f0; padding-bottom: 10px; margin-top: 0; }}
+  a {{ color: #4cc9f0; }}
+  .nav {{ margin-bottom: 16px; }}
+  .nav a {{ margin-right: 15px; }}
+  .open {{ margin-bottom: 20px; }}
+  .open input {{ padding: 6px; font-family: monospace; background: #0a0a0a; color: #0f0; border: 1px solid #0f0; width: 320px; }}
+  .open button {{ padding: 6px 14px; background: #4cc9f0; color: #000; border: none; border-radius: 4px; cursor: pointer; }}
+  main {{ background: #16213e; border-radius: 8px; padding: 16px; }}
+  .err {{ color: #f44336; }}
+  pre {{ white-space: pre-wrap; word-wrap: break-word; }}
+  details {{ margin-top: 16px; color: #9aa4b2; }}
+</style>
+</head>
+<body>
+<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a><a href="{base_path}/tiles">🧱 Tiles</a>{paste_link}</div>
+<h1>{name}</h1>
+<form class="open" onsubmit="location = {base_js} + '/tile/plugin/' + {name_js} + '/' + encodeURIComponent(this.pid.value); return false;">
+  <input name="pid" placeholder="paste id" {value_attr}>
+  <button type="submit">Open paste</button>
+</form>
+<main>
+{body}
+</main>
+{details}
+</body>
+</html>"#,
+        base_path = base_path,
+        name = html_escape(name),
+        name_js = js_attr(name),
+        base_js = js_attr(&base_path),
+        paste_link = paste_link,
+        value_attr = value_attr,
+        body = body,
+        details = details
+    );
+
+    HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(html)
+}
+
+/// GET /tile/plugin/{name} — a tile with no paste behind it.
+pub async fn tile_plugin_page(
+    req: HttpRequest,
+    path: web::Path<String>,
+    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+) -> ActixResult<HttpResponse> {
+    let name = path.into_inner();
+    let reg = registry.lock().unwrap();
+    Ok(tile_page(&req, &name, "", &reg))
+}
+
+/// GET /tile/plugin/{name}/{id} — a tile fed the content of one paste.
+pub async fn tile_plugin_page_with_paste(
+    req: HttpRequest,
+    path: web::Path<(String, String)>,
+    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+) -> ActixResult<HttpResponse> {
+    let (name, paste_id) = path.into_inner();
+    let reg = registry.lock().unwrap();
+    Ok(tile_page(&req, &name, &paste_id, &reg))
+}
+
 
 // ═════════════════════════════════════════════════════════════════════
 // Archive Upload + Viewer

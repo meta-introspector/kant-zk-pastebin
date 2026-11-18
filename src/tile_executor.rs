@@ -176,6 +176,10 @@ impl Plugin for TileExecutor {
         }
     }
 
+    fn is_tile(&self) -> bool {
+        true
+    }
+
     fn execute(&self, input: &PluginInput) -> PluginResult {
         // The tile ABI is one string: the paste's own content (see
         // `PluginInput::tile_input`). Isolated tiles receive the same string
