@@ -70,6 +70,12 @@ entry runs natively (the `.so` is loaded in the parent process).
 `LoadedTile` now keeps its `lib_path` (`LoadedTile::lib_path()`) so the
 executor can dlopen the same file from inside the chroot.
 
+`tile_render` receives the paste's own content as a single string
+(`PluginInput::tile_input()`), not a JSON envelope: a tile decides what that
+string means — a CID for `ipld-query-tile`, a query for `sparql-query-tile`,
+org text for `org-tile`. A tile that writes it into HTML must escape it, as
+`ipld-query-tile` does for its input attribute.
+
 `spawn_tile_execution` wires the two pipes to the child's stdin/stdout
 (`dup2` in the clone callback), keeps only the parent ends as `OwnedFd`s, and
 leaks the clone stack deliberately — the child runs on it after the spawning

@@ -94,16 +94,11 @@ impl Plugin for TilePlugin {
     }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
-        // Build JSON input for the tile
-        let req = serde_json::json!({
-            "id": input.id,
-            "input": String::from_utf8_lossy(&input.content),
-            "mime": input.mime,
-            "url": input.url,
-            "extra": input.extra,
-        });
-        let req_str = serde_json::to_string(&req).map_err(|e| format!("serialize: {}", e))?;
-        let cstr = std::ffi::CString::new(req_str).map_err(|e| format!("CString: {}", e))?;
+        // The tile ABI is one string: the paste's own content (see
+        // `PluginInput::tile_input`), so a tile that reads input as a CID,
+        // query or document body sees what the user actually pasted.
+        let cstr = std::ffi::CString::new(input.tile_input())
+            .map_err(|e| format!("CString: {}", e))?;
 
         // Call the tile's render function
         unsafe {

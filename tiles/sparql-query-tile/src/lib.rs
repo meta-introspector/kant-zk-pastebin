@@ -37,8 +37,7 @@ fn tile_render_inner(input: &str) -> Result<String, String> {
                     }});
             }}
             </script>
-        </div>"#,
-        query
+        </div>"#
     );
 
     let headlines: Vec<serde_json::Value> = Vec::new();

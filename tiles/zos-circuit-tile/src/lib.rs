@@ -16,8 +16,8 @@ fn coords_in_regs(data: &[u8]) -> [u64; 8] {
     regs
 }
 
-/// Render ZOS circuit analysis from raw JSON input.
-/// Accepts: {"input": "...byte content"}
+/// Render ZOS circuit analysis from the paste content.
+/// Accepts: the raw byte content, or {"input": "...byte content"}
 /// Returns JSON: {"steps": [...], "cost": N, "optimized_steps": N}
 #[no_mangle]
 pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
@@ -30,11 +30,13 @@ pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
         }
     };
 
+    // The host hands over the paste's own bytes; a JSON envelope with an
+    // "input" field is still accepted for callers that build one themselves.
     let parsed: serde_json::Value = serde_json::from_str(input_str).unwrap_or_default();
     let body = parsed
         .get("input")
         .and_then(|v| v.as_str())
-        .unwrap_or("")
+        .unwrap_or(input_str)
         .as_bytes();
 
     let cl_in = CacheLine::from_regs(&coords_in_regs(body));

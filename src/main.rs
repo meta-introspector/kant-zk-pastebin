@@ -48,6 +48,10 @@ mod git_mount;
 mod mcp_server;
 mod nix_skill;
 mod splitter;
+// The bin compiles its own copy of the crate modules (see `mod tiles` above),
+// so the executor and its namespace plumbing have to be declared here too.
+mod tile_executor;
+mod tile_isolation;
 
 #[derive(Parser)]
 #[command(
@@ -675,6 +679,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::forgejo::ForgejoPlugin::new()));
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
+    // Plugin names are registry keys (a HashMap), so each is registered once.
     registry.register(Box::new(plugins::github::GitHubPlugin::new()));
     registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
     registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
@@ -686,11 +691,30 @@ async fn main() -> std::io::Result<()> {
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
     if !tiles_dir.is_empty() {
+        // TILE_CHROOTS = "tile:chroot_path:lib_path,...". A tile with an entry
+        // runs in its own user/pid/mount namespace; every other tile keeps
+        // running natively in this process.
+        let tile_chroots = env::var("TILE_CHROOTS").ok();
         let loaded_tiles = tiles::discover_tiles(&tiles_dir);
         for loaded in loaded_tiles {
-            log::info!("Registering tile plugin: {}", loaded.name());
-            let plugin = tiles::TilePlugin::new(loaded);
-            registry.register(Box::new(plugin));
+            let name = loaded.name().to_string();
+            match tile_executor::resolve_tile_config(&name, &tile_chroots) {
+                Some(config) => {
+                    log::info!(
+                        "Registering isolated tile: {} in {}",
+                        name,
+                        config.chroot_path.display()
+                    );
+                    registry.register(Box::new(tile_executor::TileExecutor::new(
+                        loaded,
+                        Some(config),
+                    )));
+                }
+                None => {
+                    log::info!("Registering tile plugin: {}", name);
+                    registry.register(Box::new(tiles::TilePlugin::new(loaded)));
+                }
+            }
         }
         log::info!("Tile plugin discovery complete");
     } else {

@@ -106,7 +106,7 @@ impl TileExecutor {
         Self { tile, config, native_lib }
     }
 
-    fn execute_native(&self, input_json: &str) -> PluginResult {
+    fn execute_native(&self, tile_input: &str) -> PluginResult {
         let lib = self
             .native_lib
             .as_ref()
@@ -121,7 +121,7 @@ impl TileExecutor {
                 .get(TILE_FREE_SYMBOL.as_bytes())
                 .ok();
 
-            let c_input = std::ffi::CString::new(input_json)
+            let c_input = std::ffi::CString::new(tile_input)
                 .map_err(|e| format!("CString: {}", e))?;
 
             let result_ptr = render(c_input.as_ptr());
@@ -177,21 +177,15 @@ impl Plugin for TileExecutor {
     }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
-        // Serialize input as JSON for IPC
-        let req = serde_json::json!({
-            "id": input.id,
-            "input": String::from_utf8_lossy(&input.content),
-            "mime": input.mime,
-            "url": input.url,
-            "extra": input.extra,
-        });
-        let input_json =
-            serde_json::to_string(&req).map_err(|e| format!("serialize input: {}", e))?;
+        // The tile ABI is one string: the paste's own content (see
+        // `PluginInput::tile_input`). Isolated tiles receive the same string
+        // over the pipe; only their JSON *output* is parsed.
+        let tile_input = input.tile_input();
 
         // Execute via isolated child process or native dlopen
         match &self.config {
-            Some(cfg) if !cfg.native => execute_isolated(&self.tile, cfg, &input_json),
-            _ => self.execute_native(&input_json),
+            Some(cfg) if !cfg.native => execute_isolated(&self.tile, cfg, &tile_input),
+            _ => self.execute_native(&tile_input),
         }
     }
 }
@@ -203,14 +197,14 @@ impl Plugin for TileExecutor {
 fn execute_isolated(
     tile: &DiscoveredTile,
     cfg: &TileConfig,
-    input_json: &str,
+    tile_input: &str,
 ) -> PluginResult {
     use crate::tile_isolation::{spawn_tile_execution, wait_finish, write_input, read_result};
 
     let mut handle = spawn_tile_execution(cfg)
         .map_err(|e| format!("spawn tile: {}", e))?;
 
-    write_input(&mut handle, input_json)
+    write_input(&mut handle, tile_input)
         .map_err(|e| format!("write input: {}", e))?;
 
     let output = read_result(&mut handle)

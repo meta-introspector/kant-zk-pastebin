@@ -22,6 +22,20 @@ pub struct PluginInput {
     pub extra: HashMap<String, String>,
 }
 
+impl PluginInput {
+    /// The string handed to a tile's `tile_render`.
+    ///
+    /// A tile's C-ABI takes a single string and each tile gives it a meaning
+    /// of its own (a CID, a SPARQL query, an org document). So the tile gets
+    /// the paste's own content, not a JSON envelope wrapped around it.
+    pub fn tile_input(&self) -> String {
+        // A NUL byte cannot travel through a NUL-terminated C string, so
+        // substitute U+FFFD rather than failing the whole render on content
+        // that happens to contain one.
+        String::from_utf8_lossy(&self.content).replace('\0', "\u{fffd}")
+    }
+}
+
 /// Plugin registry
 pub struct PluginRegistry {
     plugins: HashMap<String, Box<dyn Plugin>>,

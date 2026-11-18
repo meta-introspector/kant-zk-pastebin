@@ -4,21 +4,38 @@
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 
+/// Escape a value that is written into an HTML attribute.
+fn escape_html(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#x27;"),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 /// Render the tile view information as HTML for IPLD CID queries.
 /// Input: null-terminated string (could be a CID).
 fn tile_render_inner(input: &str) -> Result<String, String> {
     let cid = if input.is_empty() {
-        "bafk26ced9e439f678632689aeae842da24c"
+        "bafk26ced9e439f678632689aeae842da24c".to_string()
     } else {
-        input
+        input.to_string()
     };
+    let cid_attr = escape_html(&cid);
 
     let html = format!(
         r#"<div class="ipld-query-tile">
             <h2>🔗 IPLD CID Query</h2>
             <p>Query IPFS CIDs from the IPLD CAR store with recursive resolution and metadata.</p>
             <div style="margin:10px 0">
-                <input type="text" id="ipld-cid" placeholder="Enter CID (bafk..., Qm...)" value="{cid}" style="width:80%;padding:8px;font-family:monospace" />
+                <input type="text" id="ipld-cid" placeholder="Enter CID (bafk..., Qm...)" value="{cid_attr}" style="width:80%;padding:8px;font-family:monospace" />
                 <button onclick="queryIPLD()">Query</button>
                 <button onclick="resolveRecursive()">Resolve Recursive</button>
             </div>
@@ -51,8 +68,7 @@ fn tile_render_inner(input: &str) -> Result<String, String> {
                     }});
             }}
             </script>
-        </div>"#,
-        cid
+        </div>"#
     );
 
     let headlines: Vec<serde_json::Value> = Vec::new();
