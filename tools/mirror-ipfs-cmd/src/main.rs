@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use sha2::Digest;
 use std::fs;
 use std::io::Write;
 use std::time::Instant;
@@ -23,7 +24,7 @@ fn main() {
     for (i, entry) in entries.iter().enumerate() {
         if i % 2000 == 0 {
             print!("    {}/{}\r", i, entries.len());
-            let _ = stdio::stdout().flush();
+            let _ = std::io::stdout().flush();
         }
         let path = entry.path();
         let content = match fs::read_to_string(&path) {
@@ -67,7 +68,7 @@ fn main() {
     for (i, cid) in need_mirror.iter().enumerate() {
         if i % 50 == 0 {
             print!("    {}/{}\r", i, need_mirror.len());
-            let _ = stdio::stdout().flush();
+            let _ = std::io::stdout().flush();
         }
         match fetch_and_store(cid) {
             Ok(true) => { mirrored += 1; }
@@ -141,7 +142,7 @@ fn verify_block(cid: &str) -> bool {
         Ok(d) => d,
         Err(_) => return false,
     };
-    let hash = sha2::Sha256::digest(&data);
+    let hash = sha2::Sha256::digest(&data); let hash_hex = hex::encode(hash);
     let expected = &cid[2..];
     hash.to_string() == expected
 }
@@ -175,9 +176,9 @@ fn fetch_and_store(cid: &str) -> Result<bool, String> {
             continue;
         }
 
-        let hash = sha2::Sha256::digest(&data);
+        let hash = sha2::Sha256::digest(&data); let hash_hex = hex::encode(hash);
         let expected = &cid[2..];
-        if hash.to_string() != expected {
+        if hash_hex != expected {
             continue;
         }
 

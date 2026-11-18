@@ -614,7 +614,7 @@ pub fn render_ipfs_index(index: &crate::ipfs_index::IpfsIndex, base_path: &str, 
                     r#"<tr>
 <td class="ts">{ts}</td>
 <td><a href="{bp}/paste/{id}">{title}</a></td>
-<td class="cid"><a href="/ipfs/{cid}" title="open stored block">{cid_short}…</a></td>
+<td class="cid"><a href="{bp}/ipfs/{cid}" title="open stored block">{cid_short}…</a></td>
 <td>{size}</td>
 <td>{badge}</td>
 <td><button class="preview" data-cid="{cid}" onclick="openPreview(this.dataset.cid)">Preview</button></td>
@@ -689,9 +689,9 @@ th {{ color:#0ff; }}
 function openPreview(cid) {{
   var modal = document.getElementById('previewModal');
   var frame = document.getElementById('previewFrame');
-  document.getElementById('previewCid').textContent = cid; frame.src = '/ipfs/' + encodeURIComponent(cid);
+  document.getElementById('previewCid').textContent = cid; frame.src = '{bp}/ipfs/' + encodeURIComponent(cid);
   frame.srcdoc = '<!doctype html><meta charset="utf-8"><body style="font:13px monospace;padding:12px">loading…</body>';
-  frame.src = '/ipfs/' + encodeURIComponent(cid);
+  frame.src = '{bp}/ipfs/' + encodeURIComponent(cid);
   modal.classList.add('open');
 }}
 function closePreview() {{
