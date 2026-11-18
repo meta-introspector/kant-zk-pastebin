@@ -83,6 +83,25 @@ pub fn slugify(s: &str) -> String {
         .join("_")
 }
 
+/// Longest slug kept in a spool filename.
+///
+/// The filename doubles as the paste id and as a URL path segment, and titles
+/// are unbounded (an HTML `<title>` can be a whole sentence). Keep the head of
+/// the slug, which is the part that carries meaning; the CID token in the name
+/// is what actually identifies the paste.
+pub const MAX_SLUG_BYTES: usize = 48;
+
+pub fn bounded_slug(slug: &str) -> String {
+    if slug.len() <= MAX_SLUG_BYTES {
+        return slug.to_string();
+    }
+    let mut end = MAX_SLUG_BYTES;
+    while end > 0 && !slug.is_char_boundary(end) {
+        end -= 1;
+    }
+    slug[..end].trim_end_matches('_').to_string()
+}
+
 pub fn extract_ngrams(text: &str, n: usize, top: usize) -> Vec<(String, usize)> {
     let words: Vec<&str> = text.split_whitespace().collect();
     let mut counts: HashMap<String, usize> = HashMap::new();

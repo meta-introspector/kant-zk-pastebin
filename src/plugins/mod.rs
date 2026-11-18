@@ -2,6 +2,7 @@ pub mod approval;
 pub mod goap;
 pub mod git;
 pub mod git2nora;
+pub mod links;
 pub mod forgejo;
 pub mod github;
 pub mod lean_ctx;

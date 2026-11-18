@@ -158,7 +158,12 @@ pub fn rename_allm_pastes(options: &RenameOptions) -> Result<RenameReport, Strin
         };
 
         if options.rename_files {
-            let new_filename = rename_filename(&entry.filename, &item.title, target.selected_files);
+            // The new content has a new CID; its token goes in the new name so
+            // the renamed paste still answers a CID lookup without a sidecar.
+            let new_filename = crate::ipfs::stamp_cid_token(
+                &rename_filename(&entry.filename, &item.title, target.selected_files),
+                &new_cid,
+            );
             let new_path = unique_path(Path::new(&options.uucp_dir), &new_filename);
             if content_path != new_path {
                 if options.apply {
@@ -193,7 +198,7 @@ pub fn rename_allm_pastes(options: &RenameOptions) -> Result<RenameReport, Strin
     }
 
     if options.apply {
-        for (_, entry, content, new_cid) in &changed_entries {
+        for (_, entry, content, _new_cid) in &changed_entries {
             let content_path = if entry.uucp_path.is_empty() {
                 Path::new(&options.uucp_dir).join(format!("{}.txt", entry.id))
             } else {
@@ -201,16 +206,6 @@ pub fn rename_allm_pastes(options: &RenameOptions) -> Result<RenameReport, Strin
             };
             fs::write(&content_path, content)
                 .map_err(|e| format!("failed to write {}: {e}", content_path.display()))?;
-            fs::write(
-                Path::new(&options.uucp_dir).join(format!("{}.cid", new_cid)),
-                &entry.id,
-            )
-            .map_err(|e| {
-                format!(
-                    "failed to write cid file for {}: {e}",
-                    content_path.display()
-                )
-            })?;
         }
 
         let changes: HashMap<String, PasteIndex> = changed_entries
@@ -366,7 +361,7 @@ fn update_paste_header(content: &str, title: &str, description: &str) -> String 
 fn hash_content(content: &[u8]) -> (String, String) {
     let hash = Sha256::digest(content);
     (
-        format!("bafk{}", hex::encode(&hash[..16])),
+        crate::ipfs::cid_from_digest(&hash),
         hex::encode(hash),
     )
 }

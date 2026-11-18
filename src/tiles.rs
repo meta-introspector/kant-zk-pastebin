@@ -46,6 +46,16 @@ impl LoadedTile {
             return None;
         }
 
+        // The rest of the ABI must be present too. A tile without
+        // `tile_free_result` cannot have its returned buffer reclaimed, so
+        // loading it would quietly leak one allocation per render.
+        for sym in [TILE_RENDER_SYMBOL, TILE_FREE_SYMBOL] {
+            if unsafe { lib.get::<unsafe extern "C" fn()>(sym.as_bytes()) }.is_err() {
+                log::warn!("Tile at {:?} is missing {} — not loaded", path, sym);
+                return None;
+            }
+        }
+
         let name = path
             .file_stem()
             .and_then(|s| s.to_str())
@@ -114,6 +124,13 @@ impl Plugin for TilePlugin {
                 .get(TILE_RENDER_SYMBOL.as_bytes())
                 .map_err(|e| format!("symbol {}: {}", TILE_RENDER_SYMBOL, e))?;
 
+            // Resolve the deallocator before rendering: if it is missing we
+            // must fail instead of calling through an invalid pointer.
+            let free: Symbol<unsafe extern "C" fn(*mut std::os::raw::c_char)> = self
+                .lib
+                .get(TILE_FREE_SYMBOL.as_bytes())
+                .map_err(|e| format!("symbol {}: {}", TILE_FREE_SYMBOL, e))?;
+
             let result_ptr = render(cstr.as_ptr());
             if result_ptr.is_null() {
                 return Err("tile returned null".to_string());
@@ -124,12 +141,7 @@ impl Plugin for TilePlugin {
                 .map_err(|e| format!("CStr: {}", e))?
                 .to_string();
 
-            // Free the tile's allocated string
-            let free: Symbol<unsafe extern "C" fn(*mut std::os::raw::c_char)> = self
-                .lib
-                .get(TILE_FREE_SYMBOL.as_bytes())
-                .unwrap_or(std::mem::zeroed());
-
+            // Free the tile's allocated string with the tile's own deallocator
             free(result_ptr);
 
             // Parse result as JSON and convert to PluginResult
