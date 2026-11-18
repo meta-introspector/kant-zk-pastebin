@@ -1,0 +1,407 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 1000" font-family="'Segoe UI',Helvetica,Arial,sans-serif">
+  <title>Proof-Meme Network — Operations Broadcast (multi-feed, fully animated)</title>
+  <desc>A six-panel broadcast of the proof-meme firewall formalization. Every panel now animates on one shared 12-second loop so motion is visible everywhere, not just in one bar: a firewall scan-beam sweeps the log and verdict stamps pop in (ProofMeme.lean); a tracer dot climbs the metamorphosis curve 1-2^-n (Pepe.lean); the croak bars grow generation by generation and the air is seized at gen 4 (Croak.lean); the survival-of-the-wittiest mean-fitness dot rises while a variance-collapse badge pulses (Population/Coherence); the rating bars fill and pay out the conserved $1500 budget (RealityShow.lean); the 8-locus genome flips green one locus per generation with a fitness bar and finale stamp (EvolvingNetwork.lean). Each panel cites the backing theorem; every number is machine-checked.</desc>
+
+  <!-- ===================== defs ===================== -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0f2a"/>
+      <stop offset="1" stop-color="#1a0b2e"/>
+    </linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5ec7"/>
+      <stop offset="1" stop-color="#7b2ff7"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#36ff9a"/>
+      <stop offset="1" stop-color="#0f7a3a"/>
+    </linearGradient>
+    <linearGradient id="curvefill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00ffd0" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#00ffd0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0"  stop-color="#00ffd0" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#00ffd0" stop-opacity="0.45"/>
+      <stop offset="1"  stop-color="#00ffd0" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <!-- invisible motion paths for the tracer dots -->
+    <path id="curveB" fill="none" stroke="none"
+          d="M670,315 L728,232.5 L786,191.25 L844,170.6 L902,160.3 L960,155.2 L1018,152.6 L1076,151.3 L1134,150.6"/>
+    <path id="curveD" fill="none" stroke="none"
+          d="M670,575 L728,495 L786,455 L844,435 L902,425 L960,420 L1018,417.6 L1076,416.3 L1134,415.6"/>
+  </defs>
+
+  <rect width="1200" height="1000" fill="url(#bg)"/>
+  <!-- travelling scanline (whole screen) -->
+  <rect x="-340" y="0" width="340" height="1000" fill="url(#scan)" opacity="0.5">
+    <animate attributeName="x" values="-340;1200" dur="12s" repeatCount="indefinite"/>
+  </rect>
+
+  <!-- ===================== header ===================== -->
+  <rect x="20" y="16" width="1160" height="60" rx="12" fill="#11163a" stroke="#7b2ff7" stroke-width="2"/>
+  <text x="42" y="44" font-size="26" font-weight="800" fill="#ff5ec7" filter="url(#glow)">PROOF-MEME NETWORK</text>
+  <text x="42" y="65" font-size="14" fill="#9fb3ff">OPERATIONS BROADCAST · six independent feeds · every number below is a machine-checked theorem</text>
+  <g>
+    <rect x="1066" y="30" width="98" height="30" rx="15" fill="#e10600"/>
+    <circle cx="1086" cy="45" r="6" fill="#fff">
+      <animate attributeName="opacity" values="1;0.15;1" dur="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <text x="1100" y="50" font-size="16" font-weight="700" fill="#fff">LIVE</text>
+  </g>
+
+  <!-- ===================== global cycle clock ===================== -->
+  <text x="42" y="90" font-size="11" fill="#6b7bc0">generation clock (one 12s loop = generations 0 → 8 → finale):</text>
+  <rect x="360" y="80" width="600" height="8" rx="4" fill="#11163a" stroke="#2a2a55"/>
+  <rect x="360" y="80" width="0" height="8" rx="4" fill="#00ffd0" opacity="0.8">
+    <animate attributeName="width" values="0;600;600" keyTimes="0;0.9;1" dur="12s" repeatCount="indefinite"/>
+  </rect>
+  <circle cx="360" cy="84" r="6" fill="#00ffd0" filter="url(#glow)">
+    <animate attributeName="cx" values="360;960;960" keyTimes="0;0.9;1" dur="12s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- ============================================================ -->
+  <!-- PANEL A — Firewall log (varied verdicts, scan-beam + stamps)  -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="30" y="105" width="555" height="250" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="48" y="132" font-size="17" font-weight="700" fill="#9fb3ff">① ZERO-TRUST FIREWALL LOG — drop by default</text>
+    <text x="48" y="152" font-size="12" fill="#6b7bc0">a meme exists only if its claim is proved; humor must then pay the toll · ProofMeme.lean</text>
+
+    <!-- sweeping scan beam over the three entries -->
+    <rect x="36" y="164" width="543" height="26" rx="6" fill="#00ffd0" opacity="0.14">
+      <animate attributeName="y" values="164;164;222;280;164" keyTimes="0;0.15;0.45;0.75;1" dur="12s" repeatCount="indefinite"/>
+    </rect>
+
+    <!-- Entry 1: ACCEPT (catgirl, 7.3 >= 7) -->
+    <g transform="translate(48,164)">
+      <rect width="489" height="52" rx="8" fill="#11163a" stroke="#0f7a3a"/>
+      <rect width="6" height="52" rx="3" fill="#36ff9a"/>
+      <text x="18" y="22" font-size="14" font-weight="700" fill="#ffd0e8">“Schrödinger's Catgirl”</text>
+      <text x="18" y="42" font-size="12" fill="#9fb3ff">claim: Online ∧ ¬Cringe — witness verified · grade 7.3 ≥ 7</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.2;0.23;1" dur="12s" repeatCount="indefinite"/>
+        <rect x="392" y="13" width="86" height="26" rx="13" fill="url(#green)"/>
+        <text x="435" y="31" font-size="14" font-weight="800" fill="#06371d" text-anchor="middle">ACCEPT</text>
+      </g>
+    </g>
+
+    <!-- Entry 2: DROP (npc, no keypair) -->
+    <g transform="translate(48,222)">
+      <rect width="489" height="52" rx="8" fill="#11163a" stroke="#7a1029"/>
+      <rect width="6" height="52" rx="3" fill="#ff5b5b"/>
+      <text x="18" y="22" font-size="14" font-weight="700" fill="#ffd0e8">“NPC when you ask for their public key”</text>
+      <text x="18" y="42" font-size="12" fill="#ff9d9d">claim: hasKeypair = true — no witness exists · IsEmpty (/dev/null)</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.45;0.48;1" dur="12s" repeatCount="indefinite"/>
+        <rect x="392" y="13" width="86" height="26" rx="13" fill="#7a1029" stroke="#ff5b5b"/>
+        <text x="435" y="31" font-size="14" font-weight="800" fill="#ff9d9d" text-anchor="middle">DROP</text>
+      </g>
+    </g>
+
+    <!-- Entry 3: ACCEPT (exceptional prime, 9.001 >= 9) -->
+    <g transform="translate(48,280)">
+      <rect width="489" height="52" rx="8" fill="#11163a" stroke="#0f7a3a"/>
+      <rect width="6" height="52" rx="3" fill="#36ff9a"/>
+      <text x="18" y="22" font-size="14" font-weight="700" fill="#ffd0e8">“42 = 41 + 1, and 41 is prime”</text>
+      <text x="18" y="42" font-size="12" fill="#9fb3ff">claim: 42=41+1 ∧ Prime 41 — witness verified · grade 9.001 ≥ 9</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.7;0.73;1" dur="12s" repeatCount="indefinite"/>
+        <rect x="392" y="13" width="86" height="26" rx="13" fill="url(#green)"/>
+        <text x="435" y="31" font-size="14" font-weight="800" fill="#06371d" text-anchor="middle">ACCEPT</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PANEL B — Metamorphosis fitness curve 1 - 2^-n (tracer dot)   -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="615" y="105" width="555" height="250" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="633" y="132" font-size="17" font-weight="700" fill="#9fb3ff">② METAMORPHOSIS — fitness(n) = 1 − 2⁻ⁿ</text>
+    <text x="633" y="152" font-size="12" fill="#6b7bc0">protozoan → frog; crosses the frog threshold 9/10, ceiling 1 · Pepe.lean</text>
+
+    <!-- axes -->
+    <line x1="670" y1="315" x2="1140" y2="315" stroke="#2a2a55"/>
+    <line x1="670" y1="160" x2="670" y2="315" stroke="#2a2a55"/>
+    <!-- ceiling 1 -->
+    <line x1="670" y1="150" x2="1140" y2="150" stroke="#36ff9a" stroke-width="1" stroke-dasharray="5 4" opacity="0.6"/>
+    <text x="1140" y="146" font-size="11" fill="#36ff9a" text-anchor="end">ceiling 1</text>
+    <!-- threshold 9/10 -->
+    <line x1="670" y1="166.5" x2="1140" y2="166.5" stroke="#ffcf5e" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+    <text x="676" y="183" font-size="11" fill="#ffcf5e">frog threshold 9/10 — crossed first at gen 4</text>
+    <!-- area + curve -->
+    <polygon points="670,315 670,315 728,232.5 786,191.25 844,170.6 902,160.3 960,155.2 1018,152.6 1076,151.3 1134,150.6 1134,315" fill="url(#curvefill)"/>
+    <polyline points="670,315 728,232.5 786,191.25 844,170.6 902,160.3 960,155.2 1018,152.6 1076,151.3 1134,150.6"
+              fill="none" stroke="#00ffd0" stroke-width="2.5" filter="url(#glow)"/>
+    <!-- markers -->
+    <g fill="#00ffd0">
+      <circle cx="670" cy="315" r="3"/><circle cx="728" cy="232.5" r="3"/><circle cx="786" cy="191.25" r="3"/>
+      <circle cx="844" cy="170.6" r="3"/><circle cx="960" cy="155.2" r="3"/>
+      <circle cx="1018" cy="152.6" r="3"/><circle cx="1076" cy="151.3" r="3"/><circle cx="1134" cy="150.6" r="3"/>
+    </g>
+    <circle cx="902" cy="160.3" r="6" fill="#ffcf5e" stroke="#1a0b2e" stroke-width="1.5"/>
+    <text x="902" y="205" font-size="11" fill="#ffcf5e" text-anchor="middle">gen 4 = 15/16</text>
+    <text x="908" y="332" font-size="10" fill="#6b7bc0" text-anchor="middle">generation →  0  1  2  3  4  5  6  7  8</text>
+    <!-- tracer dot climbing the curve -->
+    <circle r="7" fill="#fff" filter="url(#glow)">
+      <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear">
+        <mpath href="#curveB" xlink:href="#curveB"/>
+      </animateMotion>
+    </circle>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PANEL C — The croak: first domination of the air (bars grow)  -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="30" y="370" width="555" height="250" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="48" y="397" font-size="17" font-weight="700" fill="#9fb3ff">③ THE CROAK — first conquest of the air</text>
+    <text x="48" y="417" font-size="12" fill="#6b7bc0">honest signal: croak power = fitness; air seized when croak &gt; 9/10 · Croak.lean</text>
+
+    <!-- threshold line -->
+    <line x1="60" y1="436.5" x2="555" y2="436.5" stroke="#ffcf5e" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>
+    <text x="555" y="432" font-size="11" fill="#ffcf5e" text-anchor="end">air domination threshold 9/10</text>
+    <line x1="60" y1="585" x2="555" y2="585" stroke="#2a2a55"/>
+
+    <!-- bars gen 1..8 grow from the baseline (585), staggered one per generation -->
+    <g>
+      <rect x="70"  y="585" width="45" height="0" rx="4" fill="#7a1029" stroke="#ff5b5b">
+        <animate attributeName="y"      values="585;585;502.5;502.5" keyTimes="0;0.1;0.15;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;82.5;82.5"       keyTimes="0;0.1;0.15;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="92"  y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">1</text>
+
+      <rect x="130" y="585" width="45" height="0" rx="4" fill="#7a1029" stroke="#ff5b5b">
+        <animate attributeName="y"      values="585;585;461.25;461.25" keyTimes="0;0.2;0.25;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;123.75;123.75"      keyTimes="0;0.2;0.25;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="152" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">2</text>
+
+      <rect x="190" y="585" width="45" height="0" rx="4" fill="#7a1029" stroke="#ff5b5b">
+        <animate attributeName="y"      values="585;585;440.6;440.6" keyTimes="0;0.3;0.35;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;144.4;144.4"     keyTimes="0;0.3;0.35;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="212" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">3</text>
+
+      <!-- gen4: first to cross — green + star -->
+      <rect x="250" y="585" width="45" height="0" rx="4" fill="url(#green)" stroke="#36ff9a" stroke-width="2">
+        <animate attributeName="y"      values="585;585;430.3;430.3" keyTimes="0;0.4;0.45;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;154.7;154.7"     keyTimes="0;0.4;0.45;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="272" y="600" font-size="10" fill="#36ff9a" font-weight="700" text-anchor="middle">4★</text>
+
+      <rect x="310" y="585" width="45" height="0" rx="4" fill="url(#green)">
+        <animate attributeName="y"      values="585;585;425.1;425.1" keyTimes="0;0.5;0.55;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;159.9;159.9"     keyTimes="0;0.5;0.55;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="332" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">5</text>
+
+      <rect x="370" y="585" width="45" height="0" rx="4" fill="url(#green)">
+        <animate attributeName="y"      values="585;585;422.6;422.6" keyTimes="0;0.6;0.65;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;162.4;162.4"     keyTimes="0;0.6;0.65;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="392" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">6</text>
+
+      <rect x="430" y="585" width="45" height="0" rx="4" fill="url(#green)">
+        <animate attributeName="y"      values="585;585;421.3;421.3" keyTimes="0;0.7;0.75;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;163.7;163.7"     keyTimes="0;0.7;0.75;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="452" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">7</text>
+
+      <rect x="490" y="585" width="45" height="0" rx="4" fill="url(#green)">
+        <animate attributeName="y"      values="585;585;420.6;420.6" keyTimes="0;0.8;0.85;1" dur="12s" repeatCount="indefinite"/>
+        <animate attributeName="height" values="0;0;164.4;164.4"     keyTimes="0;0.8;0.85;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="512" y="600" font-size="10" fill="#9fb3ff" text-anchor="middle">8</text>
+    </g>
+
+    <!-- AIR SEIZED stamp appears when gen 4 crosses -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.45;0.48;1" dur="12s" repeatCount="indefinite"/>
+      <rect x="300" y="446" width="120" height="22" rx="11" fill="url(#green)"/>
+      <text x="360" y="462" font-size="12" font-weight="800" fill="#06371d" text-anchor="middle">AIR SEIZED</text>
+    </g>
+    <text x="48" y="613" font-size="11" fill="#6b7bc0">silent for gens 0–3 · air dominated for the first time at gen 4 (first_domination_of_air)</text>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PANEL D — Survival of the wittiest + variance collapse        -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="615" y="370" width="555" height="250" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="633" y="397" font-size="17" font-weight="700" fill="#9fb3ff">④ SURVIVAL OF THE WITTIEST</text>
+    <text x="633" y="417" font-size="12" fill="#6b7bc0">population mean fitness 1 − 2⁻ⁿ → 1; variance collapses to 0 · Population/Coherence</text>
+
+    <line x1="670" y1="585" x2="1140" y2="585" stroke="#2a2a55"/>
+    <line x1="670" y1="415" x2="670" y2="585" stroke="#2a2a55"/>
+    <line x1="670" y1="415" x2="1140" y2="415" stroke="#36ff9a" stroke-width="1" stroke-dasharray="5 4" opacity="0.6"/>
+    <text x="1140" y="411" font-size="11" fill="#36ff9a" text-anchor="end">Pepe ceiling 1</text>
+
+    <polygon points="670,575 728,495 786,455 844,435 902,425 960,420 1018,417.6 1076,416.3 1134,415.6 1134,585 670,585" fill="url(#curvefill)"/>
+    <polyline points="670,575 728,495 786,455 844,435 902,425 960,420 1018,417.6 1076,416.3 1134,415.6"
+              fill="none" stroke="#ff5ec7" stroke-width="2.5" filter="url(#glow)"/>
+    <g fill="#ff5ec7">
+      <circle cx="728" cy="495" r="3"/><circle cx="786" cy="455" r="3"/><circle cx="844" cy="435" r="3"/>
+      <circle cx="902" cy="425" r="3"/><circle cx="1018" cy="417.6" r="3"/><circle cx="1134" cy="415.6" r="3"/>
+    </g>
+    <!-- variance collapse badge (pulses) -->
+    <g transform="translate(690,432)">
+      <rect width="150" height="40" rx="8" fill="#11163a" stroke="#7b2ff7">
+        <animate attributeName="stroke" values="#7b2ff7;#36ff9a;#7b2ff7" dur="3s" repeatCount="indefinite"/></rect>
+      <text x="12" y="18" font-size="12" fill="#9fb3ff">variance → 0</text>
+      <text x="12" y="33" font-size="11" fill="#6b7bc0">coherent super-frog regime</text>
+    </g>
+    <text x="908" y="602" font-size="11" fill="#6b7bc0" text-anchor="middle">selective pressure strictly enriches the pool each generation</text>
+    <!-- tracer dot climbing the survival curve -->
+    <circle r="7" fill="#fff" filter="url(#glow)">
+      <animateMotion dur="12s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear">
+        <mpath href="#curveD" xlink:href="#curveD"/>
+      </animateMotion>
+    </circle>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PANEL E — Ratings & advertiser sponsorship economics (fill)   -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="30" y="635" width="555" height="265" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="48" y="662" font-size="17" font-weight="700" fill="#9fb3ff">⑤ RATINGS &amp; SPONSORSHIP</text>
+    <text x="48" y="682" font-size="12" fill="#6b7bc0">audience picks the top channel; ad budget 1500 splits by rating share · RealityShow.lean</text>
+
+    <!-- Mutant Madness: rating 7 -> $700 -->
+    <g transform="translate(48,700)">
+      <text x="0" y="14" font-size="13" fill="#ffd0e8">Mutant Madness</text>
+      <rect x="0" y="20" width="0" height="20" rx="10" fill="url(#bar)">
+        <animate attributeName="width" values="0;0;280;280" keyTimes="0;0.2;0.32;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="290" y="35" font-size="13" font-weight="700" fill="#ff5ec7">★ 7</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.32;0.35;1" dur="12s" repeatCount="indefinite"/>
+        <text x="430" y="35" font-size="14" font-weight="700" fill="#36ff9a" text-anchor="end">$700</text>
+        <text x="500" y="35" font-size="11" fill="#6b7bc0" text-anchor="end">/1500</text></g>
+    </g>
+    <!-- Selection Sunday: rating 5 -> $500 -->
+    <g transform="translate(48,752)">
+      <text x="0" y="14" font-size="13" fill="#9fb3ff">Selection Sunday</text>
+      <rect x="0" y="20" width="0" height="20" rx="10" fill="#7b2ff7">
+        <animate attributeName="width" values="0;0;200;200" keyTimes="0;0.4;0.52;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="210" y="35" font-size="13" fill="#9fb3ff">5</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.52;0.55;1" dur="12s" repeatCount="indefinite"/>
+        <text x="430" y="35" font-size="14" fill="#9fb3ff" text-anchor="end">$500</text></g>
+    </g>
+    <!-- Genesis Network: rating 3 -> $300 -->
+    <g transform="translate(48,804)">
+      <text x="0" y="14" font-size="13" fill="#9fb3ff">Genesis Network</text>
+      <rect x="0" y="20" width="0" height="20" rx="10" fill="#4458c0">
+        <animate attributeName="width" values="0;0;120;120" keyTimes="0;0.6;0.72;1" dur="12s" repeatCount="indefinite"/></rect>
+      <text x="130" y="35" font-size="13" fill="#9fb3ff">3</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.72;0.75;1" dur="12s" repeatCount="indefinite"/>
+        <text x="430" y="35" font-size="14" fill="#9fb3ff" text-anchor="end">$300</text></g>
+    </g>
+    <line x1="48" y1="862" x2="537" y2="862" stroke="#2a2a55"/>
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.78;0.82;1" dur="12s" repeatCount="indefinite"/>
+      <text x="48" y="884" font-size="12" fill="#36ff9a">conserved: 700 + 500 + 300 = 1500 (whole budget lands · sponsorship_conservation)</text></g>
+  </g>
+
+  <!-- ============================================================ -->
+  <!-- PANEL F — Evolving 8-locus genome (now loops continuously)    -->
+  <!-- ============================================================ -->
+  <g>
+    <rect x="615" y="635" width="555" height="265" rx="12" fill="#0e1334" stroke="#2a2a55" stroke-width="1.5"/>
+    <text x="633" y="662" font-size="17" font-weight="700" fill="#9fb3ff">⑥ EVOLVING GENOME — 8 loci → target</text>
+    <text x="633" y="682" font-size="12" fill="#6b7bc0">directed mutation flips one cringe locus per generation · EvolvingNetwork.lean</text>
+
+    <!-- 8 loci flipping 0->1, one per generation, looping every 12s -->
+    <g transform="translate(635,700)">
+      <!-- k=0 (gen 1, p=0.1) -->
+      <g transform="translate(0,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.1;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.1;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.1;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=1 (gen 2, p=0.2) -->
+      <g transform="translate(64,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.2;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.2;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.2;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=2 (gen 3, p=0.3) -->
+      <g transform="translate(128,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.3;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.3;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.3;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=3 (gen 4, p=0.4) -->
+      <g transform="translate(192,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.4;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.4;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.4;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=4 (gen 5, p=0.5) -->
+      <g transform="translate(256,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.5;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.5;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.5;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=5 (gen 6, p=0.6) -->
+      <g transform="translate(320,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.6;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.6;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.6;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=6 (gen 7, p=0.7) -->
+      <g transform="translate(384,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.7;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.7;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.7;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+      <!-- k=7 (gen 8, p=0.8) -->
+      <g transform="translate(448,0)">
+        <rect width="48" height="48" rx="8" fill="#7a1029" stroke="#ff5ec7" stroke-width="1.5">
+          <animate attributeName="fill" values="#7a1029;#0f7a3a;#0f7a3a" keyTimes="0;0.8;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></rect>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#ffd0e8">0
+          <animate attributeName="opacity" values="1;0;0" keyTimes="0;0.8;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+        <text x="24" y="33" font-size="22" font-weight="700" text-anchor="middle" fill="#d0ffe0" opacity="0">1
+          <animate attributeName="opacity" values="0;1;1" keyTimes="0;0.8;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text></g>
+    </g>
+
+    <!-- fitness bar 0..8 -->
+    <text x="633" y="785" font-size="13" fill="#9fb3ff">FITNESS (loci matched)</text>
+    <rect x="633" y="794" width="430" height="20" rx="10" fill="#11163a" stroke="#2a2a55"/>
+    <rect x="633" y="794" width="0" height="20" rx="10" fill="url(#green)">
+      <animate attributeName="width"
+               values="0;0;53.75;107.5;161.25;215;268.75;322.5;376.25;430;430"
+               keyTimes="0;0.1;0.2;0.3;0.4;0.5;0.6;0.7;0.8;0.9;1"
+               dur="12s" repeatCount="indefinite" calcMode="linear"/></rect>
+    <text x="1075" y="809" font-size="14" font-weight="700" fill="#36ff9a">/ 8</text>
+
+    <!-- finale stamp -->
+    <g transform="translate(633,832)">
+      <text x="0" y="16" font-size="12" fill="#6b7bc0">finale: gen 8 reaches the target — cleared = true, grade 17/2 = 8.5</text>
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.85;0.88;1" dur="12s" repeatCount="indefinite"/>
+        <rect x="350" y="2" width="180" height="22" rx="11" fill="url(#green)"/>
+        <text x="440" y="18" font-size="13" font-weight="800" fill="#06371d" text-anchor="middle">PROOF-MEME VERIFIED</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- ===================== footer: backing theorems ===================== -->
+  <rect x="20" y="910" width="1160" height="72" rx="10" fill="#11163a" stroke="#7b2ff7" stroke-width="1.5"/>
+  <text x="40" y="934" font-size="13" font-weight="700" fill="#9fb3ff">BACKING THEOREMS (all kernel-checked, no sorry):</text>
+  <text x="40" y="954" font-size="12" fill="#6b7bc0">① catgirl_accepted · npc_dropped · exceptional_prime_accepted   ② metamorphosis / step_iterate_fitness   ③ first_domination_of_air / croak_amplifies</text>
+  <text x="40" y="972" font-size="12" fill="#6b7bc0">④ survival_of_the_wittiest / avgFitness_strictMono / fitnessVariance_const   ⑤ mutant_madness_tops / lineup_budget_conserved   ⑥ broadcast_finale / evolve_reaches_target</text>
+</svg>

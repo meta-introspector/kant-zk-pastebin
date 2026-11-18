@@ -1,0 +1,41 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "plocate",
+  "title": "🔎 plocate",
+  "version": "0.1.0",
+  "description": "Filesystem index search, rendered by the plocate exec provider — the backend the zos omnisearch plugin already uses.",
+  "provider": {
+    "kind": "exec",
+    "command": ["${MOUNT_DIR}/plocate-tile.py"],
+    "timeout_ms": 4000
+  },
+  "tags": ["exec", "search", "zos"],
+  "source": "~/zos-server/plugins/omnisearch",
+  "hydration": [
+    {
+      "id": "interface",
+      "status": "deployed",
+      "evidence": ["GET /tile/plocate?q=nginx → 200, hits from plocate -i"]
+    },
+    {
+      "id": "service",
+      "status": "deployed",
+      "evidence": ["exec provider of kant-pastebin.service (SupplementaryGroups=plocate)"]
+    },
+    {
+      "id": "nginx",
+      "status": "deployed",
+      "evidence": ["/etc/nginx/services.d/pastebin.conf → 127.0.0.1:8090"]
+    },
+    {
+      "id": "static",
+      "status": "not_applicable",
+      "note": "the page is rendered per request from the index; nothing is prebuilt"
+    },
+    {
+      "id": "archive",
+      "status": "missing",
+      "note": "this descriptor's CID is not archived yet"
+    }
+  ]
+}

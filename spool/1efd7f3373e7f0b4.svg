@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="760" viewBox="0 0 720 760">
+  <rect width="720" height="760" fill="#04121c"/>
+  <text x="360" y="28" fill="#9dd6ff" font-size="15" font-family="monospace" text-anchor="middle">MATHLIB REGION ATLAS — hub-discounted cone similarity (node size = weighted mass)</text>
+  <line x1="359.998972" y1="100.000000" x2="473.885320" y2="124.206853" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="359.998972" y1="100.000000" x2="568.079863" y2="192.642666" stroke="#4fc3ff" stroke-width="3.850000" stroke-opacity="0.450000"/>
+  <line x1="359.998972" y1="100.000000" x2="626.295507" y2="293.474263" stroke="#4fc3ff" stroke-width="4.933333" stroke-opacity="0.550000"/>
+  <line x1="359.998972" y1="100.000000" x2="638.466238" y2="409.266946" stroke="#4fc3ff" stroke-width="5.100000" stroke-opacity="0.565385"/>
+  <line x1="359.998972" y1="100.000000" x2="524.580703" y2="606.524153" stroke="#4fc3ff" stroke-width="1.933333" stroke-opacity="0.273077"/>
+  <line x1="359.998972" y1="100.000000" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="3.683333" stroke-opacity="0.434615"/>
+  <line x1="359.998972" y1="100.000000" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="4.266667" stroke-opacity="0.488462"/>
+  <line x1="359.998972" y1="100.000000" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.683333" stroke-opacity="0.250000"/>
+  <line x1="359.998972" y1="100.000000" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="4.766667" stroke-opacity="0.534615"/>
+  <line x1="359.998972" y1="100.000000" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="359.998972" y1="100.000000" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.433333" stroke-opacity="0.411538"/>
+  <line x1="359.998972" y1="100.000000" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.433333" stroke-opacity="0.411538"/>
+  <line x1="473.885320" y1="124.206853" x2="568.079863" y2="192.642666" stroke="#4fc3ff" stroke-width="4.016667" stroke-opacity="0.465385"/>
+  <line x1="473.885320" y1="124.206853" x2="626.295507" y2="293.474263" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="473.885320" y1="124.206853" x2="638.466238" y2="409.266946" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="473.885320" y1="124.206853" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="2.100000" stroke-opacity="0.288462"/>
+  <line x1="473.885320" y1="124.206853" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="2.933333" stroke-opacity="0.365385"/>
+  <line x1="473.885320" y1="124.206853" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="1.933333" stroke-opacity="0.273077"/>
+  <line x1="473.885320" y1="124.206853" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="8.850000" stroke-opacity="0.911538"/>
+  <line x1="473.885320" y1="124.206853" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="2.683333" stroke-opacity="0.342308"/>
+  <line x1="473.885320" y1="124.206853" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.766667" stroke-opacity="0.442308"/>
+  <line x1="568.079863" y1="192.642666" x2="626.295507" y2="293.474263" stroke="#4fc3ff" stroke-width="4.183333" stroke-opacity="0.480769"/>
+  <line x1="568.079863" y1="192.642666" x2="638.466238" y2="409.266946" stroke="#4fc3ff" stroke-width="3.850000" stroke-opacity="0.450000"/>
+  <line x1="568.079863" y1="192.642666" x2="524.580703" y2="606.524153" stroke="#4fc3ff" stroke-width="1.850000" stroke-opacity="0.265385"/>
+  <line x1="568.079863" y1="192.642666" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="3.683333" stroke-opacity="0.434615"/>
+  <line x1="568.079863" y1="192.642666" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="3.600000" stroke-opacity="0.426923"/>
+  <line x1="568.079863" y1="192.642666" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.600000" stroke-opacity="0.242308"/>
+  <line x1="568.079863" y1="192.642666" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="3.016667" stroke-opacity="0.373077"/>
+  <line x1="568.079863" y1="192.642666" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="4.016667" stroke-opacity="0.465385"/>
+  <line x1="568.079863" y1="192.642666" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.266667" stroke-opacity="0.396154"/>
+  <line x1="568.079863" y1="192.642666" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="6.850000" stroke-opacity="0.726923"/>
+  <line x1="626.295507" y1="293.474263" x2="638.466238" y2="409.266946" stroke="#4fc3ff" stroke-width="5.850000" stroke-opacity="0.634615"/>
+  <line x1="626.295507" y1="293.474263" x2="524.580703" y2="606.524153" stroke="#4fc3ff" stroke-width="2.100000" stroke-opacity="0.288462"/>
+  <line x1="626.295507" y1="293.474263" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="5.183333" stroke-opacity="0.573077"/>
+  <line x1="626.295507" y1="293.474263" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="6.100000" stroke-opacity="0.657692"/>
+  <line x1="626.295507" y1="293.474263" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.683333" stroke-opacity="0.250000"/>
+  <line x1="626.295507" y1="293.474263" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="4.016667" stroke-opacity="0.465385"/>
+  <line x1="626.295507" y1="293.474263" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="626.295507" y1="293.474263" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.600000" stroke-opacity="0.426923"/>
+  <line x1="626.295507" y1="293.474263" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.683333" stroke-opacity="0.434615"/>
+  <line x1="638.466238" y1="409.266946" x2="524.580703" y2="606.524153" stroke="#4fc3ff" stroke-width="1.933333" stroke-opacity="0.273077"/>
+  <line x1="638.466238" y1="409.266946" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="5.100000" stroke-opacity="0.565385"/>
+  <line x1="638.466238" y1="409.266946" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="4.933333" stroke-opacity="0.550000"/>
+  <line x1="638.466238" y1="409.266946" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.766667" stroke-opacity="0.257692"/>
+  <line x1="638.466238" y1="409.266946" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="4.766667" stroke-opacity="0.534615"/>
+  <line x1="638.466238" y1="409.266946" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="2.766667" stroke-opacity="0.350000"/>
+  <line x1="638.466238" y1="409.266946" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.933333" stroke-opacity="0.457692"/>
+  <line x1="638.466238" y1="409.266946" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.683333" stroke-opacity="0.434615"/>
+  <line x1="602.487628" y1="519.999109" x2="301.785734" y2="653.881542" stroke="#4fc3ff" stroke-width="1.683333" stroke-opacity="0.250000"/>
+  <line x1="524.580703" y1="606.524153" x2="418.216280" y2="653.881114" stroke="#4fc3ff" stroke-width="2.516667" stroke-opacity="0.326923"/>
+  <line x1="524.580703" y1="606.524153" x2="301.785734" y2="653.881542" stroke="#4fc3ff" stroke-width="1.683333" stroke-opacity="0.250000"/>
+  <line x1="524.580703" y1="606.524153" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="1.600000" stroke-opacity="0.242308"/>
+  <line x1="524.580703" y1="606.524153" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.933333" stroke-opacity="0.273077"/>
+  <line x1="524.580703" y1="606.524153" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="2.600000" stroke-opacity="0.334615"/>
+  <line x1="524.580703" y1="606.524153" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="1.683333" stroke-opacity="0.250000"/>
+  <line x1="418.216280" y1="653.881114" x2="195.420962" y2="606.525364" stroke="#4fc3ff" stroke-width="3.850000" stroke-opacity="0.450000"/>
+  <line x1="418.216280" y1="653.881114" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.766667" stroke-opacity="0.257692"/>
+  <line x1="418.216280" y1="653.881114" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="3.766667" stroke-opacity="0.442308"/>
+  <line x1="418.216280" y1="653.881114" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="2.100000" stroke-opacity="0.288462"/>
+  <line x1="418.216280" y1="653.881114" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.016667" stroke-opacity="0.373077"/>
+  <line x1="418.216280" y1="653.881114" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.600000" stroke-opacity="0.426923"/>
+  <line x1="301.785734" y1="653.881542" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.600000" stroke-opacity="0.242308"/>
+  <line x1="195.420962" y1="606.525364" x2="117.513402" y2="520.000892" stroke="#4fc3ff" stroke-width="1.600000" stroke-opacity="0.242308"/>
+  <line x1="195.420962" y1="606.525364" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="3.183333" stroke-opacity="0.388462"/>
+  <line x1="195.420962" y1="606.525364" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="2.933333" stroke-opacity="0.365385"/>
+  <line x1="195.420962" y1="606.525364" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="3.433333" stroke-opacity="0.411538"/>
+  <line x1="195.420962" y1="606.525364" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.183333" stroke-opacity="0.388462"/>
+  <line x1="117.513402" y1="520.000892" x2="81.533977" y2="409.268994" stroke="#4fc3ff" stroke-width="2.100000" stroke-opacity="0.288462"/>
+  <line x1="117.513402" y1="520.000892" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="1.600000" stroke-opacity="0.242308"/>
+  <line x1="81.533977" y1="409.268994" x2="93.703857" y2="293.476221" stroke="#4fc3ff" stroke-width="1.933333" stroke-opacity="0.273077"/>
+  <line x1="81.533977" y1="409.268994" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="2.933333" stroke-opacity="0.365385"/>
+  <line x1="81.533977" y1="409.268994" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="2.850000" stroke-opacity="0.357692"/>
+  <line x1="93.703857" y1="293.476221" x2="151.918760" y2="192.644196" stroke="#4fc3ff" stroke-width="2.683333" stroke-opacity="0.342308"/>
+  <line x1="93.703857" y1="293.476221" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.766667" stroke-opacity="0.442308"/>
+  <line x1="151.918760" y1="192.644196" x2="246.112799" y2="124.207691" stroke="#4fc3ff" stroke-width="3.266667" stroke-opacity="0.396154"/>
+  <circle cx="359.998972" cy="100.000000" r="11.675067" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="359.998972" y="82.324933" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">Algebra</text>
+  <circle cx="473.885320" cy="124.206853" r="22.000000" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="473.885320" y="96.206853" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">Analysis</text>
+  <circle cx="568.079863" cy="192.642666" r="12.575282" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="568.079863" y="174.067384" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">Topology</text>
+  <circle cx="626.295507" cy="293.474263" r="11.402576" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="626.295507" y="276.071687" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">NumberTheory</text>
+  <circle cx="638.466238" cy="409.266946" r="11.161680" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="638.466238" y="392.105267" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">LinearAlgebra</text>
+  <circle cx="602.487628" cy="519.999109" r="6.114891" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="602.487628" y="507.884217" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">CategoryTheory</text>
+  <circle cx="524.580703" cy="606.524153" r="7.272095" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="524.580703" y="593.252059" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">Combinatorics</text>
+  <circle cx="418.216280" cy="653.881114" r="9.653890" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="418.216280" y="638.227224" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">SetTheory</text>
+  <circle cx="301.785734" cy="653.881542" r="6.202423" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="301.785734" y="641.679119" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">Order</text>
+  <circle cx="195.420962" cy="606.525364" r="13.777961" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="195.420962" y="586.747403" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">GroupTheory</text>
+  <circle cx="117.513402" cy="520.000892" r="7.191061" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="117.513402" y="506.809831" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">RingTheory</text>
+  <circle cx="81.533977" cy="409.268994" r="8.907285" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="81.533977" y="394.361709" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">FieldTheory</text>
+  <circle cx="93.703857" cy="293.476221" r="21.989438" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="93.703857" y="265.486784" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">MeasureTheory</text>
+  <circle cx="151.918760" cy="192.644196" r="14.889929" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="151.918760" y="171.754267" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">AlgebraicGeometry</text>
+  <circle cx="246.112799" cy="124.207691" r="12.810008" fill="#1f6fae" fill-opacity="0.9"/>
+  <text x="246.112799" y="105.397682" fill="#eaf6ff" font-size="11" font-family="monospace" text-anchor="middle">AlgebraicTopology</text>
+</svg>

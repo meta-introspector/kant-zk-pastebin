@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "nginx-fronts",
+  "title": "🌐 nginx fronts",
+  "version": "0.2.0",
+  "description": "Every live nginx front, read from nginx-fronts.service.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/tile/nginx-fronts"
+  },
+  "tags": [
+    "builtin",
+    "nginx"
+  ],
+  "source": "src/handlers.rs"
+}

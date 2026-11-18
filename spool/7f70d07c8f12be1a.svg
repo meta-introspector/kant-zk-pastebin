@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="940" viewBox="0 0 900 940" font-family="'Comic Sans MS','Trebuchet MS',sans-serif">
+  <defs>
+    <radialGradient id="brain" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#ffe0f0"/>
+      <stop offset="100%" stop-color="#ff8ec0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#fff8c0"/>
+      <stop offset="60%" stop-color="#ffd23f"/>
+      <stop offset="100%" stop-color="#ff7b00"/>
+    </radialGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1026"/>
+      <stop offset="100%" stop-color="#241b3a"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="35%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#9be7ff"/>
+      <stop offset="55%" stop-color="#3aa0ff"/>
+      <stop offset="100%" stop-color="#0b3a8a"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="900" height="940" fill="url(#sky)"/>
+  <text x="450" y="48" font-size="30" fill="#ffd23f" text-anchor="middle" font-weight="bold">EXPANDING BRAIN: NORMED DIVISION ALGEBRAS</text>
+  <text x="450" y="78" font-size="17" fill="#bfc8ff" text-anchor="middle">…and how their unit spheres become Hopf fibres</text>
+
+  <!-- Panel rows -->
+  <g>
+    <!-- Row 1: R -->
+    <rect x="30" y="100" width="500" height="180" rx="14" fill="#141a33" stroke="#3a4a80"/>
+    <ellipse cx="640" cy="190" rx="80" ry="70" fill="url(#brain)" opacity="0.7"/>
+    <text x="640" y="160" font-size="13" fill="#7a2d52" text-anchor="middle">small brain</text>
+    <text x="50" y="150" font-size="26" fill="#fff" font-weight="bold">ℝ : "numbers are numbers"</text>
+    <text x="50" y="188" font-size="18" fill="#9fe3ff">commutative ✓  associative ✓</text>
+    <text x="50" y="222" font-size="18" fill="#9fe3ff">unit sphere S⁰ = { ±1 }</text>
+    <text x="50" y="256" font-size="16" fill="#8893c8">Hopf fibre: S⁰ ↪ S¹ → S¹  (boooring)</text>
+
+    <!-- Row 2: C -->
+    <rect x="30" y="300" width="500" height="180" rx="14" fill="#16213d" stroke="#3a4a80"/>
+    <ellipse cx="640" cy="390" rx="86" ry="76" fill="url(#brain)"/>
+    <circle cx="640" cy="390" r="86" fill="none" stroke="#ffd23f" stroke-width="2" opacity="0.5"/>
+    <text x="640" y="360" font-size="13" fill="#7a2d52" text-anchor="middle">brain glows</text>
+    <text x="50" y="350" font-size="26" fill="#fff" font-weight="bold">ℂ : "I gave up ordering"</text>
+    <text x="50" y="388" font-size="18" fill="#9fe3ff">commutative ✓  associative ✓</text>
+    <text x="50" y="422" font-size="18" fill="#9fe3ff">unit sphere S¹ = U(1)</text>
+    <text x="50" y="456" font-size="16" fill="#8893c8">Hopf fibre: S¹ ↪ S³ → S²  (the classic!)</text>
+
+    <!-- Row 3: H -->
+    <rect x="30" y="500" width="500" height="180" rx="14" fill="#1a2746" stroke="#5566aa"/>
+    <ellipse cx="640" cy="590" rx="94" ry="84" fill="url(#brain)"/>
+    <circle cx="640" cy="590" r="96" fill="none" stroke="#7fd0ff" stroke-width="3" opacity="0.7"/>
+    <circle cx="640" cy="590" r="108" fill="none" stroke="#7fd0ff" stroke-width="1.5" opacity="0.4"/>
+    <text x="640" y="560" font-size="13" fill="#7a2d52" text-anchor="middle">cosmic brain</text>
+    <text x="50" y="548" font-size="26" fill="#fff" font-weight="bold">ℍ : "who needs ab = ba?"</text>
+    <text x="50" y="586" font-size="18" fill="#ff9fb0">commutative ✗  associative ✓</text>
+    <text x="50" y="620" font-size="18" fill="#9fe3ff">unit sphere S³ = SU(2) (a GROUP)</text>
+    <text x="50" y="654" font-size="16" fill="#8893c8">Hopf fibre: S³ ↪ S⁷ → S⁴</text>
+
+    <!-- Row 4: O -->
+    <rect x="30" y="700" width="500" height="210" rx="14" fill="#241433" stroke="#ffd23f" stroke-width="2"/>
+    <circle cx="640" cy="805" r="96" fill="url(#glow)"/>
+    <g stroke="#fff" stroke-width="1.2" opacity="0.85" fill="none">
+      <ellipse cx="640" cy="805" rx="96" ry="34"/>
+      <ellipse cx="640" cy="805" rx="34" ry="96"/>
+      <ellipse cx="640" cy="805" rx="74" ry="74"/>
+    </g>
+    <text x="640" y="730" font-size="13" fill="#ffe9a0" text-anchor="middle">GALAXY BRAIN</text>
+    <text x="50" y="742" font-size="26" fill="#ffd23f" font-weight="bold">𝕆 : "associativity is a CRUTCH"</text>
+    <text x="50" y="780" font-size="18" fill="#ff9fb0">commutative ✗  associative ✗</text>
+    <text x="50" y="812" font-size="18" fill="#a8ffb0">but it's ALTERNATIVE &amp; FLEXIBLE…</text>
+    <text x="50" y="844" font-size="20" fill="#fff7c0" font-weight="bold">…so S⁷ is a MOUFANG LOOP 💪</text>
+    <text x="50" y="876" font-size="16" fill="#8893c8">Hopf fibre: S⁷ ↪ S¹⁵ → S⁸</text>
+  </g>
+
+  <!-- Bottom Moufang identity strip -->
+  <text x="450" y="930" font-size="15" fill="#7fd0ff" text-anchor="middle">(xy)(zx) = x((yz)x)   •   x(y(xz)) = ((xy)x)z   •   ((zx)y)x = z(x(yx))</text>
+</svg>

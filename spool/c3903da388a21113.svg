@@ -1,0 +1,369 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1616" height="980" viewBox="0 0 1616 980">
+<rect width="1616" height="980" fill="#04050d"/>
+<rect x="30" y="22" width="1556" height="96" fill="#101736" stroke="#23305f" rx="12"/>
+<text x="52" y="60" font-size="26" font-weight="800" fill="#7CFC78">MATHEMATICAL DNA &amp; THE TREE OF MATH · HOW DECLARATIONS GAIN AND SHED COMPLEXITY</text>
+<text x="54" y="92" font-size="14" fill="#9fb0e0">node colour = structural complexity (constructor-coded AST size) · green = simple &#8594; gold &#8594; red = complex · this is the trajectory of complexity, not the count of edits</text>
+<rect x="40.0" y="150.0" width="980.0" height="660.0" fill="#070a18" stroke="#23305f" rx="8"/>
+<text x="54.0" y="174.0" font-size="15" font-weight="700" fill="#dfe6ff">A · mathematical DNA — every block is one version, coloured by complexity, in time order</text>
+<rect x="58" y="197" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="206" font-size="11.5" font-weight="700" fill="#dfe6ff">evalIntrov</text>
+<text x="73" y="219" font-size="10" fill="#c79bff">◆ Volatile</text>
+<rect x="358.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v0 size=323 k=1449</title></rect>
+<line x1="376.0" y1="208.0" x2="379.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v1 size=327 k=1477</title></rect>
+<line x1="397.0" y1="208.0" x2="400.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v2 size=327 k=1477</title></rect>
+<line x1="418.0" y1="208.0" x2="421.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff624e" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v3 size=281 k=1296</title></rect>
+<line x1="439.0" y1="208.0" x2="442.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff604f" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v4 size=283 k=1304</title></rect>
+<line x1="460.0" y1="208.0" x2="463.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v5 size=308 k=1443</title></rect>
+<line x1="481.0" y1="208.0" x2="484.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v6 size=310 k=1454</title></rect>
+<line x1="502.0" y1="208.0" x2="505.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v7 size=310 k=1454</title></rect>
+<line x1="523.0" y1="208.0" x2="526.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v8 size=316 k=1486</title></rect>
+<line x1="544.0" y1="208.0" x2="547.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="547.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v9 size=316 k=1486</title></rect>
+<line x1="565.0" y1="208.0" x2="568.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="568.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v10 size=357 k=1684</title></rect>
+<line x1="586.0" y1="208.0" x2="589.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="589.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v11 size=359 k=1696</title></rect>
+<line x1="607.0" y1="208.0" x2="610.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="610.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v12 size=358 k=1699</title></rect>
+<line x1="628.0" y1="208.0" x2="631.0" y2="208.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="631.0" y="199.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>evalIntrov v13 size=358 k=1699</title></rect>
+<text x="658" y="212" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +35</text>
+<rect x="58" y="244" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="253" font-size="11.5" font-weight="700" fill="#dfe6ff">repeat'Aux</text>
+<text x="73" y="266" font-size="10" fill="#c79bff">◆ Volatile</text>
+<rect x="358.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff8f30" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v0 size=235 k=962</title></rect>
+<line x1="376.0" y1="255.0" x2="379.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff8f30" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v1 size=235 k=962</title></rect>
+<line x1="397.0" y1="255.0" x2="400.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#f4da0a" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v2 size=148 k=680</title></rect>
+<line x1="418.0" y1="255.0" x2="421.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ffa323" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v3 size=214 k=1004</title></rect>
+<line x1="439.0" y1="255.0" x2="442.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ffa323" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v4 size=214 k=1004</title></rect>
+<line x1="460.0" y1="255.0" x2="463.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#f4da0a" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v5 size=148 k=680</title></rect>
+<line x1="481.0" y1="255.0" x2="484.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#f5da09" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v6 size=149 k=684</title></rect>
+<line x1="502.0" y1="255.0" x2="505.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ffb119" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v7 size=199 k=926</title></rect>
+<line x1="523.0" y1="255.0" x2="526.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ffb119" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v8 size=199 k=930</title></rect>
+<line x1="544.0" y1="255.0" x2="547.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="547.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff8e31" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v9 size=236 k=1084</title></rect>
+<line x1="565.0" y1="255.0" x2="568.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="568.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff7542" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v10 size=262 k=1218</title></rect>
+<line x1="586.0" y1="255.0" x2="589.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="589.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff7740" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v11 size=260 k=1228</title></rect>
+<line x1="607.0" y1="255.0" x2="610.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="610.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v12 size=309 k=1452</title></rect>
+<line x1="628.0" y1="255.0" x2="631.0" y2="255.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="631.0" y="246.0" width="18.0" height="18.0" rx="3" fill="#ff7542" stroke="#05060f" stroke-width="0.6"><title>repeat'Aux v13 size=262 k=1240</title></rect>
+<text x="658" y="259" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +27</text>
+<rect x="58" y="291" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="300" font-size="11.5" font-weight="700" fill="#dfe6ff">Tactic.LibrarySearch.lines</text>
+<text x="73" y="313" font-size="10" fill="#ff7a8a">▲ Feature creep</text>
+<rect x="358.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ffba13" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v0 size=190 k=909</title></rect>
+<line x1="376.0" y1="302.0" x2="379.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ffc60c" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v1 size=178 k=769</title></rect>
+<line x1="397.0" y1="302.0" x2="400.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff922e" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v2 size=232 k=1057</title></rect>
+<line x1="418.0" y1="302.0" x2="421.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff922e" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v3 size=232 k=1057</title></rect>
+<line x1="439.0" y1="302.0" x2="442.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff7045" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v4 size=267 k=1246</title></rect>
+<line x1="460.0" y1="302.0" x2="463.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff7045" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v5 size=267 k=1246</title></rect>
+<line x1="481.0" y1="302.0" x2="484.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff6a49" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v6 size=273 k=1276</title></rect>
+<line x1="502.0" y1="302.0" x2="505.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff6a49" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v7 size=273 k=1284</title></rect>
+<line x1="523.0" y1="302.0" x2="526.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff6c47" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v8 size=271 k=1292</title></rect>
+<line x1="544.0" y1="302.0" x2="547.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="547.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff6c47" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v9 size=271 k=1292</title></rect>
+<line x1="565.0" y1="302.0" x2="568.0" y2="302.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="568.0" y="293.0" width="18.0" height="18.0" rx="3" fill="#ff793e" stroke="#05060f" stroke-width="0.6"><title>Tactic.LibrarySearch.lines v10 size=257 k=1234</title></rect>
+<text x="595" y="306" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +67</text>
+<rect x="58" y="338" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="347" font-size="11.5" font-weight="700" fill="#dfe6ff">Lean.Elab.Term.elabNoMatch'</text>
+<text x="73" y="360" font-size="10" fill="#ff7a8a">▲ Feature creep</text>
+<rect x="358.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ebdd12" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v0 size=139 k=710</title></rect>
+<line x1="376.0" y1="349.0" x2="379.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#fbd803" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v1 size=156 k=795</title></rect>
+<line x1="397.0" y1="349.0" x2="400.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#fbd803" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v2 size=156 k=795</title></rect>
+<line x1="418.0" y1="349.0" x2="421.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff952c" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v3 size=228 k=1175</title></rect>
+<line x1="439.0" y1="349.0" x2="442.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff952c" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v4 size=228 k=1175</title></rect>
+<line x1="460.0" y1="349.0" x2="463.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff8338" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v5 size=247 k=1250</title></rect>
+<line x1="481.0" y1="349.0" x2="484.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff7e3b" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v6 size=252 k=1274</title></rect>
+<line x1="502.0" y1="349.0" x2="505.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff793e" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v7 size=257 k=1300</title></rect>
+<line x1="523.0" y1="349.0" x2="526.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff684a" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v8 size=275 k=1382</title></rect>
+<line x1="544.0" y1="349.0" x2="547.0" y2="349.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="547.0" y="340.0" width="18.0" height="18.0" rx="3" fill="#ff6d47" stroke="#05060f" stroke-width="0.6"><title>Lean.Elab.Term.elabNoMatch' v9 size=270 k=1371</title></rect>
+<text x="574" y="353" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +131</text>
+<rect x="58" y="385" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="394" font-size="11.5" font-weight="700" fill="#dfe6ff">Lean.Meta.NormNum.eval</text>
+<text x="73" y="407" font-size="10" fill="#7CFC78">▼ Refactored</text>
+<rect x="358.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#ff8735" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v0 size=243 k=1037</title></rect>
+<line x1="376.0" y1="396.0" x2="379.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#ff8139" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v1 size=249 k=1073</title></rect>
+<line x1="397.0" y1="396.0" x2="400.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#ff6c47" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v2 size=271 k=1183</title></rect>
+<line x1="418.0" y1="396.0" x2="421.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#ff7144" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v3 size=266 k=1163</title></rect>
+<line x1="439.0" y1="396.0" x2="442.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#ff7144" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v4 size=266 k=1163</title></rect>
+<line x1="460.0" y1="396.0" x2="463.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#e5de18" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v5 size=132 k=537</title></rect>
+<line x1="481.0" y1="396.0" x2="484.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#e6de17" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v6 size=133 k=541</title></rect>
+<line x1="502.0" y1="396.0" x2="505.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#e6de17" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v7 size=133 k=543</title></rect>
+<line x1="523.0" y1="396.0" x2="526.0" y2="396.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="387.0" width="18.0" height="18.0" rx="3" fill="#f1db0d" stroke="#05060f" stroke-width="0.6"><title>Lean.Meta.NormNum.eval v8 size=145 k=597</title></rect>
+<text x="553" y="400" font-size="11" font-weight="700" fill="#7CFC78">&#9660; -98</text>
+<rect x="58" y="432" width="9" height="9" rx="2" fill="#ff5db1"/>
+<text x="73" y="441" font-size="11.5" font-weight="700" fill="#dfe6ff">Tactic.Ring.eval</text>
+<text x="73" y="454" font-size="10" fill="#7CFC78">▼ Refactored</text>
+<rect x="358.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v0 size=748 k=3168</title></rect>
+<line x1="376.0" y1="443.0" x2="379.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v1 size=735 k=3106</title></rect>
+<line x1="397.0" y1="443.0" x2="400.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v2 size=761 k=3240</title></rect>
+<line x1="418.0" y1="443.0" x2="421.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v3 size=422 k=1854</title></rect>
+<line x1="439.0" y1="443.0" x2="442.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v4 size=426 k=1872</title></rect>
+<line x1="460.0" y1="443.0" x2="463.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v5 size=429 k=1888</title></rect>
+<line x1="481.0" y1="443.0" x2="484.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v6 size=429 k=1890</title></rect>
+<line x1="502.0" y1="443.0" x2="505.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v7 size=427 k=1904</title></rect>
+<line x1="523.0" y1="443.0" x2="526.0" y2="443.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="526.0" y="434.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Tactic.Ring.eval v8 size=432 k=1933</title></rect>
+<text x="553" y="447" font-size="11" font-weight="700" fill="#7CFC78">&#9660; -316</text>
+<rect x="58" y="479" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="488" font-size="11.5" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.getExtLemmas</text>
+<text x="73" y="501" font-size="10" fill="#ff7a8a">▲ Feature creep</text>
+<rect x="358.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ffce06" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v0 size=169 k=861</title></rect>
+<line x1="376.0" y1="490.0" x2="379.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ffd104" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v1 size=166 k=839</title></rect>
+<line x1="397.0" y1="490.0" x2="400.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ffd005" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v2 size=167 k=843</title></rect>
+<line x1="418.0" y1="490.0" x2="421.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#f4da0a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v3 size=148 k=757</title></rect>
+<line x1="439.0" y1="490.0" x2="442.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ff9b28" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v4 size=222 k=1157</title></rect>
+<line x1="460.0" y1="490.0" x2="463.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ff7244" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v5 size=265 k=1373</title></rect>
+<line x1="481.0" y1="490.0" x2="484.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ff6d47" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v6 size=270 k=1398</title></rect>
+<line x1="502.0" y1="490.0" x2="505.0" y2="490.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="481.0" width="18.0" height="18.0" rx="3" fill="#ff6c47" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.getExtLemmas v7 size=271 k=1402</title></rect>
+<text x="532" y="494" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +102</text>
+<rect x="58" y="526" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="535" font-size="11.5" font-weight="700" fill="#dfe6ff">Std.Tactic.Ext.mkAndN</text>
+<text x="73" y="548" font-size="10" fill="#7CFC78">▼ Refactored</text>
+<rect x="358.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v0 size=461 k=2303</title></rect>
+<line x1="376.0" y1="537.0" x2="379.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v1 size=463 k=2315</title></rect>
+<line x1="397.0" y1="537.0" x2="400.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff8e31" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v2 size=236 k=1183</title></rect>
+<line x1="418.0" y1="537.0" x2="421.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff624e" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v3 size=281 k=1424</title></rect>
+<line x1="439.0" y1="537.0" x2="442.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff5756" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v4 size=293 k=1492</title></rect>
+<line x1="460.0" y1="537.0" x2="463.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff5656" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v5 size=294 k=1488</title></rect>
+<line x1="481.0" y1="537.0" x2="484.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v6 size=323 k=1644</title></rect>
+<line x1="502.0" y1="537.0" x2="505.0" y2="537.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="528.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Ext.mkAndN v7 size=324 k=1648</title></rect>
+<text x="532" y="541" font-size="11" font-weight="700" fill="#7CFC78">&#9660; -137</text>
+<rect x="58" y="573" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="582" font-size="11.5" font-weight="700" fill="#dfe6ff">Std.Tactic.Lint.getDeclsInPac…</text>
+<text x="73" y="595" font-size="10" fill="#ff7a8a">▲ Feature creep</text>
+<rect x="358.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v0 size=372 k=1891</title></rect>
+<line x1="376.0" y1="584.0" x2="379.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v1 size=371 k=1904</title></rect>
+<line x1="397.0" y1="584.0" x2="400.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v2 size=371 k=1904</title></rect>
+<line x1="418.0" y1="584.0" x2="421.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v3 size=414 k=2105</title></rect>
+<line x1="439.0" y1="584.0" x2="442.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v4 size=425 k=2167</title></rect>
+<line x1="460.0" y1="584.0" x2="463.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v5 size=428 k=2175</title></rect>
+<line x1="481.0" y1="584.0" x2="484.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v6 size=425 k=2148</title></rect>
+<line x1="502.0" y1="584.0" x2="505.0" y2="584.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="505.0" y="575.0" width="18.0" height="18.0" rx="3" fill="#ff505a" stroke="#05060f" stroke-width="0.6"><title>Std.Tactic.Lint.getDeclsInPackage v7 size=449 k=2271</title></rect>
+<text x="532" y="588" font-size="11" font-weight="700" fill="#ff7a8a">&#9650; +77</text>
+<rect x="58" y="620" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="629" font-size="11.5" font-weight="700" fill="#dfe6ff">Std.HashMap.Imp.insert_WF</text>
+<text x="73" y="642" font-size="10" fill="#ffd700">■ Monolith</text>
+<rect x="358.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffac1d" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v0 size=205 k=870</title></rect>
+<line x1="376.0" y1="631.0" x2="379.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffad1c" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v1 size=204 k=866</title></rect>
+<line x1="397.0" y1="631.0" x2="400.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffad1c" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v2 size=204 k=870</title></rect>
+<line x1="418.0" y1="631.0" x2="421.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffad1c" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v3 size=204 k=870</title></rect>
+<line x1="439.0" y1="631.0" x2="442.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffb01a" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v4 size=200 k=860</title></rect>
+<line x1="460.0" y1="631.0" x2="463.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffae1b" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v5 size=202 k=862</title></rect>
+<line x1="481.0" y1="631.0" x2="484.0" y2="631.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="622.0" width="18.0" height="18.0" rx="3" fill="#ffae1b" stroke="#05060f" stroke-width="0.6"><title>Std.HashMap.Imp.insert_WF v6 size=202 k=862</title></rect>
+<text x="511" y="635" font-size="11" font-weight="700" fill="#7CFC78">&#9660; -3</text>
+<rect x="58" y="667" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="676" font-size="11.5" font-weight="700" fill="#dfe6ff">Std.RBNode.Balanced.insert</text>
+<text x="73" y="689" font-size="10" fill="#7CFC78">▼ Refactored</text>
+<rect x="358.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#e8de15" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v0 size=135 k=571</title></rect>
+<line x1="376.0" y1="678.0" x2="379.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#c8e733" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v1 size=101 k=432</title></rect>
+<line x1="397.0" y1="678.0" x2="400.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#c8e733" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v2 size=101 k=436</title></rect>
+<line x1="418.0" y1="678.0" x2="421.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#c7e733" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v3 size=100 k=432</title></rect>
+<line x1="439.0" y1="678.0" x2="442.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#c7e733" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v4 size=100 k=432</title></rect>
+<line x1="460.0" y1="678.0" x2="463.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#c7e733" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v5 size=100 k=432</title></rect>
+<line x1="481.0" y1="678.0" x2="484.0" y2="678.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="484.0" y="669.0" width="18.0" height="18.0" rx="3" fill="#cae631" stroke="#05060f" stroke-width="0.6"><title>Std.RBNode.Balanced.insert v6 size=103 k=448</title></rect>
+<text x="511" y="682" font-size="11" font-weight="700" fill="#7CFC78">&#9660; -32</text>
+<rect x="58" y="714" width="9" height="9" rx="2" fill="#7CFC78"/>
+<text x="73" y="723" font-size="11.5" font-weight="700" fill="#dfe6ff">Nat.min_comm</text>
+<text x="73" y="736" font-size="10" fill="#9fb0e0">· Stable</text>
+<rect x="358.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a4f153" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v0 size=63 k=228</title></rect>
+<line x1="376.0" y1="725.0" x2="379.0" y2="725.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="379.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a4f153" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v1 size=63 k=228</title></rect>
+<line x1="397.0" y1="725.0" x2="400.0" y2="725.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="400.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a4f153" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v2 size=63 k=228</title></rect>
+<line x1="418.0" y1="725.0" x2="421.0" y2="725.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="421.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a3f154" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v3 size=62 k=246</title></rect>
+<line x1="439.0" y1="725.0" x2="442.0" y2="725.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="442.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a5f052" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v4 size=64 k=258</title></rect>
+<line x1="460.0" y1="725.0" x2="463.0" y2="725.0" stroke="#26314f" stroke-width="1.2"/>
+<rect x="463.0" y="716.0" width="18.0" height="18.0" rx="3" fill="#a4f153" stroke="#05060f" stroke-width="0.6"><title>Nat.min_comm v5 size=63 k=250</title></rect>
+<text x="490" y="729" font-size="11" font-weight="700" fill="#9fb0e0">&#9644; 0</text>
+<rect x="58.0" y="786.0" width="6.6" height="10" fill="#7cfc78"/>
+<rect x="64.0" y="786.0" width="6.6" height="10" fill="#83fa72"/>
+<rect x="70.0" y="786.0" width="6.6" height="10" fill="#89f86c"/>
+<rect x="76.0" y="786.0" width="6.6" height="10" fill="#90f666"/>
+<rect x="82.0" y="786.0" width="6.6" height="10" fill="#97f45f"/>
+<rect x="88.0" y="786.0" width="6.6" height="10" fill="#9ef359"/>
+<rect x="94.0" y="786.0" width="6.6" height="10" fill="#a4f153"/>
+<rect x="100.0" y="786.0" width="6.6" height="10" fill="#abef4d"/>
+<rect x="106.0" y="786.0" width="6.6" height="10" fill="#b2ed47"/>
+<rect x="112.0" y="786.0" width="6.6" height="10" fill="#b8eb41"/>
+<rect x="118.0" y="786.0" width="6.6" height="10" fill="#bfe93a"/>
+<rect x="124.0" y="786.0" width="6.6" height="10" fill="#c6e734"/>
+<rect x="130.0" y="786.0" width="6.6" height="10" fill="#cde52e"/>
+<rect x="136.0" y="786.0" width="6.6" height="10" fill="#d3e328"/>
+<rect x="142.0" y="786.0" width="6.6" height="10" fill="#dae122"/>
+<rect x="148.0" y="786.0" width="6.6" height="10" fill="#e1e01c"/>
+<rect x="154.0" y="786.0" width="6.6" height="10" fill="#e7de16"/>
+<rect x="160.0" y="786.0" width="6.6" height="10" fill="#eedc0f"/>
+<rect x="166.0" y="786.0" width="6.6" height="10" fill="#f5da09"/>
+<rect x="172.0" y="786.0" width="6.6" height="10" fill="#fcd803"/>
+<rect x="178.0" y="786.0" width="6.6" height="10" fill="#ffd402"/>
+<rect x="184.0" y="786.0" width="6.6" height="10" fill="#ffcd07"/>
+<rect x="190.0" y="786.0" width="6.6" height="10" fill="#ffc60c"/>
+<rect x="196.0" y="786.0" width="6.6" height="10" fill="#ffbf10"/>
+<rect x="202.0" y="786.0" width="6.6" height="10" fill="#ffb815"/>
+<rect x="208.0" y="786.0" width="6.6" height="10" fill="#ffb119"/>
+<rect x="214.0" y="786.0" width="6.6" height="10" fill="#ffaa1e"/>
+<rect x="220.0" y="786.0" width="6.6" height="10" fill="#ffa323"/>
+<rect x="226.0" y="786.0" width="6.6" height="10" fill="#ff9c27"/>
+<rect x="232.0" y="786.0" width="6.6" height="10" fill="#ff952c"/>
+<rect x="238.0" y="786.0" width="6.6" height="10" fill="#ff8e30"/>
+<rect x="244.0" y="786.0" width="6.6" height="10" fill="#ff8735"/>
+<rect x="250.0" y="786.0" width="6.6" height="10" fill="#ff803a"/>
+<rect x="256.0" y="786.0" width="6.6" height="10" fill="#ff7a3e"/>
+<rect x="262.0" y="786.0" width="6.6" height="10" fill="#ff7343"/>
+<rect x="268.0" y="786.0" width="6.6" height="10" fill="#ff6c48"/>
+<rect x="274.0" y="786.0" width="6.6" height="10" fill="#ff654c"/>
+<rect x="280.0" y="786.0" width="6.6" height="10" fill="#ff5e51"/>
+<rect x="286.0" y="786.0" width="6.6" height="10" fill="#ff5755"/>
+<rect x="292.0" y="786.0" width="6.6" height="10" fill="#ff505a"/>
+<text x="58" y="782" font-size="10" fill="#9fb0e0">complexity (AST size): simple</text>
+<text x="304" y="795" font-size="10" fill="#9fb0e0">complex (size 20&#8211;300+)</text>
+<rect x="1044.0" y="150.0" width="532.0" height="300.0" fill="#070a18" stroke="#23305f" rx="8"/>
+<text x="1058.0" y="174.0" font-size="15" font-weight="700" fill="#dfe6ff">B · of the code that changed, which way?</text>
+<text x="1058.0" y="192.0" font-size="10.5" fill="#9fb0e0">100% bar over declarations whose complexity actually moved (|&#916;|&gt;15); flat ones excluded</text>
+<text x="1062" y="230" font-size="12" font-weight="700" fill="#dfe6ff">Our project</text>
+<rect x="1154.0" y="214.0" width="306.0" height="20" fill="#ff5db1"/>
+<text x="1307.0" y="228" font-size="10" fill="#04050d" text-anchor="middle">1</text>
+<text x="1466" y="224" font-size="9.5" fill="#9fb0e0">1 moved</text>
+<text x="1466" y="235" font-size="9.5" fill="#5f6c92">6 flat</text>
+<text x="1062" y="274" font-size="12" font-weight="700" fill="#dfe6ff">Lean 4 core</text>
+<rect x="1154.0" y="258.0" width="306.0" height="20" fill="#ff5db1"/>
+<text x="1307.0" y="272" font-size="10" fill="#04050d" text-anchor="middle">72</text>
+<text x="1466" y="268" font-size="9.5" fill="#9fb0e0">72 moved</text>
+<text x="1466" y="279" font-size="9.5" fill="#5f6c92">60 flat</text>
+<text x="1062" y="318" font-size="12" font-weight="700" fill="#dfe6ff">Batteries</text>
+<rect x="1154.0" y="302.0" width="130.5" height="20" fill="#7CFC78"/>
+<text x="1219.2" y="316" font-size="10" fill="#04050d" text-anchor="middle">58</text>
+<rect x="1284.5" y="302.0" width="175.5" height="20" fill="#ff5db1"/>
+<text x="1372.2" y="316" font-size="10" fill="#04050d" text-anchor="middle">78</text>
+<text x="1466" y="312" font-size="9.5" fill="#9fb0e0">136 moved</text>
+<text x="1466" y="323" font-size="9.5" fill="#5f6c92">1173 flat</text>
+<text x="1062" y="362" font-size="12" font-weight="700" fill="#dfe6ff">Mathlib</text>
+<rect x="1154.0" y="346.0" width="151.5" height="20" fill="#7CFC78"/>
+<text x="1229.8" y="360" font-size="10" fill="#04050d" text-anchor="middle">51</text>
+<rect x="1305.5" y="346.0" width="154.5" height="20" fill="#ff5db1"/>
+<text x="1382.8" y="360" font-size="10" fill="#04050d" text-anchor="middle">52</text>
+<text x="1466" y="356" font-size="9.5" fill="#9fb0e0">103 moved</text>
+<text x="1466" y="367" font-size="9.5" fill="#5f6c92">824 flat</text>
+<rect x="1154" y="424" width="12" height="12" rx="2" fill="#7CFC78"/>
+<text x="1170" y="434" font-size="10.5" fill="#9fb0e0">simplified  &#916;&lt;0</text>
+<rect x="1324" y="424" width="12" height="12" rx="2" fill="#ff5db1"/>
+<text x="1340" y="434" font-size="10.5" fill="#9fb0e0">grew  &#916;&gt;0</text>
+<rect x="1044.0" y="470.0" width="532.0" height="340.0" fill="#070a18" stroke="#23305f" rx="8"/>
+<text x="1058.0" y="494.0" font-size="15" font-weight="700" fill="#dfe6ff">C · tree of math — one declaration breathing</text>
+<text x="1058.0" y="512.0" font-size="10.5" fill="#9fb0e0">Semiring · node size &amp; colour = complexity · edge: green=simplified, pink=grew · depth &#8595;</text>
+<line x1="1084" y1="540.0" x2="1536" y2="540.0" stroke="#131c38" stroke-width="0.5"/>
+<text x="1058" y="543" font-size="9" fill="#3f4a72">d=0</text>
+<line x1="1084" y1="601.0" x2="1536" y2="601.0" stroke="#131c38" stroke-width="0.5"/>
+<text x="1058" y="604" font-size="9" fill="#3f4a72">d=1</text>
+<line x1="1084" y1="662.0" x2="1536" y2="662.0" stroke="#131c38" stroke-width="0.5"/>
+<text x="1058" y="665" font-size="9" fill="#3f4a72">d=2</text>
+<line x1="1084" y1="723.0" x2="1536" y2="723.0" stroke="#131c38" stroke-width="0.5"/>
+<text x="1058" y="726" font-size="9" fill="#3f4a72">d=3</text>
+<line x1="1084" y1="784.0" x2="1536" y2="784.0" stroke="#131c38" stroke-width="0.5"/>
+<text x="1058" y="787" font-size="9" fill="#3f4a72">d=4</text>
+<line x1="1310.0" y1="540.0" x2="1310.0" y2="601.0" stroke="#7CFC78" stroke-width="2.2" opacity="0.85"/>
+<line x1="1310.0" y1="601.0" x2="1159.3" y2="662.0" stroke="#ff5db1" stroke-width="2.2" opacity="0.85"/>
+<line x1="1159.3" y1="662.0" x2="1159.3" y2="723.0" stroke="#7CFC78" stroke-width="2.2" opacity="0.85"/>
+<line x1="1159.3" y1="723.0" x2="1159.3" y2="784.0" stroke="#7CFC78" stroke-width="2.2" opacity="0.85"/>
+<line x1="1310.0" y1="601.0" x2="1310.0" y2="662.0" stroke="#ff5db1" stroke-width="2.2" opacity="0.85"/>
+<line x1="1310.0" y1="601.0" x2="1460.7" y2="662.0" stroke="#7CFC78" stroke-width="2.2" opacity="0.85"/>
+<line x1="1460.7" y1="662.0" x2="1460.7" y2="723.0" stroke="#7CFC78" stroke-width="2.2" opacity="0.85"/>
+<circle cx="1159.3" cy="784.0" r="11.2" fill="#f4da0a" stroke="#05060f" stroke-width="0.7"><title>v4 size=148 k=583</title></circle>
+<circle cx="1159.3" cy="723.0" r="11.4" fill="#f6da09" stroke="#05060f" stroke-width="0.7"><title>v3 size=150 k=584</title></circle>
+<circle cx="1159.3" cy="662.0" r="11.5" fill="#f8d907" stroke="#05060f" stroke-width="0.7"><title>v2 size=152 k=590</title></circle>
+<circle cx="1310.0" cy="662.0" r="16.0" fill="#ff9030" stroke="#05060f" stroke-width="0.7"><title>v5 size=234 k=955</title></circle>
+<circle cx="1460.7" cy="723.0" r="4.0" fill="#7cfc78" stroke="#05060f" stroke-width="0.7"><title>v7 size=17 k=73</title></circle>
+<circle cx="1460.7" cy="662.0" r="6.7" fill="#a7f051" stroke="#05060f" stroke-width="0.7"><title>v6 size=66 k=237</title></circle>
+<circle cx="1310.0" cy="601.0" r="9.1" fill="#cfe42c" stroke="#05060f" stroke-width="0.7"><title>v1 size=109 k=428</title></circle>
+<circle cx="1310.0" cy="540.0" r="15.9" fill="#ff922e" stroke="#05060f" stroke-width="0.7"><title>v0 size=232 k=776</title></circle>
+<text x="40" y="936" font-size="12" fill="#9fb0e0">Takeaway: edit-depth tells you how often code changed; this view tells you which way it moved. Mathlib refactors down about as often as it grows (&#8776;50/50); Batteries accretes more than it prunes; Lean 4 core&#39;s rare edits only add; fresh code stays flat.</text>
+<text x="40" y="958" font-size="12" fill="#5f6c92">complexity = source-level structural size (mirrors ExprAddress.exprCtorCode) · generated by complexity_dna.py from the four *_decl_version_trees.json slides</text>
+</svg>

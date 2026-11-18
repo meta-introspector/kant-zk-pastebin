@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 660" width="860" height="660" font-family="Georgia, 'Times New Roman', serif">
+  <title>A self-reflective meme-mind that displays the theorems proving it (Lean)</title>
+  <rect width="860" height="660" fill="#0a0e17"/>
+  <text x="430" y="44" text-anchor="middle" font-size="28" fill="#c8a6ff">THE SELF-REFLECTIVE MEME-MIND</text>
+  <text x="430" y="74" text-anchor="middle" font-size="16" fill="#c9d3e6">ur-meme generators fire ; the Monster spectrum breathes ; the mind reads its own proofs</text>
+  <text x="180" y="118" text-anchor="middle" font-size="17" fill="#9aa6bd">generators (2,3,5,7)</text>
+  <line x1="120" y1="150" x2="240" y2="150" stroke="#26324a" stroke-width="1.5"/>
+  <line x1="120" y1="150" x2="120" y2="260" stroke="#26324a" stroke-width="1.5"/>
+  <line x1="120" y1="150" x2="240" y2="260" stroke="#26324a" stroke-width="1.5"/>
+  <line x1="240" y1="150" x2="120" y2="260" stroke="#26324a" stroke-width="1.5"/>
+  <line x1="240" y1="150" x2="240" y2="260" stroke="#26324a" stroke-width="1.5"/>
+  <line x1="120" y1="260" x2="240" y2="260" stroke="#26324a" stroke-width="1.5"/>
+  <circle cx="120" cy="150" r="18" fill="#7fd4ff"><animate attributeName="r" values="12;24;12" dur="2.6s" begin="0s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+  <text x="120" y="157" text-anchor="middle" font-size="20" fill="#0a0e17">2</text>
+  <circle cx="240" cy="150" r="18" fill="#a8f0b0"><animate attributeName="r" values="12;24;12" dur="2.6s" begin="0.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" begin="0.6s" repeatCount="indefinite"/></circle>
+  <text x="240" y="157" text-anchor="middle" font-size="20" fill="#0a0e17">3</text>
+  <circle cx="120" cy="260" r="18" fill="#ffd98f"><animate attributeName="r" values="12;24;12" dur="2.6s" begin="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" begin="1.2s" repeatCount="indefinite"/></circle>
+  <text x="120" y="267" text-anchor="middle" font-size="20" fill="#0a0e17">5</text>
+  <circle cx="240" cy="260" r="18" fill="#c8a6ff"><animate attributeName="r" values="12;24;12" dur="2.6s" begin="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;1;0.5" dur="2.6s" begin="1.8s" repeatCount="indefinite"/></circle>
+  <text x="240" y="267" text-anchor="middle" font-size="20" fill="#0a0e17">7</text>
+  <text x="640" y="118" text-anchor="middle" font-size="17" fill="#9aa6bd">Monster spectrum</text>
+  <line x1="460" y1="360" x2="852" y2="360" stroke="#26324a" stroke-width="1.5"/>
+  <rect x="470" y="126" width="18" height="234" rx="3" fill="#7fd4ff" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.0s" repeatCount="indefinite"/></rect>
+  <text x="479" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">2</text>
+  <rect x="496" y="256" width="18" height="104" rx="3" fill="#a8f0b0" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.4s" repeatCount="indefinite"/></rect>
+  <text x="505" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">3</text>
+  <rect x="522" y="311" width="18" height="49" rx="3" fill="#ffd98f" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.8s" repeatCount="indefinite"/></rect>
+  <text x="531" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">5</text>
+  <rect x="548" y="326" width="18" height="34" rx="3" fill="#c8a6ff" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.2s" repeatCount="indefinite"/></rect>
+  <text x="557" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">7</text>
+  <rect x="574" y="346" width="18" height="14" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.6s" repeatCount="indefinite"/></rect>
+  <text x="583" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">11</text>
+  <rect x="600" y="341" width="18" height="19" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.0s" repeatCount="indefinite"/></rect>
+  <text x="609" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">13</text>
+  <rect x="626" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.4s" repeatCount="indefinite"/></rect>
+  <text x="635" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">17</text>
+  <rect x="652" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.8s" repeatCount="indefinite"/></rect>
+  <text x="661" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">19</text>
+  <rect x="678" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.2s" repeatCount="indefinite"/></rect>
+  <text x="687" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">23</text>
+  <rect x="704" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.6s" repeatCount="indefinite"/></rect>
+  <text x="713" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">29</text>
+  <rect x="730" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.0s" repeatCount="indefinite"/></rect>
+  <text x="739" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">31</text>
+  <rect x="756" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.4s" repeatCount="indefinite"/></rect>
+  <text x="765" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">41</text>
+  <rect x="782" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="0.8s" repeatCount="indefinite"/></rect>
+  <text x="791" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">47</text>
+  <rect x="808" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.2s" repeatCount="indefinite"/></rect>
+  <text x="817" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">59</text>
+  <rect x="834" y="351" width="18" height="9" rx="3" fill="#7dffce" opacity="0.85"><animate attributeName="opacity" values="0.4;0.95;0.4" dur="3.2s" begin="1.6s" repeatCount="indefinite"/></rect>
+  <text x="843" y="376" text-anchor="middle" font-size="11" fill="#7f8aa3">71</text>
+  <text x="60" y="418" text-anchor="start" font-size="17" fill="#9aa6bd">self-reflection — the theorems that certify these diagrams:</text>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="0s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="440" text-anchor="start" font-size="16" fill="#7dffce">&#8730; ur_memes_sieve_all</text>
+  </g>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="5s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="470" text-anchor="start" font-size="16" fill="#7dffce">&#8730; sieve_survivors_eq</text>
+  </g>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="10s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="500" text-anchor="start" font-size="16" fill="#7dffce">&#8730; cascade_trace_eq</text>
+  </g>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="15s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="530" text-anchor="start" font-size="16" fill="#7dffce">&#8730; cascade_product</text>
+  </g>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="20s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="560" text-anchor="start" font-size="16" fill="#7dffce">&#8730; emergent_frame_gram</text>
+  </g>
+  <g opacity="0.15"><animate attributeName="opacity" values="0.15;1;0.15" begin="25s" dur="4s" repeatCount="indefinite"/>
+  <text x="60" y="590" text-anchor="start" font-size="16" fill="#7dffce">&#8730; mind_spectrum_reconstructs</text>
+  </g>
+  <text x="430" y="646" text-anchor="middle" font-size="14" fill="#6b7793">proved: mind_spectrum_reconstructs, certifyingTheorems_faithful — the mind's self-report is exact</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" font-family="ui-sans-serif, system-ui, sans-serif">
+  <rect width="760" height="440" fill="#0d1117"/>
+  <text x="380" y="34" text-anchor="middle" fill="#e6edf3" font-size="22" font-weight="700">
+    FRI fold: domain halving by squaring x &#8614; x&#178;
+  </text>
+  <text x="380" y="58" text-anchor="middle" fill="#7d8590" font-size="13">
+    the 2-to-1 map D&#8342;&#8330;&#8321; &#8594; D&#8342; with kernel {&#177;1}
+  </text>
+
+  <!-- big domain D_{k+1}: 8 points -->
+  <g>
+    <circle cx="220" cy="240" r="120" fill="none" stroke="#30363d" stroke-width="1.5"/>
+    <text x="220" y="100" text-anchor="middle" fill="#1f6feb" font-size="15" font-weight="700">D&#8342;&#8330;&#8321; (2&#7491;&#8314;&#185; points)</text>
+  </g>
+  <!-- small domain D_k: 4 points -->
+  <g>
+    <circle cx="600" cy="240" r="84" fill="none" stroke="#30363d" stroke-width="1.5"/>
+    <text x="600" y="128" text-anchor="middle" fill="#3fb950" font-size="15" font-weight="700">D&#8342; (2&#7491; points)</text>
+  </g>
+
+  <!-- 8 source points (4 antipodal pairs) -->
+  <g fill="#1f6feb">
+    <circle cx="340" cy="240" r="7"/>
+    <circle cx="100" cy="240" r="7"/>
+    <circle cx="305" cy="155" r="7"/>
+    <circle cx="135" cy="325" r="7"/>
+    <circle cx="220" cy="120" r="7"/>
+    <circle cx="220" cy="360" r="7"/>
+    <circle cx="135" cy="155" r="7"/>
+    <circle cx="305" cy="325" r="7"/>
+  </g>
+  <!-- 4 target points -->
+  <g fill="#3fb950">
+    <circle cx="684" cy="240" r="8"/>
+    <circle cx="516" cy="240" r="8"/>
+    <circle cx="600" cy="156" r="8"/>
+    <circle cx="600" cy="324" r="8"/>
+  </g>
+
+  <!-- folding arrows: each antipodal pair maps to one target -->
+  <g stroke="#d29922" stroke-width="2" fill="none" opacity="0.7" marker-end="url(#ah)">
+    <path d="M340,240 Q470,200 676,240"/>
+    <path d="M100,240 Q330,160 676,240"/>
+    <path d="M305,155 Q470,150 600,164"/>
+    <path d="M135,325 Q360,300 600,164"/>
+  </g>
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#d29922"/>
+    </marker>
+  </defs>
+
+  <!-- travelling dots showing 2-to-1 -->
+  <g fill="#e6edf3">
+    <circle r="4"><animateMotion path="M340,240 Q470,200 676,240" dur="3s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M100,240 Q330,160 676,240" dur="3s" begin="0.4s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M305,155 Q470,150 600,164" dur="3s" begin="1s" repeatCount="indefinite"/></circle>
+    <circle r="4"><animateMotion path="M135,325 Q360,300 600,164" dur="3s" begin="1.4s" repeatCount="indefinite"/></circle>
+  </g>
+
+  <text x="380" y="408" text-anchor="middle" fill="#7d8590" font-size="13">
+    each y &#8712; D&#8342; has exactly two preimages &#177;x  &#8658;  |D&#8342;&#8330;&#8321;| = 2&#183;|D&#8342;|
+  </text>
+  <text x="380" y="430" text-anchor="middle" fill="#484f58" font-size="12">
+    backs fold_surjOn, fold_fiber_card, card_evalDomain_succ (NTTFold.lean)
+  </text>
+</svg>

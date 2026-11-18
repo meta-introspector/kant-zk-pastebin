@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="1066" viewBox="0 0 1180 1066" font-family="Menlo,Consolas,monospace">
+<rect width="1180" height="1066" fill="#0d1117"/>
+<text x="590.0" y="42" fill="#e6edf3" font-size="26" text-anchor="middle" font-family="Georgia,serif">From one number to Moonshine: peeling the Monster order</text>
+<text x="590.0" y="72" fill="#8b949e" font-size="15" text-anchor="middle">Each step is an exact division (proven in MonsterOrderDerivation.lean). Remove one prime power at a time.</text>
+<text x="590.0" y="98" fill="#8b949e" font-size="13" text-anchor="middle">|M| = 2^46 . 3^20 . 5^9 . 7^6 . 11^2 . 13^3 . 17 . 19 . 23 . 29 . 31 . 41 . 47 . 59 . 71   (the 15 supersingular primes)</text>
+<text x="60" y="158.0" fill="#58a6ff" font-size="16" text-anchor="start">|M|</text>
+<text x="150" y="158.0" fill="#f0f6fc" font-size="15" text-anchor="start" font-weight="normal">808017424794512875886459904961710757005754368000000000</text>
+<line x1="126" y1="161.0" x2="126" y2="191.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="180.0" fill="#d29922" font-size="13" text-anchor="end">/ 2^46</text>
+<text x="60" y="204.0" fill="#58a6ff" font-size="16" text-anchor="start">R1</text>
+<text x="150" y="204.0" fill="#f0f6fc" font-size="15" text-anchor="start" font-weight="normal">11482618231106483731969943632999939453125</text>
+<line x1="126" y1="207.0" x2="126" y2="237.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="226.0" fill="#d29922" font-size="13" text-anchor="end">/ 3^20</text>
+<text x="60" y="250.0" fill="#58a6ff" font-size="16" text-anchor="start">R2</text>
+<text x="150" y="250.0" fill="#f0f6fc" font-size="15" text-anchor="start" font-weight="normal">3293182746777604312211658203125</text>
+<line x1="126" y1="253.0" x2="126" y2="283.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="272.0" fill="#d29922" font-size="13" text-anchor="end">/ 5^9</text>
+<text x="60" y="296.0" fill="#58a6ff" font-size="16" text-anchor="start">R3</text>
+<text x="150" y="296.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">1686109566350133407852369</text>
+<line x1="126" y1="299.0" x2="126" y2="329.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="318.0" fill="#d29922" font-size="13" text-anchor="end">/ 7^6</text>
+<text x="60" y="342.0" fill="#58a6ff" font-size="16" text-anchor="start">R4</text>
+<text x="150" y="342.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">14331694841011257281</text>
+<line x1="126" y1="345.0" x2="126" y2="375.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="364.0" fill="#d29922" font-size="13" text-anchor="end">/ 11^2</text>
+<text x="60" y="388.0" fill="#58a6ff" font-size="16" text-anchor="start">R5</text>
+<text x="150" y="388.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">118443759016621961</text>
+<line x1="126" y1="391.0" x2="126" y2="421.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="410.0" fill="#d29922" font-size="13" text-anchor="end">/ 13^3</text>
+<text x="60" y="434.0" fill="#58a6ff" font-size="16" text-anchor="start">R6</text>
+<text x="150" y="434.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">53911588082213</text>
+<line x1="126" y1="437.0" x2="126" y2="467.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="456.0" fill="#d29922" font-size="13" text-anchor="end">/ 17</text>
+<text x="60" y="480.0" fill="#58a6ff" font-size="16" text-anchor="start">R7</text>
+<text x="150" y="480.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">3171269887189</text>
+<line x1="126" y1="483.0" x2="126" y2="513.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="502.0" fill="#d29922" font-size="13" text-anchor="end">/ 19</text>
+<text x="60" y="526.0" fill="#58a6ff" font-size="16" text-anchor="start">R8</text>
+<text x="150" y="526.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">166908941431</text>
+<line x1="126" y1="529.0" x2="126" y2="559.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="548.0" fill="#d29922" font-size="13" text-anchor="end">/ 23</text>
+<text x="60" y="572.0" fill="#58a6ff" font-size="16" text-anchor="start">R9</text>
+<text x="150" y="572.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">7256910497</text>
+<line x1="126" y1="575.0" x2="126" y2="605.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="594.0" fill="#d29922" font-size="13" text-anchor="end">/ 29</text>
+<text x="60" y="618.0" fill="#58a6ff" font-size="16" text-anchor="start">R10</text>
+<text x="150" y="618.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">250238293</text>
+<line x1="126" y1="621.0" x2="126" y2="651.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="640.0" fill="#d29922" font-size="13" text-anchor="end">/ 31</text>
+<text x="60" y="664.0" fill="#58a6ff" font-size="16" text-anchor="start">R11</text>
+<text x="150" y="664.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">8072203</text>
+<line x1="126" y1="667.0" x2="126" y2="697.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="686.0" fill="#d29922" font-size="13" text-anchor="end">/ 41</text>
+<rect x="20" y="686" width="1140" height="38" rx="8" fill="#1f2d1a" stroke="#3fb950" stroke-width="1.5"/>
+<text x="60" y="710.0" fill="#3fb950" font-size="16" text-anchor="start">R12</text>
+<text x="150" y="710.0" fill="#7ee787" font-size="17" text-anchor="start" font-weight="bold">196883</text>
+<line x1="126" y1="713.0" x2="126" y2="743.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="732.0" fill="#d29922" font-size="13" text-anchor="end">/ 47</text>
+<text x="290" y="710.0" fill="#3fb950" font-size="15" text-anchor="start">= 47 . 59 . 71 = smallest non-trivial Monster irrep</text>
+<text x="60" y="756.0" fill="#58a6ff" font-size="16" text-anchor="start">R13</text>
+<text x="150" y="756.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">4189</text>
+<line x1="126" y1="759.0" x2="126" y2="789.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="778.0" fill="#d29922" font-size="13" text-anchor="end">/ 59</text>
+<text x="60" y="802.0" fill="#58a6ff" font-size="16" text-anchor="start">R14</text>
+<text x="150" y="802.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">71</text>
+<line x1="126" y1="805.0" x2="126" y2="835.0" stroke="#8b949e" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="118" y="824.0" fill="#d29922" font-size="13" text-anchor="end">/ 71</text>
+<text x="60" y="848.0" fill="#58a6ff" font-size="16" text-anchor="start">R15</text>
+<text x="150" y="848.0" fill="#f0f6fc" font-size="17" text-anchor="start" font-weight="normal">1</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M1,1 L4,6 L7,1" fill="none" stroke="#8b949e" stroke-width="1.5"/></marker></defs>
+<rect x="120" y="890" width="940" height="120" rx="12" fill="#161b22" stroke="#3fb950" stroke-width="2"/>
+<text x="590.0" y="924" fill="#7ee787" font-size="20" text-anchor="middle" font-family="Georgia,serif">McKay's observation - the doorway to Moonshine</text>
+<text x="590.0" y="960" fill="#f0f6fc" font-size="24" text-anchor="middle" font-weight="bold">196884 = 1 + 196883</text>
+<text x="590.0" y="990" fill="#8b949e" font-size="15" text-anchor="middle">196884 = first non-trivial coefficient of the modular j-function ( j = q^-1 + 196884 q + ... )</text>
+</svg>

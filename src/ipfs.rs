@@ -279,10 +279,22 @@ pub fn dag_links(cid_str: &str, block: &[u8]) -> Result<Vec<String>, String> {
     Ok(links.iter().map(|c| c.to_string()).collect())
 }
 
-/// Quick local content hash (not IPFS-compatible, for dedup only).
+/// CIDv1 (raw codec, sha2-256 multihash) for a content digest: the same
+/// identifier IPFS itself computes for a file whose bytes hash to `digest`.
+pub fn cid_from_digest(digest: &[u8]) -> String {
+    debug_assert_eq!(digest.len(), 32, "sha2-256 digests are 32 bytes");
+    let mut bytes = Vec::with_capacity(4 + digest.len());
+    bytes.extend_from_slice(&[0x01, 0x55, 0x12, 0x20]);
+    bytes.extend_from_slice(digest);
+    format!(
+        "b{}",
+        data_encoding::BASE32_NOPAD.encode(&bytes).to_lowercase()
+    )
+}
+
+/// Content CIDv1 of `data`, i.e. the raw-codec CID of the bytes themselves.
 pub fn local_cid(data: &[u8]) -> String {
-    let hash = Sha256::digest(data);
-    format!("bafk{}", hex::encode(&hash[..16]))
+    cid_from_digest(&Sha256::digest(data))
 }
 
 /// Convert any CID string to CIDv1 base32lower for display.
@@ -297,6 +309,78 @@ pub fn cid_to_v1(cid_str: &str) -> String {
     } else {
         cid_str.to_string()
     }
+}
+
+// === The content CID lives in the filename ===
+
+/// Characters of a CIDv1 body kept in a spool filename.
+///
+/// Every CID from [`cid_from_digest`] starts with the same 7 characters
+/// (`b` multibase, `01` version, `55` raw codec, `12 20` sha2-256 multihash
+/// length), so 12 characters of the body that follows carry 60 bits of the
+/// digest — far past any realistic collision, and short enough that the id
+/// stays a readable filename.
+pub const CID_TOKEN_CHARS: usize = 12;
+
+/// The prefix of every CIDv1 raw/sha2-256 CID in base32lower.
+const CID_TOKEN_PREFIX: &str = "bafkrei";
+
+/// The filename token for `cid`, or `None` when `cid` is not such a CID
+/// (a `Qm...` CIDv0, a legacy `bafk<hex>` look-alike, or a paste id).
+pub fn cid_token(cid: &str) -> Option<String> {
+    let body = cid.strip_prefix(CID_TOKEN_PREFIX)?;
+    let token: String = body.chars().take(CID_TOKEN_CHARS).collect();
+    if token.chars().count() != CID_TOKEN_CHARS {
+        return None;
+    }
+    if !token.chars().all(|c| c.is_ascii_lowercase() || ('2'..='7').contains(&c)) {
+        return None;
+    }
+    Some(token)
+}
+
+/// Put `cid`'s token in `filename` as `_<token>` just before the extension.
+///
+/// This is what makes a `<cid>.cid` sidecar unnecessary: the name of the stored
+/// record itself says which content it holds, so a CID permalink is answered by
+/// a directory scan instead of a second file per paste. Idempotent.
+pub fn stamp_cid_token(filename: &str, cid: &str) -> String {
+    let Some(token) = cid_token(cid) else {
+        return filename.to_string();
+    };
+    let suffixed = format!("_{}", token);
+    if filename.contains(&suffixed) {
+        return filename.to_string();
+    }
+    match filename.split_once('.') {
+        Some((stem, rest)) if !stem.is_empty() => format!("{}{}.{}", stem, suffixed, rest),
+        _ => format!("{}{}", filename, suffixed),
+    }
+}
+
+/// Id of the stored record in `dir` whose filename carries `cid`'s token.
+///
+/// The token is derived from the CID, so this replaces the sidecar: nothing has
+/// to be written beside a paste to remember where its content lives.
+pub fn paste_id_for_cid(dir: &std::path::Path, cid: &str) -> Option<String> {
+    let token = cid_token(cid)?;
+    let mut ids: Vec<String> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(|entry| entry.ok())
+        .filter(|entry| entry.path().is_file())
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let (stem, ext) = name.split_once('.').unwrap_or((name.as_str(), ""));
+            if matches!(ext, "cid" | "meta" | "dasl" | "jsonl") {
+                return None;
+            }
+            stem.split('_')
+                .any(|segment| segment == token)
+                .then(|| stem.to_string())
+        })
+        .collect();
+    ids.sort();
+    ids.into_iter().next()
 }
 
 // === DASL/CBOR envelope ===
@@ -414,6 +498,18 @@ mod tests {
         assert!(!write_block(&"not-a-cid", b"payload"));
     }
 
+    /// Local content addressing must produce the real CIDv1 of the bytes, not
+    /// a look-alike: empty content is the canonical CIDv1 raw/sha2-256 vector.
+    #[test]
+    fn local_cid_is_a_real_cidv1() {
+        let cid = local_cid(b"");
+        assert_eq!(
+            cid,
+            "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
+        );
+        assert!(cid.parse::<Cid>().is_ok(), "{} does not parse as a CID", cid);
+    }
+
     /// A block that cannot be stored leaves no root behind. Reporting the
     /// root anyway is the bug: the CID would resolve to an empty DAG.
     #[test]
@@ -505,5 +601,54 @@ mod tests {
             None => std::env::remove_var("IPFS_PATH"),
         }
         assert!(result.is_none());
+    }
+
+    /// The token is derived from the CID, so the stored name alone answers a
+    /// CID lookup: no `<cid>.cid` sidecar has to exist for it to resolve.
+    #[test]
+    fn cid_token_round_trips_through_a_filename() {
+        let cid = local_cid(b"the bytes");
+        let token = cid_token(&cid).expect("a CIDv1 has a filename token");
+        assert_eq!(token, &cid[CID_TOKEN_PREFIX.len()..CID_TOKEN_PREFIX.len() + CID_TOKEN_CHARS]);
+
+        let name = stamp_cid_token("20260101_000000_hello.txt", &cid);
+        assert_eq!(name, format!("20260101_000000_hello_{}.txt", token));
+        // Stamping again must not stack tokens.
+        assert_eq!(stamp_cid_token(&name, &cid), name);
+        // Uploads keep their whole extension.
+        assert_eq!(
+            stamp_cid_token("20260101_000000_img.tar.gz", &cid),
+            format!("20260101_000000_img_{}.tar.gz", token)
+        );
+    }
+
+    /// Ids that are not CIDv1 are left alone: stamping a `Qm...` CID or a bare
+    /// paste id into a filename would be a claim the name cannot back up.
+    #[test]
+    fn cid_token_rejects_ids_that_are_not_cidv1() {
+        for id in [
+            "QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG",
+            "bafk71d49c7b89faf7eff6ed4bd2699f21b8",
+            "20260101_000000_hello",
+            "",
+        ] {
+            assert!(cid_token(id).is_none(), "{} should have no token", id);
+            assert_eq!(stamp_cid_token("a.txt", id), "a.txt");
+        }
+    }
+
+    /// The record is found by the token in its name; its sidecars and files
+    /// holding other content are not confused for it.
+    #[test]
+    fn paste_id_for_cid_finds_the_file_by_token() {
+        let dir = tempfile::tempdir().unwrap();
+        let cid = local_cid(b"payload");
+        let name = stamp_cid_token("20260101_000000_a.txt", &cid);
+        std::fs::write(dir.path().join(&name), b"--- x ---\n").unwrap();
+        std::fs::write(dir.path().join(format!("{}.dasl", name)), b"{}").unwrap();
+
+        let id = name.trim_end_matches(".txt");
+        assert_eq!(paste_id_for_cid(dir.path(), &cid).as_deref(), Some(id));
+        assert_eq!(paste_id_for_cid(dir.path(), &local_cid(b"other")), None);
     }
 }

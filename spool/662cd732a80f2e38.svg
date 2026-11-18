@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1000" viewBox="0 0 1200 1000" font-family="Helvetica,Arial,sans-serif">
+<rect width="1200" height="1000" fill="#0d1326"/>
+<text x="600.0" y="58" fill="#ffffff" font-size="34" font-weight="bold" text-anchor="middle">The Chladni decomposition tower of the build</text>
+<text x="600.0" y="92" fill="#9fb3d9" font-size="18" text-anchor="middle">lean4 · batteries · mathlib · RequestProject &#8212; 9831 source modules, one Chladni page per rung</text>
+<text x="600.0" y="116" fill="#6f86b8" font-size="14" text-anchor="middle">every count verified in RequestProject/ChladniTower.lean &#8212; page: N modes &#8594; N nodal lines, N+1 cells</text>
+<rect x="90" y="150" width="1020" height="170" rx="14" fill="#152043" stroke="#ffd24d" stroke-width="2.5"/>
+<line x1="113.18" y1="158.00" x2="113.18" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="136.36" y1="158.00" x2="136.36" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="159.55" y1="158.00" x2="159.55" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="182.73" y1="158.00" x2="182.73" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="205.91" y1="158.00" x2="205.91" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="229.09" y1="158.00" x2="229.09" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="252.27" y1="158.00" x2="252.27" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="275.45" y1="158.00" x2="275.45" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="298.64" y1="158.00" x2="298.64" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="321.82" y1="158.00" x2="321.82" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="345.00" y1="158.00" x2="345.00" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="368.18" y1="158.00" x2="368.18" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="391.36" y1="158.00" x2="391.36" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="414.55" y1="158.00" x2="414.55" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="437.73" y1="158.00" x2="437.73" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="460.91" y1="158.00" x2="460.91" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="484.09" y1="158.00" x2="484.09" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="507.27" y1="158.00" x2="507.27" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="530.45" y1="158.00" x2="530.45" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="553.64" y1="158.00" x2="553.64" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="576.82" y1="158.00" x2="576.82" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="600.00" y1="158.00" x2="600.00" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="623.18" y1="158.00" x2="623.18" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="646.36" y1="158.00" x2="646.36" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="669.55" y1="158.00" x2="669.55" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="692.73" y1="158.00" x2="692.73" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="715.91" y1="158.00" x2="715.91" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="739.09" y1="158.00" x2="739.09" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="762.27" y1="158.00" x2="762.27" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="785.45" y1="158.00" x2="785.45" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="808.64" y1="158.00" x2="808.64" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="831.82" y1="158.00" x2="831.82" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="855.00" y1="158.00" x2="855.00" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="878.18" y1="158.00" x2="878.18" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="901.36" y1="158.00" x2="901.36" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="924.55" y1="158.00" x2="924.55" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="947.73" y1="158.00" x2="947.73" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="970.91" y1="158.00" x2="970.91" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="994.09" y1="158.00" x2="994.09" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1017.27" y1="158.00" x2="1017.27" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1040.45" y1="158.00" x2="1040.45" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1063.64" y1="158.00" x2="1063.64" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1086.82" y1="158.00" x2="1086.82" y2="312.00" stroke="#ffd24d" stroke-opacity="0.55" stroke-width="1.4"/>
+<text x="114" y="208" fill="#ffd24d" font-size="30" font-weight="bold">RequestProject</text>
+<text x="114" y="242" fill="#cdddf7" font-size="17">our code · 43</text>
+<text x="114" y="270" fill="#8ea4cf" font-size="14">page: 43 nodal lines, 44 vibrating cells (cells = lines + 1)</text>
+<text x="1086" y="253.0" fill="#ffffff" font-size="52" font-weight="bold" text-anchor="end">43</text>
+<rect x="90" y="338" width="1020" height="170" rx="14" fill="#152043" stroke="#7ec8ff" stroke-width="2.5"/>
+<line x1="106.72" y1="346.00" x2="106.72" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="123.44" y1="346.00" x2="123.44" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="140.16" y1="346.00" x2="140.16" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="156.89" y1="346.00" x2="156.89" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="173.61" y1="346.00" x2="173.61" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="190.33" y1="346.00" x2="190.33" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="207.05" y1="346.00" x2="207.05" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="223.77" y1="346.00" x2="223.77" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="240.49" y1="346.00" x2="240.49" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="257.21" y1="346.00" x2="257.21" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="273.93" y1="346.00" x2="273.93" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="290.66" y1="346.00" x2="290.66" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="307.38" y1="346.00" x2="307.38" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="324.10" y1="346.00" x2="324.10" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="340.82" y1="346.00" x2="340.82" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="357.54" y1="346.00" x2="357.54" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="374.26" y1="346.00" x2="374.26" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="390.98" y1="346.00" x2="390.98" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="407.70" y1="346.00" x2="407.70" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="424.43" y1="346.00" x2="424.43" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="441.15" y1="346.00" x2="441.15" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="457.87" y1="346.00" x2="457.87" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="474.59" y1="346.00" x2="474.59" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="491.31" y1="346.00" x2="491.31" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="508.03" y1="346.00" x2="508.03" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="524.75" y1="346.00" x2="524.75" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="541.48" y1="346.00" x2="541.48" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="558.20" y1="346.00" x2="558.20" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="574.92" y1="346.00" x2="574.92" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="591.64" y1="346.00" x2="591.64" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="608.36" y1="346.00" x2="608.36" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="625.08" y1="346.00" x2="625.08" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="641.80" y1="346.00" x2="641.80" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="658.52" y1="346.00" x2="658.52" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="675.25" y1="346.00" x2="675.25" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="691.97" y1="346.00" x2="691.97" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="708.69" y1="346.00" x2="708.69" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="725.41" y1="346.00" x2="725.41" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="742.13" y1="346.00" x2="742.13" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="758.85" y1="346.00" x2="758.85" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="775.57" y1="346.00" x2="775.57" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="792.30" y1="346.00" x2="792.30" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="809.02" y1="346.00" x2="809.02" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="825.74" y1="346.00" x2="825.74" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="842.46" y1="346.00" x2="842.46" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="859.18" y1="346.00" x2="859.18" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="875.90" y1="346.00" x2="875.90" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="892.62" y1="346.00" x2="892.62" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="909.34" y1="346.00" x2="909.34" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="926.07" y1="346.00" x2="926.07" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="942.79" y1="346.00" x2="942.79" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="959.51" y1="346.00" x2="959.51" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="976.23" y1="346.00" x2="976.23" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="992.95" y1="346.00" x2="992.95" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1009.67" y1="346.00" x2="1009.67" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1026.39" y1="346.00" x2="1026.39" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1043.11" y1="346.00" x2="1043.11" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1059.84" y1="346.00" x2="1059.84" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1076.56" y1="346.00" x2="1076.56" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1093.28" y1="346.00" x2="1093.28" y2="500.00" stroke="#7ec8ff" stroke-opacity="0.55" stroke-width="1.4"/>
+<text x="114" y="396" fill="#7ec8ff" font-size="30" font-weight="bold">mathlib</text>
+<text x="114" y="430" fill="#cdddf7" font-size="17">Mathlib/ · 7648</text>
+<text x="114" y="458" fill="#8ea4cf" font-size="14">page: 7648 nodal lines, 7649 vibrating cells (cells = lines + 1)</text>
+<text x="1086" y="441.0" fill="#ffffff" font-size="52" font-weight="bold" text-anchor="end">7648</text>
+<rect x="90" y="526" width="1020" height="170" rx="14" fill="#152043" stroke="#9affc0" stroke-width="2.5"/>
+<line x1="106.72" y1="534.00" x2="106.72" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="123.44" y1="534.00" x2="123.44" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="140.16" y1="534.00" x2="140.16" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="156.89" y1="534.00" x2="156.89" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="173.61" y1="534.00" x2="173.61" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="190.33" y1="534.00" x2="190.33" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="207.05" y1="534.00" x2="207.05" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="223.77" y1="534.00" x2="223.77" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="240.49" y1="534.00" x2="240.49" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="257.21" y1="534.00" x2="257.21" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="273.93" y1="534.00" x2="273.93" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="290.66" y1="534.00" x2="290.66" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="307.38" y1="534.00" x2="307.38" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="324.10" y1="534.00" x2="324.10" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="340.82" y1="534.00" x2="340.82" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="357.54" y1="534.00" x2="357.54" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="374.26" y1="534.00" x2="374.26" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="390.98" y1="534.00" x2="390.98" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="407.70" y1="534.00" x2="407.70" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="424.43" y1="534.00" x2="424.43" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="441.15" y1="534.00" x2="441.15" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="457.87" y1="534.00" x2="457.87" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="474.59" y1="534.00" x2="474.59" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="491.31" y1="534.00" x2="491.31" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="508.03" y1="534.00" x2="508.03" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="524.75" y1="534.00" x2="524.75" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="541.48" y1="534.00" x2="541.48" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="558.20" y1="534.00" x2="558.20" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="574.92" y1="534.00" x2="574.92" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="591.64" y1="534.00" x2="591.64" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="608.36" y1="534.00" x2="608.36" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="625.08" y1="534.00" x2="625.08" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="641.80" y1="534.00" x2="641.80" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="658.52" y1="534.00" x2="658.52" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="675.25" y1="534.00" x2="675.25" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="691.97" y1="534.00" x2="691.97" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="708.69" y1="534.00" x2="708.69" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="725.41" y1="534.00" x2="725.41" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="742.13" y1="534.00" x2="742.13" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="758.85" y1="534.00" x2="758.85" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="775.57" y1="534.00" x2="775.57" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="792.30" y1="534.00" x2="792.30" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="809.02" y1="534.00" x2="809.02" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="825.74" y1="534.00" x2="825.74" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="842.46" y1="534.00" x2="842.46" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="859.18" y1="534.00" x2="859.18" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="875.90" y1="534.00" x2="875.90" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="892.62" y1="534.00" x2="892.62" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="909.34" y1="534.00" x2="909.34" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="926.07" y1="534.00" x2="926.07" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="942.79" y1="534.00" x2="942.79" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="959.51" y1="534.00" x2="959.51" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="976.23" y1="534.00" x2="976.23" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="992.95" y1="534.00" x2="992.95" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1009.67" y1="534.00" x2="1009.67" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1026.39" y1="534.00" x2="1026.39" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1043.11" y1="534.00" x2="1043.11" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1059.84" y1="534.00" x2="1059.84" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1076.56" y1="534.00" x2="1076.56" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1093.28" y1="534.00" x2="1093.28" y2="688.00" stroke="#9affc0" stroke-opacity="0.55" stroke-width="1.4"/>
+<text x="114" y="584" fill="#9affc0" font-size="30" font-weight="bold">batteries</text>
+<text x="114" y="618" fill="#cdddf7" font-size="17">Batteries/ · 174</text>
+<text x="114" y="646" fill="#8ea4cf" font-size="14">page: 174 nodal lines, 175 vibrating cells (cells = lines + 1)</text>
+<text x="1086" y="629.0" fill="#ffffff" font-size="52" font-weight="bold" text-anchor="end">174</text>
+<rect x="90" y="714" width="1020" height="170" rx="14" fill="#152043" stroke="#ff9ecb" stroke-width="2.5"/>
+<line x1="106.72" y1="722.00" x2="106.72" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="123.44" y1="722.00" x2="123.44" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="140.16" y1="722.00" x2="140.16" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="156.89" y1="722.00" x2="156.89" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="173.61" y1="722.00" x2="173.61" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="190.33" y1="722.00" x2="190.33" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="207.05" y1="722.00" x2="207.05" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="223.77" y1="722.00" x2="223.77" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="240.49" y1="722.00" x2="240.49" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="257.21" y1="722.00" x2="257.21" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="273.93" y1="722.00" x2="273.93" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="290.66" y1="722.00" x2="290.66" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="307.38" y1="722.00" x2="307.38" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="324.10" y1="722.00" x2="324.10" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="340.82" y1="722.00" x2="340.82" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="357.54" y1="722.00" x2="357.54" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="374.26" y1="722.00" x2="374.26" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="390.98" y1="722.00" x2="390.98" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="407.70" y1="722.00" x2="407.70" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="424.43" y1="722.00" x2="424.43" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="441.15" y1="722.00" x2="441.15" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="457.87" y1="722.00" x2="457.87" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="474.59" y1="722.00" x2="474.59" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="491.31" y1="722.00" x2="491.31" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="508.03" y1="722.00" x2="508.03" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="524.75" y1="722.00" x2="524.75" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="541.48" y1="722.00" x2="541.48" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="558.20" y1="722.00" x2="558.20" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="574.92" y1="722.00" x2="574.92" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="591.64" y1="722.00" x2="591.64" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="608.36" y1="722.00" x2="608.36" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="625.08" y1="722.00" x2="625.08" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="641.80" y1="722.00" x2="641.80" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="658.52" y1="722.00" x2="658.52" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="675.25" y1="722.00" x2="675.25" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="691.97" y1="722.00" x2="691.97" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="708.69" y1="722.00" x2="708.69" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="725.41" y1="722.00" x2="725.41" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="742.13" y1="722.00" x2="742.13" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="758.85" y1="722.00" x2="758.85" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="775.57" y1="722.00" x2="775.57" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="792.30" y1="722.00" x2="792.30" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="809.02" y1="722.00" x2="809.02" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="825.74" y1="722.00" x2="825.74" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="842.46" y1="722.00" x2="842.46" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="859.18" y1="722.00" x2="859.18" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="875.90" y1="722.00" x2="875.90" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="892.62" y1="722.00" x2="892.62" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="909.34" y1="722.00" x2="909.34" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="926.07" y1="722.00" x2="926.07" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="942.79" y1="722.00" x2="942.79" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="959.51" y1="722.00" x2="959.51" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="976.23" y1="722.00" x2="976.23" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="992.95" y1="722.00" x2="992.95" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1009.67" y1="722.00" x2="1009.67" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1026.39" y1="722.00" x2="1026.39" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1043.11" y1="722.00" x2="1043.11" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1059.84" y1="722.00" x2="1059.84" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1076.56" y1="722.00" x2="1076.56" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<line x1="1093.28" y1="722.00" x2="1093.28" y2="876.00" stroke="#ff9ecb" stroke-opacity="0.55" stroke-width="1.4"/>
+<text x="114" y="772" fill="#ff9ecb" font-size="30" font-weight="bold">lean4</text>
+<text x="114" y="806" fill="#cdddf7" font-size="17">Init 515 + Std 393 + Lean 1058 = 1966</text>
+<text x="114" y="834" fill="#8ea4cf" font-size="14">page: 1966 nodal lines, 1967 vibrating cells (cells = lines + 1)</text>
+<text x="1086" y="817.0" fill="#ffffff" font-size="52" font-weight="bold" text-anchor="end">1966</text>
+<text x="90" y="936" fill="#6f86b8" font-size="16">foundation &#8593; top (dependency order: lean4 &#8826; batteries &#8826; mathlib &#8826; RequestProject)</text>
+<text x="1110" y="936" fill="#ffd24d" font-size="22" font-weight="bold" text-anchor="end">&#931; = 9831 modules = one page of 9831 modes</text>
+</svg>

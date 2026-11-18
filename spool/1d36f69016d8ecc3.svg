@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1050" viewBox="0 0 1400 1050" role="img" aria-labelledby="title desc">
+  <title id="title">E8 Root Crystal Pavilion</title>
+  <desc id="desc">Six mathematical exhibits showing the 240 roots of E8, including the exact first-two-coordinate projection with multiplicities, coordinate construction, norm shell, inner products, antipodal pairs, and reflections.</desc>
+  <metadata id="projection-data">Each g.bin records exact doubled coordinates data-x and data-y and the number of roots above that point as data-multiplicity; the 13 multiplicities sum to 240.</metadata>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#07162c"/><stop offset="1" stop-color="#140d2b"/></linearGradient>
+    <radialGradient id="glass"><stop stop-color="#203d67" stop-opacity=".92"/><stop offset="1" stop-color="#0b1931" stop-opacity=".96"/></radialGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe79a"/><stop offset="1" stop-color="#f4a941"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="stars" width="90" height="70" patternUnits="userSpaceOnUse"><circle cx="14" cy="18" r="1" fill="#cce7ff"/><circle cx="67" cy="42" r="1.2" fill="#ffe8a8"/><circle cx="43" cy="8" r=".7" fill="#fff"/></pattern>
+    <style>
+      .panel{fill:url(#glass);stroke:#547aa5;stroke-width:2}.head{font:700 23px Georgia,serif;fill:#ffe79a}.sub{font:15px system-ui,sans-serif;fill:#b9d7ee}.label{font:600 17px system-ui,sans-serif;fill:#edf8ff}.tiny{font:13px system-ui,sans-serif;fill:#aac9df}.math{font:18px Georgia,serif;fill:#fff}.gold{stroke:#ffd36f;fill:none}.cyan{stroke:#68d8e8;fill:none}.violet{stroke:#c68cff;fill:none}.node{fill:#ffe58a;stroke:#fff0bd}.root{fill:#7de8f2;filter:url(#glow)}.bin circle{fill:#7de8f2;stroke:#efffff}.bin text{font:10px ui-monospace,monospace;fill:#ffe79a}
+    </style>
+  </defs>
+  <rect width="1400" height="1050" fill="url(#night)"/><rect width="1400" height="1050" fill="url(#stars)" opacity=".6"/>
+  <path d="M0 120 Q350 80 700 120T1400 120" fill="none" stroke="#4b315e" stroke-width="3"/>
+  <text x="700" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="35" font-weight="700" fill="#fff1bb">E₈ ROOT CRYSTAL PAVILION</text>
+  <text x="700" y="82" text-anchor="middle" class="sub">240 vectors • eight dimensions • exact coordinate projection and reflection data</text>
+  <text x="700" y="108" text-anchor="middle" class="tiny">Coordinates below are doubled, so ordinary E₈ roots of norm² 2 appear with norm² 8.</text>
+
+  <!-- 1: coordinate recipe -->
+  <rect class="panel" x="35" y="145" width="380" height="330" rx="22"/><text class="head" x="60" y="180">1 · THE 112 + 128 RECIPE</text>
+  <g transform="translate(75 215)">
+    <text class="label" x="0" y="0">Integral flock</text><text class="math" x="0" y="33">(±2, ±2, 0, 0, 0, 0, 0, 0)</text>
+    <text class="tiny" x="0" y="58">choose two positions: C(8,2) · 4 = 112</text>
+    <g transform="translate(15 78)"><circle class="node" cx="0" cy="0" r="8"/><circle class="node" cx="38" cy="0" r="8"/><circle cx="76" cy="0" r="5" fill="#405a75"/><circle cx="114" cy="0" r="5" fill="#405a75"/><circle cx="152" cy="0" r="5" fill="#405a75"/><circle cx="190" cy="0" r="5" fill="#405a75"/><circle cx="228" cy="0" r="5" fill="#405a75"/><circle cx="266" cy="0" r="5" fill="#405a75"/></g>
+    <line x1="0" y1="112" x2="320" y2="112" stroke="#547aa5"/>
+    <text class="label" x="0" y="145">Half-integral flock, doubled</text><text class="math" x="0" y="178">(±1, ±1, ±1, ±1, ±1, ±1, ±1, ±1)</text>
+    <text class="tiny" x="0" y="203">even number of minus signs: 2⁷ = 128</text>
+    <text x="160" y="243" text-anchor="middle" font-family="Georgia,serif" font-size="24" fill="#ffe79a">112 + 128 = 240</text>
+  </g>
+
+  <!-- 2: exact coordinate projection -->
+  <rect class="panel" x="510" y="145" width="380" height="330" rx="22"/><text class="head" x="535" y="180">2 · EXACT (x₁,x₂) PROJECTION</text>
+  <text class="tiny" x="535" y="204">All 240 roots; labels give exact multiplicity.</text>
+  <g id="e8-coordinate-projection"> <line x1="555" y1="335" x2="850" y2="335" class="cyan"/><line x1="702" y1="224" x2="702" y2="442" class="cyan"/>
+  <g><line x1="580" y1="224" x2="580" y2="442" stroke="#365976"/><text class="tiny" x="580" y="458" text-anchor="middle">-2</text></g><g><line x1="641" y1="224" x2="641" y2="442" stroke="#365976"/><text class="tiny" x="641" y="458" text-anchor="middle">-1</text></g><g><line x1="702" y1="224" x2="702" y2="442" stroke="#365976"/><text class="tiny" x="702" y="458" text-anchor="middle">0</text></g><g><line x1="763" y1="224" x2="763" y2="442" stroke="#365976"/><text class="tiny" x="763" y="458" text-anchor="middle">1</text></g><g><line x1="824" y1="224" x2="824" y2="442" stroke="#365976"/><text class="tiny" x="824" y="458" text-anchor="middle">2</text></g>
+  <g><line x1="555" y1="427" x2="850" y2="427" stroke="#365976"/><text class="tiny" x="548" y="431" text-anchor="end">-2</text></g><g><line x1="555" y1="381" x2="850" y2="381" stroke="#365976"/><text class="tiny" x="548" y="385" text-anchor="end">-1</text></g><g><line x1="555" y1="335" x2="850" y2="335" stroke="#365976"/><text class="tiny" x="548" y="339" text-anchor="end">0</text></g><g><line x1="555" y1="289" x2="850" y2="289" stroke="#365976"/><text class="tiny" x="548" y="293" text-anchor="end">1</text></g><g><line x1="555" y1="243" x2="850" y2="243" stroke="#365976"/><text class="tiny" x="548" y="247" text-anchor="end">2</text></g>
+  <g class="bin" data-x="-2" data-y="-2" data-multiplicity="1"><circle cx="580" cy="427" r="3.4"/><text x="587.0" y="420.0">1</text></g><g class="bin" data-x="-2" data-y="0" data-multiplicity="12"><circle cx="580" cy="335" r="4.4"/><text x="587.0" y="328.0">12</text></g><g class="bin" data-x="-2" data-y="2" data-multiplicity="1"><circle cx="580" cy="243" r="3.4"/><text x="587.0" y="236.0">1</text></g><g class="bin" data-x="-1" data-y="-1" data-multiplicity="32"><circle cx="641" cy="381" r="5.3"/><text x="648.0" y="374.0">32</text></g><g class="bin" data-x="-1" data-y="1" data-multiplicity="32"><circle cx="641" cy="289" r="5.3"/><text x="648.0" y="282.0">32</text></g><g class="bin" data-x="0" data-y="-2" data-multiplicity="12"><circle cx="702" cy="427" r="4.4"/><text x="709.0" y="420.0">12</text></g><g class="bin" data-x="0" data-y="0" data-multiplicity="60"><circle cx="702" cy="335" r="6.1"/><text x="709.0" y="328.0">60</text></g><g class="bin" data-x="0" data-y="2" data-multiplicity="12"><circle cx="702" cy="243" r="4.4"/><text x="709.0" y="236.0">12</text></g><g class="bin" data-x="1" data-y="-1" data-multiplicity="32"><circle cx="763" cy="381" r="5.3"/><text x="770.0" y="374.0">32</text></g><g class="bin" data-x="1" data-y="1" data-multiplicity="32"><circle cx="763" cy="289" r="5.3"/><text x="770.0" y="282.0">32</text></g><g class="bin" data-x="2" data-y="-2" data-multiplicity="1"><circle cx="824" cy="427" r="3.4"/><text x="831.0" y="420.0">1</text></g><g class="bin" data-x="2" data-y="0" data-multiplicity="12"><circle cx="824" cy="335" r="4.4"/><text x="831.0" y="328.0">12</text></g><g class="bin" data-x="2" data-y="2" data-multiplicity="1"><circle cx="824" cy="243" r="3.4"/><text x="831.0" y="236.0">1</text></g> </g>
+  <text class="tiny" x="700" y="474" text-anchor="middle">13 occupied bins; multiplicities sum to 240.</text>
+
+  <!-- 3: sphere -->
+  <rect class="panel" x="985" y="145" width="380" height="330" rx="22"/><text class="head" x="1010" y="180">3 · ONE NORM SHELL</text>
+  <g transform="translate(1175 310)"><ellipse rx="116" ry="116" fill="#112944" stroke="#68d8e8" stroke-width="2"/><ellipse rx="116" ry="37" class="cyan" opacity=".75"/><ellipse rx="42" ry="116" class="violet" opacity=".7"/><path d="M-82-82Q0-20 82 82M82-82Q0 20-82 82" class="gold" opacity=".6"/>
+    <g fill="#ffe58a"><circle cx="-82" cy="-82" r="4"/><circle cx="82" cy="82" r="4"/><circle cx="-112" cy="20" r="4"/><circle cx="112" cy="-20" r="4"/><circle cx="25" cy="-110" r="4"/><circle cx="-25" cy="110" r="4"/></g>
+    <text class="math" x="0" y="8" text-anchor="middle">Σ xᵢ² = 8</text></g>
+  <text class="label" x="1175" y="447" text-anchor="middle">all 240 roots share one radius</text>
+
+  <!-- 4: inner products -->
+  <rect class="panel" x="35" y="505" width="380" height="405" rx="22"/><text class="head" x="60" y="540">4 · ANGLE ORACLE</text>
+  <g transform="translate(225 700)"><circle r="120" fill="#102742" stroke="#456b88"/><line x1="0" y1="0" x2="0" y2="-110" stroke="#ffe58a" stroke-width="5"/>
+    <line x1="0" y1="0" x2="95" y2="-55" stroke="#7de8f2" stroke-width="4"/><line x1="0" y1="0" x2="110" y2="0" stroke="#c68cff" stroke-width="4"/><line x1="0" y1="0" x2="95" y2="55" stroke="#ff8d88" stroke-width="4"/><line x1="0" y1="0" x2="0" y2="110" stroke="#7a8ea2" stroke-width="4"/>
+    <path d="M0-42A42 42 0 0 1 36-21" class="gold"/><text class="tiny" x="34" y="-53">60°</text>
+    <text class="tiny" x="116" y="-52">dot = 4</text><text class="tiny" x="116" y="4">dot = 0</text><text class="tiny" x="106" y="66">dot = −4</text><text class="tiny" x="10" y="117">dot = −8</text>
+  </g>
+  <text class="tiny" x="225" y="860" text-anchor="middle">For distinct scaled roots: −8, −4, 0, or 4.</text>
+  <text class="tiny" x="225" y="882" text-anchor="middle">The −8 case is the unique antipode.</text>
+
+  <!-- 5: reflections -->
+  <rect class="panel" x="510" y="505" width="380" height="405" rx="22"/><text class="head" x="535" y="540">5 · WEYL MIRROR HOUSE</text>
+  <g transform="translate(700 700)"><line x1="-130" y1="70" x2="130" y2="-70" stroke="#c6eaff" stroke-width="4"/><line x1="0" y1="0" x2="-42" y2="-80" stroke="#ffe58a" stroke-width="5"/><polygon points="-42,-80 -48,-63 -31,-70" fill="#ffe58a"/>
+    <circle cx="-92" cy="-70" r="8" class="root"/><circle cx="42" cy="85" r="8" fill="#c68cff" filter="url(#glow)"/><path d="M-92-70Q-5-120 42 85" fill="none" stroke="#ffd36f" stroke-width="2" stroke-dasharray="7 6"/>
+    <text class="tiny" x="-137" y="-82">x</text><text class="tiny" x="52" y="91">sᵣ(x)</text><text class="tiny" x="-55" y="-94">root r</text></g>
+  <text class="math" x="700" y="842" text-anchor="middle">sᵣ(x) = x − (x·r / 4)r</text>
+  <text class="tiny" x="700" y="872" text-anchor="middle">Every root mirror permutes the entire 240-point set.</text>
+
+  <!-- 6: bridges -->
+  <rect class="panel" x="985" y="505" width="380" height="405" rx="22"/><text class="head" x="1010" y="540">6 · EXCEPTIONAL FOOTPATHS</text>
+  <g transform="translate(1175 690)"><circle r="54" fill="#183a58" stroke="#ffe58a" stroke-width="2"/><text x="0" y="8" text-anchor="middle" font-family="Georgia,serif" font-size="32" fill="#fff">E₈</text>
+    <g stroke-width="3" fill="none"><path d="M-44-32Q-125-100-142-8" stroke="#68d8e8"/><path d="M44-32Q125-100 142-8" stroke="#c68cff"/><path d="M-44 32Q-125 100-142 80" stroke="#87d68d"/><path d="M44 32Q125 100 142 80" stroke="#ff9c75"/></g>
+    <g font-family="system-ui,sans-serif" font-size="15" font-weight="600"><text x="-145" y="-18" text-anchor="middle" fill="#8deaf2">octonionic</text><text x="-145" y="2" text-anchor="middle" fill="#8deaf2">constructions</text><text x="145" y="-18" text-anchor="middle" fill="#d7a9ff">exceptional</text><text x="145" y="2" text-anchor="middle" fill="#d7a9ff">Lie symmetry</text><text x="-145" y="92" text-anchor="middle" fill="#9de39f">even unimodular</text><text x="-145" y="112" text-anchor="middle" fill="#9de39f">lattice</text><text x="145" y="92" text-anchor="middle" fill="#ffaf91">Niemeier &amp;</text><text x="145" y="112" text-anchor="middle" fill="#ffaf91">moonshine trail</text></g>
+  </g>
+  <text class="tiny" x="1175" y="878" text-anchor="middle">A junction in the zoo—not an assertion that these objects are identical.</text>
+
+  <rect x="35" y="940" width="1330" height="75" rx="20" fill="#0b1d34" stroke="#604f7c"/>
+  <text x="700" y="971" text-anchor="middle" class="label">LEAN-VERIFIED KEEPER'S LEDGER</text>
+  <text x="700" y="996" text-anchor="middle" class="tiny">112 + 128 = 240 distinct roots • norm² = 8 • antipodal closure • allowed dot products • reflection closure • SVG anchors in bounds</text>
+</svg>

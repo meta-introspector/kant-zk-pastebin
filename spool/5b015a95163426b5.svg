@@ -1,0 +1,40 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='620' viewBox='0 0 900 620'>
+  <style>
+    text { font-family: 'Bangers','Comic Sans MS','Comic Neue',cursive,sans-serif; }
+  </style>
+  <rect x='0' y='0' width='900' height='620' fill='#fdf3d7'/>
+  <rect x='10' y='10' width='880' height='600' fill='none' stroke='#111' stroke-width='6' rx='16'/>
+  <circle cx='46' cy='48' r='24' fill='#ffd400' stroke='#111' stroke-width='4'/>
+  <text x='46' y='56' font-size='26' text-anchor='middle' fill='#111'>3</text>
+  <text x='90' y='50' font-size='30' fill='#e63946' paint-order='stroke' stroke='#111' stroke-width='1.5'>The proof-debt hole</text>
+  <text x='90' y='84' font-size='23' fill='#1d3557'>c_h = S^n_N - h</text>
+  <line x1='40' y1='466' x2='860' y2='466' stroke='#111' stroke-width='2' stroke-dasharray='6 6'/>
+  <text x='46' y='458' font-size='16' fill='#c1272d'>DEFINITION</text>
+  <g transform='translate(0,285)'>
+    <g transform='translate(200,0)'>
+      <circle r='68' fill='#bde0fe' stroke='#111' stroke-width='4'/>
+      <ellipse rx='68' ry='24' fill='none' stroke='#457b9d' stroke-width='2'/>
+      <text x='0' y='105' font-size='19' text-anchor='middle' fill='#111'>S^n_N</text>
+    </g>
+    <text x='320' y='12' font-size='46' text-anchor='middle' fill='#111'>−</text>
+    <g transform='translate(430,0)'>
+      <circle r='40' fill='#ffd6d6' stroke='#e63946' stroke-width='4' stroke-dasharray='8 6'/>
+      <text x='0' y='7' font-size='26' text-anchor='middle' fill='#e63946'>h</text>
+      <text x='0' y='105' font-size='19' text-anchor='middle' fill='#111'>hole</text>
+    </g>
+    <text x='540' y='12' font-size='46' text-anchor='middle' fill='#111'>=</text>
+    <g transform='translate(680,0)'>
+      <circle r='68' fill='#bde0fe' stroke='#111' stroke-width='4'/>
+      <ellipse rx='68' ry='24' fill='none' stroke='#457b9d' stroke-width='2'/>
+      <circle cx='22' cy='-14' fill='#fdf3d7' stroke='#e63946' stroke-width='3' stroke-dasharray='6 5'>
+        <animate attributeName='r' values='0;24;24;0' keyTimes='0;0.3;0.85;1'
+          dur='3.5s' repeatCount='indefinite'/>
+      </circle>
+      <text x='0' y='105' font-size='19' text-anchor='middle' fill='#111'>c_h</text>
+    </g>
+  </g>
+  <text x='46' y='500' font-size='19' fill='#1d3557'>A certified theorem is a closed manifold; an unfinished lemma is a puncture.</text>
+  <text x='46' y='530' font-size='19' fill='#1d3557'>c_h  — the sphere minus its hole h: the object as it currently stands.</text>
+  <text x='46' y='560' font-size='19' fill='#1d3557'>Lean:  structure Artifact (space, hole : Option _);  Artifact.isClosed.</text>
+</svg>

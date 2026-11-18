@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="920" viewBox="0 0 900 920">
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <text x="450" y="40" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="25" font-weight="700" fill="#f0f6fc">The Monster, glued from fifteen restrictions</text>
+  <line x1="450" y1="450" x2="450" y2="150" stroke="#f0b429" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#f0b429">
+    <animateMotion dur="2.4s" begin="0ms" repeatCount="indefinite" path="M 450 150 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="572" y2="176" stroke="#39d353" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#39d353">
+    <animateMotion dur="2.4s" begin="130ms" repeatCount="indefinite" path="M 572 176 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="673" y2="249" stroke="#58a6ff" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#58a6ff">
+    <animateMotion dur="2.4s" begin="260ms" repeatCount="indefinite" path="M 673 249 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="735" y2="357" stroke="#a371f7" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#a371f7">
+    <animateMotion dur="2.4s" begin="390ms" repeatCount="indefinite" path="M 735 357 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="748" y2="481" stroke="#f0883e" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#f0883e">
+    <animateMotion dur="2.4s" begin="520ms" repeatCount="indefinite" path="M 748 481 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="710" y2="600" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#ff6b6b">
+    <animateMotion dur="2.4s" begin="650ms" repeatCount="indefinite" path="M 710 600 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="626" y2="693" stroke="#4ecdc4" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#4ecdc4">
+    <animateMotion dur="2.4s" begin="780ms" repeatCount="indefinite" path="M 626 693 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="512" y2="743" stroke="#ffd93d" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#ffd93d">
+    <animateMotion dur="2.4s" begin="910ms" repeatCount="indefinite" path="M 512 743 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="388" y2="743" stroke="#6bcB77" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#6bcB77">
+    <animateMotion dur="2.4s" begin="1040ms" repeatCount="indefinite" path="M 388 743 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="274" y2="693" stroke="#4d96ff" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#4d96ff">
+    <animateMotion dur="2.4s" begin="1170ms" repeatCount="indefinite" path="M 274 693 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="190" y2="600" stroke="#c780e8" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#c780e8">
+    <animateMotion dur="2.4s" begin="1300ms" repeatCount="indefinite" path="M 190 600 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="152" y2="481" stroke="#ff8fab" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#ff8fab">
+    <animateMotion dur="2.4s" begin="1430ms" repeatCount="indefinite" path="M 152 481 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="165" y2="357" stroke="#00c2a8" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#00c2a8">
+    <animateMotion dur="2.4s" begin="1560ms" repeatCount="indefinite" path="M 165 357 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="227" y2="249" stroke="#b5e48c" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#b5e48c">
+    <animateMotion dur="2.4s" begin="1690ms" repeatCount="indefinite" path="M 227 249 L 450 450"/>
+  </circle>
+  <line x1="450" y1="450" x2="328" y2="176" stroke="#f4978e" stroke-width="2" stroke-dasharray="6 6" opacity="0.45">
+    <animate attributeName="stroke-dashoffset" values="24;0" dur="1.5s" repeatCount="indefinite"/>
+  </line>
+  <circle r="4" fill="#f4978e">
+    <animateMotion dur="2.4s" begin="1820ms" repeatCount="indefinite" path="M 328 176 L 450 450"/>
+  </circle>
+  <g transform="translate(450,450)">
+    <circle cx="0" cy="0" r="96" fill="none" stroke="#f0b429" stroke-width="2" opacity="0.3">
+      <animate attributeName="r" values="84;104;84" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.12;0.5;0.12" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <g stroke="#a371f7" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M -44 34 Q -80 70 -70 112"/>
+      <path d="M -22 42 Q -40 90 -22 124"/>
+      <path d="M 0 44 Q 0 94 0 128"/>
+      <path d="M 22 42 Q 40 90 22 124"/>
+      <path d="M 44 34 Q 80 70 70 112"/>
+      <animateTransform attributeName="transform" type="rotate" values="-4;4;-4" dur="3.5s" repeatCount="indefinite"/>
+    </g>
+    <ellipse cx="0" cy="0" rx="74" ry="48" fill="#0d1117" stroke="#39d353" stroke-width="3"/>
+    <circle cx="0" cy="0" r="27" fill="#58a6ff"/>
+    <circle cx="0" cy="0" r="12" fill="#0d1117">
+      <animate attributeName="r" values="12;9;12" dur="2.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="8" cy="-8" r="4.5" fill="#f0f6fc"/>
+    <text x="0" y="168" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="18" font-weight="700" fill="#f0b429">|M|</text>
+  </g>
+  <g>
+    <circle cx="450" cy="150" r="39" fill="#0f141b" stroke="#f0b429" stroke-width="3">
+      <animate attributeName="r" values="39;43;39" dur="3s" begin="0ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="450" y="155" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#f0b429">2^46</text>
+  </g>
+  <g>
+    <circle cx="572" cy="176" r="30" fill="#0f141b" stroke="#39d353" stroke-width="3">
+      <animate attributeName="r" values="30;34;30" dur="3s" begin="150ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="572" y="181" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#39d353">3^20</text>
+  </g>
+  <g>
+    <circle cx="673" cy="249" r="27" fill="#0f141b" stroke="#58a6ff" stroke-width="3">
+      <animate attributeName="r" values="27;31;27" dur="3s" begin="300ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="673" y="254" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#58a6ff">5^9</text>
+  </g>
+  <g>
+    <circle cx="735" cy="357" r="26" fill="#0f141b" stroke="#a371f7" stroke-width="3">
+      <animate attributeName="r" values="26;30;26" dur="3s" begin="450ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="735" y="362" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#a371f7">7^6</text>
+  </g>
+  <g>
+    <circle cx="748" cy="481" r="24" fill="#0f141b" stroke="#f0883e" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="600ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="748" y="486" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#f0883e">11^2</text>
+  </g>
+  <g>
+    <circle cx="710" cy="600" r="25" fill="#0f141b" stroke="#ff6b6b" stroke-width="3">
+      <animate attributeName="r" values="25;29;25" dur="3s" begin="750ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="710" y="605" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#ff6b6b">13^3</text>
+  </g>
+  <g>
+    <circle cx="626" cy="693" r="24" fill="#0f141b" stroke="#4ecdc4" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="900ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="626" y="698" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#4ecdc4">17</text>
+  </g>
+  <g>
+    <circle cx="512" cy="743" r="24" fill="#0f141b" stroke="#ffd93d" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1050ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="512" y="748" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#ffd93d">19</text>
+  </g>
+  <g>
+    <circle cx="388" cy="743" r="24" fill="#0f141b" stroke="#6bcB77" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1200ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="388" y="748" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#6bcB77">23</text>
+  </g>
+  <g>
+    <circle cx="274" cy="693" r="24" fill="#0f141b" stroke="#4d96ff" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1350ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="274" y="698" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#4d96ff">29</text>
+  </g>
+  <g>
+    <circle cx="190" cy="600" r="24" fill="#0f141b" stroke="#c780e8" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1500ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="190" y="605" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#c780e8">31</text>
+  </g>
+  <g>
+    <circle cx="152" cy="481" r="24" fill="#0f141b" stroke="#ff8fab" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1650ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="152" y="486" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#ff8fab">41</text>
+  </g>
+  <g>
+    <circle cx="165" cy="357" r="24" fill="#0f141b" stroke="#00c2a8" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1800ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="165" y="362" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#00c2a8">47</text>
+  </g>
+  <g>
+    <circle cx="227" cy="249" r="24" fill="#0f141b" stroke="#b5e48c" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="1950ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="227" y="254" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#b5e48c">59</text>
+  </g>
+  <g>
+    <circle cx="328" cy="176" r="24" fill="#0f141b" stroke="#f4978e" stroke-width="3">
+      <animate attributeName="r" values="24;28;24" dur="3s" begin="2100ms" repeatCount="indefinite"/>
+    </circle>
+    <text x="328" y="181" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" font-weight="700" fill="#f4978e">71</text>
+  </g>
+  <text x="450" y="872" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="15" fill="#8b949e">|M| = 2^46·3^20·5^9·7^6·11^2·13^3·17·19·23·29·31·41·47·59·71</text>
+  <text x="450" y="896" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-size="14" font-style="italic" fill="#6e7681">15 supersingular prime powers · 95 prime factors with multiplicity</text>
+</svg>

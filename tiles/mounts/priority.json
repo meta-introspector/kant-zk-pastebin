@@ -1,0 +1,16 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "priority",
+  "title": "🚦 Priority",
+  "version": "0.2.0",
+  "description": "Approval-gated pastes and the CI queue.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/priority"
+  },
+  "tags": [
+    "builtin",
+    "priority"
+  ],
+  "source": "src/handlers.rs"
+}

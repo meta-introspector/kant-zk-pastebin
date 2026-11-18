@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260" font-family="sans-serif">
+<rect x="0" y="0" width="260" height="260" fill="white"/>
+<text x="130" y="22" font-size="15" text-anchor="middle" fill="#111">Mixed threshold</text>
+<line x1="130" y1="60" x2="209.889" y2="118.043" stroke="#888" stroke-width="1.6"/>
+<line x1="130" y1="60" x2="80.626" y2="211.957" stroke="#888" stroke-width="1.6"/>
+<line x1="209.889" y1="118.043" x2="80.626" y2="211.957" stroke="#888" stroke-width="1.6"/>
+<line x1="179.374" y1="211.957" x2="80.626" y2="211.957" stroke="#888" stroke-width="1.6"/>
+<circle cx="130" cy="60" r="9" fill="#1f77b4" stroke="#0d3a5c" stroke-width="1.5"/>
+<text x="130" y="64" font-size="11" text-anchor="middle" fill="white">0</text>
+<circle cx="209.889" cy="118.043" r="9" fill="#1f77b4" stroke="#0d3a5c" stroke-width="1.5"/>
+<text x="209.889" y="122.043" font-size="11" text-anchor="middle" fill="white">1</text>
+<circle cx="179.374" cy="211.957" r="9" fill="#1f77b4" stroke="#0d3a5c" stroke-width="1.5"/>
+<text x="179.374" y="215.957" font-size="11" text-anchor="middle" fill="white">2</text>
+<circle cx="80.626" cy="211.957" r="9" fill="#1f77b4" stroke="#0d3a5c" stroke-width="1.5"/>
+<text x="80.626" y="215.957" font-size="11" text-anchor="middle" fill="white">3</text>
+<circle cx="50.111" cy="118.043" r="9" fill="#1f77b4" stroke="#0d3a5c" stroke-width="1.5"/>
+<text x="50.111" y="122.043" font-size="11" text-anchor="middle" fill="white">4</text>
+
+</svg>

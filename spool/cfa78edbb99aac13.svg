@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1500" viewBox="0 0 1500 1500" font-family="Georgia, serif">
+<rect width="1500" height="1500" fill="#0b1020"/>
+<circle cx="750.0" cy="750.0" r="215" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="430" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="645" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="860" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="1075" fill="none" stroke="#1c2540" stroke-width="1"/>
+<circle cx="750.0" cy="750.0" r="1290" fill="none" stroke="#1c2540" stroke-width="1"/>
+<text x="750.0" y="48" fill="#ffd54a" font-size="34" font-weight="bold" text-anchor="middle">UniMath Comic — Ch. 52: The People Tree</text>
+<text x="750.0" y="84" fill="#9fb4d8" font-size="20" text-anchor="middle">All roads lead to Princeton, NJ — every person, in relation to one focus point</text>
+<line x1="750.0" y1="750.0" x2="964.4" y2="733.9" stroke="#34507f" stroke-width="2"/>
+<line x1="750.0" y1="750.0" x2="540.4" y2="797.8" stroke="#34507f" stroke-width="2"/>
+<line x1="750.0" y1="750.0" x2="718.0" y2="537.4" stroke="#34507f" stroke-width="2"/>
+<line x1="964.4" y1="733.9" x2="936.6" y2="362.6" stroke="#34507f" stroke-width="2"/>
+<line x1="964.4" y1="733.9" x2="1178.8" y2="717.9" stroke="#34507f" stroke-width="2"/>
+<line x1="964.4" y1="733.9" x2="1086.2" y2="1018.1" stroke="#34507f" stroke-width="2"/>
+<line x1="964.4" y1="733.9" x2="992.2" y2="1105.3" stroke="#34507f" stroke-width="2"/>
+<line x1="964.4" y1="733.9" x2="876.7" y2="1160.9" stroke="#34507f" stroke-width="2"/>
+<line x1="540.4" y1="797.8" x2="750.0" y2="1180.0" stroke="#34507f" stroke-width="2"/>
+<line x1="540.4" y1="797.8" x2="623.3" y2="1160.9" stroke="#34507f" stroke-width="2"/>
+<line x1="540.4" y1="797.8" x2="507.8" y2="1105.3" stroke="#34507f" stroke-width="2"/>
+<line x1="540.4" y1="797.8" x2="413.8" y2="1018.1" stroke="#34507f" stroke-width="2"/>
+<line x1="540.4" y1="797.8" x2="349.7" y2="592.9" stroke="#34507f" stroke-width="2"/>
+<line x1="718.0" y1="537.4" x2="685.9" y2="324.8" stroke="#34507f" stroke-width="2"/>
+<line x1="1178.8" y1="717.9" x2="1308.6" y2="427.5" stroke="#34507f" stroke-width="2"/>
+<line x1="1178.8" y1="717.9" x2="1378.8" y2="606.5" stroke="#34507f" stroke-width="2"/>
+<line x1="1178.8" y1="717.9" x2="1378.8" y2="893.5" stroke="#34507f" stroke-width="2"/>
+<line x1="1086.2" y1="1018.1" x2="1254.3" y2="1152.2" stroke="#34507f" stroke-width="2"/>
+<line x1="992.2" y1="1105.3" x2="1113.3" y2="1282.9" stroke="#34507f" stroke-width="2"/>
+<line x1="936.6" y1="362.6" x2="846.1" y2="112.2" stroke="#34507f" stroke-width="2"/>
+<line x1="936.6" y1="362.6" x2="1029.9" y2="168.9" stroke="#34507f" stroke-width="2"/>
+<line x1="936.6" y1="362.6" x2="1188.7" y2="277.2" stroke="#34507f" stroke-width="2"/>
+<line x1="349.7" y1="592.9" x2="149.6" y2="985.6" stroke="#34507f" stroke-width="2"/>
+<line x1="349.7" y1="592.9" x2="106.8" y2="798.2" stroke="#34507f" stroke-width="2"/>
+<line x1="349.7" y1="592.9" x2="121.2" y2="606.5" stroke="#34507f" stroke-width="2"/>
+<line x1="349.7" y1="592.9" x2="191.4" y2="427.5" stroke="#34507f" stroke-width="2"/>
+<line x1="349.7" y1="592.9" x2="386.7" y2="217.1" stroke="#34507f" stroke-width="2"/>
+<line x1="413.8" y1="1018.1" x2="245.7" y2="1152.2" stroke="#34507f" stroke-width="2"/>
+<line x1="1308.6" y1="427.5" x2="1494.8" y2="320.0" stroke="#34507f" stroke-width="2"/>
+<line x1="1494.8" y1="320.0" x2="1681.0" y2="212.5" stroke="#34507f" stroke-width="2"/>
+<line x1="1681.0" y1="212.5" x2="1867.2" y2="105.0" stroke="#34507f" stroke-width="2"/>
+<line x1="386.7" y1="217.1" x2="165.1" y2="119.6" stroke="#34507f" stroke-width="2"/>
+<line x1="386.7" y1="217.1" x2="376.9" y2="-24.8" stroke="#34507f" stroke-width="2"/>
+<line x1="1378.8" y1="893.5" x2="1607.6" y2="814.3" stroke="#34507f" stroke-width="2"/>
+<line x1="1378.8" y1="893.5" x2="1550.6" y2="1064.2" stroke="#34507f" stroke-width="2"/>
+<circle cx="750.0" cy="750.0" r="86" fill="#ffd54a" stroke="#7a5a00" stroke-width="4"/>
+<text x="750.0" y="757.3" fill="#7a5a00" font-size="22" font-weight="bold" text-anchor="middle">Princeton, NJ</text>
+<circle cx="964.4" cy="733.9" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="964.4" y="730.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Institute for</text>
+<text x="964.4" y="748.3" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Advanced Study</text>
+<circle cx="936.6" cy="362.6" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="936.6" y="367.6" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Einstein</text>
+<circle cx="846.1" cy="112.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="846.1" y="117.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Riemann</text>
+<circle cx="1029.9" cy="168.9" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1029.9" y="173.9" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Minkowski</text>
+<circle cx="1188.7" cy="277.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1188.7" y="282.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Lorentz</text>
+<circle cx="1178.8" cy="717.9" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="1178.8" y="722.9" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Gödel</text>
+<circle cx="1308.6" cy="427.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1308.6" y="432.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Cantor</text>
+<circle cx="1494.8" cy="320.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1494.8" y="325.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Boole</text>
+<circle cx="1681.0" cy="212.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1681.0" y="217.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Leibniz</text>
+<circle cx="1867.2" cy="105.0" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1867.2" y="110.0" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Aristotle</text>
+<circle cx="1378.8" cy="606.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1378.8" y="611.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Tarski</text>
+<circle cx="1378.8" cy="893.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1378.8" y="898.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Hofstadter</text>
+<circle cx="1607.6" cy="814.3" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1607.6" y="819.3" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Escher</text>
+<circle cx="1550.6" cy="1064.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1550.6" y="1069.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Bach</text>
+<circle cx="1086.2" cy="1018.1" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="1086.2" y="1023.1" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">von Neumann</text>
+<circle cx="1254.3" cy="1152.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1254.3" y="1157.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Hilbert</text>
+<circle cx="992.2" cy="1105.3" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="992.2" y="1110.3" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Voevodsky</text>
+<circle cx="1113.3" cy="1282.9" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="1113.3" y="1287.9" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Grothendieck</text>
+<circle cx="876.7" cy="1160.9" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="876.7" y="1165.9" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Flexner</text>
+<circle cx="540.4" cy="797.8" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="540.4" y="794.2" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Princeton</text>
+<text x="540.4" y="812.2" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">University</text>
+<circle cx="750.0" cy="1180.0" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="750.0" y="1185.0" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Wilson</text>
+<circle cx="623.3" cy="1160.9" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="623.3" y="1165.9" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Church</text>
+<circle cx="507.8" cy="1105.3" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="507.8" y="1110.3" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Turing</text>
+<circle cx="413.8" cy="1018.1" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="413.8" y="1023.1" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Nash</text>
+<circle cx="245.7" cy="1152.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="245.7" y="1157.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Dawkins</text>
+<circle cx="349.7" cy="592.9" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="349.7" y="597.9" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Conway</text>
+<circle cx="149.6" cy="985.6" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="149.6" y="990.6" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Klein</text>
+<circle cx="106.8" cy="798.2" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="106.8" y="803.2" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Norton</text>
+<circle cx="121.2" cy="606.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="121.2" y="611.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">McKay</text>
+<circle cx="191.4" cy="427.5" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="191.4" y="432.5" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Thompson</text>
+<circle cx="386.7" cy="217.1" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="386.7" y="222.1" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Borcherds</text>
+<circle cx="165.1" cy="119.6" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="165.1" y="124.6" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Kac</text>
+<circle cx="376.9" cy="-24.8" r="46" fill="#e8c4ff" stroke="#46176b" stroke-width="3"/>
+<text x="376.9" y="-19.8" fill="#46176b" font-size="15" font-weight="bold" text-anchor="middle">Moody</text>
+<circle cx="718.0" cy="537.4" r="60" fill="#7ec8ff" stroke="#0a3a66" stroke-width="3"/>
+<text x="718.0" y="533.7" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Princeton</text>
+<text x="718.0" y="551.7" fill="#0a3a66" font-size="16" font-weight="bold" text-anchor="middle">Battlefield</text>
+<circle cx="685.9" cy="324.8" r="46" fill="#9be59b" stroke="#13491b" stroke-width="3"/>
+<text x="685.9" y="329.8" fill="#13491b" font-size="15" font-weight="bold" text-anchor="middle">Washington</text>
+<circle cx="60" cy="1370" r="12" fill="#ffd54a" stroke="#000" stroke-width="1"/>
+<text x="84" y="1375" fill="#dfe7f5" font-size="18">Princeton, NJ — the focus point (root)</text>
+<circle cx="60" cy="1400" r="12" fill="#7ec8ff" stroke="#000" stroke-width="1"/>
+<text x="84" y="1405" fill="#dfe7f5" font-size="18">Anchors in Princeton (IAS, University, Battlefield)</text>
+<circle cx="60" cy="1430" r="12" fill="#9be59b" stroke="#000" stroke-width="1"/>
+<text x="84" y="1435" fill="#dfe7f5" font-size="18">Residents who worked on Princeton soil</text>
+<circle cx="60" cy="1460" r="12" fill="#e8c4ff" stroke="#000" stroke-width="1"/>
+<text x="84" y="1465" fill="#dfe7f5" font-size="18">Intellectual ancestors, carried there by lineage</text>
+</svg>

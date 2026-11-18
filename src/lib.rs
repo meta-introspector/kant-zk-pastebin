@@ -1,11 +1,15 @@
 // Modules
 pub mod api;
 pub mod archive;
+// CID references between pastes: spool CID index, collection pastes, fetch.
+pub mod cid_collection;
 pub mod archive_store;
 pub mod archive_utils;
 pub mod dasl;
 pub mod db;
 pub mod git_mount;
+pub mod github_ops;
+pub mod github_refs;
 pub mod handlers;
 pub mod ipfs;
 pub mod ipfs_api;
@@ -27,10 +31,10 @@ pub mod model;
 // machine's registry mirror (see Cargo.toml).
 pub mod sheaf;
 pub mod ports;
-pub mod github_ops;
 pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;
+pub mod priority;
 pub mod rename;
 // Search core is dependency-light on purpose: `pastebin-wasm` includes the
 // same file, so browser and server answers cannot drift apart.
@@ -41,6 +45,11 @@ pub mod mesh;
 pub mod splitter;
 pub mod storage;
 pub mod summary;
+pub mod hydration;
+pub mod surface;
+pub mod xref;
+pub mod tile_mount;
+pub mod web_tiles;
 pub mod tagging;
 pub mod tantivy_search;
 

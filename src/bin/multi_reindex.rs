@@ -190,7 +190,7 @@ fn main() {
             // CID (for dedup)
             let mut cid_hasher = Sha256::new();
             cid_hasher.update(content.as_bytes());
-            let cid = format!("bafk{}", hex::encode(&cid_hasher.finalize()[..16]));
+            let cid = kant_pastebin::ipfs::cid_from_digest(&cid_hasher.finalize());
 
             let witness = {
                 let mut h2 = Sha256::new();

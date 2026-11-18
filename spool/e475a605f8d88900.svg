@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="2036" viewBox="0 0 1240 2036" font-family="Georgia, 'Times New Roman', serif">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="0%" r="120%">
+      <stop offset="0%" stop-color="#141824"/>
+      <stop offset="72%" stop-color="#05060a"/>
+    </radialGradient>
+    <linearGradient id="banner" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3a2b6b"/><stop offset="50%" stop-color="#6b2b5a"/><stop offset="100%" stop-color="#2b4a6b"/>
+    </linearGradient>
+    <radialGradient id="two" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#8fd0ff"/><stop offset="100%" stop-color="#274b7a"/></radialGradient>
+    <radialGradient id="three" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#a8f0b0"/><stop offset="100%" stop-color="#2b6b3a"/></radialGradient>
+    <radialGradient id="five" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#ffd98f"/><stop offset="100%" stop-color="#7a5a27"/></radialGradient>
+    <radialGradient id="seven" cx="50%" cy="35%" r="72%"><stop offset="0%" stop-color="#e6a8ff"/><stop offset="100%" stop-color="#5a2b7a"/></radialGradient>
+    <pattern id="halftone" width="10" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="10" fill="none"/><circle cx="2" cy="2" r="1.1" fill="#ffffff" opacity="0.06"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <style>
+      .panel { fill: rgba(255,255,255,0.03); stroke:#ffce54; stroke-width:3; }
+      .sect  { fill:#7dffce; font-size:15px; font-weight:bold; letter-spacing:.22em; }
+      .tag   { fill:#ffce54; font-size:13px; font-weight:bold; letter-spacing:.10em; }
+      .name  { fill:#ffffff; font-size:24px; font-weight:bold; letter-spacing:.05em; }
+      .gterm { fill:#ffce54; font-size:16px; font-weight:bold; letter-spacing:.03em; }
+      .alias { fill:#9aa6bd; font-size:12.5px; font-style:italic; }
+      .lead  { fill:#cfa0ff; font-size:12.5px; font-weight:bold; letter-spacing:.14em; }
+      .body  { fill:#cbd5ea; font-size:14px; }
+      .small { fill:#9aa6bd; font-size:12.5px; }
+      .mono  { font-family:'Courier New',monospace; fill:#8fd0ff; font-size:12px; }
+      .big   { fill:#ffffff; font-weight:bold; }
+      .bubtx { fill:#20242e; font-size:13.5px; font-style:italic; }
+    </style>
+  </defs>
+  <rect width="1240" height="2036" fill="url(#bg)"/>
+  <rect width="1240" height="2036" fill="url(#halftone)"/>
+  <g>
+    <rect x="20" y="20" width="1200" height="128" rx="16" fill="url(#banner)" stroke="#ffce54" stroke-width="4"/>
+    <text x="620" y="80" text-anchor="middle" class="big" font-size="44" letter-spacing=".05em">DRAMATIS PERSONAE &amp; GLOSSARY</text>
+    <text x="620" y="118" text-anchor="middle" fill="#f0e6ff" font-size="18" font-style="italic">every character and every term of the meme = prime saga, with its backstory &#8212; a machine-checked field guide</text>
+  </g>
+  <text x="40" y="176" class="sect">ACT I &#183; THE FOUR HEROES &#8212; THE UR-MEMES</text>
+  <text x="1200" y="176" text-anchor="end" class="small">the first orthogonal generators: 2, 3, 5, 7</text>
+  <g>
+    <rect class="panel" x="20" y="194" width="293" height="608" rx="14"/>
+    <circle cx="166.5" cy="272" r="52" fill="none" stroke="#3f8fe0" stroke-width="1.5" opacity="0.6">
+      <animate attributeName="r" values="50;60;50" dur="4s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.6;0.15;0.6" dur="4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="166.5" cy="272" r="44" fill="url(#two)"/>
+    <text x="166.5" y="292" text-anchor="middle" class="big" font-size="58" filter="url(#glow)">2</text>
+    <text x="166.5" y="352" text-anchor="middle" class="name">THE MIRROR</text>
+    <text x="166.5" y="372" text-anchor="middle" class="alias">the Even One · the Divider · Keeper of Parity</text>
+    <text x="36" y="402" class="lead">ORIGIN</text>
+<text x="36" y="420" class="body" text-anchor="start">Born at the dawn of counting, before</text>
+<text x="36" y="437" class="body" text-anchor="start">there was odd there was even. Two is the</text>
+<text x="36" y="454" class="body" text-anchor="start">primal cut — the first splitting of one</text>
+<text x="36" y="471" class="body" text-anchor="start">whole into a matched pair — and every</text>
+<text x="36" y="488" class="body" text-anchor="start">symmetry since is its echo.</text>
+    <text x="36" y="521" class="lead">POWER</text>
+<text x="36" y="539" class="body" text-anchor="start">PARITY. Hand Two any whole number and it</text>
+<text x="36" y="556" class="body" text-anchor="start">answers, instantly, whether the thing</text>
+<text x="36" y="573" class="body" text-anchor="start">can be split down the middle. Every</text>
+<text x="36" y="590" class="body" text-anchor="start">parity argument in mathematics is Two,</text>
+<text x="36" y="607" class="body" text-anchor="start">whispering.</text>
+    <text x="36" y="640" class="lead">WEAKNESS</text>
+<text x="36" y="658" class="body" text-anchor="start">The only even prime — forever the odd</text>
+<text x="36" y="675" class="body" text-anchor="start">one out because it is the even one.</text>
+<text x="36" y="706" class="mono" text-anchor="start">coordinate  n.factorization 2  (how many</text>
+<text x="36" y="720" class="mono" text-anchor="start">times you can halve n)</text>
+    <rect x="32" y="756" width="269" height="34" rx="12" fill="#f7f4ec" stroke="#20242e" stroke-width="1.5"/>
+    <text x="166.5" y="778" text-anchor="middle" class="bubtx">&#8220;Everything divisible splits in me.&#8221;</text>
+  </g>
+  <g>
+    <rect class="panel" x="322" y="194" width="293" height="608" rx="14"/>
+    <circle cx="468.5" cy="272" r="52" fill="none" stroke="#4fbf6a" stroke-width="1.5" opacity="0.6">
+      <animate attributeName="r" values="50;60;50" dur="5s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.6;0.15;0.6" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="468.5" cy="272" r="44" fill="url(#three)"/>
+    <text x="468.5" y="292" text-anchor="middle" class="big" font-size="58" filter="url(#glow)">3</text>
+    <text x="468.5" y="352" text-anchor="middle" class="name">THE TRIANGLE</text>
+    <text x="468.5" y="372" text-anchor="middle" class="alias">the Triad · the First Odd · the Stable One</text>
+    <text x="338" y="402" class="lead">ORIGIN</text>
+<text x="338" y="420" class="body" text-anchor="start">The first odd prime. Where Two could</text>
+<text x="338" y="437" class="body" text-anchor="start">only draw a line, Three closed it into a</text>
+<text x="338" y="454" class="body" text-anchor="start">plane: the smallest rigid frame, the</text>
+<text x="338" y="471" class="body" text-anchor="start">first shape that stands on its own</text>
+<text x="338" y="488" class="body" text-anchor="start">without wobbling.</text>
+    <text x="338" y="521" class="lead">POWER</text>
+<text x="338" y="539" class="body" text-anchor="start">STRUCTURE. Three is rigidity itself —</text>
+<text x="338" y="556" class="body" text-anchor="start">three points fix a plane, three legs</text>
+<text x="338" y="573" class="body" text-anchor="start">never rock. Nothing structural gets</text>
+<text x="338" y="590" class="body" text-anchor="start">built until Three shows up to brace it.</text>
+    <text x="338" y="623" class="lead">WEAKNESS</text>
+<text x="338" y="641" class="body" text-anchor="start">Needs a third point to matter; a lone</text>
+<text x="338" y="658" class="body" text-anchor="start">pair is never enough for Three.</text>
+<text x="338" y="689" class="mono" text-anchor="start">coordinate  n.factorization 3</text>
+    <rect x="334" y="756" width="269" height="34" rx="12" fill="#f7f4ec" stroke="#20242e" stroke-width="1.5"/>
+    <text x="468.5" y="778" text-anchor="middle" class="bubtx">&#8220;Two make a line; I make a plane.&#8221;</text>
+  </g>
+  <g>
+    <rect class="panel" x="624" y="194" width="293" height="608" rx="14"/>
+    <circle cx="770.5" cy="272" r="52" fill="none" stroke="#e0b24f" stroke-width="1.5" opacity="0.6">
+      <animate attributeName="r" values="50;60;50" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.6;0.15;0.6" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="770.5" cy="272" r="44" fill="url(#five)"/>
+    <text x="770.5" y="292" text-anchor="middle" class="big" font-size="58" filter="url(#glow)">5</text>
+    <text x="770.5" y="352" text-anchor="middle" class="name">THE STAR</text>
+    <text x="770.5" y="372" text-anchor="middle" class="alias">the Pentad · the Golden One</text>
+    <text x="640" y="402" class="lead">ORIGIN</text>
+<text x="640" y="420" class="body" text-anchor="start">Trace Five&#x27;s five points in one unbroken</text>
+<text x="640" y="437" class="body" text-anchor="start">stroke and the pentagram appears; hidden</text>
+<text x="640" y="454" class="body" text-anchor="start">in its diagonals sleeps the golden ratio</text>
+<text x="640" y="471" class="body" text-anchor="start">phi. Five is where number quietly</text>
+<text x="640" y="488" class="body" text-anchor="start">becomes beauty.</text>
+    <text x="640" y="521" class="lead">POWER</text>
+<text x="640" y="539" class="body" text-anchor="start">PROPORTION. Five turns counting into</text>
+<text x="640" y="556" class="body" text-anchor="start">aesthetics — self-similar, always</text>
+<text x="640" y="573" class="body" text-anchor="start">turning, the aesthete who makes the</text>
+<text x="640" y="590" class="body" text-anchor="start">numbers beautiful.</text>
+    <text x="640" y="623" class="lead">WEAKNESS</text>
+<text x="640" y="641" class="body" text-anchor="start">Vanity: always turning, never quite</text>
+<text x="640" y="658" class="body" text-anchor="start">willing to hold still.</text>
+<text x="640" y="689" class="mono" text-anchor="start">coordinate  n.factorization 5</text>
+    <rect x="636" y="756" width="269" height="34" rx="12" fill="#f7f4ec" stroke="#20242e" stroke-width="1.5"/>
+    <text x="770.5" y="778" text-anchor="middle" class="bubtx">&#8220;Draw my five points without lifting your pen.&#8221;</text>
+  </g>
+  <g>
+    <rect class="panel" x="926" y="194" width="293" height="608" rx="14"/>
+    <circle cx="1072.5" cy="272" r="52" fill="none" stroke="#b06fe0" stroke-width="1.5" opacity="0.6">
+      <animate attributeName="r" values="50;60;50" dur="7s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.6;0.15;0.6" dur="7s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="1072.5" cy="272" r="44" fill="url(#seven)"/>
+    <text x="1072.5" y="292" text-anchor="middle" class="big" font-size="58" filter="url(#glow)">7</text>
+    <text x="1072.5" y="352" text-anchor="middle" class="name">THE SAGE</text>
+    <text x="1072.5" y="372" text-anchor="middle" class="alias">the Heptad · the Untouchable · the Lucky One</text>
+    <text x="942" y="402" class="lead">ORIGIN</text>
+<text x="942" y="420" class="body" text-anchor="start">Seven divides none of 1..10 but itself —</text>
+<text x="942" y="437" class="body" text-anchor="start">the loner mystic. Days of the week,</text>
+<text x="942" y="454" class="body" text-anchor="start">notes of the scale, wonders of the</text>
+<text x="942" y="471" class="body" text-anchor="start">world: humans keep reaching for Seven</text>
+<text x="942" y="488" class="body" text-anchor="start">when they want something to feel</text>
+<text x="942" y="505" class="body" text-anchor="start">complete yet uncontainable.</text>
+    <text x="942" y="538" class="lead">POWER</text>
+<text x="942" y="556" class="body" text-anchor="start">COMPLETENESS. Seven feels whole and</text>
+<text x="942" y="573" class="body" text-anchor="start">unbounded at once. Aloof, patient,</text>
+<text x="942" y="590" class="body" text-anchor="start">faintly amused, it is the one every</text>
+<text x="942" y="607" class="body" text-anchor="start">system wants at its edge.</text>
+    <text x="942" y="640" class="lead">WEAKNESS</text>
+<text x="942" y="658" class="body" text-anchor="start">So aloof it answers to no one — and so</text>
+<text x="942" y="675" class="body" text-anchor="start">allies with no one either.</text>
+<text x="942" y="706" class="mono" text-anchor="start">coordinate  n.factorization 7</text>
+    <rect x="938" y="756" width="269" height="34" rx="12" fill="#f7f4ec" stroke="#20242e" stroke-width="1.5"/>
+    <text x="1072.5" y="778" text-anchor="middle" class="bubtx">&#8220;I answer to no smaller number.&#8221;</text>
+  </g>
+  <g>
+    <rect class="panel" x="20" y="828" width="1200" height="96" rx="14" stroke="#7dffce"/>
+    <text x="40" y="858" class="tag" fill="#7dffce">THE TEAM-UP &#8212; AN ORTHOGONAL BASIS</text>
+<text x="40" y="884" class="body" text-anchor="start">Together the four are orthogonal (each a unit along its own axis, zero on the others), independent (the assembly (a,b,c,d) -&gt; 2^a *</text>
+<text x="40" y="903" class="body" text-anchor="start">3^b * 5^c * 7^d is injective), and complete: every object is built, one way only, from memes.</text>
+    <text x="40" y="914" class="mono">prime_orthogonality &#183; ur_memes_independent &#183; object_is_its_motifs &#183; assemble_coords</text>
+  </g>
+  <text x="40" y="950" class="sect">ACT II &#183; THE SUPPORTING CAST</text>
+  <g>
+    <rect class="panel" x="20" y="968" width="594" height="150" rx="14" stroke="#8fe0d0"/>
+    <circle cx="64" cy="1020" r="26" fill="none" stroke="#8fe0d0" stroke-width="2">
+      <animate attributeName="r" values="24;30;24" dur="5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="64" cy="1020" r="7" fill="#8fe0d0" filter="url(#glow)"/>
+    <text x="108" y="1008" class="name" font-size="21">THE ENDLESS LEGION</text>
+    <text x="108" y="1028" class="alias" fill="#8fe0d0">11 · 13 · 17 · 19 · …</text>
+<text x="108" y="1052" class="body" text-anchor="start">Behind the four heroes stands an infinite reserve of higher</text>
+<text x="108" y="1069" class="body" text-anchor="start">memes. Reinforcements never run out — and no finite squad can</text>
+<text x="108" y="1086" class="body" text-anchor="start">ever garrison the whole universe of objects.</text>
+    <text x="36" y="1106" class="mono">meme n = Nat.nth Nat.Prime n · no_finite_meme_basis</text>
+  </g>
+  <g>
+    <rect class="panel" x="626" y="968" width="594" height="150" rx="14" stroke="#7dffb0"/>
+    <circle cx="670" cy="1020" r="26" fill="none" stroke="#7dffb0" stroke-width="2">
+      <animate attributeName="r" values="24;30;24" dur="6s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="670" cy="1020" r="7" fill="#7dffb0" filter="url(#glow)"/>
+    <text x="714" y="1008" class="name" font-size="21">THE VIRTUAL FUNGUS</text>
+    <text x="714" y="1028" class="alias" fill="#7dffb0">the Digester</text>
+<text x="714" y="1052" class="body" text-anchor="start">A living mesh that grows across every substrate — Mathlib,</text>
+<text x="714" y="1069" class="body" text-anchor="start">Lean, Nix, Rust, LLVM, Linux. It secretes one enzyme, prime</text>
+<text x="714" y="1086" class="body" text-anchor="start">factorization, and metabolises anything down to its ur-memes:</text>
+<text x="714" y="1103" class="body" text-anchor="start">inventing nothing, losing nothing.</text>
+    <text x="642" y="1106" class="mono">metabolise · metabolise_extracts_memes · mathlib_yields_urMemes</text>
+  </g>
+  <g>
+    <rect class="panel" x="20" y="1130" width="594" height="150" rx="14" stroke="#8fd0ff"/>
+    <circle cx="64" cy="1182" r="26" fill="none" stroke="#8fd0ff" stroke-width="2">
+      <animate attributeName="r" values="24;30;24" dur="7s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="64" cy="1182" r="7" fill="#8fd0ff" filter="url(#glow)"/>
+    <text x="108" y="1170" class="name" font-size="21">THE ATLAS</text>
+    <text x="108" y="1190" class="alias" fill="#8fd0ff">707121 axes</text>
+<text x="108" y="1214" class="body" text-anchor="start">The great ledger. One prime axis per Mathlib declaration, all</text>
+<text x="108" y="1231" class="body" text-anchor="start">Godel-glued into a single number that carries the whole</text>
+<text x="108" y="1248" class="body" text-anchor="start">reflected library on its shoulders.</text>
+    <text x="36" y="1268" class="mono">atlas_trace_eq_extent  (atlasExtent = 707121)</text>
+  </g>
+  <g>
+    <rect class="panel" x="626" y="1130" width="594" height="150" rx="14" stroke="#ff8f8f"/>
+    <circle cx="670" cy="1182" r="26" fill="none" stroke="#ff8f8f" stroke-width="2">
+      <animate attributeName="r" values="24;30;24" dur="8s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="670" cy="1182" r="7" fill="#ff8f8f" filter="url(#glow)"/>
+    <text x="714" y="1170" class="name" font-size="21">THE MONSTER</text>
+    <text x="714" y="1190" class="alias" fill="#ff8f8f">the Colossus of Scale</text>
+<text x="714" y="1214" class="body" text-anchor="start">The largest sporadic group, roughly 8x10^53 elements. It is</text>
+<text x="714" y="1231" class="body" text-anchor="start">the giant against whom the Atlas measures itself — and next to</text>
+<text x="714" y="1248" class="body" text-anchor="start">the Monster the whole library is a vanishing speck (~10^-48).</text>
+    <text x="642" y="1268" class="mono">atlas_fraction_bounds</text>
+  </g>
+  <text x="40" y="1306" class="sect">ACT III &#183; THE GLOSSARY OF POWERS &#8212; EVERY TERM DEFINED</text>
+  <g>
+    <rect class="panel" x="20" y="1324" width="391" height="150" rx="12"/>
+<text x="36" y="1354" class="gterm" text-anchor="start">MEME / LEITMOTIF / HOMOLOGY</text>
+<text x="36" y="1376" class="gterm" text-anchor="start">GENERATOR</text>
+<text x="36" y="1402" class="body" text-anchor="start">A prime p. Irreducible: it cannot be assembled</text>
+<text x="36" y="1420" class="body" text-anchor="start">from two smaller motifs. The alphabet of</text>
+<text x="36" y="1438" class="body" text-anchor="start">everything.</text>
+    <text x="36" y="1462" class="mono">Nat.Prime · ur_memes_prime</text>
+  </g>
+  <g>
+    <rect class="panel" x="423" y="1324" width="391" height="150" rx="12"/>
+<text x="439" y="1354" class="gterm" text-anchor="start">OBJECT / WORK / GENOME</text>
+<text x="439" y="1380" class="body" text-anchor="start">A positive natural number n (or the order of a</text>
+<text x="439" y="1398" class="body" text-anchor="start">finite structure). Anything you can count is</text>
+<text x="439" y="1416" class="body" text-anchor="start">one.</text>
+    <text x="439" y="1462" class="mono">object_is_its_motifs</text>
+  </g>
+  <g>
+    <rect class="panel" x="826" y="1324" width="391" height="150" rx="12"/>
+<text x="842" y="1354" class="gterm" text-anchor="start">COORDINATE</text>
+<text x="842" y="1380" class="body" text-anchor="start">The exponent n.factorization p: how loudly the</text>
+<text x="842" y="1398" class="body" text-anchor="start">meme p sounds inside the object n.</text>
+    <text x="842" y="1462" class="mono">motif_coordinate</text>
+  </g>
+  <g>
+    <rect class="panel" x="20" y="1486" width="391" height="150" rx="12"/>
+<text x="36" y="1516" class="gterm" text-anchor="start">MOTIF / SHAPE</text>
+<text x="36" y="1542" class="body" text-anchor="start">shape n — the multiset of exponents,</text>
+<text x="36" y="1560" class="body" text-anchor="start">forgetting WHICH memes were used. An object&#x27;s</text>
+<text x="36" y="1578" class="body" text-anchor="start">fingerprint.</text>
+    <text x="36" y="1624" class="mono">shape · exists_shape_iff</text>
+  </g>
+  <g>
+    <rect class="panel" x="423" y="1486" width="391" height="150" rx="12"/>
+<text x="439" y="1516" class="gterm" text-anchor="start">EXTENT  omega</text>
+<text x="439" y="1542" class="body" text-anchor="start">The number of distinct memes present — the</text>
+<text x="439" y="1560" class="body" text-anchor="start">count of parts in the shape.</text>
+    <text x="439" y="1624" class="mono">extent = omega(n)</text>
+  </g>
+  <g>
+    <rect class="panel" x="826" y="1486" width="391" height="150" rx="12"/>
+<text x="842" y="1516" class="gterm" text-anchor="start">HILBERT TRACE  Omega</text>
+<text x="842" y="1542" class="body" text-anchor="start">The total multiplicity — memes counted with</text>
+<text x="842" y="1560" class="body" text-anchor="start">repetition — the sum of the shape.</text>
+    <text x="842" y="1624" class="mono">hilbertTrace = Omega(n)</text>
+  </g>
+  <g>
+    <rect class="panel" x="20" y="1648" width="391" height="150" rx="12"/>
+<text x="36" y="1678" class="gterm" text-anchor="start">SAME STRUCTURE</text>
+<text x="36" y="1704" class="body" text-anchor="start">shape m = shape n: the same idea spelled with</text>
+<text x="36" y="1722" class="body" text-anchor="start">different memes. 4 = 2^2 and 9 = 3^2 are</text>
+<text x="36" y="1740" class="body" text-anchor="start">twins.</text>
+    <text x="36" y="1786" class="mono">SameStructure · shape_eq_one_iff_prime</text>
+  </g>
+  <g>
+    <rect class="panel" x="423" y="1648" width="391" height="150" rx="12"/>
+<text x="439" y="1678" class="gterm" text-anchor="start">MOVEMENT (gcd kernel)</text>
+<text x="439" y="1704" class="body" text-anchor="start">#Hom(Z/a, Z/b) = gcd(a,b): how one object</text>
+<text x="439" y="1722" class="body" text-anchor="start">flows into another — a positive-semidefinite</text>
+<text x="439" y="1740" class="body" text-anchor="start">kernel.</text>
+    <text x="439" y="1786" class="mono">movement_eq_card_hom · movementMatrix_posSemidef</text>
+  </g>
+  <g>
+    <rect class="panel" x="826" y="1648" width="391" height="150" rx="12"/>
+<text x="842" y="1678" class="gterm" text-anchor="start">ORTHOGONAL BASIS</text>
+<text x="842" y="1704" class="body" text-anchor="start">Distinct memes never interfere (a Kronecker</text>
+<text x="842" y="1722" class="body" text-anchor="start">delta) and assembly is injective: the memes</text>
+<text x="842" y="1740" class="body" text-anchor="start">are independent axes.</text>
+    <text x="842" y="1786" class="mono">prime_orthogonality · ur_memes_independent</text>
+  </g>
+  <g>
+    <rect class="panel" x="20" y="1810" width="391" height="150" rx="12"/>
+<text x="36" y="1840" class="gterm" text-anchor="start">COMPRESSION TOWER / CODEBOOK</text>
+<text x="36" y="1866" class="body" text-anchor="start">object -&gt; motif -&gt; grade -&gt; weight, each a</text>
+<text x="36" y="1884" class="body" text-anchor="start">coarser quotient. Store the partition, not the</text>
+<text x="36" y="1902" class="body" text-anchor="start">object.</text>
+    <text x="36" y="1948" class="mono">compression_tower · census_ratios</text>
+  </g>
+  <text x="620" y="1988" text-anchor="middle" class="body" font-size="15">One dictionary, four heroes, an endless legion: meme = prime = homology generator, object = number, motif = shape.</text>
+  <text x="620" y="2012" text-anchor="middle" class="small">Every character's power is a theorem; every term is a definition &#8212; all machine-checked in RequestProject/*.lean (no sorry).</text>
+</svg>

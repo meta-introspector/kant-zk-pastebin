@@ -1,12 +1,13 @@
 use actix_cors::Cors;
 use actix_web::{web, App, HttpServer};
 use clap::{Parser, Subcommand, ValueEnum};
-use model::{SplitMode, SplitProfile, SplitUnit};
+use model::{Paste, SplitMode, SplitProfile, SplitUnit};
 use std::{env, fs, io, io::Read};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
 mod api;
+mod cid_collection;
 mod dasl;
 mod upload_handler;
 mod svg_anim;
@@ -24,6 +25,7 @@ mod mesh;
 mod model;
 mod plugin;
 mod plugins;
+mod priority;
 mod rename;
 mod search;
 mod search_core;
@@ -31,6 +33,11 @@ mod share;
 mod sheaf;
 mod storage;
 mod summary;
+mod hydration;
+mod surface;
+mod xref;
+mod tile_mount;
+mod web_tiles;
 mod tagging;
 mod tiles;
 mod view;
@@ -44,6 +51,8 @@ mod archive_utils;
 mod tantivy_search;
 
 mod git_mount;
+
+mod github_refs;
 
 mod mcp_server;
 mod nix_skill;
@@ -73,6 +82,128 @@ enum Commands {
     Archive(ArchiveArgs),
     /// Copy the IPFS references of another spool catalogue into this spool.
     ImportRefs(ImportRefsArgs),
+    /// Index a spool's pastes by CID, fetch CIDs into pastes, and resolve the
+    /// CIDs a paste references.
+    Cids(CidsArgs),
+    /// Store every web surface in the nginx tree as a paste, so a tile can be
+    /// read, approved and launched like any other paste.
+    SeedWebTiles(SeedWebTilesArgs),
+}
+
+#[derive(Parser)]
+struct SeedWebTilesArgs {
+    /// Spool directory (defaults to $UUCP_SPOOL).
+    #[arg(long)]
+    spool: Option<String>,
+    /// Read these nginx trees instead of the live ones.
+    #[arg(long = "dirs", value_delimiter = ':')]
+    dirs: Vec<String>,
+    /// Report the documents without storing anything.
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct CidsArgs {
+    #[command(subcommand)]
+    command: CidCommand,
+}
+
+#[derive(Subcommand)]
+enum CidCommand {
+    /// Write index.jsonl rows for every paste in the spool (header CIDs).
+    Index(CidIndexArgs),
+    /// Fetch CIDs with the in-process rust IPFS node; store each as a paste.
+    Fetch(CidFetchArgs),
+    /// Resolve a paste id or CID to the pastes it references.
+    Resolve(CidResolveArgs),
+    /// Store one paste whose body lists many CIDs.
+    Collect(CidCollectArgs),
+    /// Scan every paste body for CIDs and resolve them all in one pass.
+    Scan(CidScanArgs),
+}
+
+#[derive(Parser)]
+struct CidIndexArgs {
+    /// Spool directory (defaults to $UUCP_SPOOL).
+    #[arg(long)]
+    spool: Option<String>,
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct CidFetchArgs {
+    #[arg(long)]
+    spool: Option<String>,
+    /// Maximum number of new pastes to create.
+    #[arg(long, default_value_t = 100)]
+    limit: usize,
+    /// Fetch these CIDs instead of scanning paste bodies for references.
+    #[arg(long = "cid")]
+    cids: Vec<String>,
+    /// Fetch the CIDs this paste (or collection) references.
+    #[arg(long)]
+    from: Option<String>,
+    /// Use only blocks already in the local store; never contact a gateway.
+    #[arg(long)]
+    offline: bool,
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct CidScanArgs {
+    #[arg(long)]
+    spool: Option<String>,
+    /// Only scan the newest N pastes.
+    #[arg(long)]
+    limit: Option<usize>,
+    /// Write one JSON line per paste (paste id + resolved refs) here.
+    /// Defaults to <spool>/cid-scan.jsonl, which the /cids page reads.
+    #[arg(long)]
+    out: Option<String>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct CidResolveArgs {
+    /// Paste id or CID to resolve.
+    target: String,
+    #[arg(long)]
+    spool: Option<String>,
+    #[arg(long)]
+    json: bool,
+}
+
+#[derive(Parser)]
+struct CidCollectArgs {
+    #[arg(long)]
+    spool: Option<String>,
+    /// CIDs to put in the collection (repeatable, comma-separated accepted).
+    #[arg(long = "cid")]
+    cids: Vec<String>,
+    /// Take the CIDs this paste references instead.
+    #[arg(long)]
+    from: Option<String>,
+    /// Otherwise take up to this many CIDs from the catalogue.
+    #[arg(long, default_value_t = 50)]
+    limit: usize,
+    #[arg(long)]
+    title: Option<String>,
+    #[arg(long)]
+    description: Option<String>,
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Parser)]
@@ -215,8 +346,125 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
             run_import_refs_cli(args)?;
             Ok(true)
         }
+        Some(Commands::Cids(args)) => {
+            run_cids_cli(args).await?;
+            Ok(true)
+        }
+        Some(Commands::SeedWebTiles(args)) => {
+            run_seed_web_tiles_cli(args).await?;
+            Ok(true)
+        }
         None => Ok(false),
     }
+}
+
+/// Tiles as pastes: one paste per generated mount document.
+///
+/// Storing through the normal paste path means the title, the CID, the index
+/// row and the dedupe are the pastebin's own; the only thing special about the
+/// record is that its body is a `kant-tile/1` document, which the priority scan
+/// reads as a tile and the worker launches in the chroot.
+async fn run_seed_web_tiles_cli(args: SeedWebTilesArgs) -> Result<(), String> {
+    let spool = args
+        .spool
+        .clone()
+        .or_else(|| env::var("UUCP_SPOOL").ok())
+        .ok_or_else(|| "no destination spool: pass --spool or set UUCP_SPOOL".to_string())?;
+    let generated = if args.dirs.is_empty() {
+        web_tiles::generated()
+    } else {
+        web_tiles::generated_in(&args.dirs, None, true)
+    };
+    let mut rows = Vec::new();
+    for doc in &generated.docs {
+        let title = format!("tile: {}", doc.name);
+        let content = serde_json::to_string_pretty(doc).map_err(|e| e.to_string())?;
+        if args.dry_run {
+            rows.push(serde_json::json!({
+                "name": doc.name,
+                "provider": doc.provider.kind(),
+                "title": title,
+                "bytes": content.len(),
+                "id": null,
+            }));
+            continue;
+        }
+        let mut keywords = vec!["tile".to_string()];
+        for tag in &doc.tags {
+            if !keywords.contains(tag) {
+                keywords.push(tag.clone());
+            }
+        }
+        let response = handlers::create_paste_in(
+            Paste {
+                content: Some(content),
+                cid: None,
+                title: Some(title.clone()),
+                description: Some(doc.description.clone()),
+                keywords: Some(keywords),
+                reply_to: None,
+            },
+            &spool,
+        )
+        .await
+        .map_err(|e| format!("create paste for {}: {e}", doc.name))?;
+        let body = actix_web::body::to_bytes(response.into_body())
+            .await
+            .map_err(|e| format!("read response for {}: {e}", doc.name))?;
+        let json: serde_json::Value = serde_json::from_slice(&body)
+            .map_err(|e| format!("parse response for {}: {e}", doc.name))?;
+        let id = json
+            .get("id")
+            .and_then(|v| v.as_str())
+            .ok_or_else(|| {
+                format!(
+                    "{} was not stored: {}",
+                    doc.name,
+                    String::from_utf8_lossy(&body)
+                )
+            })?;
+        rows.push(serde_json::json!({
+            "name": doc.name,
+            "provider": doc.provider.kind(),
+            "title": title,
+            "id": id,
+        }));
+    }
+
+    if args.json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "spool": spool,
+                "dry_run": args.dry_run,
+                "surfaces": generated.tiles.len(),
+                "stored": rows,
+                "notes": generated.notes,
+            })
+        );
+    } else {
+        for row in &rows {
+            println!(
+                "{}  {}  {}",
+                row.get("id")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("(dry run)"),
+                row.get("name").and_then(|v| v.as_str()).unwrap_or(""),
+                row.get("title").and_then(|v| v.as_str()).unwrap_or("")
+            );
+        }
+        println!(
+            "{}: {} document(s) from {} surface(s){}",
+            spool,
+            rows.len(),
+            generated.tiles.len(),
+            if args.dry_run { " (dry run)" } else { "" }
+        );
+        for note in &generated.notes {
+            println!("note: {note}");
+        }
+    }
+    Ok(())
 }
 
 fn run_import_refs_cli(args: ImportRefsArgs) -> Result<(), String> {
@@ -253,6 +501,277 @@ fn run_import_refs_cli(args: ImportRefsArgs) -> Result<(), String> {
             report.invalid,
             if report.dry_run { " (dry run)" } else { "" },
         );
+    }
+    Ok(())
+}
+
+async fn run_cids_cli(args: CidsArgs) -> Result<(), String> {
+    match args.command {
+        CidCommand::Index(args) => run_cid_index_cli(args),
+        CidCommand::Fetch(args) => run_cid_fetch_cli(args).await,
+        CidCommand::Resolve(args) => run_cid_resolve_cli(args),
+        CidCommand::Collect(args) => run_cid_collect_cli(args).await,
+        CidCommand::Scan(args) => run_cid_scan_cli(args),
+    }
+}
+
+fn run_cid_scan_cli(args: CidScanArgs) -> Result<(), String> {
+    let spool = cid_spool(args.spool.as_deref())?;
+    let mut entries = cid_collection::load_entries(&spool);
+    if let Some(limit) = args.limit {
+        let keep = entries.len().saturating_sub(limit);
+        entries.drain(..keep);
+    }
+    let (rows, report) = cid_collection::scan(&spool, &entries);
+
+    // The rows and their summary are what /cids serves, so every scan records
+    // them (a --out elsewhere just moves the rows file). A read-only spool must
+    // not lose the report that took a minute to compute, hence the warning.
+    let out = args.out.as_deref().map(std::path::Path::new);
+    let written = match cid_collection::write_scan(&spool, out, &rows, &report) {
+        Ok(record) => Some(record),
+        Err(error) => {
+            eprintln!("warning: scan not saved for /cids: {error}");
+            None
+        }
+    };
+
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
+
+    println!(
+        "{}: pastes {} | with refs {} | refs {} | unique CIDs {} | linked {} | local {} | unlinked {}{}",
+        spool,
+        report.pastes,
+        report.pastes_with_refs,
+        report.refs,
+        report.unique_cids,
+        report.linked,
+        report.available,
+        report.unlinked.len(),
+        if report.unreadable > 0 {
+            format!(" | unreadable {}", report.unreadable)
+        } else {
+            String::new()
+        },
+    );
+    for cid in report.unlinked.iter().take(10) {
+        println!("  ? {cid}");
+    }
+    if report.unlinked.len() > 10 {
+        println!("  ? ... and {} more", report.unlinked.len() - 10);
+    }
+    if let Some(record) = written {
+        println!(
+            "wrote {} rows to {} (served at /cids)",
+            rows.len(),
+            record.rows_path
+        );
+    }
+    Ok(())
+}
+
+fn cid_spool(option: Option<&str>) -> Result<String, String> {
+    cid_collection::spool_from(option).map(|path| path.to_string_lossy().into_owned())
+}
+
+/// Split repeated, comma-separated `--cid` values into one list.
+fn split_cid_lists(values: &[String]) -> Vec<String> {
+    values
+        .iter()
+        .flat_map(|value| value.split(','))
+        .map(str::trim)
+        .filter(|cid| !cid.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+fn run_cid_index_cli(args: CidIndexArgs) -> Result<(), String> {
+    let spool = cid_spool(args.spool.as_deref())?;
+    let report = cid_collection::index_spool(&spool, args.dry_run)
+        .map_err(|error| format!("index {spool}: {error}"))?;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::json!({
+                "spool": spool,
+                "dry_run": report.dry_run,
+                "scanned": report.scanned,
+                "added": report.added,
+                "already_indexed": report.already_indexed,
+                "without_ipfs": report.without_ipfs,
+            })
+        );
+    } else {
+        println!(
+            "{}: scanned {} | indexed {} | already indexed {} | no IPFS CID {}{}",
+            spool,
+            report.scanned,
+            report.added,
+            report.already_indexed,
+            report.without_ipfs,
+            if report.dry_run { " (dry run)" } else { "" },
+        );
+    }
+    Ok(())
+}
+
+async fn run_cid_fetch_cli(args: CidFetchArgs) -> Result<(), String> {
+    let spool = cid_spool(args.spool.as_deref())?;
+    let requested = if !args.cids.is_empty() {
+        Some(split_cid_lists(&args.cids))
+    } else if let Some(from) = &args.from {
+        let resolution = cid_collection::resolve(&spool, from)
+            .ok_or_else(|| format!("no paste or CID '{}' in {}", from, spool))?;
+        Some(
+            resolution
+                .refs
+                .into_iter()
+                .map(|reference| reference.cid)
+                .collect(),
+        )
+    } else {
+        None
+    };
+    let report =
+        cid_collection::fetch_to_pastes(&spool, requested, args.limit, args.dry_run, args.offline)
+            .await;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
+    println!(
+        "{}: candidates {} | already linked {} | already local {} | fetched {} | created {} | existing {} | not local {} | failed {}{}",
+        spool,
+        report.requested,
+        report.already_linked,
+        report.already_local,
+        report.fetched,
+        report.created,
+        report.reused,
+        report.not_local,
+        report.failed.len(),
+        if report.dry_run { " (dry run)" } else { "" },
+    );
+    for paste in &report.pastes {
+        println!(
+            "  {} -> {}{}",
+            paste.cid,
+            paste.paste_id,
+            if paste.reused { " (existing paste)" } else { "" }
+        );
+    }
+    for failure in report.failed.iter().take(20) {
+        println!("  ! {}: {}", failure.cid, failure.error);
+    }
+    Ok(())
+}
+
+fn run_cid_resolve_cli(args: CidResolveArgs) -> Result<(), String> {
+    let spool = cid_spool(args.spool.as_deref())?;
+    let resolution = cid_collection::resolve(&spool, &args.target)
+        .ok_or_else(|| format!("no paste or CID '{}' in {}", args.target, spool))?;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&resolution).map_err(|e| e.to_string())?
+        );
+        return Ok(());
+    }
+    println!(
+        "paste: {}{}",
+        resolution.paste_id,
+        resolution
+            .ipfs_cid
+            .as_deref()
+            .map(|cid| format!(" | IPFS: {cid}"))
+            .unwrap_or_default()
+    );
+    println!(
+        "refs: {} | linked to a paste: {} | block local: {}",
+        resolution.refs.len(),
+        resolution.linked,
+        resolution.available
+    );
+    for reference in &resolution.refs {
+        println!(
+            "  {}  {}  {}",
+            reference.cid,
+            reference.paste_id.as_deref().unwrap_or("(no paste yet)"),
+            if reference.available { "local" } else { "missing" }
+        );
+    }
+    Ok(())
+}
+
+async fn run_cid_collect_cli(args: CidCollectArgs) -> Result<(), String> {
+    let spool = cid_spool(args.spool.as_deref())?;
+    let mut cids = split_cid_lists(&args.cids);
+    if let Some(from) = &args.from {
+        let resolution = cid_collection::resolve(&spool, from)
+            .ok_or_else(|| format!("no paste or CID '{}' in {}", from, spool))?;
+        cids.extend(resolution.refs.into_iter().map(|reference| reference.cid));
+    }
+    if cids.is_empty() {
+        // Newest pastes first, and only blocks this node can actually serve,
+        // so a catalogue-wide collection resolves to local pastes.
+        cids = cid_collection::load_entries(&spool)
+            .iter()
+            .rev()
+            .filter_map(|row| row.ipfs_cid.as_deref())
+            .filter(|cid| cid_collection::is_cid(cid) && ipfs::has_block(cid))
+            .take(args.limit)
+            .map(str::to_string)
+            .collect();
+    }
+    let (valid, invalid) = cid_collection::unique_cids(cids);
+    if !invalid.is_empty() {
+        return Err(format!("not valid CIDs: {}", invalid.join(", ")));
+    }
+    if valid.is_empty() {
+        return Err("no CIDs to collect".to_string());
+    }
+    if args.dry_run {
+        if args.json {
+            println!(
+                "{}",
+                serde_json::json!({"dry_run": true, "count": valid.len(), "cids": valid})
+            );
+        } else {
+            println!("would create a collection of {} CIDs", valid.len());
+            for cid in &valid {
+                println!("  {}", cid);
+            }
+        }
+        return Ok(());
+    }
+    let created =
+        cid_collection::create_collection(&spool, valid, args.title, args.description).await?;
+    if args.json {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&created).map_err(|e| e.to_string())?
+        );
+    } else {
+        println!(
+            "collection paste: {} ({} CIDs){}",
+            created.id,
+            created.cids,
+            created
+                .ipfs_cid
+                .as_deref()
+                .map(|cid| format!(" | IPFS: {cid}"))
+                .unwrap_or_default()
+        );
+        println!("  resolve: kant-pastebin cids resolve {}", created.id);
     }
     Ok(())
 }
@@ -673,6 +1192,7 @@ async fn main() -> std::io::Result<()> {
     let mut registry = plugin::PluginRegistry::new();
     registry.register(Box::new(plugins::screenshot::ScreenshotPlugin::new()));
     registry.register(Box::new(plugins::pipelight::PipelightPlugin::new()));
+    registry.register(Box::new(plugins::goap::GoapPlugin::new()));
     registry.register(Box::new(plugins::git2nora::Git2NoraPlugin::new()));
     registry.register(Box::new(plugins::nora::NoraPlugin::new()));
     registry.register(Box::new(plugins::git::GitPlugin::new()));
@@ -680,13 +1200,17 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
     // Plugin names are registry keys (a HashMap), so each is registered once.
-    registry.register(Box::new(plugins::github::GitHubPlugin::new()));
     registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
     registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
     registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
     registry.register(Box::new(plugins::shmem::ShmemPlugin::new()));
     registry.register(Box::new(plugins::sops::SopsPlugin::new()));
     registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
+    registry.register(Box::new(plugins::links::LinksPlugin::new()));
+    registry.register(Box::new(github_refs::GitHubPlugin::new()));
+    registry.register(Box::new(plugins::ghzone::GhZonePlugin::new()));
+    registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
+    registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
@@ -772,6 +1296,21 @@ async fn main() -> std::io::Result<()> {
     let pg_pool = web::Data::new(pg_pool);
     log::info!("Postgres pool initialized");
 
+    // Tile mounts: the mount documents are read once, and a cdylib that fails
+    // to load is reported in the table rather than retried per request.
+    let mount_table = web::Data::new(tile_mount::MountTable::discover());
+    for mount in &mount_table.mounts {
+        log::info!(
+            "TILE MOUNT {} ({}) from {}",
+            mount.doc.name,
+            mount.doc.provider.kind(),
+            mount.origin.display()
+        );
+    }
+    for error in &mount_table.errors {
+        log::warn!("TILE MOUNT: {}", error);
+    }
+
     let openapi = ApiDoc::openapi();
 
     HttpServer::new(move || {
@@ -784,12 +1323,14 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(cors)
             .app_data(registry.clone())
+            .app_data(mount_table.clone())
             .app_data(mesh_state.clone())
             .app_data(pg_pool.clone())
             .app_data(web::PayloadConfig::new(256 * 1024 * 1024)) // 256MB max upload
             .service(SwaggerUi::new("/swagger-ui/{_:.*}").url("/openapi.json", openapi.clone()))
             .route("/", web::get().to(handlers::index))
             .route("/browse", web::get().to(handlers::browse))
+            .route("/tiles/goap", web::get().to(handlers::goap_tiles_page))
             .route("/runner", web::get().to(handlers::runner_page))
             .route("/threads", web::get().to(handlers::threads))
             .route("/paste", web::post().to(handlers::create_paste))
@@ -817,6 +1358,33 @@ async fn main() -> std::io::Result<()> {
             // than the (unconfigured) Postgres-backed /api/search/ipfs.
             .route("/ipfs", web::get().to(handlers::ipfs_index_page))
             .route("/api/ipfs-index", web::get().to(handlers::api_ipfs_index))
+            .route("/api/cid/refs/{id}", web::get().to(handlers::api_cid_refs))
+            .route(
+                "/api/cid/collection",
+                web::post().to(handlers::api_cid_collection),
+            )
+            // The last batch scan of paste bodies for CID references.
+            .route("/priority", web::get().to(handlers::priority_page))
+            .route("/api/priority", web::get().to(handlers::api_priority))
+            .route("/api/priority/scan", web::post().to(handlers::api_priority_scan))
+            .route("/api/priority/{id}", web::get().to(handlers::api_priority_item))
+            .route(
+                "/api/priority/{id}/decide",
+                web::post().to(handlers::api_priority_decide),
+            )
+            .route("/api/priority/{id}/log", web::get().to(handlers::api_priority_log))
+            .route("/cids", web::get().to(handlers::cid_scan_page))
+            .route("/api/cid/scan", web::get().to(handlers::api_cid_scan))
+            // The chain view: task doc → capture logs → worktree branch → PR →
+            // priority approval, joined from files the host already keeps.
+            .route("/tasks", web::get().to(handlers::tasks_page))
+            .route("/api/tasks", web::get().to(handlers::api_tasks))
+            // Every join at once: paste ↔ task ↔ repo ↔ PR ↔ commit ↔ CID ↔
+            // chat, and the plan the graph adds up to.
+            .route("/xref", web::get().to(handlers::xref_page))
+            .route("/api/xref", web::get().to(handlers::api_xref))
+            .route("/xref/plan", web::get().to(handlers::xref_plan))
+            .route("/surface/file", web::get().to(handlers::surface_file))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
             // The node's block API: this node is the store, so CI and peers
             // push blocks here instead of to a kubo daemon.
@@ -930,6 +1498,7 @@ async fn main() -> std::io::Result<()> {
             )
             .route("/mcp", web::post().to(mcp_server::mcp_handler))
             .route("/health", web::get().to(handlers::health_check))
+            .route("/approvals", web::get().to(|| async { actix_web::HttpResponse::Found().append_header(("Location", "/static/approvals.html")).finish() }))
             .route("/api/version", web::get().to(handlers::api_version))
             .route("/api/diagnostics", web::get().to(handlers::api_diagnostics))
             .route("/report-bug", web::get().to(handlers::report_bug_page))
@@ -990,6 +1559,27 @@ async fn main() -> std::io::Result<()> {
             .route("/tile/ipld-query", web::get().to(handlers::ipld_query_tile))
             // nginx-fronts tile: every live front from nginx-fronts.service
             .route("/tile/nginx-fronts", web::get().to(handlers::nginx_fronts_tile))
+            // Tile mounts (kant-tile/1). Registered after the built-in tiles so
+            // their own routes keep winning; everything else below /tile/<name>
+            // goes through the mount table, whose documents name the renderer.
+            // The hydrated form of this deployment, measured against the
+            // thirteen-component definition of done. Read-only: files, /proc
+            // and environment, never a spawned command.
+            .route("/hydration", web::get().to(hydration::page))
+            .route("/api/hydration", web::get().to(hydration::api))
+            .route("/tiles", web::get().to(tile_mount::page))
+            // Every web surface in the nginx tree, and the mounts generated
+            // from it, with an on-demand upstream probe.
+            .route("/web-tiles", web::get().to(web_tiles::page))
+            .route("/api/web-tiles", web::get().to(web_tiles::api))
+            .route("/api/tiles", web::get().to(tile_mount::api_list))
+            .route("/api/tiles/{name}", web::get().to(tile_mount::api_one))
+            .route("/tile/{mount}", web::get().to(tile_mount::render))
+            .service(
+                web::resource("/tile/{mount}/{tail:.*}")
+                    .route(web::get().to(tile_mount::render_tail))
+                    .route(web::post().to(tile_mount::render_tail)),
+            )
             // Pages reference {BASE_PATH}/static/*.js; without this service those
             // requests fall through to the paste route and 404.
             .service(actix_files::Files::new("/static", "static"))

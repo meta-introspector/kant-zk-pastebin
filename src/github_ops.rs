@@ -21,7 +21,7 @@
 // sandbox; the defaults are the live machine's real paths (gitplan.org mirror
 // rule: bare mirrors live in ~/git/github.com/<owner>/<repo>.git).
 
-use crate::plugins::github::{is_safe_branch, is_safe_component, GitHubRef, RefKind};
+use crate::github_refs::{is_safe_branch, is_safe_component, GitHubRef, RefKind};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};

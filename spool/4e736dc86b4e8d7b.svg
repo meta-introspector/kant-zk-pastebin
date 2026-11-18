@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#08142f"/><stop offset="1" stop-color="#172c4c"/></linearGradient>
+    <linearGradient id="upper" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#45d7e8" stop-opacity=".5"/><stop offset="1" stop-color="#45d7e8" stop-opacity=".08"/></linearGradient>
+    <linearGradient id="lower" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f26b8a" stop-opacity=".08"/><stop offset="1" stop-color="#f26b8a" stop-opacity=".48"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#f8d36a"/></marker>
+    <style>
+      .title{font:700 34px Georgia,serif;fill:#f8f1db}.sub{font:16px system-ui,sans-serif;fill:#b9cbe3}.panel{fill:#102541;stroke:#7894b6;stroke-width:2}.pt{font:700 21px Georgia,serif;fill:#ffe08a}.body{font:15px system-ui,sans-serif;fill:#dbe8f4}.math{font:italic 18px Georgia,serif;fill:#fff3bd}.tiny{font:13px system-ui,sans-serif;fill:#bcd0e4}.axis{stroke:#dce8f2;stroke-width:1.5}.cyan{stroke:#5ee7ef;fill:none;stroke-width:3}.rose{stroke:#ff7899;fill:none;stroke-width:3}.gold{stroke:#f8d36a;fill:none;stroke-width:3}.dash{stroke-dasharray:7 7}
+    </style>
+  </defs>
+  <rect width="1500" height="1050" fill="url(#sky)"/>
+  <circle cx="80" cy="45" r="2" fill="#fff"/><circle cx="1380" cy="65" r="2" fill="#fff"/><circle cx="1100" cy="28" r="1.5" fill="#fff"/><circle cx="425" cy="50" r="1.5" fill="#fff"/>
+  <text x="750" y="48" text-anchor="middle" class="title">Mock-Modular Shadow Observatory</text>
+  <text x="750" y="76" text-anchor="middle" class="sub">six instruments for conjugation, q-growth, modular inversion, and the Eichler ray</text>
+
+  <!-- panel 1 -->
+  <rect x="30" y="100" width="440" height="350" rx="20" class="panel"/>
+  <text x="55" y="135" class="pt">1 · The half-plane mirror</text>
+  <rect x="70" y="160" width="360" height="115" fill="url(#upper)"/><rect x="70" y="275" width="360" height="115" fill="url(#lower)"/>
+  <line x1="70" y1="275" x2="430" y2="275" class="axis"/><line x1="250" y1="160" x2="250" y2="390" class="axis"/>
+  <text x="410" y="267" class="tiny">Re</text><text x="258" y="174" class="tiny">Im</text><text x="83" y="185" class="body">H : Im τ &gt; 0</text><text x="83" y="375" class="body">H⁻ : Im τ &lt; 0</text>
+  <circle cx="335" cy="215" r="6" fill="#5ee7ef" filter="url(#glow)"/><circle cx="335" cy="335" r="6" fill="#ff7899"/>
+  <path d="M335 224 C380 250 380 300 335 326" class="gold" marker-end="url(#arrow)"/>
+  <text x="345" y="210" class="math">τ</text><text x="345" y="352" class="math">conj τ</text>
+  <text x="55" y="420" class="body">Plain conjugation crosses the real axis.</text>
+
+  <!-- panel 2 -->
+  <rect x="530" y="100" width="440" height="350" rx="20" class="panel"/>
+  <text x="555" y="135" class="pt">2 · The subtle endpoint −conj τ</text>
+  <rect x="570" y="160" width="360" height="190" fill="url(#upper)"/><line x1="570" y1="350" x2="930" y2="350" class="axis"/><line x1="750" y1="155" x2="750" y2="375" class="axis"/>
+  <circle cx="840" cy="235" r="7" fill="#5ee7ef"/><circle cx="660" cy="235" r="7" fill="#f8d36a" filter="url(#glow)"/>
+  <path d="M830 235 C790 195 710 195 670 235" class="gold" marker-end="url(#arrow)"/>
+  <text x="850" y="230" class="math">τ = x + iy</text><text x="585" y="230" class="math">−conj τ = −x + iy</text>
+  <text x="555" y="395" class="body">Negated conjugation preserves height:</text>
+  <text x="555" y="422" class="math">Im(−conj τ) = Im τ.</text>
+  <text x="752" y="368" class="tiny">0</text>
+
+  <!-- panel 3 -->
+  <rect x="1030" y="100" width="440" height="350" rx="20" class="panel"/>
+  <text x="1055" y="135" class="pt">3 · The q-radius telescope</text>
+  <line x1="1080" y1="280" x2="1420" y2="280" class="axis"/><line x1="1250" y1="165" x2="1250" y2="390" class="axis"/>
+  <path d="M1090 360 C1140 350 1195 320 1250 280 C1305 240 1360 200 1410 175" class="rose"/>
+  <circle cx="1150" cy="338" r="22" fill="none" stroke="#ff7899" stroke-width="2"/><circle cx="1350" cy="205" r="9" fill="none" stroke="#5ee7ef" stroke-width="2"/>
+  <text x="1060" y="400" class="math">|q(τ)| = exp(−2π Im τ)</text>
+  <text x="1060" y="425" class="body">below: |q| &gt; 1 · above: |q| &lt; 1</text>
+  <text x="1260" y="177" class="tiny">height</text><text x="1375" y="271" class="tiny">|q| = 1</text>
+
+  <!-- panel 4 -->
+  <rect x="30" y="490" width="440" height="400" rx="20" class="panel"/>
+  <text x="55" y="525" class="pt">4 · The Eichler ray to i∞</text>
+  <rect x="75" y="550" width="350" height="250" fill="url(#upper)"/><line x1="75" y1="800" x2="425" y2="800" class="axis"/><line x1="250" y1="545" x2="250" y2="820" class="axis"/>
+  <circle cx="165" cy="730" r="7" fill="#f8d36a"/>
+  <path d="M165 722 L165 570" class="gold" marker-end="url(#arrow)" filter="url(#glow)"/>
+  <path d="M165 730 C210 690 290 650 350 580" class="cyan dash"/>
+  <text x="92" y="755" class="math">−conj τ</text><text x="178" y="574" class="math">i∞</text>
+  <text x="55" y="842" class="body">z(t) = −conj τ + ti,  t ≥ 0</text>
+  <text x="55" y="868" class="tiny">The checked ray stays in H; the lower-half-plane story</text>
+  <text x="55" y="884" class="tiny">belongs to conj τ, not to this standard endpoint.</text>
+
+  <!-- panel 5 -->
+  <rect x="530" y="490" width="440" height="400" rx="20" class="panel"/>
+  <text x="555" y="525" class="pt">5 · Shadow completion chamber</text>
+  <path d="M585 610 Q650 555 715 610 T845 610 T930 610" class="cyan"/>
+  <path d="M585 685 Q650 740 715 685 T845 685 T930 685" class="rose" opacity=".8"/>
+  <text x="575" y="575" class="math">mock part h(τ)</text><text x="575" y="765" class="math">non-holomorphic correction R(τ)</text>
+  <path d="M750 620 L750 670" class="gold" marker-end="url(#arrow)"/>
+  <rect x="615" y="790" width="270" height="54" rx="27" fill="#203d5e" stroke="#f8d36a"/>
+  <text x="750" y="824" text-anchor="middle" class="math">ĥ(τ) = h(τ) + R(τ)</text>
+  <text x="555" y="862" class="tiny">The shadow controls R through an Eichler-type integral.</text>
+
+  <!-- panel 6 -->
+  <rect x="1030" y="490" width="440" height="400" rx="20" class="panel"/>
+  <text x="1055" y="525" class="pt">6 · Modular inversion lens</text>
+  <circle cx="1250" cy="670" r="112" fill="none" stroke="#5ee7ef" stroke-width="2" opacity=".55"/>
+  <path d="M1090 790 Q1250 535 1410 790" class="cyan"/>
+  <circle cx="1350" cy="665" r="7" fill="#f8d36a"/><circle cx="1160" cy="620" r="7" fill="#f8d36a"/>
+  <path d="M1338 657 Q1250 570 1170 616" class="gold" marker-end="url(#arrow)"/>
+  <text x="1315" y="645" class="math">τ</text><text x="1080" y="610" class="math">−1/τ</text>
+  <text x="1055" y="835" class="math">Im(−1/τ) = Im τ / |τ|² &gt; 0</text>
+  <text x="1055" y="864" class="tiny">The S-transformation bends H onto itself.</text>
+
+  <rect x="190" y="925" width="1120" height="70" rx="35" fill="#0b1d35" stroke="#597799"/>
+  <text x="750" y="955" text-anchor="middle" class="body">KEEPER’S CORRECTION · conj τ enters H⁻, while −conj τ and −1/τ remain in H when τ ∈ H.</text>
+  <text x="750" y="980" text-anchor="middle" class="tiny">Lean checks the endpoint, the full vertical ray, inversion positivity, reciprocal q-radii, and every exhibit anchor.</text>
+  <text x="1450" y="1025" text-anchor="end" class="tiny">STRANGE MATHEMATICS ZOO · OBSERVATORY 07</text>
+</svg>

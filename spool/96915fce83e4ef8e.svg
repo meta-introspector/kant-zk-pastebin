@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="720" viewBox="0 0 900 720" font-family="Inter,Segoe UI,Helvetica,sans-serif">
+<rect width="900" height="720" fill="#0b0f1a"/>
+<line x1="70.0" y1="382.0" x2="840.0" y2="382.0" stroke="#39405a" stroke-width="1.5"/>
+<line x1="175.3" y1="140.0" x2="175.3" y2="624.0" stroke="#39405a" stroke-width="1.5"/>
+<text x="836.0" y="400.0" fill="#8b93ad" font-size="13" text-anchor="end">Re</text>
+<text x="183.3" y="152.0" fill="#8b93ad" font-size="13">Im (i)</text>
+<circle cx="491.1" cy="382.0" r="11.0" fill="#56b6ff" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"/>
+<circle cx="280.5" cy="247.2" r="9.2" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="247.2;247.2;516.8;516.8;247.2" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="280.5" y1="247.2" x2="280.5" y2="516.8" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="280.5" cy="516.8" r="9.2" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="516.8;516.8;247.2;247.2;516.8" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="280.5" y1="516.8" x2="280.5" y2="247.2" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="280.5" cy="184.5" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="184.5;184.5;579.5;579.5;184.5" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="280.5" y1="184.5" x2="280.5" y2="579.5" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="280.5" cy="579.5" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="579.5;579.5;184.5;184.5;579.5" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="280.5" y1="579.5" x2="280.5" y2="184.5" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="342.1" cy="162.1" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="162.1;162.1;601.9;601.9;162.1" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="342.1" y1="162.1" x2="342.1" y2="601.9" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="342.1" cy="601.9" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="601.9;601.9;162.1;162.1;601.9" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="342.1" y1="601.9" x2="342.1" y2="162.1" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="701.6" cy="382.0" r="8.0" fill="#56b6ff" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"/>
+<circle cx="419.7" cy="162.1" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="162.1;162.1;601.9;601.9;162.1" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="419.7" y1="162.1" x2="419.7" y2="601.9" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="419.7" cy="601.9" r="8.0" fill="#ff5c8a" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"><animate attributeName="cy" values="601.9;601.9;162.1;162.1;601.9" keyTimes="0;0.18;0.5;0.68;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1;0.4 0 0.2 1" dur="8.0s" repeatCount="indefinite"/><animate attributeName="stroke" values="#0b0f1a;#9b7bff;#0b0f1a" keyTimes="0;0.34;0.68" dur="8.0s" repeatCount="indefinite"/></circle>
+<line x1="419.7" y1="601.9" x2="419.7" y2="162.1" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="3 4"/>
+<circle cx="763.2" cy="382.0" r="8.0" fill="#56b6ff" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"/>
+<circle cx="824.8" cy="382.0" r="8.0" fill="#56b6ff" fill-opacity="0.9" stroke="#0b0f1a" stroke-width="1.2"/>
+<text x="40" y="44" fill="#dfe5f3" font-size="23" font-weight="700">Monster irrep #9 — only the real-axis mirror survives</text>
+<text x="40" y="74" fill="#8b93ad" font-size="14">conjugation  a + bi → a − bi  swaps each split pair; the constellation maps onto itself</text>
+<text x="40" y="98" fill="#8b93ad" font-size="13">(rotations are broken — a chosen factorization, not the whole prime set; proved: prime_conj_coord)</text>
+<circle cx="40" cy="694" r="6" fill="#ffcc44"/>
+<text x="52" y="698" fill="#8b93ad" font-size="13">ramified (2)</text>
+<circle cx="192" cy="694" r="6" fill="#56b6ff"/>
+<text x="204" y="698" fill="#8b93ad" font-size="13">inert  p≡3 (mod 4)</text>
+<circle cx="398" cy="694" r="6" fill="#ff5c8a"/>
+<text x="410" y="698" fill="#8b93ad" font-size="13">split  p≡1 (mod 4)</text>
+</svg>

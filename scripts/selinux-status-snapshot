@@ -1,0 +1,42 @@
+#!/bin/bash
+# Materialize the SELinux store's status for the gh zone API.
+#
+# /var/lib/selinux is root-only and github-actions-api runs as mdupont inside
+# the gh chroot (which does not bind the store), so this root-side helper
+# writes `semodule -l` + /etc/selinux/config into the API's state dir — the
+# host path the chroot sees as /var/lib/github-actions-api. The selinux tile
+# polls the API's /selinux/status and shows this snapshot's age.
+#
+# Rerun after any semodule -i/-r/-D: the tile's module chips only move when
+# this does. (Deliberately no timer — the store changes when a human says so,
+# and a stale snapshot is visible as its timestamp.)
+set -euo pipefail
+
+OUT=/mnt/data3/chroot-gh/var/lib/github-actions-api/selinux-status.json
+
+python3 - "$OUT" <<'PY'
+import json, re, subprocess, sys, datetime
+
+out = sys.argv[1]
+cfg = open("/etc/selinux/config").read()
+
+def kv(k):
+    m = re.search(rf"^{k}=(\S+)", cfg, re.M)
+    return m.group(1) if m else ""
+
+mods = subprocess.run(
+    ["semodule", "-l"], capture_output=True, text=True, check=True
+).stdout.split()
+
+data = {
+    "available": True,
+    "enforcing_config": kv("SELINUX"),
+    "policy": kv("SELINUXTYPE"),
+    "modules": sorted(mods),
+    "module_count": len(mods),
+    "updated_unix": int(datetime.datetime.now(datetime.timezone.utc).timestamp()),
+}
+with open(out, "w") as f:
+    json.dump(data, f, indent=1)
+print(f"selinux-status-snapshot: {len(mods)} modules -> {out}")
+PY

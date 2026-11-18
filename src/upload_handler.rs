@@ -154,8 +154,15 @@ pub async fn upload_file(req: HttpRequest, body: web::Bytes) -> Result<HttpRespo
         user_title.clone()
     };
 
-    let save_slug = tagging::slugify(&save_title);
-    let filename = format!("{}_{}.{}", ts, save_slug, ext);
+    let save_slug = tagging::bounded_slug(&tagging::slugify(&save_title));
+    let mut hasher = Sha256::new();
+    hasher.update(&file_data);
+    let hash = hasher.finalize();
+    let local_cid = ipfs::cid_from_digest(&hash);
+    let witness = hex::encode(&hash);
+    // The content CID is part of the stored name, so nothing has to be written
+    // beside the upload to say which content it holds.
+    let filename = ipfs::stamp_cid_token(&format!("{}_{}.{}", ts, save_slug, ext), &local_cid);
     let id = filename
         .rsplit_once('.')
         .map(|(s, _)| s)
@@ -170,11 +177,6 @@ pub async fn upload_file(req: HttpRequest, body: web::Bytes) -> Result<HttpRespo
     }
     info!("[upload] saved file: {} ({} bytes)", uucp, file_data.len());
 
-    let mut hasher = Sha256::new();
-    hasher.update(&file_data);
-    let hash = hasher.finalize();
-    let local_cid = format!("bafk{}", hex::encode(&hash[..16]));
-    let witness = hex::encode(&hash);
     let ipfs_cid = ipfs::ipfs_add_bytes(&file_data);
 
     let final_title = save_title.clone();
@@ -183,16 +185,6 @@ pub async fn upload_file(req: HttpRequest, body: web::Bytes) -> Result<HttpRespo
     } else {
         user_description.clone()
     };
-
-    let cid_file = format!("{}/{}.cid", uucp_dir, local_cid);
-    // Content-addressed dedup: the same content hashes to the same CID.
-    // Keep the FIRST id for a given CID — overwriting it would make the
-    // second post resolve to the wrong id (the duplicate-post glitch).
-    if fs::metadata(&cid_file).is_err() {
-        fs::write(&cid_file, &id).ok();
-    } else {
-        info!("[upload] duplicate content CID {local_cid} — keeping first id, not overwriting");
-    }
 
     write_index_entry(
         &uucp_dir,

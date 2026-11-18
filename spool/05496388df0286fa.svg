@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050" role="img" aria-labelledby="title desc">
+<title id="title">Cellular Automaton Terrarium</title>
+<desc id="desc">A six-panel executable field guide to Conway's Game of Life: local neighbors, B3/S23, a blinker, and a glider translated after four ticks.</desc>
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#102038"/><stop offset="1" stop-color="#061019"/></linearGradient>
+ <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#17374b"/><stop offset="1" stop-color="#102530"/></linearGradient>
+ <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#9ed7d9" stroke-opacity=".11"/></pattern>
+ <filter id="shadow"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-opacity=".5"/></filter>
+ <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffd166"/></marker>
+ <style>.panel{fill:url(#glass);stroke:#5596a8;stroke-width:2}.h{font:700 24px Georgia,serif;fill:#ffe39a}.t{font:16px system-ui,sans-serif;fill:#d8edf0}.small{font:13px system-ui,sans-serif;fill:#a7cbd2}.math{font:21px Georgia,serif;fill:#fff}.live{fill:#72e1a4;stroke:#d8ffe8;stroke-width:2}.ghost{fill:#72e1a4;fill-opacity:.14;stroke:#72e1a4;stroke-dasharray:5 4}.gold{stroke:#ffd166;stroke-width:3;fill:none}.center{text-anchor:middle}.mono{font:16px ui-monospace,monospace;fill:#efffff}</style>
+ <g id="blinker-h"><rect class="live" x="0" y="26" width="24" height="24" rx="4"/><rect class="live" x="26" y="26" width="24" height="24" rx="4"/><rect class="live" x="52" y="26" width="24" height="24" rx="4"/></g>
+ <g id="blinker-v"><rect class="live" x="26" y="0" width="24" height="24" rx="4"/><rect class="live" x="26" y="26" width="24" height="24" rx="4"/><rect class="live" x="26" y="52" width="24" height="24" rx="4"/></g>
+ <g id="glider"><rect class="live" x="26" y="0" width="24" height="24" rx="4"/><rect class="live" x="52" y="26" width="24" height="24" rx="4"/><rect class="live" x="0" y="52" width="24" height="24" rx="4"/><rect class="live" x="26" y="52" width="24" height="24" rx="4"/><rect class="live" x="52" y="52" width="24" height="24" rx="4"/></g>
+ <g id="glider-1"><rect class="live" x="0" y="26" width="24" height="24" rx="4"/><rect class="live" x="52" y="26" width="24" height="24" rx="4"/><rect class="live" x="26" y="52" width="24" height="24" rx="4"/><rect class="live" x="52" y="52" width="24" height="24" rx="4"/><rect class="live" x="26" y="78" width="24" height="24" rx="4"/></g>
+ <g id="glider-2"><rect class="live" x="52" y="0" width="24" height="24" rx="4"/><rect class="live" x="0" y="26" width="24" height="24" rx="4"/><rect class="live" x="52" y="26" width="24" height="24" rx="4"/><rect class="live" x="26" y="52" width="24" height="24" rx="4"/><rect class="live" x="52" y="52" width="24" height="24" rx="4"/></g>
+ <g id="glider-3"><rect class="live" x="0" y="0" width="24" height="24" rx="4"/><rect class="live" x="26" y="26" width="24" height="24" rx="4"/><rect class="live" x="52" y="26" width="24" height="24" rx="4"/><rect class="live" x="0" y="52" width="24" height="24" rx="4"/><rect class="live" x="26" y="52" width="24" height="24" rx="4"/></g>
+</defs>
+<rect width="1500" height="1050" fill="url(#bg)"/><rect width="1500" height="1050" fill="url(#grid)"/>
+<path d="M25 98Q220 10 390 72T750 55t360 10 365 28" fill="none" stroke="#54ad83" stroke-width="6" opacity=".65"/>
+<text id="terrarium-title" x="750" y="55" class="center" font-family="Georgia,serif" font-size="39" font-weight="700" fill="#ffe39a">THE CELLULAR AUTOMATON TERRARIUM</text>
+<text x="750" y="86" class="t center">Conway's Game of Life · eight neighbors · emergence from B3/S23</text>
+
+<g id="neighborhood-panel" filter="url(#shadow)"><rect class="panel" x="35" y="120" width="360" height="275" rx="24"/></g>
+<text class="h" x="60" y="158">1 · A cell's tiny world</text>
+<g transform="translate(157 198)"><rect x="0" y="0" width="156" height="156" fill="url(#grid)" stroke="#75b6c3"/><g fill="#538598"><rect x="1" y="1" width="49" height="49"/><rect x="53" y="1" width="49" height="49"/><rect x="105" y="1" width="49" height="49"/><rect x="1" y="53" width="49" height="49"/><rect x="105" y="53" width="49" height="49"/><rect x="1" y="105" width="49" height="49"/><rect x="53" y="105" width="49" height="49"/><rect x="105" y="105" width="49" height="49"/></g><rect class="live" x="53" y="53" width="49" height="49" rx="5"/></g>
+<text class="small" x="60" y="378">The center reads exactly eight adjacent cells.</text>
+
+<g id="rule-panel" data-rule="B3/S23" filter="url(#shadow)"><rect class="panel" x="420" y="120" width="440" height="275" rx="24"/></g>
+<text class="h" x="445" y="158">2 · The keeper's local rule</text>
+<text class="math" x="640" y="210">B3 / S23</text>
+<text class="t" x="455" y="252">Birth:</text><text class="mono" x="540" y="252">dead + 3 neighbors → alive</text>
+<text class="t" x="455" y="293">Survive:</text><text class="mono" x="540" y="293">alive + 2 or 3 → alive</text>
+<text class="t" x="455" y="334">Otherwise:</text><text class="mono" x="560" y="334">→ dead</text>
+<text class="small" x="445" y="378">One simultaneous tick; no global conductor.</text>
+
+<g id="blinker-panel" data-proof="period-2" filter="url(#shadow)"><rect class="panel" x="885" y="120" width="580" height="275" rx="24"/></g>
+<text class="h" x="910" y="158">3 · Blinker: a two-beat animal</text>
+<g transform="translate(965 220)"><use href="#blinker-h"/></g><path class="gold" marker-end="url(#arrow)" d="M1070 260H1160"/><g transform="translate(1205 220)"><use href="#blinker-v"/></g><path class="gold" marker-end="url(#arrow)" d="M1310 260H1385"/>
+<text class="mono center" x="1003" y="334">tick 0</text><text class="mono center" x="1243" y="334">tick 1</text><text class="mono center" x="1405" y="334">tick 2 = tick 0</text>
+<text class="small" x="910" y="378">Machine-checked period: horizontal ↔ vertical.</text>
+
+<g id="glider-panel" data-population="5,5,5,5,5" filter="url(#shadow)"><rect class="panel" x="35" y="425" width="705" height="485" rx="24"/></g>
+<text class="h" x="60" y="463">4 · Glider migration strip</text>
+<g transform="translate(100 510)"><use href="#glider"/></g><g transform="translate(245 535)"><use href="#glider-1"/></g><g transform="translate(390 560)"><use href="#glider-2"/></g><g transform="translate(535 585)"><use href="#glider-3"/></g>
+<path class="gold" marker-end="url(#arrow)" d="M120 700Q350 790 630 700"/>
+<g transform="translate(555 730)"><use href="#glider"/></g><text class="mono" x="80" y="840">population: 5 → 5 → 5 → 5 → 5</text><text class="t" x="80" y="875">After four exact ticks: displacement = (1, 1)</text>
+
+<g id="emergence-panel" filter="url(#shadow)"><rect class="panel" x="765" y="425" width="700" height="230" rx="24"/></g>
+<text class="h" x="790" y="463">5 · Local arithmetic, traveling shape</text>
+<g transform="translate(820 510)"><use href="#glider"/></g><g transform="translate(1220 540)"><use href="#glider"/></g><path class="gold" marker-end="url(#arrow)" d="M930 560C1030 480 1140 490 1200 545"/>
+<text class="t center" x="1110" y="625">No cell travels; the pattern does.</text>
+
+<g id="proof-panel" filter="url(#shadow)"><rect class="panel" x="765" y="680" width="700" height="230" rx="24"/></g>
+<text class="h" x="790" y="718">6 · Lean observation window</text>
+<text class="mono" x="800" y="765">neighborCount : Colony → Cell → ℕ</text>
+<text class="mono" x="800" y="805">aliveNext = (neighbors = 3) ∨</text>
+<text class="mono" x="930" y="836">(alive ∧ neighbors = 2)</text>
+<text class="small" x="800" y="878">The period-2 blinker and all four glider transitions are executable proofs.</text>
+
+<g transform="translate(250 940)"><rect width="1000" height="70" rx="20" fill="#132e3b" stroke="#ffd166" stroke-width="2"/><text x="500" y="29" class="t center">Terrarium principle</text><text x="500" y="54" class="small center">A deterministic rule on nine bits can sustain oscillators, motion, and open-ended complexity.</text></g>
+</svg>

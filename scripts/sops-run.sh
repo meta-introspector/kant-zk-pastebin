@@ -84,10 +84,20 @@ while IFS= read -r kv; do
   fi
 done < <(printf '%s' "$DEC" | python3 -c '
 import json, sys
-doc = json.load(sys.stdin)
-for k, v in sorted(doc.items()):
-    if isinstance(v, (str, int, float, bool)) and "\n" not in str(v):
-        print(f"{k}={v}")
+
+# A registry may group its secrets (cloudflare.api_token) or list them flat
+# (CLOUDFLARE_API_TOKEN). Both have to reach the child: the nested form used to
+# decrypt to nothing and the wrapper refused to run, which is how a registry
+# with exactly the right token in it could fail a deploy.
+def walk(prefix, value):
+    if isinstance(value, dict):
+        for key, child in value.items():
+            walk(f"{prefix}_{key}" if prefix else key, child)
+    elif isinstance(value, (str, int, float, bool)) and "\n" not in str(value):
+        print(f"{prefix.upper()}={value}")
+
+for key, value in sorted(json.load(sys.stdin).items()):
+    walk(key, value)
 ')
 
 # Prove at least one secret arrived, unless the caller narrowed the set to

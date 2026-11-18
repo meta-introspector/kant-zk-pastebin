@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000" role="img" aria-labelledby="title desc">
+<title id="title">Sedenion Zero-Divisor Garden</title>
+<desc id="desc">A six-bed mathematical garden showing Cayley–Dickson doubling, sixteen basis directions, an explicit zero-divisor pair, its cancellation, the loss of algebraic laws, and a box-kite style incidence sculpture.</desc>
+<defs>
+  <linearGradient id="night" x2="0" y2="1"><stop stop-color="#102337"/><stop offset="1" stop-color="#07131e"/></linearGradient>
+  <linearGradient id="bed" x2="1" y2="1"><stop stop-color="#173b45"/><stop offset="1" stop-color="#112633"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#ffd166" stop-opacity=".9"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>
+  <filter id="shadow"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-opacity=".45"/></filter>
+  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#8ee3ef"/></marker>
+  <style>
+    .panel{fill:url(#bed);stroke:#4b8390;stroke-width:2}.h{font:700 25px Georgia,serif;fill:#f8dfa1}.t{font:16px system-ui,sans-serif;fill:#d8ebeb}.small{font:13px system-ui,sans-serif;fill:#a9c6ca}.math{font:21px Georgia,serif;fill:#fff}.line{stroke:#8ee3ef;stroke-width:2;fill:none}.gold{stroke:#ffd166;fill:none;stroke-width:3}.pink{stroke:#ef769f;fill:none;stroke-width:3}.chip{fill:#203d4b;stroke:#74c7d3}.num{font:14px ui-monospace,monospace;fill:#e9fbff;text-anchor:middle;dominant-baseline:middle}
+  </style>
+</defs>
+<rect width="1400" height="1000" fill="url(#night)"/>
+<circle cx="85" cy="72" r="120" fill="url(#glow)" opacity=".3"/><circle cx="1320" cy="120" r="150" fill="url(#glow)" opacity=".16"/>
+<text x="700" y="54" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="38" fill="#ffe6a7">THE SEDENION ZERO-DIVISOR GARDEN</text>
+<text x="700" y="84" text-anchor="middle" class="t">At the fifth Cayley–Dickson stage, dimension blooms—and division finally breaks.</text>
+
+<!-- bed 1 -->
+<g filter="url(#shadow)"><rect class="panel" x="35" y="115" width="350" height="260" rx="24"/></g>
+<text class="h" x="60" y="150">1 · The doubling path</text>
+<path class="line" marker-end="url(#arrow)" d="M75 242H335"/>
+<g class="num"><circle class="chip" cx="80" cy="242" r="24"/><text x="80" y="242">ℝ 1</text><circle class="chip" cx="145" cy="242" r="25"/><text x="145" y="242">ℂ 2</text><circle class="chip" cx="210" cy="242" r="25"/><text x="210" y="242">ℍ 4</text><circle class="chip" cx="275" cy="242" r="25"/><text x="275" y="242">𝕆 8</text><circle cx="340" cy="242" r="30" fill="#713650" stroke="#ff93b7"/><text x="340" y="242">𝕊 16</text></g>
+<text class="math" x="65" y="310">Aₙ₊₁ = Aₙ × Aₙ</text><text class="small" x="65" y="338">Every step doubles the real dimension.</text>
+
+<!-- bed 2 -->
+<g filter="url(#shadow)"><rect class="panel" x="410" y="115" width="560" height="260" rx="24"/></g>
+<text class="h" x="435" y="150">2 · Sixteen coordinate flowers</text>
+<g transform="translate(690 260)">
+ <circle r="88" fill="none" stroke="#315d69" stroke-width="30"/>
+ <g class="gold"><path d="M0 0L0-98M0 0L37-90M0 0L69-69M0 0L90-37M0 0L98 0M0 0L90 37M0 0L69 69M0 0L37 90M0 0L0 98M0 0L-37 90M0 0L-69 69M0 0L-90 37M0 0L-98 0M0 0L-90-37M0 0L-69-69M0 0L-37-90"/></g>
+ <g fill="#8ee3ef"><circle cy="-98" r="7"/><circle cx="37" cy="-90" r="7"/><circle cx="69" cy="-69" r="7"/><circle cx="90" cy="-37" r="7"/><circle cx="98" r="7"/><circle cx="90" cy="37" r="7"/><circle cx="69" cy="69" r="7"/><circle cx="37" cy="90" r="7"/><circle cy="98" r="7"/><circle cx="-37" cy="90" r="7"/><circle cx="-69" cy="69" r="7"/><circle cx="-90" cy="37" r="7"/><circle cx="-98" r="7"/><circle cx="-90" cy="-37" r="7"/><circle cx="-69" cy="-69" r="7"/><circle cx="-37" cy="-90" r="7"/></g>
+ <circle r="22" fill="#ffd166"/><text class="num" fill="#102337">0</text>
+</g>
+<text class="small" x="825" y="220">basis e₀,…,e₁₅</text><text class="small" x="825" y="246">e₀ = 1</text><text class="small" x="825" y="272">coordinates in ℤ¹⁶</text><text class="small" x="825" y="298">bilinear product</text>
+
+<!-- bed 3 -->
+<g filter="url(#shadow)"><rect class="panel" x="995" y="115" width="370" height="260" rx="24"/></g>
+<text class="h" x="1020" y="150">3 · A fatal encounter</text>
+<text class="math" x="1030" y="215">x = e₃ + e₁₀</text><text class="math" x="1030" y="255">y = e₆ − e₁₅</text>
+<path class="gold" d="M1030 282H1325"/><text x="1175" y="325" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="30" fill="#ff93b7">x ≠ 0, y ≠ 0, xy = 0</text>
+<text class="small" x="1030" y="350">A concrete zero-divisor pair.</text>
+
+<!-- bed 4 -->
+<g filter="url(#shadow)"><rect class="panel" x="35" y="405" width="500" height="390" rx="24"/></g>
+<text class="h" x="60" y="440">4 · Cancellation under the soil</text>
+<text class="math" x="62" y="493">(e₃ + e₁₀)(e₆ − e₁₅)</text>
+<text class="math" x="62" y="535">= e₃e₆ − e₃e₁₅ + e₁₀e₆ − e₁₀e₁₅</text>
+<g transform="translate(80 575)"><rect class="chip" width="410" height="48" rx="12"/><text class="t" x="18" y="30">e₃e₆ = e₁₀e₁₅</text></g>
+<g transform="translate(80 640)"><rect class="chip" width="410" height="48" rx="12"/><text class="t" x="18" y="30">e₃e₁₅ = e₁₀e₆</text></g>
+<path class="pink" d="M130 716c70 52 115 52 185 0M315 716c55 52 90 52 145 0"/>
+<text x="270" y="770" text-anchor="middle" class="math">= 0</text>
+
+<!-- bed 5 -->
+<g filter="url(#shadow)"><rect class="panel" x="560" y="405" width="370" height="390" rx="24"/></g>
+<text class="h" x="585" y="440">5 · Structure compost</text>
+<g transform="translate(600 485)">
+ <text class="t" y="0">commutative</text><path class="pink" d="M180-10l95 18M180 8l95-18"/>
+ <text class="t" y="58">associative</text><path class="pink" d="M180 48l95 18M180 66l95-18"/>
+ <text class="t" y="116">alternative</text><path class="pink" d="M180 106l95 18M180 124l95-18"/>
+ <text class="t" y="174">division algebra</text><path class="pink" d="M180 164l95 18M180 182l95-18"/>
+ <text class="t" y="242">power-associative</text><path class="gold" d="M180 238h95"/><circle cx="286" cy="238" r="8" fill="#ffd166"/>
+</g>
+<text class="small" x="585" y="760">The last line survives; the crossed laws do not.</text>
+
+<!-- bed 6 -->
+<g filter="url(#shadow)"><rect class="panel" x="955" y="405" width="410" height="390" rx="24"/></g>
+<text class="h" x="980" y="440">6 · Box-kite sculpture</text>
+<g transform="translate(1160 610)">
+ <path d="M0-125L110-55L110 70L0 130L-110 70L-110-55Z M0-125L0 130M-110-55L110 70M110-55L-110 70" fill="none" stroke="#8ee3ef" stroke-width="2"/>
+ <path d="M0-125L110 70L-110 70Z M110-55L0 130L-110-55Z" fill="#ef769f" fill-opacity=".09" stroke="#ef769f"/>
+ <g fill="#ffd166" stroke="#fff"><circle cy="-125" r="13"/><circle cx="110" cy="-55" r="13"/><circle cx="110" cy="70" r="13"/><circle cy="130" r="13"/><circle cx="-110" cy="70" r="13"/><circle cx="-110" cy="-55" r="13"/></g>
+</g>
+<text class="small" x="985" y="760">A visual mnemonic for linked zero-divisor pairs;</text><text class="small" x="985" y="780">the proved exhibit is the highlighted algebraic pair above.</text>
+
+<path d="M55 850C260 820 370 920 565 875S910 825 1080 885s205 35 280 0" fill="none" stroke="#315d69" stroke-width="20" opacity=".7"/>
+<g transform="translate(700 910)"><rect x="-310" y="-45" width="620" height="70" rx="35" fill="#152f3c" stroke="#ffd166"/><text text-anchor="middle" y="-7" class="t">MACHINE-CHECKED SPECIMEN</text><text text-anchor="middle" y="17" class="small">recursive Cayley–Dickson basis product · nonzero factors · zero product · viewbox anchors</text></g>
+<text x="700" y="980" text-anchor="middle" class="small">Strange Mathematics Zoo · please do not divide by the exhibits</text>
+</svg>

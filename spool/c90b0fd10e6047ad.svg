@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" font-family="DejaVu Sans, Arial, sans-serif">
+  <rect x="0" y="0" width="760" height="470" fill="#ffffff"/>
+  <text x="380" y="26" font-size="18" text-anchor="middle" fill="#111">Calkin–Wilf approximation error of derived moonshine objects</text>
+  <text x="380" y="44" font-size="12" text-anchor="middle" fill="#555">error |convₙ − target| vs. tree depth n  (log scale); rationals reach exact 0, logs decay toward it</text>
+
+  <!-- plot frame -->
+  <rect x="70" y="40" width="610" height="380" fill="#fafafa" stroke="#ccc"/>
+
+  <!-- y grid + labels (log10 error) -->
+  <line x1="70" y1="40"  x2="680" y2="40"  stroke="#e3e3e3"/><text x="64" y="44"  font-size="11" text-anchor="end" fill="#666">10⁰</text>
+  <line x1="70" y1="116" x2="680" y2="116" stroke="#e3e3e3"/><text x="64" y="120" font-size="11" text-anchor="end" fill="#666">10⁻²</text>
+  <line x1="70" y1="192" x2="680" y2="192" stroke="#e3e3e3"/><text x="64" y="196" font-size="11" text-anchor="end" fill="#666">10⁻⁴</text>
+  <line x1="70" y1="268" x2="680" y2="268" stroke="#e3e3e3"/><text x="64" y="272" font-size="11" text-anchor="end" fill="#666">10⁻⁶</text>
+  <line x1="70" y1="344" x2="680" y2="344" stroke="#e3e3e3"/><text x="64" y="348" font-size="11" text-anchor="end" fill="#666">10⁻⁸</text>
+
+  <!-- x labels: depth 0..8 -->
+  <text x="70"  y="436" font-size="11" text-anchor="middle" fill="#666">0</text>
+  <text x="146" y="436" font-size="11" text-anchor="middle" fill="#666">1</text>
+  <text x="223" y="436" font-size="11" text-anchor="middle" fill="#666">2</text>
+  <text x="299" y="436" font-size="11" text-anchor="middle" fill="#666">3</text>
+  <text x="375" y="436" font-size="11" text-anchor="middle" fill="#666">4</text>
+  <text x="451" y="436" font-size="11" text-anchor="middle" fill="#666">5</text>
+  <text x="528" y="436" font-size="11" text-anchor="middle" fill="#666">6</text>
+  <text x="604" y="436" font-size="11" text-anchor="middle" fill="#666">7</text>
+  <text x="680" y="436" font-size="11" text-anchor="middle" fill="#666">8</text>
+  <text x="375" y="456" font-size="12" text-anchor="middle" fill="#333">Calkin–Wilf tree depth n</text>
+
+  <!-- log-of  (log 196884) : blue -->
+  <polyline fill="none" stroke="#1f77b4" stroke-width="2"
+    points="70,67 146,117 223,137 299,191 375,250 451,257 528,281 604,321 680,355"/>
+  <g fill="#1f77b4">
+    <circle cx="70" cy="67" r="3"/><circle cx="146" cy="117" r="3"/><circle cx="223" cy="137" r="3"/>
+    <circle cx="299" cy="191" r="3"/><circle cx="375" cy="250" r="3"/><circle cx="451" cy="257" r="3"/>
+    <circle cx="528" cy="281" r="3"/><circle cx="604" cy="321" r="3"/><circle cx="680" cy="355" r="3"/>
+  </g>
+
+  <!-- quotient-of  (21493760/196884) : orange (reaches exact 0 at depth 9) -->
+  <polyline fill="none" stroke="#ff7f0e" stroke-width="2"
+    points="70,69 146,98 223,136 299,186 375,218 451,253 528,282 604,309 680,360"/>
+  <g fill="#ff7f0e">
+    <circle cx="70" cy="69" r="3"/><circle cx="146" cy="98" r="3"/><circle cx="223" cy="136" r="3"/>
+    <circle cx="299" cy="186" r="3"/><circle cx="375" cy="218" r="3"/><circle cx="451" cy="253" r="3"/>
+    <circle cx="528" cy="282" r="3"/><circle cx="604" cy="309" r="3"/><circle cx="680" cy="360" r="3"/>
+  </g>
+
+  <!-- similar-of  (log 45, M24/K3) : green -->
+  <polyline fill="none" stroke="#2ca02c" stroke-width="2"
+    points="70,44 146,67 223,123 299,154 375,180 451,243 528,298 604,348 680,389"/>
+  <g fill="#2ca02c">
+    <circle cx="70" cy="44" r="3"/><circle cx="146" cy="67" r="3"/><circle cx="223" cy="123" r="3"/>
+    <circle cx="299" cy="154" r="3"/><circle cx="375" cy="180" r="3"/><circle cx="451" cy="243" r="3"/>
+    <circle cx="528" cy="298" r="3"/><circle cx="604" cy="348" r="3"/><circle cx="680" cy="389" r="3"/>
+  </g>
+
+  <!-- legend -->
+  <g font-size="12">
+    <rect x="486" y="52" width="188" height="72" fill="#ffffff" stroke="#ddd"/>
+    <line x1="496" y1="68" x2="520" y2="68" stroke="#1f77b4" stroke-width="2"/><text x="526" y="72" fill="#333">log-of  (log 196884)</text>
+    <line x1="496" y1="88" x2="520" y2="88" stroke="#ff7f0e" stroke-width="2"/><text x="526" y="92" fill="#333">quotient-of  c₁/c₀</text>
+    <line x1="496" y1="108" x2="520" y2="108" stroke="#2ca02c" stroke-width="2"/><text x="526" y="112" fill="#333">similar-of  (log 45, M24/K3)</text>
+  </g>
+</svg>

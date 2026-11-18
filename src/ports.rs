@@ -192,6 +192,11 @@ pub const TILE_ENDPOINTS: &[TileEndpoint] = &[
         path: "/tile/ipld-query",
         note: "IPLD path queries over stored CARs",
     },
+    TileEndpoint {
+        name: "tile-web-tiles",
+        path: "/web-tiles",
+        note: "every web surface in the nginx tree, with its generated mount",
+    },
 ];
 
 /// One name the pastebin can route to, whichever half of the address space it
