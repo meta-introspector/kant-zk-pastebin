@@ -142,10 +142,60 @@ EOF
             platforms = platforms.linux;
           };
         });
+
+        # The vaicu-task-tile: a cdylib that renders the vaicu task list as an
+        # HTML tile via the C-ABI (tile_render / tile_free_result / tile_ping).
+        # It is a standalone package (own Cargo.toml / lock) under tiles/, so it
+        # gets its own derivation with cargoRoot pointing at that subtree.
+        vaicuTileVendorDeps = craneLib.vendorCargoDeps {
+          src = ./tiles/vaicu-task-tile;
+          cargoLock = ./tiles/vaicu-task-tile/Cargo.lock;
+        };
+
+        # cargoBuild takes a required `cargoArtifacts` (the pre-built dep
+        # derivation); without it eval dies with "called without required
+        # argument 'cargoArtifacts'". Built from the same vendored tree so the
+        # two halves agree on sources.
+        vaicuTileDeps = craneLib.buildDepsOnly {
+          src = ./tiles/vaicu-task-tile;
+          cargoVendorDir = vaicuTileVendorDeps;
+          cargoExtraArgs = "--offline";
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl ];
+        };
+
+        vaicu-task-tile = craneLib.cargoBuild ({
+          src = ./tiles/vaicu-task-tile;
+          cargoVendorDir = vaicuTileVendorDeps;
+          cargoArtifacts = vaicuTileDeps;
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl ];
+          doInstallCargoArtifacts = false;
+          cargoExtraArgs = "--offline";
+          pname = "vaicu-task-tile";
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out/lib"
+            find target -name "libvaicu_task_tile.so" -type f -exec cp {} "$out/lib/" \;
+            runHook postInstall
+          '';
+          meta = with pkgs.lib; {
+            description = "Vaicu task list tile — cdylib rendering the 12 Lean4 integration tasks as HTML";
+            license = licenses.mit;
+            platforms = platforms.linux;
+          };
+        });
       in {
         packages = {
           inherit kant-pastebin;
           default = kant-pastebin;
+
+          # The vaicu task list tile (cdylib) for dynamic loading by TileExecutor.
+          vaicu-task-tile = vaicu-task-tile;
 
           # Same derivation, both binaries: kant-pastebin and agent-fabric.
           # The fabric joins the pastebin, the relay, IPLD, Postgres, the GPU
