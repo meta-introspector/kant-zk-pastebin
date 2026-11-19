@@ -112,6 +112,10 @@ frame returns.
 - `tiles/vaicu-task-tile/` — a `cdylib` crate exporting the tile C-ABI
   (`tile_ping`, `tile_render`, `tile_free_result`) and rendering the vaicu
   task list.
+- `tiles/org-tile/` — the reference two-string tile: it exports
+  `tile_render_meta` and takes its title, author and tags from the paste's
+  header, keeping whatever the org text states itself (`#+TITLE:`,
+  `#+AUTHOR:`, `#+FILETAGS:`) in preference to it.
 
 ## 5. Composition on a paste page
 
