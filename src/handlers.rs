@@ -1252,11 +1252,14 @@ pub async fn get_paste(
                 });
             let body = &content[body_start..];
 
-            // A paste can be a composition of tiles: its `Tiles:` header names
-            // them in order, and `?tiles=a,b` overrides it so a composition can
-            // be previewed without editing the paste. The tiles see the body,
-            // not the header block that named them.
-            let tiles_spec = req
+            // A paste is a composition in its own escaped RDFa: its graph says
+            // `owl:imports <tile URL>` once per tile, an `inlist` whose order is
+            // the order of import. `?tiles=a,b` overrides the graph so a
+            // composition can be previewed on any paste without editing it, and
+            // the older `Tiles:` header still names tiles for pastes written
+            // before the graph existed. The tiles see the body, not the graph
+            // that named them.
+            let override_spec = req
                 .query_string()
                 .split('&')
                 .find_map(|pair| pair.strip_prefix("tiles=").map(|v| v.to_string()))
@@ -1265,10 +1268,23 @@ pub async fn get_paste(
                         .map(|c| c.into_owned())
                         .unwrap_or(v)
                 })
-                .filter(|v| !v.trim().is_empty())
-                .or_else(|| headers.get("Tiles").map(|s| s.to_string()));
-            let names = tiles_spec.as_deref().map(tile_names).unwrap_or_default();
-            let tiles_html = if names.is_empty() {
+                .filter(|v| !v.trim().is_empty());
+            let refs = match override_spec {
+                Some(spec) => tile_refs_from_names(&tile_names(&spec)),
+                None => {
+                    let mut refs = rdfa_composition(&content);
+                    if refs.is_empty() {
+                        refs = tile_refs_from_names(
+                            &headers
+                                .get("Tiles")
+                                .map(|s| tile_names(s))
+                                .unwrap_or_default(),
+                        );
+                    }
+                    refs
+                }
+            };
+            let tiles_html = if refs.is_empty() {
                 String::new()
             } else {
                 let reg = registry.lock().unwrap();
@@ -1276,9 +1292,9 @@ pub async fn get_paste(
                     &reg,
                     &base_path,
                     &id,
-                    body.as_bytes(),
+                    body_without_graph(body).as_bytes(),
                     &format!("{}/paste/{}", base_url, encode(&id)),
-                    &names,
+                    &refs,
                 )
             };
 
@@ -4799,9 +4815,8 @@ fn render_tile(
     }
 }
 
-/// Tile names from a `Tiles:` header or a `?tiles=` query: split on commas
-/// and whitespace, first mention wins, order kept. A paste is a composition
-/// in as far as this list is long.
+/// Tile names from a `?tiles=` shorthand or the older `Tiles:` header: split
+/// on commas and whitespace, first mention wins, order kept.
 fn tile_names(spec: &str) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
     for part in spec.split(|c: char| c == ',' || c.is_whitespace()) {
@@ -4812,18 +4827,229 @@ fn tile_names(spec: &str) -> Vec<String> {
     names
 }
 
-/// Render a paste's tile composition: one card per tile, each fed the
-/// paste's body. A name that is not a loaded tile gets a note in its card
-/// instead of failing the whole page — a composition is partly renderable.
+/// The namespace escaped RDFa writes its own terms in.
+const ERDFA_NS: &str = "https://escaped-rdfa.github.io/namespace/docs/1.0.html#";
+/// The namespace `owl:imports` lives in — a tile is an ontology you import.
+const OWL_NS: &str = "http://www.w3.org/2002/07/owl#";
+/// The route this process serves a tile page on: the URL a composition names.
+const TILE_ROUTE: &str = "/tile/plugin/";
+
+/// One entry of a paste's composition: a tile is named by its URL, the way
+/// RDF names any other resource.
+#[derive(Debug, Clone, PartialEq)]
+struct TileRef {
+    /// The URL the paste wrote, exactly as written.
+    url: String,
+    /// The local tile that URL names, when this process serves it. `None`
+    /// means the card stays a link rather than a render.
+    name: Option<String>,
+}
+
+/// Does this `rel` token name the composition predicate? `owl:imports` is the
+/// RDF one; `erdfa:composedOf` is the toolkit's spelling of the same
+/// statement, and a full IRI of either is the same triple.
+fn is_composition_rel(token: &str) -> bool {
+    let t = token.trim();
+    !t.is_empty()
+        && (t.ends_with(":imports")
+            || t.ends_with("#imports")
+            || t.ends_with(":composedOf")
+            || t.ends_with("#composedOf")
+            || t == "composedOf")
+}
+
+/// The attributes of one tag, names lowercased, values unquoted.
+fn tag_attrs(tag: &str) -> Vec<(String, String)> {
+    let chars: Vec<char> = tag.chars().collect();
+    let mut attrs: Vec<(String, String)> = Vec::new();
+    let mut i = 1; // past the '<'
+    while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '>' {
+        i += 1;
+    }
+    while i < chars.len() {
+        while i < chars.len() && (chars[i].is_whitespace() || chars[i] == '/') {
+            i += 1;
+        }
+        if i >= chars.len() || chars[i] == '>' {
+            break;
+        }
+        let name_start = i;
+        while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '=' && chars[i] != '>' {
+            i += 1;
+        }
+        let name: String = chars[name_start..i].iter().collect::<String>().to_lowercase();
+        while i < chars.len() && chars[i].is_whitespace() {
+            i += 1;
+        }
+        let mut value = String::new();
+        if i < chars.len() && chars[i] == '=' {
+            i += 1;
+            while i < chars.len() && chars[i].is_whitespace() {
+                i += 1;
+            }
+            if i < chars.len() && (chars[i] == '"' || chars[i] == '\'') {
+                let quote = chars[i];
+                i += 1;
+                let value_start = i;
+                while i < chars.len() && chars[i] != quote {
+                    i += 1;
+                }
+                value = chars[value_start..i].iter().collect();
+                i += 1;
+            } else {
+                let value_start = i;
+                while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '>' {
+                    i += 1;
+                }
+                value = chars[value_start..i].iter().collect();
+            }
+        }
+        if !name.is_empty() {
+            attrs.push((name, value));
+        }
+    }
+    attrs
+}
+
+/// The tile a composition URL names, when it names one this process serves:
+/// `/tile/plugin/<name>` under any base path, `tile:<name>`, or the bare name
+/// the first cut of this feature accepted. Any other URL — another host, a
+/// path this process does not serve — resolves to nothing.
+fn tile_name_from_url(url: &str) -> Option<String> {
+    let url = url.trim();
+    if url.is_empty() {
+        return None;
+    }
+    let path = url.split(|c| c == '?' || c == '#').next().unwrap_or(url);
+    let raw = if let Some(rest) = path.split(TILE_ROUTE).nth(1) {
+        rest.split('/').next().unwrap_or("")
+    } else {
+        let bare = path.strip_prefix("tile:").unwrap_or(path);
+        if bare.contains('/') || bare.contains(':') {
+            return None;
+        }
+        bare
+    };
+    let decoded = urlencoding::decode(raw)
+        .map(|c| c.into_owned())
+        .unwrap_or_else(|_| raw.to_string());
+    let name = decoded.trim();
+    if name.is_empty()
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
+    {
+        return None;
+    }
+    Some(name.to_string())
+}
+
+/// A paste stores its graph escaped (`&lt;link …&gt;`), so the text is
+/// unescaped before matching. `&amp;` goes last, or `&amp;lt;` would become a tag
+/// the paste never wrote.
+fn unescape_rdfa(input: &str) -> String {
+    input
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
+}
+
+/// The composition a paste declares in its own escaped RDFa: every
+/// `<link rel="owl:imports" inlist="" href="URL"/>` in document order — the
+/// order `inlist` gives the `rdf:List` it builds. Escaped (`&lt;link`) and
+/// live tags are the same graph, so the paste's text is unescaped once before
+/// matching. RDF itself has no order, so document order is the composition
+/// order; a URL written twice adds nothing a set did not already have.
+fn rdfa_composition(content: &str) -> Vec<TileRef> {
+    let text = unescape_rdfa(content);
+    let mut refs: Vec<TileRef> = Vec::new();
+    let mut rest = text.as_str();
+
+    while let Some(lt) = rest.find('<') {
+        let after = &rest[lt..];
+        let Some(gt) = after.find('>') else { break };
+        let tag = &after[..gt];
+        let tag_name: String = tag[1..]
+            .chars()
+            .take_while(|c| !c.is_whitespace() && *c != '/' && *c != '>')
+            .collect::<String>()
+            .to_lowercase();
+
+        if tag_name == "link" || tag_name == "a" {
+            let attrs = tag_attrs(tag);
+            let imports = attrs.iter().any(|(k, v)| {
+                k == "rel" && v.split_whitespace().any(is_composition_rel)
+            });
+            if imports {
+                let href = attrs
+                    .iter()
+                    .find(|(k, _)| k == "href" || k == "resource")
+                    .map(|(_, v)| v.trim().to_string())
+                    .unwrap_or_default();
+                if !href.is_empty() && !refs.iter().any(|r| r.url == href) {
+                    let name = tile_name_from_url(&href);
+                    refs.push(TileRef { url: href, name });
+                }
+            }
+        }
+
+        rest = &after[gt + 1..];
+    }
+
+    refs
+}
+
+/// The `?tiles=` shorthand and the older `Tiles:` header name tiles directly,
+/// with no graph around them; each still renders as the URL that would have
+/// named it.
+fn tile_refs_from_names(names: &[String]) -> Vec<TileRef> {
+    names
+        .iter()
+        .map(|name| TileRef {
+            url: format!("{}{}", TILE_ROUTE, name),
+            name: Some(name.clone()),
+        })
+        .collect()
+}
+
+/// What a composition's tiles are fed: the paste without the RDFa graph that
+/// declared them, since that graph is the statement about the composition
+/// rather than content to render. The graph is expected at the end of the
+/// paste, where the sheaf footer already sits.
+fn body_without_graph(body: &str) -> &str {
+    let mut cut: Option<usize> = None;
+    for marker in [
+        "&lt;div prefix=",
+        "<div prefix=",
+        "&lt;div xmlns:owl",
+        "<div xmlns:owl",
+    ] {
+        if let Some(i) = body.find(marker) {
+            cut = Some(cut.map_or(i, |c: usize| c.min(i)));
+        }
+    }
+    match cut {
+        Some(i) => body[..i].trim_end(),
+        None => body,
+    }
+}
+
+/// Render a paste's tile composition: one card per tile, each fed the paste's
+/// body. A URL that does not resolve to a tile this process serves gets a note
+/// in its card instead of failing the page — a composition is partly
+/// renderable. Each card is itself the triple it renders, so the page says the
+/// same thing the paste said.
 fn tile_composition(
     registry: &plugin::PluginRegistry,
     base_path: &str,
     paste_id: &str,
     content: &[u8],
     url: &str,
-    names: &[String],
+    refs: &[TileRef],
 ) -> String {
-    if names.is_empty() {
+    if refs.is_empty() {
         return String::new();
     }
 
@@ -4835,37 +5061,52 @@ fn tile_composition(
         extra: HashMap::new(),
     };
 
-    let cards: String = names
+    let cards: String = refs
         .iter()
-        .map(|name| {
-            let body = if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) {
-                match render_tile(registry, name, &input) {
-                    Ok(render) => format!("{}{}", render.body, render.details),
-                    Err(e) => format!(
-                        "<p class=\"tile-err\">tile error: {}</p>",
-                        html_escape(&e)
-                    ),
+        .map(|r| {
+            let body = match &r.name {
+                Some(name) if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) => {
+                    match render_tile(registry, name, &input) {
+                        Ok(render) => format!("{}{}", render.body, render.details),
+                        Err(e) => format!(
+                            "<p class=\"tile-err\">tile error: {}</p>",
+                            html_escape(&e)
+                        ),
+                    }
                 }
-            } else {
-                format!(
+                Some(name) => format!(
                     "<p class=\"tile-err\">no tile named <code>{}</code> is loaded — see <a href=\"{}/tiles\">all tiles</a></p>",
                     html_escape(name),
                     html_escape(base_path)
-                )
+                ),
+                None => format!(
+                    "<p class=\"tile-err\">this process serves no tile at <code>{}</code> — the URL is kept as written rather than fetched</p>",
+                    html_escape(&r.url)
+                ),
+            };
+            let head = match &r.name {
+                Some(name) => format!(
+                    "<a href=\"{base}/tile/plugin/{name}/{id}\">{name}</a>",
+                    base = html_escape(base_path),
+                    name = html_escape(name),
+                    id = html_escape(&encode(paste_id))
+                ),
+                None => format!("<code>{}</code>", html_escape(&r.url)),
             };
             format!(
-                "<div class=\"tile-card\"><div class=\"tile-head\"><a href=\"{base}/tile/plugin/{name}/{id}\">{name}</a></div>{body}</div>",
-                base = html_escape(base_path),
-                name = html_escape(name),
-                id = html_escape(&encode(paste_id)),
+                "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+                res = html_escape(&r.url),
+                head = head,
                 body = body
             )
         })
         .collect();
 
     format!(
-        "<div class=\"tiles-section\"><h3>🧱 Tiles <span class=\"tile-note\">{n} in this paste's composition</span></h3>{cards}</div>",
-        n = names.len(),
+        "<div class=\"tiles-section\" prefix=\"owl: {owl} erdfa: {erdfa}\"><h3>🧱 Tiles <span class=\"tile-note\">{n} imported into this paste's composition</span></h3>{cards}</div>",
+        owl = OWL_NS,
+        erdfa = ERDFA_NS,
+        n = refs.len(),
         cards = cards
     )
 }
@@ -4920,8 +5161,12 @@ pub async fn tiles_index(
 <h1>🧱 Tiles</h1>
 <p>{count} tile(s) loaded from <code>TILES_DIR</code>. Each renders a paste against its own meaning of the
 paste's content; open one for its empty-input view, or with a paste id to see it fed that paste.</p>
-<p>A paste composes tiles with a <code>Tiles: {first}, …</code> header — its own page then renders each in
-order — and <code>?tiles={first}</code> on any paste previews a composition without editing it.</p>
+<p>A paste composes tiles in its own escaped RDFa: one
+<code>&lt;link rel="owl:imports" inlist="" href="{base_path}/tile/plugin/{first}" /&gt;</code>
+per tile, each <code>href</code> the tile's URL — an <code>inlist</code> is an ordered
+<code>rdf:List</code>, so the order of the links is the order of import, and the paste's page
+renders them in it. <code>?tiles={first}</code> on any paste previews a composition without
+editing it.</p>
 <table>
 <tr><th>Tile</th><th>Description</th></tr>
 {rows}
@@ -8444,4 +8689,104 @@ pub async fn runner_page() -> ActixResult<HttpResponse> {
     let base_path = env::var("BASE_PATH").unwrap_or_default();
     let html = RUNNER_PAGE_HTML.replace("__BASE__", &base_path);
     Ok(HttpResponse::Ok().content_type("text/html; charset=utf-8").body(html))
+}
+
+#[cfg(test)]
+mod rdf_composition_tests {
+    use super::*;
+
+    /// A paste declaring two tiles in its own escaped RDFa, the way it is
+    /// stored: the graph is escaped, and it sits at the end of the body.
+    const PASTE: &str = "Title: composition demo\n\n* one\n* two\n\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+  &lt;div about=&quot;#paste&quot; typeof=&quot;owl:Ontology&quot;&gt;\n\
+    &lt;link rel=&quot;owl:imports&quot; inlist=&quot;&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+    &lt;link rel=&quot;owl:imports&quot; inlist=&quot;&quot; href=&quot;/pastebin/tile/plugin/ipld_query_tile&quot; /&gt;\n\
+  &lt;/div&gt;\n\
+&lt;/div&gt;\n";
+
+    #[test]
+    fn reads_escaped_rdfa_in_document_order() {
+        let refs = rdfa_composition(PASTE);
+        let names: Vec<&str> = refs.iter().map(|r| r.name.as_deref().unwrap_or("-")).collect();
+        assert_eq!(names, vec!["org_tile", "ipld_query_tile"]);
+        assert_eq!(refs[1].url, "/pastebin/tile/plugin/ipld_query_tile");
+    }
+
+    #[test]
+    fn escaped_and_live_tags_are_the_same_graph() {
+        let live = r#"<link rel="owl:imports" inlist="" href="/tile/plugin/org_tile" />"#;
+        assert_eq!(rdfa_composition(live), rdfa_composition(&escape(&*live)));
+    }
+
+    fn escape(s: &str) -> String {
+        s.replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;")
+            .replace('"', "&quot;")
+    }
+
+    #[test]
+    fn a_url_written_twice_imports_once() {
+        let graph = "<link rel=\"owl:imports\" href=\"/tile/plugin/org_tile\"/>\n\
+<link rel=\"owl:imports\" href=\"/tile/plugin/org_tile\"/>";
+        assert_eq!(rdfa_composition(graph).len(), 1);
+    }
+
+    #[test]
+    fn erdfa_composed_of_and_full_iris_are_the_same_statement() {
+        for rel in [
+            "erdfa:composedOf",
+            "https://escaped-rdfa.github.io/namespace/docs/1.0.html#composedOf",
+            "http://www.w3.org/2002/07/owl#imports",
+        ] {
+            let graph = format!("<link rel=\"{}\" href=\"/tile/plugin/org_tile\"/>", rel);
+            assert_eq!(
+                rdfa_composition(&graph).len(),
+                1,
+                "rel={} should compose",
+                rel
+            );
+        }
+    }
+
+    #[test]
+    fn other_relations_are_not_a_composition() {
+        let graph = "<link rel=\"schema:hasPart\" href=\"/tile/plugin/org_tile\"/>\n\
+<link rel=\"stylesheet\" href=\"/tile/plugin/org_tile\"/>";
+        assert!(rdfa_composition(graph).is_empty());
+    }
+
+    #[test]
+    fn a_tile_url_is_the_route_that_serves_it() {
+        assert_eq!(tile_name_from_url("/tile/plugin/org_tile").as_deref(), Some("org_tile"));
+        assert_eq!(
+            tile_name_from_url("https://host/pastebin/tile/plugin/org_tile/paste_1?x=1#y").as_deref(),
+            Some("org_tile")
+        );
+        assert_eq!(tile_name_from_url("tile:org_tile").as_deref(), Some("org_tile"));
+        // the bare-name shorthand the first cut of this feature used
+        assert_eq!(tile_name_from_url("org_tile").as_deref(), Some("org_tile"));
+        // a URL this process does not serve
+        assert_eq!(tile_name_from_url("https://example.org/other/tile"), None);
+        assert_eq!(tile_name_from_url("/tile/plugin/").as_deref(), None);
+    }
+
+    #[test]
+    fn tiles_are_fed_the_body_without_the_graph() {
+        let body = "* one\n* two\n\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+  &lt;link rel=&quot;owl:imports&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+&lt;/div&gt;\n";
+        assert_eq!(body_without_graph(body), "* one\n* two");
+        // a paste with no graph is fed unchanged
+        assert_eq!(body_without_graph("* one\n"), "* one\n");
+    }
+
+    #[test]
+    fn the_old_name_list_still_names_tiles() {
+        let refs = tile_refs_from_names(&tile_names("org_tile, org_tile ipld_query_tile"));
+        let names: Vec<&str> = refs.iter().map(|r| r.name.as_deref().unwrap()).collect();
+        assert_eq!(names, vec!["org_tile", "ipld_query_tile"]);
+    }
 }

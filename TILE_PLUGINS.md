@@ -92,24 +92,43 @@ frame returns.
 
 ## 5. Composition on a paste page
 
-`GET /paste/<id>` renders every tile the paste asks for, in order, each fed the
-paste's body. The header block is stripped first, so a tile never sees the
-`Tiles:` line that named it:
+A paste is a composition of tiles, and it says so in its own escaped RDFa: one
+`owl:imports` per tile, each object the tile's URL. `inlist` is what makes it
+ordered — RDFa turns those links into an `rdf:List`, so the order they are
+written is the order they render:
 
 ```
 Title: composition demo
-Tiles: org_tile, ipld_query_tile
 
 * first item
 * second item
+
+&lt;div prefix="owl: http://www.w3.org/2002/07/owl#"&gt;
+  &lt;div about="#paste" typeof="owl:Ontology"&gt;
+    &lt;link rel="owl:imports" inlist="" href="/tile/plugin/org_tile" /&gt;
+    &lt;link rel="owl:imports" inlist="" href="/tile/plugin/ipld_query_tile" /&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
 ```
 
-`?tiles=a,b` overrides the header, so a composition can be previewed on any
-paste without editing it. Names are split on commas and whitespace and
-de-duplicated; the first mention wins. A name that is not a loaded tile — or
-that is a built-in plugin rather than a `.so` — gets a note in its card while
-the rest of the page still renders. `GET /tiles` lists what is loaded, and
-`GET /tile/plugin/<name>/<id>` is the single-tile view of the same render.
+`GET /paste/<id>` renders each tile in a 🧱 Tiles section, fed the paste's body
+with the graph cut off it — the graph is the statement about the composition,
+not content for the tiles. Each card is itself the triple it renders
+(`rel="owl:imports" resource="<url>"`), so the page says what the paste said.
+
+- **A tile is a URL.** `href` may be `/tile/plugin/<name>` under any base path,
+  an absolute URL on this host, or `tile:<name>`. A URL this process does not
+  serve stays a link plus a note in its card: remote tile URLs are never
+  fetched from a paste's graph.
+- **A name that is not a loaded tile** — or that is a built-in plugin rather
+  than a `.so` — gets a note in its card while the rest of the page renders.
+- `?tiles=a,b` overrides the graph, so a composition can be previewed on any
+  paste without editing it. The older `Tiles: a, b` header still names tiles
+  for pastes written before the graph.
+- `erdfa:composedOf`, in any prefix or as its full namespace IRI, is accepted
+  as the same predicate as `owl:imports`.
+- `GET /tiles` lists what is loaded; `GET /tile/plugin/<name>/<id>` is the
+  single-tile view of the same render.
 
 ## 6. Build & verify
 
