@@ -102,7 +102,21 @@ built-in plugins.
 `spawn_tile_execution` wires the two pipes to the child's stdin/stdout
 (`dup2` in the clone callback), keeps only the parent ends as `OwnedFd`s, and
 leaks the clone stack deliberately — the child runs on it after the spawning
-frame returns.
+frame returns. Writing the input also closes the parent's write end: EOF is how
+the child knows the payload is complete, and the parent is about to wait for its
+answer.
+
+A tile named in `TILE_CHROOTS` runs in its own user/pid/mount namespace, which
+constrains what it can load:
+
+- the mount namespace is made private before anything is mounted, so a tile's
+  mounts cannot reach the host's
+- `/dev` is a fresh tmpfs (an unprivileged user namespace cannot mount
+  `devtmpfs`), and `/proc` and `/tmp` are mounted fresh too — a tile library
+  inside `/tmp` is therefore shadowed, so give the `.so` a path outside those
+  three
+- `chroot` needs a real rootfs; `TILE_CHROOTS=tile:/:/lib/libtile.so` uses the
+  host root and is only useful for testing that the pipe and ABI work
 
 ## 4. Tiles shipped in this change
 

@@ -121,9 +121,19 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
             };
             let (input, meta) = split_payload(&payload);
 
-            // Load tile .so via libc dlopen with RTLD_GLOBAL
+            // Load tile .so via libc dlopen. `RTLD_GLOBAL` alone is not a mode
+            // glibc accepts — a binding mode is required alongside it. The path
+            // must be NUL-terminated: a `&str` is not, and handing its pointer
+            // to dlopen reads past the end of it.
+            let lib_path = match CString::new(cfg.lib_path.to_string_lossy().as_bytes()) {
+                Ok(p) => p,
+                Err(e) => {
+                    eprintln!("lib path: {}", e);
+                    std::process::exit(1);
+                }
+            };
             let lib = match unsafe {
-                libc::dlopen(cfg.lib_path.to_str().unwrap().as_ptr() as *const libc::c_char, libc::RTLD_GLOBAL)
+                libc::dlopen(lib_path.as_ptr(), libc::RTLD_NOW | libc::RTLD_GLOBAL)
             } {
                 ptr if ptr.is_null() => {
                     eprintln!("dlopen failed: {}", dlerror_message());
@@ -148,7 +158,9 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
         }),
         stack,
         flags,
-        None,
+        // Without an exit signal the child is not waitable at all: no zombie,
+        // no SIGCHLD, and `waitpid` fails ECHILD.
+        Some(libc::SIGCHLD),
         )
     }
     .map_err(|e| format!("clone: {}", e))?;
@@ -196,6 +208,12 @@ pub fn write_input(
             Err(e) => return Err(format!("write to child: {}", e)),
         }
     }
+
+    // EOF is how the child learns the payload is complete, and it is the end of
+    // *our* handle that sends it: leaving this open deadlocked every isolated
+    // tile — the child waited for the rest of its input, we waited for its
+    // answer. Dropping the write end is part of writing the input.
+    handle.to_child = None;
     Ok(())
 }
 
@@ -246,6 +264,18 @@ pub fn cleanup_pipes(handle: TileHandle) {
 // ---------------------------------------------------------------------------
 
 fn setup_namespace_mounts() -> Result<(), String> {
+    // Cut this namespace off from the host's before mounting anything. `clone`
+    // copies the parent's propagation type, and on a systemd host `/` is
+    // shared, so without this the mounts below would also appear on the host.
+    nix::mount::mount(
+        None::<&str>,
+        "/",
+        None::<&str>,
+        MsFlags::MS_REC | MsFlags::MS_PRIVATE,
+        None::<&str>,
+    )
+    .map_err(|e| format!("make / private: {}", e))?;
+
     let _ = std::fs::create_dir_all("/proc");
     let _ = std::fs::create_dir_all("/dev");
     let _ = std::fs::create_dir_all("/tmp");
@@ -255,10 +285,13 @@ fn setup_namespace_mounts() -> Result<(), String> {
     )
     .map_err(|e| format!("mount proc: {}", e))?;
 
+    // `devtmpfs` needs a real device backing and is refused in an unprivileged
+    // user namespace (EPERM), which left every isolated tile unable to start.
+    // A tile needs no devices, so `/dev` is a plain tmpfs.
     nix::mount::mount(
-        Some("devtmpfs"), "/dev", Some("devtmpfs"), MsFlags::empty(), None::<&str>,
+        Some("tmpfs"), "/dev", Some("tmpfs"), MsFlags::empty(), None::<&str>,
     )
-    .map_err(|e| format!("mount devtmpfs: {}", e))?;
+    .map_err(|e| format!("mount tmpfs on /dev: {}", e))?;
 
     nix::mount::mount(
         Some("tmpfs"), "/tmp", Some("tmpfs"), MsFlags::empty(), None::<&str>,
@@ -399,9 +432,11 @@ fn spawn_native(cfg: &TileConfig) -> Result<TileHandle, String> {
         )
     };
 
-    let lib = unsafe {
-        libc::dlopen(cfg.lib_path.to_str().unwrap().as_ptr() as *const libc::c_char, 0)
-    };
+    // `0` is not a binding mode, and a `&str` is not NUL-terminated: both had
+    // to be fixed before a native tile could load either.
+    let lib_path = CString::new(cfg.lib_path.to_string_lossy().as_bytes())
+        .map_err(|e| format!("lib path: {}", e))?;
+    let lib = unsafe { libc::dlopen(lib_path.as_ptr(), libc::RTLD_NOW) };
 
     if lib.is_null() {
         return Err(format!("dlopen native: {}", dlerror_message()));
@@ -438,7 +473,39 @@ fn spawn_native(cfg: &TileConfig) -> Result<TileHandle, String> {
 
 #[cfg(test)]
 mod payload_tests {
-    use super::split_payload;
+    use super::{split_payload, write_input, TileHandle};
+    use std::os::fd::AsRawFd;
+
+    /// Writing the input must also close our end of the pipe: the child learns
+    /// the payload is complete from EOF, and the parent reads its answer next.
+    /// Leaving the write end open deadlocked every isolated tile, which no
+    /// amount of compiling could show.
+    #[test]
+    fn writing_input_ends_with_eof() {
+        let (read_end, write_end) = nix::unistd::pipe().unwrap();
+        let mut handle = TileHandle {
+            child_pid: None,
+            to_child: Some(write_end),
+            from_child: None,
+            native: false,
+        };
+        write_input(&mut handle, "* one", "{\"title\":\"t\"}").unwrap();
+        assert!(handle.to_child.is_none(), "the write end is still open");
+
+        // Read as the child would: until EOF, which returns at once only
+        // because the parent dropped its handle above.
+        let mut got = Vec::new();
+        let mut buf = [0u8; 64];
+        loop {
+            match nix::unistd::read(read_end.as_raw_fd(), &mut buf) {
+                Ok(0) => break,
+                Ok(n) => got.extend_from_slice(&buf[..n]),
+                Err(e) => panic!("read: {}", e),
+            }
+        }
+        assert_eq!(got, b"* one\0{\"title\":\"t\"}\0");
+        assert_eq!(split_payload(std::str::from_utf8(&got).unwrap()), ("* one", "{\"title\":\"t\"}"));
+    }
 
     #[test]
     fn content_and_metadata_split_at_the_first_nul() {
