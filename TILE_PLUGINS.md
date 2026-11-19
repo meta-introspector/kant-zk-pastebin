@@ -90,7 +90,28 @@ frame returns.
   (`tile_ping`, `tile_render`, `tile_free_result`) and rendering the vaicu
   task list.
 
-## 5. Build & verify
+## 5. Composition on a paste page
+
+`GET /paste/<id>` renders every tile the paste asks for, in order, each fed the
+paste's body. The header block is stripped first, so a tile never sees the
+`Tiles:` line that named it:
+
+```
+Title: composition demo
+Tiles: org_tile, ipld_query_tile
+
+* first item
+* second item
+```
+
+`?tiles=a,b` overrides the header, so a composition can be previewed on any
+paste without editing it. Names are split on commas and whitespace and
+de-duplicated; the first mention wins. A name that is not a loaded tile — or
+that is a built-in plugin rather than a `.so` — gets a note in its card while
+the rest of the page still renders. `GET /tiles` lists what is loaded, and
+`GET /tile/plugin/<name>/<id>` is the single-tile view of the same render.
+
+## 6. Build & verify
 
 ```bash
 # whole crate, lib + all binaries + tests

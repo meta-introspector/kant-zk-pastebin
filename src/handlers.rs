@@ -1157,6 +1157,7 @@ fn is_safe_paste_id(id: &str) -> bool {
 pub async fn get_paste(
     path: web::Path<String>,
     req: actix_web::HttpRequest,
+    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
 ) -> Result<HttpResponse> {
     let id = path.into_inner();
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
@@ -1250,6 +1251,36 @@ pub async fn get_paste(
                         .and_then(|e| e.ipfs_cid.as_deref())
                 });
             let body = &content[body_start..];
+
+            // A paste can be a composition of tiles: its `Tiles:` header names
+            // them in order, and `?tiles=a,b` overrides it so a composition can
+            // be previewed without editing the paste. The tiles see the body,
+            // not the header block that named them.
+            let tiles_spec = req
+                .query_string()
+                .split('&')
+                .find_map(|pair| pair.strip_prefix("tiles=").map(|v| v.to_string()))
+                .map(|v| {
+                    urlencoding::decode(&v)
+                        .map(|c| c.into_owned())
+                        .unwrap_or(v)
+                })
+                .filter(|v| !v.trim().is_empty())
+                .or_else(|| headers.get("Tiles").map(|s| s.to_string()));
+            let names = tiles_spec.as_deref().map(tile_names).unwrap_or_default();
+            let tiles_html = if names.is_empty() {
+                String::new()
+            } else {
+                let reg = registry.lock().unwrap();
+                tile_composition(
+                    &reg,
+                    &base_path,
+                    &id,
+                    body.as_bytes(),
+                    &format!("{}/paste/{}", base_url, encode(&id)),
+                    &names,
+                )
+            };
 
             let commands = access_commands(&base_url, &id, ipfs_cid);
             let ipfs_cmd = commands.ipfs;
@@ -1349,6 +1380,7 @@ pub async fn get_paste(
                 pipelight_tile: String,
                 approval_tile: String,
                 git2nora_tile: String,
+                tiles_html: String,
                 related_html: String,
                 ipfs_cid: String,
                 ipfs_link: String,
@@ -1370,6 +1402,7 @@ pub async fn get_paste(
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
+                tiles_html,
                 related_html: related_html.to_string(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
                 ipfs_link: ipfs_cid
@@ -1410,6 +1443,14 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .preview-modal iframe{{width:100%;height:100%;border:none}}
 .pipelight-tile{{background:#1a1a2e;border:1px solid #0f0;border-radius:8px;padding:15px;margin:15px 0}}
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
+.tiles-section{{margin:15px 0;background:#0b0b0b;border:1px solid #0f0;border-radius:8px;padding:15px}}
+.tiles-section h3{{margin-top:0}}
+.tile-card{{margin:15px 0;padding-top:10px;border-top:1px solid #123}}
+.tile-card:first-of-type{{border-top:none;padding-top:0}}
+.tile-head{{font-size:12px;color:#888;margin-bottom:8px}}
+.tile-head a{{color:#0ff}}
+.tile-note{{font-size:12px;color:#888;font-weight:normal}}
+.tile-err{{color:#f55;background:#1a0000;border-left:3px solid #f55;padding:8px}}
 </style>
 </head><body>
 <div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
@@ -1434,6 +1475,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {approval_tile}
 {pipelight_tile}
 {git2nora_tile}
+{tiles_html}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1606,6 +1648,7 @@ function bundleSelected() {{
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 git2nora_tile = page.git2nora_tile,
+                tiles_html = page.tiles_html,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
@@ -4717,6 +4760,116 @@ fn registered_tiles(registry: &plugin::PluginRegistry) -> Vec<(String, String)> 
     tiles
 }
 
+/// What a tile rendered: its HTML, plus every other key it returned as a
+/// `<details>` block (empty when it returned nothing but html).
+struct TileRender {
+    body: String,
+    details: String,
+}
+
+/// Run one tile and split its result map into a body and its metadata.
+fn render_tile(
+    registry: &plugin::PluginRegistry,
+    name: &str,
+    input: &plugin::PluginInput,
+) -> std::result::Result<TileRender, String> {
+    let map = registry.execute(name, input)?;
+    let mut meta: Vec<String> = map
+        .iter()
+        .filter(|(k, _)| k.as_str() != "html")
+        .map(|(k, v)| format!("{}: {}", k, v))
+        .collect();
+    meta.sort();
+    match map.get("html") {
+        Some(html) => Ok(TileRender {
+            body: html.clone(),
+            details: if meta.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    "<details><summary>meta</summary><pre>{}</pre></details>",
+                    html_escape(&meta.join("\n"))
+                )
+            },
+        }),
+        None => Ok(TileRender {
+            body: format!("<pre>{}</pre>", html_escape(&meta.join("\n"))),
+            details: String::new(),
+        }),
+    }
+}
+
+/// Tile names from a `Tiles:` header or a `?tiles=` query: split on commas
+/// and whitespace, first mention wins, order kept. A paste is a composition
+/// in as far as this list is long.
+fn tile_names(spec: &str) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for part in spec.split(|c: char| c == ',' || c.is_whitespace()) {
+        if !part.is_empty() && !names.iter().any(|n| n == part) {
+            names.push(part.to_string());
+        }
+    }
+    names
+}
+
+/// Render a paste's tile composition: one card per tile, each fed the
+/// paste's body. A name that is not a loaded tile gets a note in its card
+/// instead of failing the whole page — a composition is partly renderable.
+fn tile_composition(
+    registry: &plugin::PluginRegistry,
+    base_path: &str,
+    paste_id: &str,
+    content: &[u8],
+    url: &str,
+    names: &[String],
+) -> String {
+    if names.is_empty() {
+        return String::new();
+    }
+
+    let input = plugin::PluginInput {
+        id: paste_id.to_string(),
+        content: content.to_vec(),
+        mime: "text/plain".into(),
+        url: url.to_string(),
+        extra: HashMap::new(),
+    };
+
+    let cards: String = names
+        .iter()
+        .map(|name| {
+            let body = if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) {
+                match render_tile(registry, name, &input) {
+                    Ok(render) => format!("{}{}", render.body, render.details),
+                    Err(e) => format!(
+                        "<p class=\"tile-err\">tile error: {}</p>",
+                        html_escape(&e)
+                    ),
+                }
+            } else {
+                format!(
+                    "<p class=\"tile-err\">no tile named <code>{}</code> is loaded — see <a href=\"{}/tiles\">all tiles</a></p>",
+                    html_escape(name),
+                    html_escape(base_path)
+                )
+            };
+            format!(
+                "<div class=\"tile-card\"><div class=\"tile-head\"><a href=\"{base}/tile/plugin/{name}/{id}\">{name}</a></div>{body}</div>",
+                base = html_escape(base_path),
+                name = html_escape(name),
+                id = html_escape(&encode(paste_id)),
+                body = body
+            )
+        })
+        .collect();
+
+    format!(
+        "<div class=\"tiles-section\"><h3>🧱 Tiles <span class=\"tile-note\">{n} in this paste's composition</span></h3>{cards}</div>",
+        n = names.len(),
+        cards = cards
+    )
+}
+
 /// GET /tiles — the tiles this process loaded, each linking to its page.
 pub async fn tiles_index(
     registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
@@ -4767,6 +4920,8 @@ pub async fn tiles_index(
 <h1>🧱 Tiles</h1>
 <p>{count} tile(s) loaded from <code>TILES_DIR</code>. Each renders a paste against its own meaning of the
 paste's content; open one for its empty-input view, or with a paste id to see it fed that paste.</p>
+<p>A paste composes tiles with a <code>Tiles: {first}, …</code> header — its own page then renders each in
+order — and <code>?tiles={first}</code> on any paste previews a composition without editing it.</p>
 <table>
 <tr><th>Tile</th><th>Description</th></tr>
 {rows}
@@ -4776,6 +4931,7 @@ paste's content; open one for its empty-input view, or with a paste id to see it
 </html>"#,
         base_path = base_path,
         count = tiles.len(),
+        first = tiles.first().map(|(n, _)| n.as_str()).unwrap_or("org_tile"),
         rows = rows
     );
 
@@ -4836,32 +4992,8 @@ fn tile_page(
         extra: HashMap::new(),
     };
 
-    let (body, details) = match registry.execute(name, &input) {
-        Ok(map) => {
-            let mut meta: Vec<String> = map
-                .iter()
-                .filter(|(k, _)| k.as_str() != "html")
-                .map(|(k, v)| format!("{}: {}", k, v))
-                .collect();
-            meta.sort();
-            match map.get("html") {
-                Some(html) => {
-                    let details = if meta.is_empty() {
-                        String::new()
-                    } else {
-                        format!(
-                            "<details><summary>meta</summary><pre>{}</pre></details>",
-                            html_escape(&meta.join("\n"))
-                        )
-                    };
-                    (html.clone(), details)
-                }
-                None => (
-                    format!("<pre>{}</pre>", html_escape(&meta.join("\n"))),
-                    String::new(),
-                ),
-            }
-        }
+    let (body, details) = match render_tile(registry, name, &input) {
+        Ok(render) => (render.body, render.details),
         Err(e) => (
             format!("<p class=\"err\">tile error: {}</p>", html_escape(&e)),
             String::new(),
