@@ -1,5 +1,6 @@
 pub mod approval;
 pub mod goap;
+pub mod gui2proof;
 pub mod git;
 pub mod git2nora;
 pub mod forgejo;
@@ -8,3 +9,4 @@ pub mod pipelight;
 pub mod pipelite;
 pub mod screenshot;
 pub mod task;
+pub mod p2p;

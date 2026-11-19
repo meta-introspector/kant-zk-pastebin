@@ -670,12 +670,14 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::screenshot::ScreenshotPlugin::new()));
     registry.register(Box::new(plugins::pipelight::PipelightPlugin::new()));
     registry.register(Box::new(plugins::goap::GoapPlugin::new()));
+    registry.register(Box::new(plugins::gui2proof::Gui2ProofPlugin::new()));
     registry.register(Box::new(plugins::git2nora::Git2NoraPlugin::new()));
     registry.register(Box::new(plugins::nora::NoraPlugin::new()));
     registry.register(Box::new(plugins::git::GitPlugin::new()));
     registry.register(Box::new(plugins::forgejo::ForgejoPlugin::new()));
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
+    registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
@@ -761,6 +763,7 @@ async fn main() -> std::io::Result<()> {
             .route("/", web::get().to(handlers::index))
             .route("/browse", web::get().to(handlers::browse))
             .route("/tiles/goap", web::get().to(handlers::goap_tiles_page))
+            .route("/tiles/gui2proof", web::get().to(handlers::gui2proof_tiles_page))
             .route("/runner", web::get().to(handlers::runner_page))
             .route("/threads", web::get().to(handlers::threads))
             .route("/paste", web::post().to(handlers::create_paste))
