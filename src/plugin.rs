@@ -17,6 +17,13 @@ pub trait Plugin: Send + Sync {
     fn is_tile(&self) -> bool {
         false
     }
+
+    /// Which artifacts this tile exists as (`native`, `wasm`), when it is a
+    /// compiled tile. A plugin built into the server has none: it is not a file
+    /// and cannot be served as another target.
+    fn targets(&self) -> Vec<crate::tiles::TileTarget> {
+        Vec::new()
+    }
 }
 
 /// What a paste says about itself, apart from what it says.

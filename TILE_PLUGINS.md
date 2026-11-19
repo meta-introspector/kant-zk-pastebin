@@ -247,7 +247,69 @@ served at `/tile/plugin/<name>/{paste}`:
 - `pipelight` — a pipeline paste; its buttons call the pipeline API, which is
   where a run actually happens.
 
-## 6. Composition on a paste page
+## 6. Targets: one crate, several artifacts
+
+A tile is a function from two strings to one string, and that ABI is not
+Rust-specific: the native `cdylib` and the `wasm32` module export the same
+`tile_ping`, `tile_render`, `tile_render_meta` and `tile_free_result`, and the
+caller reads a NUL-terminated string out of whichever memory holds it. So one
+crate is compiled more than once and nothing in the tile changes:
+
+```
+liborg_tile.so                      # cargo build --release
+org_tile.wasm                       # cargo build --target wasm32-unknown-unknown --release
+```
+
+Both are discovered from `TILES_DIR`, named by the file: `lib<name>.so` is the
+native artifact, `<name>.wasm` the wasm one, and either may be absent.
+
+### The reference says which artifact
+
+The composition is the specification, so the target is written on the reference
+rather than in the environment:
+
+```html
+<link rel="owl:imports" inlist="" href="/tile/plugin/org_tile" />
+<link rel="owl:imports" href="/tile/plugin/org_tile?target=wasm" />
+<link rel="owl:imports" href="/tile/plugin/org_tile" data-target="wasm" />
+```
+
+and in the shorthand headers, `Tiles: org_tile@wasm`. A reference that names no
+target means the artifact this process runs, so every composition written before
+targets existed still means what it meant. Two references may name the same tile
+with different targets: the paste gets both, each rendered through its own
+artifact.
+
+The same reference works on the tile's own page, which is how to look at one
+artifact alone: `/tile/plugin/org_tile/<paste>?target=wasm`. `/tiles` lists the
+artifacts each tile exists as, each linking to that artifact.
+
+### A target that cannot run is refused, not replaced
+
+`tiles::choose_target` is the only place a reference is interpreted, so the
+in-process loader and the chrooted executor answer the same paste identically:
+
+| Reference | Answer |
+|---|---|
+| no target, or `target=native` | the native artifact |
+| `target=wasm`, artifact present | refused: names the `.wasm` path and says this build links no wasm runtime |
+| `target=wasm`, no artifact | refused: says only native exists |
+| `target=wasip2` | refused: names the unknown target and the ones this build knows |
+
+Refusal rather than fallback is the point: a paste that asked for one program
+must not be quietly shown another. The refusal is an error inside the card, so
+the rest of the composition still renders.
+
+**Not there yet:** the wasm path stops at the refusal. The artifact is built and
+named, but no wasm runtime is linked in, so `target=wasm` cannot render. That is
+one dependency and one executor (instantiate the module, call `tile_render` with
+the input string in linear memory, read the result back) — not a change to any
+tile. Also unimplemented is the DAG-CBOR side of a circuit: `ciborium` and
+`ipld-core` are already dependencies, so a paste can carry a CID-addressed
+datagram document, but the schema of that document (which fields name tiles,
+targets, inputs and edges) is a decision, not a default.
+
+## 7. Composition on a paste page
 
 A paste is a composition of tiles, and it says so in its own escaped RDFa: one
 `owl:imports` per tile, each object the tile's URL. `inlist` is what makes it
@@ -305,7 +367,7 @@ level deeper* remains a value rather than becoming markup:
 - `GET /tiles` lists what is loaded; `GET /tile/plugin/<name>/<id>` is the
   single-tile view of the same render.
 
-## 7. Build & verify
+## 8. Build & verify
 
 ```bash
 # whole crate, lib + all binaries + tests

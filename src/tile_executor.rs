@@ -238,7 +238,19 @@ impl Plugin for TileExecutor {
         true
     }
 
+    fn targets(&self) -> Vec<crate::tiles::TileTarget> {
+        crate::tiles::targets_of(self.tile.name())
+    }
+
     fn execute(&self, input: &PluginInput) -> PluginResult {
+        // A paste may ask for a particular artifact of this tile; the decision
+        // is `tiles::choose_target`'s, so the chrooted path and the in-process
+        // path answer a reference the same way.
+        match crate::tiles::choose_target(self.tile.name(), input) {
+            crate::tiles::TargetChoice::Refuse(msg) => return Err(msg),
+            crate::tiles::TargetChoice::Render(_) => {}
+        }
+
         // The tile ABI is one string: the paste's own content (see
         // `PluginInput::tile_input`). Isolated tiles receive the same string
         // over the pipe; only their JSON *output* is parsed.

@@ -7,7 +7,7 @@ use crate::plugin::{Plugin, PluginInput, PluginResult};
 use libloading::{Library, Symbol};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Expected C-ABI symbols in each tile .so
 pub(crate) const TILE_PING_SYMBOL: &str = "tile_ping";
@@ -17,6 +17,118 @@ pub(crate) const TILE_RENDER_SYMBOL: &str = "tile_render";
 /// one that does not is called through `tile_render` exactly as before.
 pub(crate) const TILE_RENDER_META_SYMBOL: &str = "tile_render_meta";
 pub(crate) const TILE_FREE_SYMBOL: &str = "tile_free_result";
+
+/// Where a paste's chosen target travels: it is a property of the reference in
+/// the composition (`?target=wasm`), not of the tile, so one paste may render
+/// the same tile twice through two artifacts.
+pub(crate) const TARGET_KEY: &str = "tile.target";
+
+/// Where each tile's wasm artifact lives, keyed by tile name. Built once from
+/// TILES_DIR because two loaders ask the same question — the in-process one and
+/// the chrooted executor — and they must answer it the same way.
+static WASM_ARTIFACTS: OnceLock<HashMap<String, PathBuf>> = OnceLock::new();
+
+/// Every `<name>.wasm` in a colon-separated tile directory list.
+fn scan_wasm_artifacts(tiles_dir: &str) -> HashMap<String, PathBuf> {
+    let mut found = HashMap::new();
+    for dir in tiles_dir.split(':').filter(|d| !d.trim().is_empty()) {
+        let entries = match std::fs::read_dir(dir) {
+            Ok(entries) => entries,
+            Err(_) => continue,
+        };
+        for path in entries.flatten().map(|e| e.path()) {
+            if let Some((name, TileTarget::Wasm)) = artifact_name(&path) {
+                found.entry(name).or_insert(path);
+            }
+        }
+    }
+    found
+}
+
+/// The wasm artifact of a tile, if this deployment built one.
+pub(crate) fn wasm_artifact(name: &str) -> Option<PathBuf> {
+    WASM_ARTIFACTS
+        .get_or_init(|| scan_wasm_artifacts(&std::env::var("TILES_DIR").unwrap_or_default()))
+        .get(name)
+        .cloned()
+}
+
+/// Every artifact a tile exists as, in the order a reference that names none
+/// would get them.
+pub(crate) fn targets_of(name: &str) -> Vec<TileTarget> {
+    let mut targets = vec![TileTarget::Native];
+    if wasm_artifact(name).is_some() {
+        targets.push(TileTarget::Wasm);
+    }
+    targets
+}
+
+/// What a reference asked for, decided in one place so that a tile reached
+/// through the in-process loader and the same tile reached through the chrooted
+/// executor cannot disagree about it.
+pub(crate) enum TargetChoice {
+    Render(TileTarget),
+    /// The paste asked for an artifact that exists but cannot run here, or for a
+    /// target nobody compiled. Named, never silently replaced by native.
+    Refuse(String),
+}
+
+pub(crate) fn choose_target(name: &str, input: &PluginInput) -> TargetChoice {
+    let raw = match input.extra.get(TARGET_KEY) {
+        None => return TargetChoice::Render(TileTarget::Native),
+        Some(raw) => raw,
+    };
+    match TileTarget::parse(raw) {
+        None => TargetChoice::Refuse(format!(
+            "tile '{}': unknown target {:?} — this build knows native, wasm",
+            name, raw
+        )),
+        Some(TileTarget::Native) => TargetChoice::Render(TileTarget::Native),
+        Some(TileTarget::Wasm) => match wasm_artifact(name) {
+            None => TargetChoice::Refuse(format!(
+                "tile '{}' asked for the wasm target but only native exists",
+                name
+            )),
+            Some(path) => TargetChoice::Refuse(format!(
+                "tile '{}' asked for the wasm target: {} exists, but this build links no wasm \
+                 runtime. Ask for target=native or leave the target out.",
+                name,
+                path.display()
+            )),
+        },
+    }
+}
+
+/// What a tile was compiled to. One crate produces all of these from the same
+/// source, because the tile ABI is a pair of C strings and nothing else: the
+/// native `cdylib` and the `wasm32` module export the same `tile_*` symbols.
+/// Which one runs is the paste's decision, not the directory's.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+pub enum TileTarget {
+    /// `lib<name>.so` — a `cdylib` loaded in this process (or in its chroot).
+    Native,
+    /// `<name>.wasm` — a `wasm32` module, and the same ABI over linear memory.
+    Wasm,
+}
+
+impl TileTarget {
+    /// The spellings a paste may write after `target=`. Anything else is a
+    /// mistake worth reporting rather than a silent fallback to native.
+    pub(crate) fn parse(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "native" | "so" | "dylib" | "cdylib" => Some(Self::Native),
+            "wasm" | "wasm32" | "wasip1" | "wasm32-wasip1" => Some(Self::Wasm),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::Native => "native",
+            Self::Wasm => "wasm",
+        }
+    }
+}
 
 /// Holds a loaded .so library and its known extern symbols.
 pub(crate) struct LoadedTile {
@@ -34,6 +146,12 @@ impl LoadedTile {
     /// dlopen the same file inside a chroot.
     pub(crate) fn lib_path(&self) -> &Path {
         &self.lib_path
+    }
+
+    /// Every artifact this tile exists as, in the order a paste that names none
+    /// would get them.
+    pub(crate) fn targets(&self) -> Vec<TileTarget> {
+        targets_of(&self.name)
     }
 
     /// Try to load a .so file as a tile.
@@ -101,7 +219,26 @@ impl Plugin for TilePlugin {
         true
     }
 
+    fn targets(&self) -> Vec<TileTarget> {
+        self.tile.targets()
+    }
+
+    /// Which artifact a reference asked for is `choose_target`'s decision; a
+    /// target that exists but cannot run here is an error naming the artifact,
+    /// because falling back would render a different program than the one the
+    /// composition asked for.
     fn execute(&self, input: &PluginInput) -> PluginResult {
+        match choose_target(self.tile.name(), input) {
+            TargetChoice::Refuse(msg) => Err(msg),
+            TargetChoice::Render(TileTarget::Native) => self.render_native(input),
+            // `choose_target` refuses wasm while no runtime is linked in.
+            TargetChoice::Render(TileTarget::Wasm) => self.render_native(input),
+        }
+    }
+}
+
+impl TilePlugin {
+    fn render_native(&self, input: &PluginInput) -> PluginResult {
         // The tile ABI is one string: the paste's own content (see
         // `PluginInput::tile_input`), so a tile that reads input as a CID,
         // query or document body sees what the user actually pasted.
@@ -178,6 +315,9 @@ impl Plugin for TilePlugin {
 /// Discover and load all tile .so files from a colon-separated list of directories.
 /// Each directory is scanned for `lib*.so` files.
 pub(crate) fn discover_tiles(tiles_dir: &str) -> Vec<LoadedTile> {
+    // The same scan answers `wasm_artifact` later, so seeding it here keeps the
+    // two loaders looking at one directory list.
+    WASM_ARTIFACTS.get_or_init(|| scan_wasm_artifacts(tiles_dir));
     let mut tiles = Vec::new();
     for dir in tiles_dir.split(':') {
         let path = Path::new(dir);
@@ -190,7 +330,34 @@ pub(crate) fn discover_tiles(tiles_dir: &str) -> Vec<LoadedTile> {
     tiles
 }
 
-/// Discover and load all tile .so files from a single directory.
+/// What one directory holds for a tile, before anything is loaded.
+#[derive(Default)]
+struct TileArtifacts {
+    lib: Option<PathBuf>,
+    wasm: Option<PathBuf>,
+}
+
+/// A tile's name, as the file names spell it: `liborg_tile.so` and
+/// `org_tile.wasm` are both `org_tile`.
+fn artifact_name(file: &Path) -> Option<(String, TileTarget)> {
+    let name = file.file_name()?.to_str()?;
+    match file.extension()?.to_str()? {
+        "so" => name
+            .strip_prefix("lib")
+            .map(|stem| (stem.to_string(), TileTarget::Native)),
+        "wasm" => Some((
+            name.strip_suffix(".wasm").unwrap_or(name).to_string(),
+            TileTarget::Wasm,
+        )),
+        _ => None,
+    }
+}
+
+/// Discover every artifact of every tile in a single directory.
+///
+/// `lib<name>.so` is the native artifact and `<name>.wasm` the wasm one; the
+/// directory may hold either or both. Only the native artifact is loaded here —
+/// a wasm module is recorded so that a paste naming it gets an answer about it.
 fn discover_tiles_in(tiles_dir: &Path) -> Vec<LoadedTile> {
     let mut tiles = Vec::new();
 
@@ -207,17 +374,47 @@ fn discover_tiles_in(tiles_dir: &Path) -> Vec<LoadedTile> {
         }
     };
 
+    let mut artifacts: std::collections::BTreeMap<String, TileArtifacts> =
+        std::collections::BTreeMap::new();
     for entry in entries.flatten() {
         let path = entry.path();
-        // Look for lib*.so files (cdylib output)
-        if path.extension().map_or(false, |e| e == "so")
-            && path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .map_or(false, |n| n.starts_with("lib"))
-        {
-            if let Some(tile) = LoadedTile::load(&path) {
-                tiles.push(tile);
+        if !path.is_file() {
+            continue;
+        }
+        if let Some((name, target)) = artifact_name(&path) {
+            let slot = artifacts.entry(name).or_default();
+            match target {
+                TileTarget::Native => slot.lib = Some(path),
+                TileTarget::Wasm => slot.wasm = Some(path),
+            }
+        }
+    }
+
+    for (name, found) in artifacts {
+        match found.lib {
+            Some(lib) => {
+                if found.wasm.is_some() {
+                    log::info!(
+                        "TILE {}: native + wasm ({})",
+                        name,
+                        found.wasm.as_ref().map(|p| p.display().to_string()).unwrap_or_default()
+                    );
+                }
+                if let Some(tile) = LoadedTile::load(&lib) {
+                    tiles.push(tile);
+                }
+            }
+            None => {
+                // A wasm-only tile is a tile this build can name but not run.
+                log::info!(
+                    "TILE {}: wasm artifact only ({}) — no native build, no wasm runtime",
+                    name,
+                    found
+                        .wasm
+                        .as_ref()
+                        .map(|p| p.display().to_string())
+                        .unwrap_or_default()
+                );
             }
         }
     }

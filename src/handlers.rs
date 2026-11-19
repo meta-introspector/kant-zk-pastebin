@@ -4770,15 +4770,47 @@ pub async fn run_plugin(
 // ═════════════════════════════════════════════════════════════════════
 
 /// Every registered tile as `(name, description)`, sorted by name.
-fn registered_tiles(registry: &plugin::PluginRegistry) -> Vec<(String, String)> {
-    let mut tiles: Vec<(String, String)> = registry
+fn registered_tiles(
+    registry: &plugin::PluginRegistry,
+) -> Vec<(String, String, Vec<crate::tiles::TileTarget>)> {
+    let mut tiles: Vec<(String, String, Vec<crate::tiles::TileTarget>)> = registry
         .list()
         .into_iter()
         .filter(|(name, _, _)| registry.get(name).map(|p| p.is_tile()).unwrap_or(false))
-        .map(|(name, _, desc)| (name.to_string(), desc.to_string()))
+        .map(|(name, _, desc)| {
+            let targets = registry
+                .get(name)
+                .map(|p| p.targets())
+                .unwrap_or_default();
+            (name.to_string(), desc.to_string(), targets)
+        })
         .collect();
     tiles.sort();
     tiles
+}
+
+/// The artifacts a tile exists as, each linking to that artifact on its own.
+/// A plugin built into the server is not a file: it has one target and no link.
+fn targets_cell(
+    base_path: &str,
+    name: &str,
+    targets: &[crate::tiles::TileTarget],
+) -> String {
+    if targets.is_empty() {
+        return "<span class=\"builtin\">built in</span>".to_string();
+    }
+    targets
+        .iter()
+        .map(|t| {
+            format!(
+                "<a href=\"{base}/tile/plugin/{name}?target={t}\">{t}</a>",
+                base = html_escape(base_path),
+                name = html_escape(name),
+                t = t.as_str()
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
 }
 
 /// What a tile rendered: its HTML, plus every other key it returned as a
@@ -4848,6 +4880,42 @@ struct TileRef {
     /// The local tile that URL names, when this process serves it. `None`
     /// means the card stays a link rather than a render.
     name: Option<String>,
+    /// Which artifact the paste asked for — `target=wasm` on the reference, or
+    /// `data-target="wasm"` on the element. `None` is "whatever this process
+    /// runs" (native), so a composition written before targets existed means
+    /// what it meant then.
+    target: Option<String>,
+}
+
+impl TileRef {
+    fn new(url: String, name: Option<String>, target: Option<String>) -> Self {
+        Self { url, name, target }
+    }
+}
+
+/// The `target=` a tile reference carries, as written. Validating it is the
+/// tile's job, because only the tile knows which artifacts it has.
+fn target_from_url(url: &str) -> Option<String> {
+    // Accepts a whole reference and a bare query string, because a route's
+    // `query_string()` is the latter.
+    let query = url.split_once('?').map(|(_, q)| q).unwrap_or(url);
+    query
+        .split('&')
+        .filter_map(|pair| pair.split_once('='))
+        .find(|(k, _)| k.eq_ignore_ascii_case("target"))
+        .map(|(_, v)| v.to_string())
+        .filter(|v| !v.is_empty())
+}
+
+/// `org_tile@wasm` in a `Tiles:` header or `?tiles=` — the shorthand naming a
+/// tile *and* its target, since there is no URL to hang a query on.
+fn split_target(name: &str) -> (String, Option<String>) {
+    match name.split_once('@') {
+        Some((tile, target)) if !target.is_empty() => {
+            (tile.to_string(), Some(target.to_string()))
+        }
+        _ => (name.to_string(), None),
+    }
 }
 
 /// Does this `rel` token name the composition predicate? `owl:imports` is the
@@ -5186,9 +5254,16 @@ fn rdfa_composition(content: &str) -> Vec<TileRef> {
                 .find(|(k, _)| k == "href" || k == "resource")
                 .map(|(_, v)| v.trim().to_string())
                 .unwrap_or_default();
+            let data_target = tag
+                .attrs
+                .iter()
+                .find(|(k, _)| k == "data-target")
+                .map(|(_, v)| v.trim().to_string())
+                .filter(|v| !v.is_empty());
             if !href.is_empty() && !refs.iter().any(|r| r.url == href) {
                 let name = tile_name_from_url(&href);
-                refs.push(TileRef { url: href, name });
+                let target = data_target.or_else(|| target_from_url(&href));
+                refs.push(TileRef::new(href, name, target));
             }
         }
     }
@@ -5201,9 +5276,13 @@ fn rdfa_composition(content: &str) -> Vec<TileRef> {
 fn tile_refs_from_names(names: &[String]) -> Vec<TileRef> {
     names
         .iter()
-        .map(|name| TileRef {
-            url: format!("{}{}", TILE_ROUTE, name),
-            name: Some(name.clone()),
+        .map(|written| {
+            let (name, target) = split_target(written);
+            let url = match &target {
+                Some(t) => format!("{}{}?target={}", TILE_ROUTE, name, t),
+                None => format!("{}{}", TILE_ROUTE, name),
+            };
+            TileRef::new(url, Some(name), target)
         })
         .collect()
 }
@@ -5266,18 +5345,24 @@ fn tile_composition(
         return String::new();
     }
 
-    let input = plugin::PluginInput {
-        id: paste_id.to_string(),
-        content: content.to_vec(),
-        mime: "text/plain".into(),
-        url: url.to_string(),
-        extra: HashMap::new(),
-        meta: meta.clone(),
-    };
-
     let cards: String = refs
         .iter()
         .map(|r| {
+            // The target is part of the reference, so two cards of the same
+            // tile may be rendered through two artifacts of it.
+            let mut input = plugin::PluginInput {
+                id: paste_id.to_string(),
+                content: content.to_vec(),
+                mime: "text/plain".into(),
+                url: url.to_string(),
+                extra: HashMap::new(),
+                meta: meta.clone(),
+            };
+            if let Some(target) = &r.target {
+                input
+                    .extra
+                    .insert(crate::tiles::TARGET_KEY.to_string(), target.clone());
+            }
             let body = match &r.name {
                 Some(name) if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) => {
                     match render_tile(registry, name, &input) {
@@ -5300,10 +5385,18 @@ fn tile_composition(
             };
             let head = match &r.name {
                 Some(name) => format!(
-                    "<a href=\"{base}/tile/plugin/{name}/{id}\">{name}</a>",
+                    "<a href=\"{base}/tile/plugin/{name}/{id}{query}\">{name}{target}</a>",
                     base = html_escape(base_path),
                     name = html_escape(name),
-                    id = html_escape(&encode(paste_id))
+                    id = html_escape(&encode(paste_id)),
+                    query = match &r.target {
+                        Some(t) => format!("?target={}", html_escape(t)),
+                        None => String::new(),
+                    },
+                    target = match &r.target {
+                        Some(t) => format!(" <span class=\"tile-target\">@</span>{}", html_escape(t)),
+                        None => String::new(),
+                    }
                 ),
                 None => format!("<code>{}</code>", html_escape(&r.url)),
             };
@@ -5334,15 +5427,16 @@ pub async fn tiles_index(
     let tiles = registered_tiles(&reg);
 
     let rows = if tiles.is_empty() {
-        "<tr><td colspan=\"2\" class=\"empty\">No tiles loaded — point TILES_DIR at a directory of tile .so files.</td></tr>".to_string()
+        "<tr><td colspan=\"3\" class=\"empty\">No tiles loaded — point TILES_DIR at a directory of tile artifacts (<code>lib&lt;name&gt;.so</code>, <code>&lt;name&gt;.wasm</code>).</td></tr>".to_string()
     } else {
         tiles
             .iter()
-            .map(|(name, desc)| {
+            .map(|(name, desc, targets)| {
                 format!(
-                    "<tr><td><a href=\"{base}/tile/plugin/{name}\">{name}</a></td><td>{desc}</td></tr>",
+                    "<tr><td><a href=\"{base}/tile/plugin/{name}\">{name}</a></td><td>{targets}</td><td>{desc}</td></tr>",
                     base = base_path,
                     name = html_escape(name),
+                    targets = targets_cell(&base_path, name, targets),
                     desc = html_escape(desc)
                 )
             })
@@ -5367,6 +5461,7 @@ pub async fn tiles_index(
   td, th {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid #2a3a5e; }}
   th {{ color: #4cc9f0; }}
   .empty {{ color: #6c757d; text-align: center; padding: 30px; }}
+  .builtin {{ color: #6c757d; }}
   code {{ background: #0f1524; padding: 2px 5px; border-radius: 3px; }}
 </style>
 </head>
@@ -5381,8 +5476,12 @@ per tile, each <code>href</code> the tile's URL — an <code>inlist</code> is an
 <code>rdf:List</code>, so the order of the links is the order of import, and the paste's page
 renders them in it. <code>?tiles={first}</code> on any paste previews a composition without
 editing it.</p>
+<p>A tile is compiled to more than one target, and the reference says which one it wants:
+<code>href="{base_path}/tile/plugin/{first}?target=wasm"</code>, or <code>data-target="wasm"</code>
+on the link, or <code>{first}@wasm</code> in a <code>Tiles:</code> header. Written without a
+target, a reference means the artifact this process runs.</p>
 <table>
-<tr><th>Tile</th><th>Description</th></tr>
+<tr><th>Tile</th><th>Targets</th><th>Description</th></tr>
 {rows}
 </table>
 <p>The same tiles are callable over the API: <code>POST {base_path}/plugin/&lt;tile&gt;/&lt;paste id&gt;</code>.</p>
@@ -5390,7 +5489,7 @@ editing it.</p>
 </html>"#,
         base_path = base_path,
         count = tiles.len(),
-        first = tiles.first().map(|(n, _)| n.as_str()).unwrap_or("org_tile"),
+        first = tiles.first().map(|(n, _, _)| n.as_str()).unwrap_or("org_tile"),
         rows = rows
     );
 
@@ -5406,6 +5505,9 @@ fn tile_page(
     paste_id: &str,
     registry: &plugin::PluginRegistry,
 ) -> HttpResponse {
+    // `/tile/plugin/org_tile/<id>?target=wasm` — the same reference the paste
+    // would write, for looking at one artifact on its own.
+    let target = target_from_url(req.query_string());
     let base_path = env::var("BASE_PATH").unwrap_or_default();
 
     let not_found = |msg: String| {
@@ -5451,13 +5553,22 @@ fn tile_page(
         }
     };
 
-    let input = plugin::PluginInput {
+    let mut input = plugin::PluginInput {
         id: paste_id.to_string(),
         content,
         mime: "text/plain".into(),
         url: paste_url,
         extra: HashMap::new(),
         meta,
+    };
+    if let Some(target) = &target {
+        input
+            .extra
+            .insert(crate::tiles::TARGET_KEY.to_string(), target.clone());
+    }
+    let target_note = match &target {
+        Some(t) => format!("<span class=\"tile-target\">@</span>{}", html_escape(t)),
+        None => String::new(),
     };
 
     let (body, details) = match render_tile(registry, name, &input) {
@@ -5501,13 +5612,14 @@ fn tile_page(
   .open button {{ padding: 6px 14px; background: #4cc9f0; color: #000; border: none; border-radius: 4px; cursor: pointer; }}
   main {{ background: #16213e; border-radius: 8px; padding: 16px; }}
   .err {{ color: #f44336; }}
+  .tile-target {{ color: #e84b3d; font-weight: 700; }}
   pre {{ white-space: pre-wrap; word-wrap: break-word; }}
   details {{ margin-top: 16px; color: #9aa4b2; }}
 </style>
 </head>
 <body>
 <div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a><a href="{base_path}/tiles">🧱 Tiles</a>{paste_link}</div>
-<h1>{name}</h1>
+<h1>{name}{target_note}</h1>
 <form class="open" onsubmit="location = {base_js} + '/tile/plugin/' + {name_js} + '/' + encodeURIComponent(this.pid.value); return false;">
   <input name="pid" placeholder="paste id" {value_attr}>
   <button type="submit">Open paste</button>
@@ -5520,6 +5632,7 @@ fn tile_page(
 </html>"#,
         base_path = base_path,
         name = html_escape(name),
+        target_note = target_note,
         name_js = js_attr(name),
         base_js = js_attr(&base_path),
         paste_link = paste_link,
@@ -8978,6 +9091,37 @@ mod rdf_composition_tests {
         let graph = "<link rel=\"schema:hasPart\" href=\"/tile/plugin/org_tile\"/>\n\
 <link rel=\"stylesheet\" href=\"/tile/plugin/org_tile\"/>";
         assert!(rdfa_composition(graph).is_empty());
+    }
+
+    #[test]
+    fn a_reference_may_ask_for_one_artifact() {
+        assert_eq!(
+            target_from_url("/tile/plugin/org_tile?target=wasm").as_deref(),
+            Some("wasm")
+        );
+        // A route's query string has no `?` of its own.
+        assert_eq!(target_from_url("target=native&x=1").as_deref(), Some("native"));
+        assert_eq!(target_from_url("/tile/plugin/org_tile"), None);
+
+        let graph = "<link rel=\"owl:imports\" inlist=\"\" data-target=\"wasm\" \
+                     href=\"/tile/plugin/org_tile\" />";
+        let refs = rdfa_composition(graph);
+        assert_eq!(refs.len(), 1);
+        assert_eq!(refs[0].target.as_deref(), Some("wasm"));
+        assert_eq!(refs[0].name.as_deref(), Some("org_tile"));
+    }
+
+    #[test]
+    fn the_shorthand_names_a_target_too() {
+        assert_eq!(
+            split_target("org_tile@wasm"),
+            ("org_tile".to_string(), Some("wasm".to_string()))
+        );
+        assert_eq!(split_target("org_tile"), ("org_tile".to_string(), None));
+
+        let refs = tile_refs_from_names(&["org_tile@wasm".to_string()]);
+        assert_eq!(refs[0].url, "/tile/plugin/org_tile?target=wasm");
+        assert_eq!(refs[0].target.as_deref(), Some("wasm"));
     }
 
     #[test]
