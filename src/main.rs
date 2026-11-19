@@ -691,23 +691,22 @@ async fn main() -> std::io::Result<()> {
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
     if !tiles_dir.is_empty() {
-        // TILE_CHROOTS = "tile:rootfs:lib_path,...", or just "tile" for its own
-        // namespaces without a rootfs. A tile with an entry runs in its own
-        // user/pid/mount namespace; every other tile keeps running natively in
-        // this process.
+        // TILE_CHROOTS = "tile:layer:lib_path,...", or just "tile" for its own
+        // namespaces without a rootfs. A tile's layer is overlaid on the shared
+        // read-only layers from TILE_CHROOT_BASE. A tile with an entry runs in
+        // its own user/pid/mount namespace; every other tile keeps running
+        // natively in this process.
         let tile_chroots = env::var("TILE_CHROOTS").ok();
+        let shared_layers = tile_executor::parse_shared_layers(&env::var("TILE_CHROOT_BASE").ok());
         let loaded_tiles = tiles::discover_tiles(&tiles_dir);
         for loaded in loaded_tiles {
             let name = loaded.name().to_string();
-            match tile_executor::resolve_tile_config(&name, &tile_chroots) {
+            match tile_executor::resolve_tile_config(&name, &tile_chroots, &shared_layers) {
                 Some(config) => {
                     log::info!(
-                        "Registering isolated tile: {} in {}",
+                        "Registering isolated tile: {} over {} layer(s)",
                         name,
-                        match &config.chroot_path {
-                            Some(rootfs) => rootfs.display().to_string(),
-                            None => "its own namespaces".to_string(),
-                        }
+                        config.rootfs.len()
                     );
                     registry.register(Box::new(tile_executor::TileExecutor::new(
                         loaded,

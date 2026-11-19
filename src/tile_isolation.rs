@@ -28,16 +28,16 @@ use nix::libc;
 /// Configuration for how a tile should be isolated.
 #[derive(Debug, Clone)]
 pub struct TileConfig {
-    /// Absolute path to the tile's shared library: inside the rootfs when there
-    /// is one, on this filesystem when there is not.
+    /// Absolute path to the tile's shared library: inside the merged root when
+    /// there is one, on this filesystem when there is not.
     pub lib_path: PathBuf,
-    /// The rootfs to enter (e.g. /nix/store/...-chroot).
+    /// Layers of the tile's rootfs, most specific first. Empty means no rootfs.
     ///
-    /// `None` means the tile gets its own user, pid and mount namespace but
-    /// keeps this filesystem: isolation of *the filesystem* is what a rootfs
-    /// is for, and pretending `chroot("/")` achieves it only hid tiles that
-    /// live under a directory the child mounts over.
-    pub chroot_path: Option<PathBuf>,
+    /// A tile does not get a whole system of its own. It gets its own small
+    /// layer — its `.so`, its data — and inherits everything else from layers
+    /// shared with the other tiles, read-only, overlaid into one tree with a
+    /// private tmpfs on top for anything it writes.
+    pub rootfs: Vec<PathBuf>,
     /// Whether to run this tile natively (no namespace isolation).
     pub native: bool,
 }
@@ -48,7 +48,7 @@ impl Default for TileConfig {
             // Filled from the tile that was actually discovered, unless a
             // `TILE_CHROOTS` entry names the path inside its rootfs.
             lib_path: PathBuf::new(),
-            chroot_path: None,
+            rootfs: Vec::new(),
             native: false,
         }
     }
@@ -84,6 +84,15 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
         )
     };
 
+    // The child cannot be mapped into its user namespace by itself: the
+    // parent writes the maps. Until that happens it has no uid to write files
+    // with, so it waits for one byte here rather than racing ahead.
+    let mut p3 = std::mem::MaybeUninit::<[libc::c_int; 2]>::uninit();
+    let (start_r, start_w) = unsafe {
+        libc::pipe2(p3.as_mut_ptr() as *mut libc::c_int, 0);
+        (p3.assume_init()[0], p3.assume_init()[1])
+    };
+
     let flags = CloneFlags::CLONE_NEWUSER
         | CloneFlags::CLONE_NEWPID
         | CloneFlags::CLONE_NEWNS;
@@ -101,16 +110,32 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
                 libc::dup2(from_child_w, 1);
                 libc::close(to_child_w);
                 libc::close(from_child_r);
+                libc::close(start_w);
             }
 
-            if let Err(e) = setup_namespace_mounts(cfg.chroot_path.as_deref()) {
-                eprintln!("namespace mounts: {}", e);
+            // Wait for the parent to map this process into the user namespace:
+            // one byte means mapped, EOF means it could not and we must not run.
+            let mut go = 0u8;
+            let got = unsafe {
+                libc::read(start_r, &mut go as *mut u8 as *mut libc::c_void, 1)
+            };
+            unsafe { libc::close(start_r) };
+            if got != 1 {
+                eprintln!("not mapped into the user namespace");
                 std::process::exit(1);
             }
 
-            // The mounts above land inside the rootfs, so entering it after
-            // them is what makes them visible to the tile.
-            if let Some(root) = &cfg.chroot_path {
+            let root = match setup_namespace_mounts(&cfg.rootfs) {
+                Ok(root) => root,
+                Err(e) => {
+                    eprintln!("namespace mounts: {}", e);
+                    std::process::exit(1);
+                }
+            };
+
+            // The layers were mounted and merged before this point, so entering
+            // the merge is what makes them a single tree for the tile.
+            if let Some(root) = root {
                 if let Err(e) = unistd::chroot(root.as_path()) {
                     eprintln!("chroot {}: {}", root.display(), e);
                     std::process::exit(1);
@@ -178,9 +203,23 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
     .map_err(|e| format!("clone: {}", e))?;
 
     // The parent keeps only its own ends of the two pipes.
+    // The parent keeps only its own ends of the two pipes.
     unsafe {
         libc::close(to_child_r);
         libc::close(from_child_w);
+        libc::close(start_r);
+    }
+
+    if let Err(e) = write_id_maps(child_pid.as_raw()) {
+        // Closing the start pipe without a byte tells the child to give up.
+        unsafe { libc::close(start_w) };
+        let mut status = 0;
+        unsafe { libc::waitpid(child_pid.as_raw(), &mut status, 0) };
+        return Err(e);
+    }
+    unsafe {
+        libc::write(start_w, b"1".as_ptr() as *const libc::c_void, 1);
+        libc::close(start_w);
     }
 
     Ok(TileHandle {
@@ -189,6 +228,24 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
         from_child: Some(unsafe { OwnedFd::from_raw_fd(from_child_r) }),
         native: false,
     })
+}
+
+/// Map this process's uid and gid into the child's new user namespace.
+///
+/// Without a mapping the child's filesystem identity is the unnamed 65534, and
+/// mkdir in a filesystem it mounted itself fails `EOVERFLOW` — which is how the
+/// overlay's upper directory could not be created at all.
+fn write_id_maps(child: libc::pid_t) -> Result<(), String> {
+    let uid = unsafe { libc::getuid() };
+    let gid = unsafe { libc::getgid() };
+
+    // An unprivileged gid_map write is only allowed after setgroups is denied.
+    let _ = std::fs::write(format!("/proc/{}/setgroups", child), "deny");
+    std::fs::write(format!("/proc/{}/uid_map", child), format!("0 {} 1\n", uid))
+        .map_err(|e| format!("map uid {} in the tile namespace: {}", uid, e))?;
+    std::fs::write(format!("/proc/{}/gid_map", child), format!("0 {} 1\n", gid))
+        .map_err(|e| format!("map gid {} in the tile namespace: {}", gid, e))?;
+    Ok(())
 }
 
 /// Write tile input JSON to the child process.
@@ -278,10 +335,22 @@ pub fn cleanup_pipes(handle: TileHandle) {
 /// Prepare the child's filesystem. `root` is the rootfs it will enter, if any.
 ///
 /// The mounts are made at `root`'s own paths rather than at this process's
-/// `/proc`, `/dev` and `/tmp`: a child that mounted those would rearrange its
-/// *host's* directories and, when the rootfs was `/`, hide the very directory
-/// the tile library was loaded from.
-fn setup_namespace_mounts(root: Option<&Path>) -> Result<(), String> {
+/// Where the merge of the layers is assembled. A mount point cannot live inside
+/// the tree it is made of, so it sits here; every child has its own mount
+/// namespace, so they can all use the same path without meeting.
+const UNION_SCRATCH: &str = "/tmp/.kant-union";
+/// A tile gets a writable /tmp of its own; bound so a tile that allocates cannot
+/// take the machine's memory with it.
+const UNION_SIZE: &str = "size=64m";
+
+/// Build the child's root from its layers and return the directory to chroot
+/// into, or `None` when the tile keeps this filesystem.
+///
+/// The layers are overlaid, most specific first, with a private tmpfs for the
+/// upper — so a tile sees its own files on top of the shared ones it inherits,
+/// and anything it writes dies with it. `/proc`, `/dev` and `/tmp` are mounted
+/// inside the merged tree, never on the host's own directories.
+fn setup_namespace_mounts(layers: &[PathBuf]) -> Result<Option<PathBuf>, String> {
     // Cut this namespace off from the host's before mounting anything. `clone`
     // copies the parent's propagation type, and on a systemd host `/` is
     // shared, so without this the mounts below would also appear on the host.
@@ -294,16 +363,58 @@ fn setup_namespace_mounts(root: Option<&Path>) -> Result<(), String> {
     )
     .map_err(|e| format!("make / private: {}", e))?;
 
-    // Without a rootfs the tile keeps this filesystem, so there is nothing to
-    // mount: it needs no isolation from the directories it was loaded out of.
-    let root = match root {
-        Some(root) => root,
-        None => return Ok(()),
-    };
+    // Without layers the tile keeps this filesystem: isolation of *the
+    // filesystem* is what a rootfs is for.
+    if layers.is_empty() {
+        return Ok(None);
+    }
 
-    let proc_dir = root.join("proc");
-    let dev_dir = root.join("dev");
-    let tmp_dir = root.join("tmp");
+    for layer in layers {
+        if !layer.is_dir() {
+            return Err(format!("rootfs layer {} is not a directory", layer.display()));
+        }
+    }
+
+    // An unprivileged user namespace refuses `devtmpfs`, and a tile needs no
+    // devices; a tmpfs for the union's own bookkeeping is all this is.
+    std::fs::create_dir_all(UNION_SCRATCH)
+        .map_err(|e| format!("create {}: {}", UNION_SCRATCH, e))?;
+    nix::mount::mount(
+        Some("tmpfs"),
+        UNION_SCRATCH,
+        Some("tmpfs"),
+        MsFlags::empty(),
+        Some(UNION_SIZE),
+    )
+    .map_err(|e| format!("mount tmpfs on {}: {}", UNION_SCRATCH, e))?;
+
+    let upper = format!("{}/upper", UNION_SCRATCH);
+    let work = format!("{}/work", UNION_SCRATCH);
+    let merged = PathBuf::from(format!("{}/root", UNION_SCRATCH));
+    for dir in [&upper, &work] {
+        std::fs::create_dir_all(dir).map_err(|e| format!("create {}: {}", dir, e))?;
+    }
+    std::fs::create_dir_all(&merged)
+        .map_err(|e| format!("create {}: {}", merged.display(), e))?;
+
+    let lower = layers
+        .iter()
+        .map(|p| p.display().to_string())
+        .collect::<Vec<_>>()
+        .join(":");
+    let opts = format!("lowerdir={},upperdir={},workdir={}", lower, upper, work);
+    nix::mount::mount(
+        Some("overlay"),
+        &merged,
+        Some("overlay"),
+        MsFlags::empty(),
+        Some(opts.as_str()),
+    )
+    .map_err(|e| format!("overlay {}: {}", opts, e))?;
+
+    let proc_dir = merged.join("proc");
+    let dev_dir = merged.join("dev");
+    let tmp_dir = merged.join("tmp");
     for dir in [&proc_dir, &dev_dir, &tmp_dir] {
         std::fs::create_dir_all(dir)
             .map_err(|e| format!("create {}: {}", dir.display(), e))?;
@@ -318,9 +429,6 @@ fn setup_namespace_mounts(root: Option<&Path>) -> Result<(), String> {
     )
     .map_err(|e| format!("mount proc: {}", e))?;
 
-    // `devtmpfs` needs a real device backing and is refused in an unprivileged
-    // user namespace (EPERM), which left every isolated tile unable to start.
-    // A tile needs no devices, so `dev` is a plain tmpfs.
     nix::mount::mount(
         Some("tmpfs"),
         &dev_dir,
@@ -335,11 +443,11 @@ fn setup_namespace_mounts(root: Option<&Path>) -> Result<(), String> {
         &tmp_dir,
         Some("tmpfs"),
         MsFlags::empty(),
-        None::<&str>,
+        Some(UNION_SIZE),
     )
     .map_err(|e| format!("mount tmpfs on {}: {}", tmp_dir.display(), e))?;
 
-    Ok(())
+    Ok(Some(merged))
 }
 
 // ---------------------------------------------------------------------------

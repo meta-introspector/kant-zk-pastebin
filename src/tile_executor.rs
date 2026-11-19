@@ -54,14 +54,31 @@ impl Default for TileChrootEntry {
 // Resolve TileConfig from TILE_CHROOTS config
 // ---------------------------------------------------------------------------
 
+/// Parse TILE_CHROOT_BASE: the read-only layers every tile's root inherits,
+/// most specific first, colon-separated.
+pub fn parse_shared_layers(base: &Option<String>) -> Vec<std::path::PathBuf> {
+    base.as_deref()
+        .map(|s| {
+            s.split(':')
+                .filter(|p| !p.is_empty())
+                .map(std::path::PathBuf::from)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 /// Parse TILE_CHROOTS env var into TileConfig entries.
 ///
-/// Format: `tile_name:rootfs:lib_path[, ...]`, where `lib_path` is the path
-/// *inside* the rootfs, or `tile_name` alone for namespaces without a rootfs.
-/// Example: `zos-circuit-tile:/nix/store/...-glibc-2.31:/lib/libzos.so`
+/// Format: `tile_name:layer:lib_path[, ...]`, where `layer` is the tile's own
+/// directory and `lib_path` is the library's path in the merged root; or
+/// `tile_name` alone for namespaces without a rootfs. The shared layers from
+/// `TILE_CHROOT_BASE` are overlaid underneath the tile's own.
+///
+/// Example: `zos-circuit-tile:/srv/apps/zos:/lib/libzos.so`
 pub fn resolve_tile_config(
     tile_name: &str,
     config: &Option<String>,
+    shared_layers: &[std::path::PathBuf],
 ) -> Option<TileConfig> {
     let config_str = config.as_deref()?;
 
@@ -70,16 +87,17 @@ pub fn resolve_tile_config(
         if parts.len() >= 3 {
             let name = parts[0];
             if name == tile_name {
-                let rootfs = std::path::PathBuf::from(parts[1]);
+                let own = std::path::PathBuf::from(parts[1]);
+                let mut rootfs = Vec::new();
+                // `:/:` asks for a chroot to the host's own root, which is not
+                // a chroot: treat it as "namespaces, this filesystem".
+                if own != std::path::Path::new("/") {
+                    rootfs.push(own);
+                    rootfs.extend(shared_layers.iter().cloned());
+                }
                 return Some(TileConfig {
                     lib_path: std::path::PathBuf::from(parts[2]),
-                    // `:/:` asks for a chroot to the host's own root, which is
-                    // not a chroot: treat it as "namespaces, this filesystem".
-                    chroot_path: if rootfs == std::path::Path::new("/") {
-                        None
-                    } else {
-                        Some(rootfs)
-                    },
+                    rootfs,
                     native: false,
                 });
             }
@@ -279,39 +297,61 @@ fn execute_isolated(
 
 #[cfg(test)]
 mod config_tests {
-    use super::resolve_tile_config;
+    use super::{parse_shared_layers, resolve_tile_config};
+
+    fn bases() -> Vec<std::path::PathBuf> {
+        parse_shared_layers(&Some("/srv/shared/root:/srv/shared/lib".to_string()))
+    }
 
     #[test]
     fn a_bare_name_isolates_the_tile_as_it_is() {
-        let cfg = resolve_tile_config("org_tile", &Some("org_tile".to_string())).unwrap();
+        let cfg = resolve_tile_config("org_tile", &Some("org_tile".to_string()), &bases()).unwrap();
         // No rootfs, and no library path: the executor fills in the one the tile
         // was discovered at, rather than inventing /lib/libtile.so.
-        assert!(cfg.chroot_path.is_none());
+        assert!(cfg.rootfs.is_empty());
         assert!(cfg.lib_path.as_os_str().is_empty());
         assert!(!cfg.native);
     }
 
     #[test]
-    fn a_triple_names_a_rootfs_and_the_library_inside_it() {
+    fn a_triple_puts_the_tile_layer_over_the_shared_ones() {
         let cfg = resolve_tile_config(
             "zos_tile",
-            &Some("zos_tile:/nix/store/abc-glibc-2.31:/lib/libzos.so".to_string()),
+            &Some("zos_tile:/srv/apps/zos:/lib/libzos.so".to_string()),
+            &bases(),
         )
         .unwrap();
-        assert_eq!(cfg.chroot_path.unwrap(), std::path::Path::new("/nix/store/abc-glibc-2.31"));
+        // Most specific first: the tile's own layer shadows the shared ones.
+        assert_eq!(
+            cfg.rootfs,
+            vec![
+                std::path::PathBuf::from("/srv/apps/zos"),
+                std::path::PathBuf::from("/srv/shared/root"),
+                std::path::PathBuf::from("/srv/shared/lib"),
+            ]
+        );
         assert_eq!(cfg.lib_path, std::path::Path::new("/lib/libzos.so"));
     }
 
     #[test]
-    fn a_rootfs_of_slash_is_not_a_chroot() {
-        let cfg = resolve_tile_config("t", &Some("t:/:/opt/libt.so".to_string())).unwrap();
-        assert!(cfg.chroot_path.is_none());
+    fn a_layer_of_slash_is_not_a_chroot() {
+        let cfg = resolve_tile_config("t", &Some("t:/:/opt/libt.so".to_string()), &bases()).unwrap();
+        assert!(cfg.rootfs.is_empty());
         assert_eq!(cfg.lib_path, std::path::Path::new("/opt/libt.so"));
     }
 
     #[test]
+    fn shared_layers_are_optional_and_may_be_empty_strings() {
+        assert!(parse_shared_layers(&None).is_empty());
+        assert_eq!(
+            parse_shared_layers(&Some("/a::/b".to_string())),
+            vec![std::path::PathBuf::from("/a"), std::path::PathBuf::from("/b")]
+        );
+    }
+
+    #[test]
     fn tiles_without_an_entry_stay_native() {
-        assert!(resolve_tile_config("org_tile", &Some("other_tile".to_string())).is_none());
-        assert!(resolve_tile_config("org_tile", &None).is_none());
+        assert!(resolve_tile_config("org_tile", &Some("other_tile".to_string()), &bases()).is_none());
+        assert!(resolve_tile_config("org_tile", &None, &bases()).is_none());
     }
 }

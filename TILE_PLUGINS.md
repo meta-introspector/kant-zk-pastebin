@@ -106,27 +106,69 @@ frame returns. Writing the input also closes the parent's write end: EOF is how
 the child knows the payload is complete, and the parent is about to wait for its
 answer.
 
-A tile named in `TILE_CHROOTS` runs in its own user/pid/mount namespace. The
-entry says what filesystem it gets:
+A tile named in `TILE_CHROOTS` runs in its own user/pid/mount namespace. Its
+filesystem is a **union, not a copy**: the tile owns one small layer, and
+inherits everything else from layers shared read-only with the other tiles.
 
 ```
-TILE_CHROOTS=org_tile                              # its own namespaces, this filesystem
-TILE_CHROOTS=zos_tile:/nix/store/…-glibc-2.31:/lib/libzos.so   # a rootfs, and the
-                                                  # library at that path inside it
+TILE_CHROOTS=org_tile                                             # namespaces only, this fs
+TILE_CHROOTS=org_tile:/srv/kant/apps/org_tile:/lib/liborg_tile.so  # its own layer
+TILE_CHROOT_BASE=/srv/kant/root:/srv/kant/base                    # shared, read-only
 ```
 
-A bare name isolates the tile as it is: the child loads the `.so` at the path it
-was discovered at, so a tile kept under `/tmp` still runs. A rootfs is only
-entered when the entry names one — `chroot("/")` is not a chroot, and is read
-as "no rootfs". Being in its own namespaces still means:
+The child mounts an overlayfs inside its own namespace: the tile's layer
+first, then `TILE_CHROOT_BASE`'s layers in order, with a private tmpfs as the
+upper. So a tile sees its own `.so` on top of libc, `/etc` and whatever else
+the shared layers hold, and anything it writes dies with it. The whole union
+lives in a fresh tmpfs at `/tmp/.kant-union` inside the child's mount
+namespace — that path does not exist on the host, and every child may use the
+same one because each has its own namespace.
+
+A tile needs no operating system of its own. On this host the shared layers are
+the chroot environment in `~/projects/fast` — the `system-manager` root at
+`/mnt/data3/chroot/system-manager/root`, which is also what its units step into
+(see `~/projects/fast/CHROOT.md`) — plus a `lib/` layer holding libc, libm,
+libgcc_s and the loader from the fast store. A tile's own layer then holds one
+file:
+
+```
+/mnt/data3/chroot/kant/apps/org_tile/lib/liborg_tile.so     # the app's entire layer
+```
+
+What being in the namespaces means:
 
 - the mount namespace is made private before anything is mounted, so a tile's
   mounts cannot reach the host's
-- the mounts belong to the rootfs: `proc`, `dev` and `tmp` are mounted at
-  `<rootfs>/proc`, `<rootfs>/dev` and `<rootfs>/tmp` and become visible to the
-  tile when it enters, rather than rearranging the host's own directories
-- `dev` is a fresh tmpfs (an unprivileged user namespace cannot mount
-  `devtmpfs`); a tile needs no devices
+- `proc`, `dev` and `tmp` are mounted inside the merged tree, never on the
+  host's own directories; `dev` is a tmpfs because an unprivileged user
+  namespace refuses `devtmpfs`, and a tile needs no devices
+- the child is mapped into its own user namespace by the parent before it
+  starts (`/proc/<pid>/uid_map`, `gid_map`, after `setgroups=deny`). Without
+  that mapping its filesystem identity is the unnamed 65534 and creating a
+  directory in its own tmpfs fails `EOVERFLOW` — the overlay's upper could
+  never be built
+- a bare tile name means namespaces over *this* filesystem, and the `.so` is
+  loaded where it was discovered; `chroot("/")` is not a chroot and is read as
+  "no layer". A layer that is not a directory is an error before anything is
+  mounted
+
+On this host the tree is `/mnt/data3/chroot/kant`, beside the chroot
+environment it shares:
+
+```
+kant/tiles/                     TILES_DIR: the .so files the loader discovers
+kant/spool/                     UUCP_SPOOL: the pastes
+kant/base/lib/                  the shared lib layer: libc, libm, libgcc_s, ld.so
+kant/apps/<tile>/lib/lib<tile>.so   one tile's entire layer
+```
+
+```bash
+K=/mnt/data3/chroot/kant
+TILES_DIR=$K/tiles UUCP_SPOOL=$K/spool \
+TILE_CHROOT_BASE=/mnt/data3/chroot/system-manager/root:$K/base \
+TILE_CHROOTS="org_tile:$K/apps/org_tile:/lib/liborg_tile.so" \
+  ./target/release/kant-pastebin
+```
 
 ## 4. Tiles shipped in this change
 

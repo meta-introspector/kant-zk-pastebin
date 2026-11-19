@@ -50,13 +50,21 @@ Each chroot is a minimal Linux rootfs containing:
 Set the `TILE_CHROOTS` environment variable to map tiles to their chroots:
 
 ```bash
-# Format: tile_name:chroot_path:lib_path
+# Format: tile_name:layer:lib_path, where `layer` is the tile's own directory
+# and lib_path is the library's path in the merged root.
 # tile_name must match the crate name (e.g., zos-circuit-tile)
-export TILE_CHROOTS="zos-circuit-tile:/nix/store/...-chroot:/lib/libzos.so"
+export TILE_CHROOTS="zos-circuit-tile:/srv/apps/zos:/lib/libzos.so"
+
+# Read-only layers every tile inherits, most specific first (colon-separated)
+export TILE_CHROOT_BASE="/srv/shared/root:/srv/shared/lib"
 
 # If TILE_CHROOTS is empty or a tile is not listed, it runs natively
 # (dlopen'd directly in the parent process without isolation)
 ```
+
+The root a tile sees is an overlay of its own layer over `TILE_CHROOT_BASE`, so
+one shared rootfs serves every tile and each one owns only its own files. See
+`TILE_PLUGINS.md` §3 for what the child mounts and why.
 
 The chroot path is the directory where the tarball was extracted.
 The lib_path is the path to the tile's `.so` inside the chroot.
