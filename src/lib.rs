@@ -29,6 +29,8 @@ pub mod sheaf;
 pub mod ports;
 pub mod github_ops;
 pub mod nix_skill;
+pub mod forgejo;
+pub mod forgejo_api;
 pub mod plugin;
 pub mod plugins;
 pub mod rename;

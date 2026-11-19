@@ -11,6 +11,8 @@ mod dasl;
 mod upload_handler;
 mod svg_anim;
 mod gallery;
+mod forgejo;
+mod forgejo_api;
 mod handlers;
 mod ipfs;
 mod ipfs_api;
@@ -820,6 +822,27 @@ async fn main() -> std::io::Result<()> {
             // than the (unconfigured) Postgres-backed /api/search/ipfs.
             .route("/ipfs", web::get().to(handlers::ipfs_index_page))
             .route("/api/ipfs-index", web::get().to(handlers::api_ipfs_index))
+            // The forge as rows, for the forgejo tile. The typed layer is
+            // src/forgejo; these are its tables served where a tile's script
+            // can read them, so the tile never needs the forge's token.
+            .route("/forgejo-api/health", web::get().to(forgejo_api::health))
+            .route("/forgejo-api/repos", web::get().to(forgejo_api::repos))
+            .route(
+                "/forgejo-api/repo/{owner}/{repo}",
+                web::get().to(forgejo_api::repo),
+            )
+            .route(
+                "/forgejo-api/repo/{owner}/{repo}/issues",
+                web::get().to(forgejo_api::issues),
+            )
+            .route(
+                "/forgejo-api/repo/{owner}/{repo}/issues/{number}",
+                web::get().to(forgejo_api::issue),
+            )
+            .route(
+                "/forgejo-api/repo/{owner}/{repo}/pulls",
+                web::get().to(forgejo_api::pulls),
+            )
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
             // The node's block API: this node is the store, so CI and peers
             // push blocks here instead of to a kubo daemon.

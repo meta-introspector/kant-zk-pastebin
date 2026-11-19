@@ -23,6 +23,12 @@ impl Plugin for NoraPlugin {
         "Nora crate registry — browse, search, and pin crates"
     }
 
+    /// The registry is one of the views this server offers, so it is a tile:
+    /// `/tile/plugin/nora/{paste}` renders it on its own.
+    fn is_tile(&self) -> bool {
+        true
+    }
+
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let content = String::from_utf8_lossy(&input.content);
         let action = input.extra.get("action").map(|s| s.as_str()).unwrap_or("detect");
@@ -35,6 +41,13 @@ impl Plugin for NoraPlugin {
                     || content.contains("nora");
                 result.insert("is_nora".into(), is_nora.to_string());
                 if is_nora {
+                    // A tile is served on its own page as well as inside a
+                    // paste, and `render_tile` looks for `html`.
+                    let card = render_nora_tile_html(
+                        &input.id,
+                        &input.extra.get("base_path").map(|s| s.as_str()).unwrap_or(""),
+                    );
+                    result.insert("html".into(), card);
                     result.insert(
                         "tile_html".into(),
                         render_nora_tile_html(&input.id, &input.extra.get("base_path").map(|s| s.as_str()).unwrap_or("")),

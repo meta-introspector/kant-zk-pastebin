@@ -170,7 +170,60 @@ TILE_CHROOTS="org_tile:$K/apps/org_tile:/lib/liborg_tile.so" \
   ./target/release/kant-pastebin
 ```
 
-## 4. Tiles shipped in this change
+## 4. The forge as a typed layer
+
+`src/forgejo/` reads Forgejo's REST API as a database: `model.rs` is the tables
+(repositories, issues, pull requests, comments, labels, milestones, branches,
+commits, users) with the keys that join them, `query.rs` is the `Select` that
+builds a query without sending it, and `mod.rs` is the client and the transport
+seam.
+
+```rust
+let forgejo = forgejo::client_from_env();          // FORGEJO_URL, FORGEJO_TOKEN
+let repo = forgejo::RepoRef::parse("mdupont/retro-sync-sops")?;
+
+let page = forgejo.issues(&repo).state(AnyState::Open).limit(10).page().await?;
+for issue in page.items {
+    println!("{} {}", issue.key(), issue.title);  // mdupont/retro-sync-sops#508 …
+}
+let one = forgejo.issue(&repo, 508).one().await?;
+let thread = forgejo.issue_comments(&repo, 508).all().await?;
+```
+
+Three properties are the point of it:
+
+- **A paste picks the row, never the host.** `RepoRef` accepts `owner/name`, a
+  forge URL, `git@host:owner/name`, a `/forgejo/`-prefixed URL and a `#12` or
+  `/issues/12` tail; it rejects anything that climbs or is not a plain
+  component. The address comes from `FORGEJO_URL` alone.
+- **The transport is a seam.** `Transfer` is the only thing that opens a socket,
+  so all 37 tests of this layer run against recorded replies.
+- **Rows are tolerant, and a bad reply is an error, not an empty row.** Forgejo
+  sends `"labels": null` for an unlabelled issue, objects in one reply and bare
+  names in another, and wraps repo search in `{"ok":true,"data":[…]}`; all
+  three are decoded rather than dropped.
+
+Two things about *this* deployment that the layer encodes: pull requests are
+read through the issues table (`type=pulls`), because `/repos/{o}/{r}/pulls`
+answers 404 here while the issues table always works; and the forge's own URLs
+carry a `/forgejo/` prefix, so a reference's repository is its last two path
+segments, not its first two.
+
+`src/forgejo_api.rs` serves the layer at `/forgejo-api/…`:
+
+| Route | Rows |
+|---|---|
+| `/forgejo-api/repo/{owner}/{repo}` | the repository, plus its open issues and pulls |
+| `/forgejo-api/repo/{owner}/{repo}/issues?state=&labels=&q=&limit=&page=` | issues |
+| `/forgejo-api/repo/{owner}/{repo}/issues/{number}` | one issue, its labels and its comments |
+| `/forgejo-api/repo/{owner}/{repo}/pulls?state=` | pull requests (the issues table, `type=pulls`) |
+| `/forgejo-api/repos?q=` | repository search |
+| `/forgejo-api/health` | the forge version, or why it could not be read |
+
+Unknown query parameters are dropped rather than relayed, `limit` is clamped to
+100, and the token is used only here — a tile's script never sees it.
+
+## 5. Tiles shipped in this change
 
 - `tiles/chroot-manager/` — `default.nix` + README that build minimal rootfs
   tarballs (`nix build ./tiles/chroot-manager#chroot-glibc231`) so a tile gets
@@ -183,7 +236,18 @@ TILE_CHROOTS="org_tile:$K/apps/org_tile:/lib/liborg_tile.so" \
   header, keeping whatever the org text states itself (`#+TITLE:`,
   `#+AUTHOR:`, `#+FILETAGS:`) in preference to it.
 
-## 5. Composition on a paste page
+Three tiles are built into the server rather than loaded as a `.so`, and are
+served at `/tile/plugin/<name>/{paste}`:
+
+- `forgejo` — a repository, issue or pull request. The paste names it
+  (`mdupont/retro-sync-sops`, `owner/repo#12`, or a forge URL); the card asks
+  `/forgejo-api/…` for the rows and fills itself in, so the render stays
+  synchronous and the token stays on the server.
+- `nora` — the registry view over a paste that names the registry.
+- `pipelight` — a pipeline paste; its buttons call the pipeline API, which is
+  where a run actually happens.
+
+## 6. Composition on a paste page
 
 A paste is a composition of tiles, and it says so in its own escaped RDFa: one
 `owl:imports` per tile, each object the tile's URL. `inlist` is what makes it
@@ -241,7 +305,7 @@ level deeper* remains a value rather than becoming markup:
 - `GET /tiles` lists what is loaded; `GET /tile/plugin/<name>/<id>` is the
   single-tile view of the same render.
 
-## 6. Build & verify
+## 7. Build & verify
 
 ```bash
 # whole crate, lib + all binaries + tests

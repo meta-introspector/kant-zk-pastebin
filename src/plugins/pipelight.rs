@@ -262,6 +262,12 @@ impl Plugin for PipelightPlugin {
         "Interactive pipelight pipeline tile — starts pipelines via the pipeline API"
     }
 
+    /// A pipeline paste renders a whole view, so the plugin is a tile and is
+    /// served at `/tile/plugin/pipelight/{paste}` as well as in the paste.
+    fn is_tile(&self) -> bool {
+        true
+    }
+
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let content = String::from_utf8_lossy(&input.content);
         let action = input
@@ -281,10 +287,9 @@ impl Plugin for PipelightPlugin {
                         .get("base_path")
                         .map(|s| s.as_str())
                         .unwrap_or("");
-                    result.insert(
-                        "tile_html".into(),
-                        render_tile_html(&input.id, bp, &pipeline_names(&content)),
-                    );
+                    let card = render_tile_html(&input.id, bp, &pipeline_names(&content));
+                    result.insert("html".into(), card.clone());
+                    result.insert("tile_html".into(), card);
                 }
             }
             // Not an error: the action exists, it just is not this process's to
