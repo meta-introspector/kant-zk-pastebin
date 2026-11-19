@@ -1,6 +1,7 @@
 pub mod approval;
 pub mod ghzone;
 pub mod goap;
+pub mod gui2proof;
 pub mod git;
 pub mod git2nora;
 pub mod links;
@@ -18,3 +19,4 @@ pub mod sops;
 pub mod task;
 pub mod tantivy;
 pub mod zkperf;
+pub mod p2p;

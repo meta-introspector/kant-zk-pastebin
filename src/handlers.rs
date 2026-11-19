@@ -2505,6 +2505,66 @@ pub async fn goap_tiles_page() -> ActixResult<HttpResponse> {
         .body(body))
 }
 
+pub async fn gui2proof_tiles_page() -> ActixResult<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let uucp_dir =
+        env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
+    let entries = read_index_entries(&uucp_dir);
+
+    let gui2proof_items: String = entries
+        .iter()
+        .filter_map(|e| {
+            let content = read_paste_content(&e.uucp_path)?;
+            if plugins::gui2proof::is_gui2proof_config(&content) {
+                let tile_html = plugins::gui2proof::render_tile_html(&e.id, &base_path);
+                Some(format!(
+                    r#"<div class="gui2proof-tile-summary" style="background:#16213e;border:1px solid #00cc88;border-radius:8px;padding:15px;margin:15px 0;font-family:monospace"><h3 style="color:#00ffaa;margin:0 0 6px 0;font-size:14px;">🔐 Gui2Proof: {id}</h3>{tile}</div>"#,
+                    id = html_escape(&e.id),
+                    tile = tile_html
+                ))
+            } else {
+                None
+            }
+        })
+        .collect();
+
+    let body = format!(
+        r#"<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<title>Gui2Proof Tileserver</title>
+<style>
+  body {{ font-family: monospace; max-width: 900px; margin: 20px auto; padding: 20px; background: #0a0a0a; color: #0f0; }}
+  h1 {{ color: #00cc88; border-bottom: 2px solid #00cc88; padding-bottom: 10px; }}
+  .nav {{ background: #111; padding: 10px; margin: 10px 0; border: 1px solid #0f0; }}
+  .nav a {{ color: #0ff; margin-right: 15px; text-decoration: none; }}
+  .gui2proof-tile-summary {{ background: #1a1a2e; border: 1px solid #00cc88; border-radius: 8px; padding: 15px; margin: 15px 0; font-family: monospace; }}
+  .gui2proof-tile-summary h3 {{ color: #00ffaa; margin: 0 0 6px 0; font-size: 14px; }}
+  a {{ color: #0ff; text-decoration: none; }}
+</style>
+</head>
+<body>
+<div class="nav">
+  <a href="{base_path}/">🏠 Home</a>
+  <a href="{base_path}/browse">📚 Browse</a>
+  <a href="{base_path}/tiles/gui2proof">🔙 Gui2Proof Tileserver</a>
+</div>
+<h1>🔐 Gui2Proof — GoLive Launch Dialog Proof</h1>
+<p>Pastes detected as Gui2Proof / GoLive launch-dialog security checks.</p>
+{gui2proof_items}
+<div style="margin-top:40px;">
+  <a href="{base_path}/browse?q=gui2proof" style="background:#0f0;color:#000;padding:8px 16px;border-radius:4px;text-decoration:none">Browse all pastes with "gui2proof"</a>
+</div>
+</body>"#,
+        base_path = base_path,
+        gui2proof_items = gui2proof_items,
+    );
+
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(body))
+}
+
 pub fn read_index_entries(uucp_dir: &str) -> Vec<PasteIndex> {
     let index_file = format!("{}/index.jsonl", uucp_dir);
     fs::read_to_string(&index_file)
