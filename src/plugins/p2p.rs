@@ -34,9 +34,9 @@ impl FrameTag {
     /// Display implementation.
     pub fn fmt_str(&self) -> &str {
         match self {
-            FrameTag::Want => "WANT",
-            FrameTag::Have => "HAVE",
-            FrameTag::Deny => "DENY",
+            FrameTag::Want => "1",
+            FrameTag::Have => "2",
+            FrameTag::Deny => "3",
         }
     }
 }
@@ -145,7 +145,7 @@ impl Plugin for P2pPlugin {
                     .unwrap_or("1")
                     .parse::<u8>()
                     .unwrap_or(1);
-                let tag = FrameTag::from_u8(tag_val);
+                let frame_tag = FrameTag::from_u8(tag_val);
                 let witness_hex = input
                     .extra
                     .get("witness_hex")
@@ -178,7 +178,7 @@ impl Plugin for P2pPlugin {
                     .unwrap_or_default();
 
                 let frame = P2pFrame {
-                    tag,
+                    tag: frame_tag,
                     witness,
                     index,
                     total,
@@ -187,7 +187,7 @@ impl Plugin for P2pPlugin {
                 let encoded = encode_p2p_frame(&frame);
                 result.insert("action".into(), "encode".into());
                 result.insert("encoded_hex".into(), hex::encode(&encoded));
-                result.insert("tag".into(), tag.tag.fmt_str().to_string());
+                result.insert("tag".into(), frame_tag.fmt_str().to_string());
                 result.insert("witness_hex".into(), hex::encode(frame.witness));
                 result.insert("index".into(), frame.index.to_string());
                 result.insert("total".into(), frame.total.to_string());
@@ -387,7 +387,7 @@ mod tests {
         let encoded = encode_p2p_frame(&original);
         let decoded = decode_p2p_frame(&encoded).unwrap();
 
-        assert_eq!(decoded.tag.tag.fmt_str(), original.tag.tag.fmt_str());
+        assert_eq!(decoded.tag.fmt_str(), original.tag.fmt_str());
         assert_eq!(decoded.index, original.index);
         assert_eq!(decoded.total, original.total);
         assert_eq!(decoded.witness, original.witness);
@@ -402,7 +402,7 @@ mod tests {
 
         let input = PluginInput {
             id: "test-paste".into(),
-            content: b"1:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef:0:5:hello".to_vec(),
+            content: b"1:1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef:0:5:aabbccdd".to_vec(),
             mime: "text/plain".into(),
             url: "http://example.com".into(),
             extra: [("action".into(), "frame".into())].iter().cloned().collect(),
@@ -424,11 +424,11 @@ mod tests {
         registry.register(Box::new(P2pPlugin::new()));
 
         let listed = registry.list();
-        assert!(listed.iter().any(|(name, _, _)| name == "p2p"));
+        assert!(listed.iter().any(|(name, _, _)| *name == "p2p"));
 
         let input = PluginInput {
             id: "test".into(),
-            content: b"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:0:5:test".to_vec(),
+            content: b"1:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa:0:5:aabbccdd".to_vec(),
             mime: "text/plain".into(),
             url: "".into(),
             extra: [("action".into(), "frame".into())].iter().cloned().collect(),

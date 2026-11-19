@@ -697,6 +697,7 @@ in
         locations."/tile/fuzz/" = { proxyPass = "http://127.0.0.1:18143/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/coverage/" = { proxyPass = "http://127.0.0.1:18150/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/goap/" = { proxyPass = "http://127.0.0.1:8842/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
+        locations."/tile/gui2proof/" = { proxyPass = "http://127.0.0.1:8843/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/plan/" = { proxyPass = "http://127.0.0.1:8888/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/diagonalize/" = { proxyPass = "http://127.0.0.1:8082/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/zombie/" = { proxyPass = "http://127.0.0.1:8095/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
