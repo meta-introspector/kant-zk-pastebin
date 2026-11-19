@@ -76,6 +76,29 @@ string means — a CID for `ipld-query-tile`, a query for `sparql-query-tile`,
 org text for `org-tile`. A tile that writes it into HTML must escape it, as
 `ipld-query-tile` does for its input attribute.
 
+A paste's header is not content, so it is not in that string. A tile that wants
+it exports a second entry point and receives it as JSON:
+
+```c
+/* optional; tiles without it are called through tile_render alone */
+char *tile_render_meta(const char *content, const char *meta_json);
+```
+
+```json
+{"id":"a1b2","url":"http://host/paste/a1b2","title":"graph in the middle",
+ "keywords":["rdfa","nested"],
+ "fields":{"Title":"graph in the middle","Keywords":"rdfa, nested","Author":"…"}}
+```
+
+`title` falls back to the paste's id when the paste has no `Title:`, `keywords`
+is split the way the index splits it (commas and whitespace, deduplicated), and
+`fields` is the header exactly as written, so a paste can carry a field this
+server has never heard of. The metadata is additive: `tile_render` keeps its
+one-string meaning, and the isolated path sends both strings NUL-separated on
+the same pipe, where a one-string tile reads content up to the first NUL —
+byte-for-byte what it read before. `PasteMeta` is the same data in process, for
+built-in plugins.
+
 `spawn_tile_execution` wires the two pipes to the child's stdin/stdout
 (`dup2` in the clone callback), keeps only the parent ends as `OwnedFd`s, and
 leaks the clone stack deliberately — the child runs on it after the spawning

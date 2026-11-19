@@ -632,6 +632,7 @@ mod tests {
                 mime: "text/plain".into(),
                 url: "http://x/paste/p1".into(),
                 extra: [("action".to_string(), action.to_string())].into_iter().collect(),
+                meta: Default::default(),
             };
             GitHubPlugin::new().execute(&input).unwrap()
         };

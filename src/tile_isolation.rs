@@ -112,13 +112,14 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
             unsafe { libc::putenv(ld_path.into_raw()) };
 
             // Read input JSON
-            let input = match read_input_json() {
+            let payload = match read_input_json() {
                 Ok(s) => s,
                 Err(e) => {
                     eprintln!("read input: {}", e);
                     std::process::exit(1);
                 }
             };
+            let (input, meta) = split_payload(&payload);
 
             // Load tile .so via libc dlopen with RTLD_GLOBAL
             let lib = match unsafe {
@@ -131,7 +132,7 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
                 ptr => ptr,
             };
 
-            match call_tile_render(lib, &input) {
+            match call_tile_render(lib, input, meta) {
                 Ok(result) => {
                     if let Err(e) = write_output_json(1, &result) {
                         eprintln!("write output: {}", e);
@@ -167,11 +168,44 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
 }
 
 /// Write tile input JSON to the child process.
-pub fn write_input(handle: &mut TileHandle, input_json: &str) -> Result<(), String> {
-    let cstr = CString::new(input_json).map_err(|e| format!("serialize input: {}", e))?;
+/// Send the tile its input and its metadata.
+///
+/// The tile ABI is one C string, so the pipe carries two NUL-terminated
+/// strings: content first, then the paste's header as JSON. The child splits
+/// them and only hands the second to a tile that exports `tile_render_meta` —
+/// so a tile written against the one-string ABI reads content up to the first
+/// NUL, which is byte-for-byte what it read before.
+pub fn write_input(
+    handle: &mut TileHandle,
+    input_json: &str,
+    meta_json: &str,
+) -> Result<(), String> {
     let fd = handle.to_child.as_ref().ok_or("to_child not available")?;
-    unistd::write(fd, cstr.as_bytes()).map_err(|e| format!("write to child: {}", e))?;
+    let mut payload = Vec::with_capacity(input_json.len() + meta_json.len() + 2);
+    payload.extend_from_slice(input_json.as_bytes());
+    payload.push(0);
+    payload.extend_from_slice(meta_json.as_bytes());
+    payload.push(0);
+
+    // A pipe write may be partial, and the child reads until EOF.
+    let mut written = 0;
+    while written < payload.len() {
+        match unistd::write(fd, &payload[written..]) {
+            Ok(0) => return Err("write to child: no progress".to_string()),
+            Ok(n) => written += n,
+            Err(e) => return Err(format!("write to child: {}", e)),
+        }
+    }
     Ok(())
+}
+
+/// Split a tile payload into content and metadata at the first NUL. A payload
+/// with no NUL is all content, which is what an older parent sent.
+fn split_payload(payload: &str) -> (&str, &str) {
+    match payload.split_once('\0') {
+        Some((input, meta)) => (input, meta.trim_end_matches('\0')),
+        None => (payload, ""),
+    }
 }
 
 /// Read tile result JSON from the child process.
@@ -251,7 +285,7 @@ fn dlerror_message() -> String {
 }
 
 /// Call tile_render from a dlopen'd shared library handle.
-fn call_tile_render(lib: *mut libc::c_void, input_json: &str) -> Result<String, String> {
+fn call_tile_render(lib: *mut libc::c_void, input_json: &str, meta_json: &str) -> Result<String, String> {
     let name = CString::new("tile_render").map_err(|e| format!("CString: {}", e))?;
     let render = unsafe { libc::dlsym(lib, name.as_ptr()) };
 
@@ -266,8 +300,26 @@ fn call_tile_render(lib: *mut libc::c_void, input_json: &str) -> Result<String, 
     };
 
     let c_input = CString::new(input_json).map_err(|e| format!("CString input: {}", e))?;
+    let c_meta = CString::new(meta_json).map_err(|e| format!("CString meta: {}", e))?;
+
+    // Optional: a tile that exports `tile_render_meta` is handed the paste's
+    // header as JSON next to the content; one that does not is called through
+    // `tile_render` alone, exactly as before this existed.
+    let render_meta = {
+        let name = CString::new("tile_render_meta").map_err(|e| format!("CString: {}", e))?;
+        unsafe { libc::dlsym(lib, name.as_ptr()) }
+    };
+
     let result_ptr = unsafe {
-        std::mem::transmute::<_, unsafe extern "C" fn(*const c_char) -> *mut c_char>(render)(c_input.as_ptr())
+        if render_meta.is_null() {
+            std::mem::transmute::<_, unsafe extern "C" fn(*const c_char) -> *mut c_char>(render)(
+                c_input.as_ptr(),
+            )
+        } else {
+            std::mem::transmute::<_, unsafe extern "C" fn(*const c_char, *const c_char) -> *mut c_char>(
+                render_meta,
+            )(c_input.as_ptr(), c_meta.as_ptr())
+        }
     };
 
     if result_ptr.is_null() {
@@ -382,4 +434,26 @@ fn spawn_native(cfg: &TileConfig) -> Result<TileHandle, String> {
         from_child: Some(unsafe { OwnedFd::from_raw_fd(from_child_r) }),
         native: true,
     })
+}
+
+#[cfg(test)]
+mod payload_tests {
+    use super::split_payload;
+
+    #[test]
+    fn content_and_metadata_split_at_the_first_nul() {
+        assert_eq!(split_payload("* one\0{\"title\":\"t\"}\0"), ("* one", "{\"title\":\"t\"}"));
+    }
+
+    #[test]
+    fn a_one_string_payload_is_all_content() {
+        // What an older parent sent, and what a tile without `tile_render_meta`
+        // ends up reading: the content, unchanged.
+        assert_eq!(split_payload("* one\n* two"), ("* one\n* two", ""));
+    }
+
+    #[test]
+    fn a_nul_in_the_metadata_is_not_a_second_split() {
+        assert_eq!(split_payload("a\0b\0c\0"), ("a", "b\0c"));
+    }
 }

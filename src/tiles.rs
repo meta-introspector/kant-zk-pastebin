@@ -12,6 +12,10 @@ use std::sync::Arc;
 /// Expected C-ABI symbols in each tile .so
 pub(crate) const TILE_PING_SYMBOL: &str = "tile_ping";
 pub(crate) const TILE_RENDER_SYMBOL: &str = "tile_render";
+/// Optional second entry point: `tile_render_meta(content, meta_json)`. A tile
+/// that exports it is handed the paste's header as JSON alongside the content;
+/// one that does not is called through `tile_render` exactly as before.
+pub(crate) const TILE_RENDER_META_SYMBOL: &str = "tile_render_meta";
 pub(crate) const TILE_FREE_SYMBOL: &str = "tile_free_result";
 
 /// Holds a loaded .so library and its known extern symbols.
@@ -103,6 +107,8 @@ impl Plugin for TilePlugin {
         // query or document body sees what the user actually pasted.
         let cstr = std::ffi::CString::new(input.tile_input())
             .map_err(|e| format!("CString: {}", e))?;
+        let cmeta = std::ffi::CString::new(input.tile_meta_json())
+            .map_err(|e| format!("CString meta: {}", e))?;
 
         // Call the tile's render function
         unsafe {
@@ -113,7 +119,22 @@ impl Plugin for TilePlugin {
                 .get(TILE_RENDER_SYMBOL.as_bytes())
                 .map_err(|e| format!("symbol {}: {}", TILE_RENDER_SYMBOL, e))?;
 
-            let result_ptr = render(cstr.as_ptr());
+            // A tile opts into the metadata by exporting `tile_render_meta`.
+            // The probe is per render only because the symbol is looked up by
+            // name; a tile without it takes the one-string path unchanged.
+            let render_meta: Option<
+                Symbol<
+                    unsafe extern "C" fn(
+                        *const std::os::raw::c_char,
+                        *const std::os::raw::c_char,
+                    ) -> *mut std::os::raw::c_char,
+                >,
+            > = self.lib.get(TILE_RENDER_META_SYMBOL.as_bytes()).ok();
+
+            let result_ptr = match &render_meta {
+                Some(render_meta) => render_meta(cstr.as_ptr(), cmeta.as_ptr()),
+                None => render(cstr.as_ptr()),
+            };
             if result_ptr.is_null() {
                 return Err("tile returned null".to_string());
             }

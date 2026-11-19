@@ -1288,12 +1288,15 @@ pub async fn get_paste(
                 String::new()
             } else {
                 let reg = registry.lock().unwrap();
+                let paste_url = format!("{}/paste/{}", base_url, encode(&id));
+                let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
                 tile_composition(
                     &reg,
                     &base_path,
                     &id,
                     body_without_graph(body).as_bytes(),
-                    &format!("{}/paste/{}", base_url, encode(&id)),
+                    &meta,
+                    &paste_url,
                     &refs,
                 )
             };
@@ -4745,12 +4748,14 @@ pub async fn run_plugin(
 
     let mut extra = body.into_inner();
     extra.insert("base_path".into(), base_path.clone());
+    let meta = plugin::PasteMeta::from_paste(&paste_id, &url, &content);
     let input = plugin::PluginInput {
         id: paste_id.clone(),
         content: content.into_bytes(),
         mime: "text/plain".into(),
         url,
         extra,
+        meta,
     };
 
     let reg = registry.lock().unwrap();
@@ -5253,6 +5258,7 @@ fn tile_composition(
     base_path: &str,
     paste_id: &str,
     content: &[u8],
+    meta: &plugin::PasteMeta,
     url: &str,
     refs: &[TileRef],
 ) -> String {
@@ -5266,6 +5272,7 @@ fn tile_composition(
         mime: "text/plain".into(),
         url: url.to_string(),
         extra: HashMap::new(),
+        meta: meta.clone(),
     };
 
     let cards: String = refs
@@ -5417,14 +5424,24 @@ fn tile_page(
         return not_found(format!("No tile named <code>{}</code>.", html_escape(name)));
     }
 
-    let content = if paste_id.is_empty() {
-        Vec::new()
+    let base_url = normalized_base_url(req, &base_path);
+    let paste_url = if paste_id.is_empty() {
+        format!("{}/", base_url)
+    } else {
+        format!("{}/paste/{}", base_url, encode(paste_id))
+    };
+
+    let (content, meta) = if paste_id.is_empty() {
+        (Vec::new(), plugin::PasteMeta::default())
     } else {
         match storage::load_content(paste_id) {
             // The same tile is reachable as a card on the paste page and as
             // this URL. Both feed it what the paste is about, not the header
             // that addresses it and not the graph that named it.
-            Some(content) => body_without_graph(paste_body(&content)).into_bytes(),
+            Some(raw) => (
+                body_without_graph(paste_body(&raw)).into_bytes(),
+                plugin::PasteMeta::from_paste(paste_id, &paste_url, &raw),
+            ),
             None => {
                 return not_found(format!(
                     "No paste with id <code>{}</code>.",
@@ -5434,17 +5451,13 @@ fn tile_page(
         }
     };
 
-    let base_url = normalized_base_url(req, &base_path);
     let input = plugin::PluginInput {
         id: paste_id.to_string(),
         content,
         mime: "text/plain".into(),
-        url: if paste_id.is_empty() {
-            format!("{}/", base_url)
-        } else {
-            format!("{}/paste/{}", base_url, encode(paste_id))
-        },
+        url: paste_url,
         extra: HashMap::new(),
+        meta,
     };
 
     let (body, details) = match render_tile(registry, name, &input) {

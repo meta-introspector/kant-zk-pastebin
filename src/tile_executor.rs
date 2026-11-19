@@ -13,7 +13,9 @@
 //! 4. Resource cleanup
 
 use crate::plugin::{Plugin, PluginInput, PluginResult};
-use crate::tiles::{LoadedTile as DiscoveredTile, TILE_FREE_SYMBOL, TILE_RENDER_SYMBOL};
+use crate::tiles::{
+    LoadedTile as DiscoveredTile, TILE_FREE_SYMBOL, TILE_RENDER_META_SYMBOL, TILE_RENDER_SYMBOL,
+};
 use crate::tile_isolation::TileConfig;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
@@ -106,7 +108,7 @@ impl TileExecutor {
         Self { tile, config, native_lib }
     }
 
-    fn execute_native(&self, tile_input: &str) -> PluginResult {
+    fn execute_native(&self, tile_input: &str, tile_meta: &str) -> PluginResult {
         let lib = self
             .native_lib
             .as_ref()
@@ -123,8 +125,25 @@ impl TileExecutor {
 
             let c_input = std::ffi::CString::new(tile_input)
                 .map_err(|e| format!("CString: {}", e))?;
+            let c_meta = std::ffi::CString::new(tile_meta)
+                .map_err(|e| format!("CString meta: {}", e))?;
 
-            let result_ptr = render(c_input.as_ptr());
+            // The metadata is offered, not imposed: a tile that exports
+            // `tile_render_meta` gets it as a second argument, and a tile that
+            // does not keeps the one-string `tile_render` it was built for.
+            let render_meta: Option<
+                libloading::Symbol<
+                    unsafe extern "C" fn(
+                        *const std::os::raw::c_char,
+                        *const std::os::raw::c_char,
+                    ) -> *mut std::os::raw::c_char,
+                >,
+            > = lib.get(TILE_RENDER_META_SYMBOL.as_bytes()).ok();
+
+            let result_ptr = match &render_meta {
+                Some(render_meta) => render_meta(c_input.as_ptr(), c_meta.as_ptr()),
+                None => render(c_input.as_ptr()),
+            };
             if result_ptr.is_null() {
                 return Err("tile_render returned null".to_string());
             }
@@ -185,11 +204,12 @@ impl Plugin for TileExecutor {
         // `PluginInput::tile_input`). Isolated tiles receive the same string
         // over the pipe; only their JSON *output* is parsed.
         let tile_input = input.tile_input();
+        let tile_meta = input.tile_meta_json();
 
         // Execute via isolated child process or native dlopen
         match &self.config {
-            Some(cfg) if !cfg.native => execute_isolated(&self.tile, cfg, &tile_input),
-            _ => self.execute_native(&tile_input),
+            Some(cfg) if !cfg.native => execute_isolated(&self.tile, cfg, &tile_input, &tile_meta),
+            _ => self.execute_native(&tile_input, &tile_meta),
         }
     }
 }
@@ -202,13 +222,14 @@ fn execute_isolated(
     tile: &DiscoveredTile,
     cfg: &TileConfig,
     tile_input: &str,
+    tile_meta: &str,
 ) -> PluginResult {
     use crate::tile_isolation::{spawn_tile_execution, wait_finish, write_input, read_result};
 
     let mut handle = spawn_tile_execution(cfg)
         .map_err(|e| format!("spawn tile: {}", e))?;
 
-    write_input(&mut handle, tile_input)
+    write_input(&mut handle, tile_input, tile_meta)
         .map_err(|e| format!("write input: {}", e))?;
 
     let output = read_result(&mut handle)
