@@ -1213,6 +1213,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
     registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
     registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
+    registry.register(Box::new(plugins::fs_dedup::FsDedupPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();

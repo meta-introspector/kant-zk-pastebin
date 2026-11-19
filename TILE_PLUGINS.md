@@ -35,6 +35,7 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 | `links` | `src/plugins/links.rs` | code-link build requests — tile plus review gate, queue state from `priority` |
 | `gui2proof` | `src/plugins/gui2proof.rs` | GoLive launch-dialog proof — Health / Proof / Checks / Dashboard → `:8843` |
 | `p2p` | `src/plugins/p2p.rs` | ZOS-compatible peer-to-peer frames — encode/decode with witness, index, total |
+| `fs-dedup` | `src/plugins/fs_dedup.rs` | content-addressed tree inventory — run summary, duplicate groups, ELF build-ids, Nix store paths; reads `runs/fs-dedup/*` and `fsmeta/<sha256>` through `letta-ipld-memory` |
 
 > **`github` lives at `src/github_refs.rs`, not `src/plugins/github.rs`.**
 > The two existed in parallel after the 2026-11-18 merge — same plugin name
