@@ -5210,6 +5210,20 @@ fn tile_refs_from_names(names: &[String]) -> Vec<TileRef> {
 /// element enclosing the graph (a footer, a wrapper) stays where the paste put
 /// it. Escaped values stay escaped: a graph quoted inside `<pre>` is not this
 /// paste's graph, so it is left in the body as the text it is.
+/// The body of a paste: what follows its header block. A header runs until the
+/// first blank line after it, so a paste with no blank line is all body — the
+/// same rule `get_paste` uses to show a paste. Tiles are fed this, never the
+/// `Title:`/`Keywords:` lines that address the paste rather than its content.
+fn paste_body(content: &str) -> &str {
+    for (i, line) in content.lines().enumerate() {
+        if i > 0 && line.is_empty() {
+            let start: usize = content.lines().take(i + 1).map(|l| l.len() + 1).sum();
+            return &content[start.min(content.len())..];
+        }
+    }
+    content
+}
+
 fn body_without_graph(body: &str) -> String {
     let spans = graph_spans(&raw_tags(body));
     if spans.is_empty() {
@@ -5407,7 +5421,10 @@ fn tile_page(
         Vec::new()
     } else {
         match storage::load_content(paste_id) {
-            Some(content) => content.into_bytes(),
+            // The same tile is reachable as a card on the paste page and as
+            // this URL. Both feed it what the paste is about, not the header
+            // that addresses it and not the graph that named it.
+            Some(content) => body_without_graph(paste_body(&content)).into_bytes(),
             None => {
                 return not_found(format!(
                     "No paste with id <code>{}</code>.",
@@ -9030,6 +9047,29 @@ mod rdf_composition_tests {
         let twice = "&amp;lt;link rel=&amp;quot;owl:imports&amp;quot; \
 href=&amp;quot;/tile/plugin/org_tile&amp;quot; /&amp;gt;";
         assert!(rdfa_composition(twice).is_empty());
+    }
+
+    #[test]
+    fn a_tile_is_fed_the_body_not_the_header() {
+        let pasted = "Title: a title\nKeywords: k\n\n* one\n* two\n";
+        assert_eq!(paste_body(pasted), "* one\n* two\n");
+        // No header block: a paste that begins with content is all body.
+        assert_eq!(paste_body("* one\n"), "* one\n");
+        assert_eq!(paste_body("Title: only a title\n"), "Title: only a title\n");
+    }
+
+    #[test]
+    fn the_single_tile_view_is_fed_what_the_card_is_fed() {
+        // The card on the paste page and `/tile/plugin/<name>/<id>` are the
+        // same tile: both see the body, with neither the header nor the graph.
+        let pasted = "Title: a title\n\n* one\n\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+&lt;link rel=&quot;owl:imports&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+&lt;/div&gt;\n";
+        assert_eq!(rdfa_composition(pasted).len(), 1);
+        let fed = body_without_graph(paste_body(pasted));
+        assert_eq!(fed, "* one");
+        assert!(!fed.contains("Title:"));
     }
 
     #[test]
