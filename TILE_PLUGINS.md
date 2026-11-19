@@ -106,17 +106,27 @@ frame returns. Writing the input also closes the parent's write end: EOF is how
 the child knows the payload is complete, and the parent is about to wait for its
 answer.
 
-A tile named in `TILE_CHROOTS` runs in its own user/pid/mount namespace, which
-constrains what it can load:
+A tile named in `TILE_CHROOTS` runs in its own user/pid/mount namespace. The
+entry says what filesystem it gets:
+
+```
+TILE_CHROOTS=org_tile                              # its own namespaces, this filesystem
+TILE_CHROOTS=zos_tile:/nix/store/…-glibc-2.31:/lib/libzos.so   # a rootfs, and the
+                                                  # library at that path inside it
+```
+
+A bare name isolates the tile as it is: the child loads the `.so` at the path it
+was discovered at, so a tile kept under `/tmp` still runs. A rootfs is only
+entered when the entry names one — `chroot("/")` is not a chroot, and is read
+as "no rootfs". Being in its own namespaces still means:
 
 - the mount namespace is made private before anything is mounted, so a tile's
   mounts cannot reach the host's
-- `/dev` is a fresh tmpfs (an unprivileged user namespace cannot mount
-  `devtmpfs`), and `/proc` and `/tmp` are mounted fresh too — a tile library
-  inside `/tmp` is therefore shadowed, so give the `.so` a path outside those
-  three
-- `chroot` needs a real rootfs; `TILE_CHROOTS=tile:/:/lib/libtile.so` uses the
-  host root and is only useful for testing that the pipe and ABI work
+- the mounts belong to the rootfs: `proc`, `dev` and `tmp` are mounted at
+  `<rootfs>/proc`, `<rootfs>/dev` and `<rootfs>/tmp` and become visible to the
+  tile when it enters, rather than rearranging the host's own directories
+- `dev` is a fresh tmpfs (an unprivileged user namespace cannot mount
+  `devtmpfs`); a tile needs no devices
 
 ## 4. Tiles shipped in this change
 

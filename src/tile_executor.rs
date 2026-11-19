@@ -55,7 +55,9 @@ impl Default for TileChrootEntry {
 // ---------------------------------------------------------------------------
 
 /// Parse TILE_CHROOTS env var into TileConfig entries.
-/// Format: `tile_name:chroot_path:lib_path, ...`
+///
+/// Format: `tile_name:rootfs:lib_path[, ...]`, where `lib_path` is the path
+/// *inside* the rootfs, or `tile_name` alone for namespaces without a rootfs.
 /// Example: `zos-circuit-tile:/nix/store/...-glibc-2.31:/lib/libzos.so`
 pub fn resolve_tile_config(
     tile_name: &str,
@@ -68,14 +70,22 @@ pub fn resolve_tile_config(
         if parts.len() >= 3 {
             let name = parts[0];
             if name == tile_name {
+                let rootfs = std::path::PathBuf::from(parts[1]);
                 return Some(TileConfig {
                     lib_path: std::path::PathBuf::from(parts[2]),
-                    chroot_path: std::path::PathBuf::from(parts[1]),
+                    // `:/:` asks for a chroot to the host's own root, which is
+                    // not a chroot: treat it as "namespaces, this filesystem".
+                    chroot_path: if rootfs == std::path::Path::new("/") {
+                        None
+                    } else {
+                        Some(rootfs)
+                    },
                     native: false,
                 });
             }
         } else if parts.len() == 1 && parts[0] == tile_name {
-            // Just the tile name means "use default config"
+            // Just the tile name: its own namespaces, no rootfs, and the
+            // library it was discovered at (filled in by `TileExecutor::new`).
             return Some(TileConfig::default());
         }
     }
@@ -96,8 +106,19 @@ pub struct TileExecutor {
     native_lib: Option<libloading::Library>,
 }
 
+
 impl TileExecutor {
     pub fn new(tile: DiscoveredTile, config: Option<TileConfig>) -> Self {
+        // A `TILE_CHROOTS` entry that names no library means the tile the child
+        // loads is the one discovered here — a bare tile name is "isolate this
+        // tile as it is", not "look for /lib/libtile.so".
+        let config = config.map(|mut cfg| {
+            if cfg.lib_path.as_os_str().is_empty() {
+                cfg.lib_path = tile.lib_path().to_path_buf();
+            }
+            cfg
+        });
+
         // No chroot entry means the tile runs natively, so its .so is loaded
         // here; an isolated tile is dlopen'd by the child process instead.
         let native_lib = if config.as_ref().map_or(true, |cfg| cfg.native) {
@@ -254,4 +275,43 @@ fn execute_isolated(
         }
     }
     Ok(map)
+}
+
+#[cfg(test)]
+mod config_tests {
+    use super::resolve_tile_config;
+
+    #[test]
+    fn a_bare_name_isolates_the_tile_as_it_is() {
+        let cfg = resolve_tile_config("org_tile", &Some("org_tile".to_string())).unwrap();
+        // No rootfs, and no library path: the executor fills in the one the tile
+        // was discovered at, rather than inventing /lib/libtile.so.
+        assert!(cfg.chroot_path.is_none());
+        assert!(cfg.lib_path.as_os_str().is_empty());
+        assert!(!cfg.native);
+    }
+
+    #[test]
+    fn a_triple_names_a_rootfs_and_the_library_inside_it() {
+        let cfg = resolve_tile_config(
+            "zos_tile",
+            &Some("zos_tile:/nix/store/abc-glibc-2.31:/lib/libzos.so".to_string()),
+        )
+        .unwrap();
+        assert_eq!(cfg.chroot_path.unwrap(), std::path::Path::new("/nix/store/abc-glibc-2.31"));
+        assert_eq!(cfg.lib_path, std::path::Path::new("/lib/libzos.so"));
+    }
+
+    #[test]
+    fn a_rootfs_of_slash_is_not_a_chroot() {
+        let cfg = resolve_tile_config("t", &Some("t:/:/opt/libt.so".to_string())).unwrap();
+        assert!(cfg.chroot_path.is_none());
+        assert_eq!(cfg.lib_path, std::path::Path::new("/opt/libt.so"));
+    }
+
+    #[test]
+    fn tiles_without_an_entry_stay_native() {
+        assert!(resolve_tile_config("org_tile", &Some("other_tile".to_string())).is_none());
+        assert!(resolve_tile_config("org_tile", &None).is_none());
+    }
 }

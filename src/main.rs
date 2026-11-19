@@ -691,9 +691,10 @@ async fn main() -> std::io::Result<()> {
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
     if !tiles_dir.is_empty() {
-        // TILE_CHROOTS = "tile:chroot_path:lib_path,...". A tile with an entry
-        // runs in its own user/pid/mount namespace; every other tile keeps
-        // running natively in this process.
+        // TILE_CHROOTS = "tile:rootfs:lib_path,...", or just "tile" for its own
+        // namespaces without a rootfs. A tile with an entry runs in its own
+        // user/pid/mount namespace; every other tile keeps running natively in
+        // this process.
         let tile_chroots = env::var("TILE_CHROOTS").ok();
         let loaded_tiles = tiles::discover_tiles(&tiles_dir);
         for loaded in loaded_tiles {
@@ -703,7 +704,10 @@ async fn main() -> std::io::Result<()> {
                     log::info!(
                         "Registering isolated tile: {} in {}",
                         name,
-                        config.chroot_path.display()
+                        match &config.chroot_path {
+                            Some(rootfs) => rootfs.display().to_string(),
+                            None => "its own namespaces".to_string(),
+                        }
                     );
                     registry.register(Box::new(tile_executor::TileExecutor::new(
                         loaded,

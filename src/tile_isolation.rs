@@ -3,18 +3,18 @@
 //! Each tile runs in a child process with:
 //! - CLONE_NEWUSER:  separate UID namespace (tile sees itself as root)
 //! - CLONE_NEWPID:   separate PID namespace (tile is PID 1 inside)
-//! - CLONE_NEWNS:    separate mount namespace (chroot)
+//! - CLONE_NEWNS:    separate mount namespace, and a rootfs when one is given
 //!
 //! The parent process communicates with the child via pipes (stdin/stdout).
-//! The child enters the chroot, loads the tile .so via libc dlopen with
-//! RTLD_GLOBAL, executes tile_render, and writes the JSON result back.
+//! The child enters its rootfs if it has one, loads the tile .so via libc
+//! dlopen, executes tile_render, and writes the JSON result back.
 
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 use std::os::unix::io::RawFd;
 use std::os::unix::io::OwnedFd;
 use std::os::fd::{AsRawFd, FromRawFd};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use nix::mount::MsFlags;
 use nix::sched::CloneFlags;
@@ -28,10 +28,16 @@ use nix::libc;
 /// Configuration for how a tile should be isolated.
 #[derive(Debug, Clone)]
 pub struct TileConfig {
-    /// Absolute path to the tile's shared library inside the chroot.
+    /// Absolute path to the tile's shared library: inside the rootfs when there
+    /// is one, on this filesystem when there is not.
     pub lib_path: PathBuf,
-    /// Absolute path to the chroot rootfs (e.g. /nix/store/...-chroot).
-    pub chroot_path: PathBuf,
+    /// The rootfs to enter (e.g. /nix/store/...-chroot).
+    ///
+    /// `None` means the tile gets its own user, pid and mount namespace but
+    /// keeps this filesystem: isolation of *the filesystem* is what a rootfs
+    /// is for, and pretending `chroot("/")` achieves it only hid tiles that
+    /// live under a directory the child mounts over.
+    pub chroot_path: Option<PathBuf>,
     /// Whether to run this tile natively (no namespace isolation).
     pub native: bool,
 }
@@ -39,8 +45,10 @@ pub struct TileConfig {
 impl Default for TileConfig {
     fn default() -> Self {
         Self {
-            lib_path: PathBuf::from("/lib/libtile.so"),
-            chroot_path: PathBuf::from("/"),
+            // Filled from the tile that was actually discovered, unless a
+            // `TILE_CHROOTS` entry names the path inside its rootfs.
+            lib_path: PathBuf::new(),
+            chroot_path: None,
             native: false,
         }
     }
@@ -95,14 +103,18 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
                 libc::close(from_child_r);
             }
 
-            if let Err(e) = setup_namespace_mounts() {
+            if let Err(e) = setup_namespace_mounts(cfg.chroot_path.as_deref()) {
                 eprintln!("namespace mounts: {}", e);
                 std::process::exit(1);
             }
 
-            if let Err(e) = unistd::chroot(cfg.chroot_path.as_os_str()) {
-                eprintln!("chroot: {}", e);
-                std::process::exit(1);
+            // The mounts above land inside the rootfs, so entering it after
+            // them is what makes them visible to the tile.
+            if let Some(root) = &cfg.chroot_path {
+                if let Err(e) = unistd::chroot(root.as_path()) {
+                    eprintln!("chroot {}: {}", root.display(), e);
+                    std::process::exit(1);
+                }
             }
 
             let _ = unistd::chdir("/");
@@ -263,7 +275,13 @@ pub fn cleanup_pipes(handle: TileHandle) {
 // Namespace setup
 // ---------------------------------------------------------------------------
 
-fn setup_namespace_mounts() -> Result<(), String> {
+/// Prepare the child's filesystem. `root` is the rootfs it will enter, if any.
+///
+/// The mounts are made at `root`'s own paths rather than at this process's
+/// `/proc`, `/dev` and `/tmp`: a child that mounted those would rearrange its
+/// *host's* directories and, when the rootfs was `/`, hide the very directory
+/// the tile library was loaded from.
+fn setup_namespace_mounts(root: Option<&Path>) -> Result<(), String> {
     // Cut this namespace off from the host's before mounting anything. `clone`
     // copies the parent's propagation type, and on a systemd host `/` is
     // shared, so without this the mounts below would also appear on the host.
@@ -276,27 +294,50 @@ fn setup_namespace_mounts() -> Result<(), String> {
     )
     .map_err(|e| format!("make / private: {}", e))?;
 
-    let _ = std::fs::create_dir_all("/proc");
-    let _ = std::fs::create_dir_all("/dev");
-    let _ = std::fs::create_dir_all("/tmp");
+    // Without a rootfs the tile keeps this filesystem, so there is nothing to
+    // mount: it needs no isolation from the directories it was loaded out of.
+    let root = match root {
+        Some(root) => root,
+        None => return Ok(()),
+    };
+
+    let proc_dir = root.join("proc");
+    let dev_dir = root.join("dev");
+    let tmp_dir = root.join("tmp");
+    for dir in [&proc_dir, &dev_dir, &tmp_dir] {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("create {}: {}", dir.display(), e))?;
+    }
 
     nix::mount::mount(
-        Some("proc"), "/proc", Some("proc"), MsFlags::empty(), None::<&str>,
+        Some("proc"),
+        &proc_dir,
+        Some("proc"),
+        MsFlags::empty(),
+        None::<&str>,
     )
     .map_err(|e| format!("mount proc: {}", e))?;
 
     // `devtmpfs` needs a real device backing and is refused in an unprivileged
     // user namespace (EPERM), which left every isolated tile unable to start.
-    // A tile needs no devices, so `/dev` is a plain tmpfs.
+    // A tile needs no devices, so `dev` is a plain tmpfs.
     nix::mount::mount(
-        Some("tmpfs"), "/dev", Some("tmpfs"), MsFlags::empty(), None::<&str>,
+        Some("tmpfs"),
+        &dev_dir,
+        Some("tmpfs"),
+        MsFlags::empty(),
+        None::<&str>,
     )
-    .map_err(|e| format!("mount tmpfs on /dev: {}", e))?;
+    .map_err(|e| format!("mount tmpfs on {}: {}", dev_dir.display(), e))?;
 
     nix::mount::mount(
-        Some("tmpfs"), "/tmp", Some("tmpfs"), MsFlags::empty(), None::<&str>,
+        Some("tmpfs"),
+        &tmp_dir,
+        Some("tmpfs"),
+        MsFlags::empty(),
+        None::<&str>,
     )
-    .map_err(|e| format!("mount tmpfs: {}", e))?;
+    .map_err(|e| format!("mount tmpfs on {}: {}", tmp_dir.display(), e))?;
 
     Ok(())
 }
