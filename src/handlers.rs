@@ -4858,12 +4858,13 @@ fn is_composition_rel(token: &str) -> bool {
             || t == "composedOf")
 }
 
-/// The attributes of one tag, names lowercased, values unquoted.
-fn tag_attrs(tag: &str) -> Vec<(String, String)> {
-    let chars: Vec<char> = tag.chars().collect();
+/// The attributes of one tag, names lowercased, values unquoted. `inner` is
+/// the tag's text with its `<` and `>` already gone.
+fn tag_attrs(inner: &str) -> Vec<(String, String)> {
+    let chars: Vec<char> = inner.chars().collect();
     let mut attrs: Vec<(String, String)> = Vec::new();
-    let mut i = 1; // past the '<'
-    while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '>' {
+    let mut i = 0;
+    while i < chars.len() && !chars[i].is_whitespace() && chars[i] != '/' {
         i += 1;
     }
     while i < chars.len() {
@@ -4956,48 +4957,236 @@ fn unescape_rdfa(input: &str) -> String {
         .replace("&amp;", "&")
 }
 
-/// The composition a paste declares in its own escaped RDFa: every
-/// `<link rel="owl:imports" inlist="" href="URL"/>` in document order — the
-/// order `inlist` gives the `rdf:List` it builds. Escaped (`&lt;link`) and
-/// live tags are the same graph, so the paste's text is unescaped once before
-/// matching. RDF itself has no order, so document order is the composition
-/// order; a URL written twice adds nothing a set did not already have.
-fn rdfa_composition(content: &str) -> Vec<TileRef> {
-    let text = unescape_rdfa(content);
-    let mut refs: Vec<TileRef> = Vec::new();
-    let mut rest = text.as_str();
+/// One tag as the paste wrote it, and where it sits in the paste's own text.
+/// Escaped (`&lt;div&gt;`) and live (`<div>`) tags are the same tag: only the
+/// depth at which the text holds it differs.
+struct RawTag {
+    /// Byte range of the whole tag in the paste.
+    start: usize,
+    end: usize,
+    /// Lowercased element name.
+    name: String,
+    closing: bool,
+    self_closing: bool,
+    attrs: Vec<(String, String)>,
+}
 
-    while let Some(lt) = rest.find('<') {
-        let after = &rest[lt..];
-        let Some(gt) = after.find('>') else { break };
-        let tag = &after[..gt];
-        let tag_name: String = tag[1..]
+/// Every tag in the text, escaped or live, in document order, with the byte
+/// range each one occupies. The text is scanned for tags *as written*: a graph
+/// escaped twice (`&amp;lt;link … &amp;gt;`) is a value inside a value, so it never
+/// matches and stays a value.
+fn raw_tags(text: &str) -> Vec<RawTag> {
+    let mut tags: Vec<RawTag> = Vec::new();
+    let mut at = 0usize;
+    while at < text.len() {
+        let next = match (text[at..].find("&lt;"), text[at..].find('<')) {
+            (Some(e), Some(l)) if e <= l => Some((at + e, true)),
+            (_, Some(l)) => Some((at + l, false)),
+            (Some(e), None) => Some((at + e, true)),
+            (None, None) => None,
+        };
+        let Some((start, escaped)) = next else { break };
+        let (open_len, close) = if escaped { (4usize, "&gt;") } else { (1usize, ">") };
+        let inner_start = start + open_len;
+        let Some(len) = text[inner_start..].find(close) else {
+            break;
+        };
+        let inner = &text[inner_start..inner_start + len];
+        let end = inner_start + len + close.len();
+
+        let body = if escaped {
+            unescape_rdfa(inner)
+        } else {
+            inner.to_string()
+        };
+        let trimmed = body.trim_start();
+        // `a < b` is prose about an angle bracket, not a tag
+        let looks_like_tag = trimmed
             .chars()
-            .take_while(|c| !c.is_whitespace() && *c != '/' && *c != '>')
+            .next()
+            .map(|c| c.is_ascii_alphabetic() || c == '/' || c == '!')
+            .unwrap_or(false);
+        if !looks_like_tag {
+            at = if escaped { end } else { start + 1 };
+            continue;
+        }
+        let closing = trimmed.starts_with('/');
+        let name: String = trimmed
+            .trim_start_matches('/')
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || *c == ':' || *c == '-' || *c == '_')
             .collect::<String>()
             .to_lowercase();
-
-        if tag_name == "link" || tag_name == "a" {
-            let attrs = tag_attrs(tag);
-            let imports = attrs.iter().any(|(k, v)| {
-                k == "rel" && v.split_whitespace().any(is_composition_rel)
+        if !name.is_empty() {
+            tags.push(RawTag {
+                start,
+                end,
+                name,
+                closing,
+                self_closing: !closing && trimmed.trim_end().ends_with('/'),
+                attrs: tag_attrs(&body),
             });
-            if imports {
-                let href = attrs
-                    .iter()
-                    .find(|(k, _)| k == "href" || k == "resource")
-                    .map(|(_, v)| v.trim().to_string())
-                    .unwrap_or_default();
-                if !href.is_empty() && !refs.iter().any(|r| r.url == href) {
-                    let name = tile_name_from_url(&href);
-                    refs.push(TileRef { url: href, name });
+        }
+        at = end;
+    }
+    tags
+}
+
+/// Does this element declare the namespaces a composition is written in?
+fn declares_namespaces(tag: &RawTag) -> bool {
+    tag.attrs.iter().any(|(k, v)| {
+        if k == "prefix" {
+            v.split_whitespace()
+                .any(|p| p.trim_end_matches(':') == "owl" || p.trim_end_matches(':') == "erdfa")
+        } else {
+            k.strip_prefix("xmlns:")
+                .map(|ns| ns == "owl" || ns == "erdfa")
+                .unwrap_or(false)
+        }
+    })
+}
+
+/// Elements whose content is a value rather than markup: a graph written
+/// inside one is text the paste is showing, so it is escaped there and is not
+/// this paste's graph.
+fn is_literal_text(name: &str) -> bool {
+    matches!(name, "pre" | "code" | "textarea" | "script" | "style")
+}
+
+/// Where a paste's graph sits: the element that declares the composition's
+/// namespaces together with everything nested inside it, matched by element
+/// name so a nested element does not end the graph early.
+struct GraphSpan {
+    start: usize,
+    end: usize,
+}
+
+/// The spans a paste's graph occupies. A graph is the element that declares the
+/// namespaces it is written in, not whatever encloses that element, so the span
+/// is found by matching that element's own closing tag rather than by cutting
+/// the paste at its first tag: prose after the graph survives, and a graph in
+/// the middle of a paste is removed from the middle.
+fn graph_spans(tags: &[RawTag]) -> Vec<GraphSpan> {
+    let mut spans: Vec<GraphSpan> = Vec::new();
+    let mut literal = 0usize;
+    let mut i = 0usize;
+    while i < tags.len() {
+        let tag = &tags[i];
+        if is_literal_text(&tag.name) && !tag.self_closing {
+            if tag.closing {
+                literal = literal.saturating_sub(1);
+            } else {
+                literal += 1;
+            }
+            i += 1;
+            continue;
+        }
+        // markup quoted inside `<pre>`/`<code>` is an escaped value
+        if literal > 0 || tag.closing || !declares_namespaces(tag) {
+            i += 1;
+            continue;
+        }
+        if tag.self_closing {
+            spans.push(GraphSpan {
+                start: tag.start,
+                end: tag.end,
+            });
+            i += 1;
+            continue;
+        }
+        let mut depth = 1usize;
+        let mut j = i + 1;
+        while j < tags.len() {
+            let t = &tags[j];
+            if t.name == tag.name && !t.self_closing {
+                if t.closing {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
+                } else {
+                    depth += 1;
                 }
             }
+            j += 1;
         }
-
-        rest = &after[gt + 1..];
+        let end = if j < tags.len() {
+            tags[j].end
+        } else {
+            tags.last().map(|t| t.end).unwrap_or(tag.end)
+        };
+        spans.push(GraphSpan {
+            start: tag.start,
+            end,
+        });
+        i = j + 1;
     }
+    spans
+}
 
+/// The composition a paste declares in its own escaped RDFa: every
+/// `<link rel="owl:imports" …>` in the paste's graph, in document order — the
+/// order `inlist` gives the `rdf:List` it builds. Escaped (`&lt;link`) and live
+/// tags are the same graph, and a paste that declares no graph but writes bare
+/// links still composes. A graph quoted inside `<pre>`/`<code>` is an escaped
+/// value, not an import. RDF itself has no order, so document order is the
+/// composition order; a URL written twice adds nothing a set did not have.
+fn rdfa_composition(content: &str) -> Vec<TileRef> {
+    let tags = raw_tags(content);
+    let spans = graph_spans(&tags);
+    let ranges: Vec<(usize, usize)> = if spans.is_empty() {
+        vec![(0, tags.len())]
+    } else {
+        spans
+            .iter()
+            .map(|s| {
+                let from = tags
+                    .iter()
+                    .position(|t| t.start >= s.start)
+                    .unwrap_or(tags.len());
+                let to = tags
+                    .iter()
+                    .position(|t| t.start >= s.end)
+                    .unwrap_or(tags.len());
+                (from, to)
+            })
+            .collect()
+    };
+
+    let mut refs: Vec<TileRef> = Vec::new();
+    for (from, to) in ranges {
+        let mut literal = 0usize;
+        for tag in tags[from..to].iter() {
+            if is_literal_text(&tag.name) && !tag.self_closing {
+                if tag.closing {
+                    literal = literal.saturating_sub(1);
+                } else {
+                    literal += 1;
+                }
+                continue;
+            }
+            if literal > 0 || tag.closing || (tag.name != "link" && tag.name != "a") {
+                continue;
+            }
+            let imports = tag
+                .attrs
+                .iter()
+                .any(|(k, v)| k == "rel" && v.split_whitespace().any(is_composition_rel));
+            if !imports {
+                continue;
+            }
+            let href = tag
+                .attrs
+                .iter()
+                .find(|(k, _)| k == "href" || k == "resource")
+                .map(|(_, v)| v.trim().to_string())
+                .unwrap_or_default();
+            if !href.is_empty() && !refs.iter().any(|r| r.url == href) {
+                let name = tile_name_from_url(&href);
+                refs.push(TileRef { url: href, name });
+            }
+        }
+    }
     refs
 }
 
@@ -5016,24 +5205,28 @@ fn tile_refs_from_names(names: &[String]) -> Vec<TileRef> {
 
 /// What a composition's tiles are fed: the paste without the RDFa graph that
 /// declared them, since that graph is the statement about the composition
-/// rather than content to render. The graph is expected at the end of the
-/// paste, where the sheaf footer already sits.
-fn body_without_graph(body: &str) -> &str {
-    let mut cut: Option<usize> = None;
-    for marker in [
-        "&lt;div prefix=",
-        "<div prefix=",
-        "&lt;div xmlns:owl",
-        "<div xmlns:owl",
-    ] {
-        if let Some(i) = body.find(marker) {
-            cut = Some(cut.map_or(i, |c: usize| c.min(i)));
+/// rather than content to render. The graph is cut out by its own span, so a
+/// graph in the middle of a paste leaves the prose around it intact, and an
+/// element enclosing the graph (a footer, a wrapper) stays where the paste put
+/// it. Escaped values stay escaped: a graph quoted inside `<pre>` is not this
+/// paste's graph, so it is left in the body as the text it is.
+fn body_without_graph(body: &str) -> String {
+    let spans = graph_spans(&raw_tags(body));
+    if spans.is_empty() {
+        return body.to_string();
+    }
+    let mut out = String::with_capacity(body.len());
+    let mut at = 0usize;
+    for span in spans {
+        if span.start >= at {
+            out.push_str(&body[at..span.start]);
         }
+        at = at.max(span.end);
     }
-    match cut {
-        Some(i) => body[..i].trim_end(),
-        None => body,
+    if at < body.len() {
+        out.push_str(&body[at..]);
     }
+    out.trim().to_string()
 }
 
 /// Render a paste's tile composition: one card per tile, each fed the paste's
@@ -8781,6 +8974,62 @@ mod rdf_composition_tests {
         assert_eq!(body_without_graph(body), "* one\n* two");
         // a paste with no graph is fed unchanged
         assert_eq!(body_without_graph("* one\n"), "* one\n");
+    }
+
+    #[test]
+    fn a_graph_in_the_middle_leaves_the_prose_around_it() {
+        let body = "* one\n\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+  &lt;link rel=&quot;owl:imports&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+&lt;/div&gt;\n\
+\n\
+* two: prose after the graph, still fed to the tiles\n";
+        let fed = body_without_graph(body);
+        assert!(fed.contains("* one"), "prose before kept: {fed}");
+        assert!(fed.contains("* two"), "prose after kept: {fed}");
+        assert!(!fed.contains("owl:imports"), "the graph is not content: {fed}");
+    }
+
+    #[test]
+    fn a_nested_element_does_not_end_the_graph_early() {
+        // rdf_demo's shape: the graph's own element holds another element
+        let body = "* one\n\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+  &lt;div about=&quot;#paste&quot; typeof=&quot;owl:Ontology&quot;&gt;\n\
+    &lt;link rel=&quot;owl:imports&quot; inlist=&quot;&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+  &lt;/div&gt;\n\
+&lt;/div&gt;\n";
+        assert_eq!(rdfa_composition(body).len(), 1);
+        assert_eq!(body_without_graph(body), "* one");
+    }
+
+    #[test]
+    fn the_graph_is_the_element_that_declares_it_not_what_encloses_it() {
+        let body = "* one\n\n<div class=\"footer\">\n\
+&lt;div prefix=&quot;owl: http://www.w3.org/2002/07/owl#&quot;&gt;\n\
+&lt;link rel=&quot;owl:imports&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+&lt;/div&gt;\n</div>\n";
+        assert_eq!(rdfa_composition(body).len(), 1);
+        let fed = body_without_graph(body);
+        assert!(fed.contains("<div class=\"footer\">"), "wrapper kept: {fed}");
+        assert!(!fed.contains("owl:imports"), "the graph is cut out: {fed}");
+    }
+
+    #[test]
+    fn a_graph_quoted_in_a_pre_is_an_escaped_value() {
+        // the paste is showing the syntax, not importing anything
+        let body = "* how to compose:\n\n<pre>\n\
+&lt;link rel=&quot;owl:imports&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;\n\
+</pre>\n";
+        assert!(rdfa_composition(body).is_empty());
+        assert_eq!(body_without_graph(body), body);
+    }
+
+    #[test]
+    fn a_graph_escaped_twice_is_a_value_inside_a_value() {
+        let twice = "&amp;lt;link rel=&amp;quot;owl:imports&amp;quot; \
+href=&amp;quot;/tile/plugin/org_tile&amp;quot; /&amp;gt;";
+        assert!(rdfa_composition(twice).is_empty());
     }
 
     #[test]

@@ -116,6 +116,24 @@ with the graph cut off it — the graph is the statement about the composition,
 not content for the tiles. Each card is itself the triple it renders
 (`rel="owl:imports" resource="<url>"`), so the page says what the paste said.
 
+The paste's graph is the element that declares the namespaces the composition is
+written in (`prefix="owl: …"` / `xmlns:owl`), and it is cut out of the body by
+matching that element's own closing tag. A graph may therefore sit anywhere in a
+paste: in the middle of prose, or inside a wrapper of the paste's own, and what
+surrounds it survives and is fed to the tiles.
+
+Escaped values stay escaped. The paste is not unescaped wholesale before
+matching; each tag is unescaped when it is found, so text that is escaped *one
+level deeper* remains a value rather than becoming markup:
+
+- A graph quoted inside `<pre>`, `<code>`, `<textarea>`, `<script>` or
+  `<style>` is text the paste is showing, not an import — it is neither imported
+  nor cut from the body.
+- A graph escaped twice (`&amp;lt;link … /&amp;gt;`) is a value inside a value
+  and never matches at all.
+- A graph nested inside the paste's own graph is part of the same document graph
+  and its links are imports like any other.
+
 - **A tile is a URL.** `href` may be `/tile/plugin/<name>` under any base path,
   an absolute URL on this host, or `tile:<name>`. A URL this process does not
   serve stays a link plus a note in its card: remote tile URLs are never
