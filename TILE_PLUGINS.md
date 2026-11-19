@@ -2,7 +2,10 @@
 
 What was added on 2026-11-14: seven built-in plugins, the GitHub operation
 library, and the isolated tile executor — plus the two tiles that ship with
-them.
+them. The 2026-11-18 merge (`fix/merge-fixes` and the branches it brought in)
+added `goap`, `links`, `gui2proof`, `p2p`, `ghzone`, `selinux`, `zkperf`, and
+moved the GitHub plugin to `src/github_refs.rs`; `shmem` was rewritten to read
+the live pool over HTTP.
 
 ## 1. Built-in plugins
 
@@ -10,7 +13,7 @@ Registered in `src/main.rs` right after the pre-existing plugins:
 
 ```rust
 registry.register(Box::new(plugins::task::TaskPlugin::new()));
-registry.register(Box::new(plugins::github::GitHubPlugin::new()));
+registry.register(Box::new(github_refs::GitHubPlugin::new()));
 registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
 registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
 registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
@@ -21,13 +24,23 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 
 | Plugin | File | What it answers |
 |---|---|---|
-| `github` | `src/plugins/github.rs` | GitHub issues & PRs — parse refs, render the tile, `fetch`/`attach`/`task`/`pull`/`worktree` actions |
+| `github` | `src/github_refs.rs` | GitHub issues & PRs — parse refs, render the tile, `fetch`/`attach`/`task`/`pull`/`worktree` actions |
 | `lean-ctx` | `src/plugins/lean_ctx.rs` | lean-ctx agent context — MCP tools, memory, knowledge, packages, sessions |
 | `lean-worker` | `src/plugins/lean_worker.rs` | Aristotle compilation worker — `run_planner`, `oracle_status` |
 | `planner` | `src/plugins/planner.rs` | GOAP A\* plan, tile tasks, narrative, oracle status |
-| `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `query`, `list` over the DASL CID blocks |
+| `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `health`/`query`/`list` against the live pool's HTTP API on `127.0.0.1:8150` (`/health`, `/blocks`) |
 | `sops` | `src/plugins/sops.rs` | age/GPG encrypted secrets for deploy configs |
 | `tantivy` | `src/plugins/tantivy.rs` | full-text search over the paste archive |
+| `goap` | `src/plugins/goap.rs` | GOAP tile buttons (State / Plan / Tile-Tasks / Agents / Narrative / Unregistered) → the goap-tile API on `:8842` |
+| `links` | `src/plugins/links.rs` | code-link build requests — tile plus review gate, queue state from `priority` |
+| `gui2proof` | `src/plugins/gui2proof.rs` | GoLive launch-dialog proof — Health / Proof / Checks / Dashboard → `:8843` |
+| `p2p` | `src/plugins/p2p.rs` | ZOS-compatible peer-to-peer frames — encode/decode with witness, index, total |
+
+> **`github` lives at `src/github_refs.rs`, not `src/plugins/github.rs`.**
+> The two existed in parallel after the 2026-11-18 merge — same plugin name
+> (`"github"`), both registered, two distinct `RefKind` types — so the older
+> `plugins/github.rs` was deleted and everything imports `github_refs`
+> (`src/github_ops.rs` included). `plugins::github::*` no longer resolves.
 
 Every plugin follows the same shape: `detect` on paste content (returns
 `is_*` plus a `tile_html` fragment), then one action per button. They are
@@ -35,11 +48,11 @@ reachable at `POST /plugin/<name>/<paste-id>` like the older ones.
 
 Module wiring:
 
-- `src/plugins/mod.rs` declares all seven (it previously listed only
+- `src/plugins/mod.rs` declares every plugin above (it previously listed only
   `approval`, `git`, `git2nora`, `forgejo`, `nora`, `pipelight`, `pipelite`,
   `screenshot`, `task`).
-- `src/lib.rs` declares `github_ops`, `tile_executor`, `tile_isolation`
-  alongside `tiles`.
+- `src/lib.rs` declares `github_ops`, `github_refs`, `tile_executor`,
+  `tile_isolation` alongside `tiles`.
 
 ## 2. `src/github_ops.rs` — the operation half of the GitHub tile
 
