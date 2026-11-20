@@ -437,8 +437,8 @@ What it measured on this host, the first time it ran:
   (`20261119_164309_rbit_main_hphakpe27cz3`, `application/octet-stream` — a zip
   with a flat content type, which is why it is not findable by filename), and
   `cargo build --release -p rbit-server` produced `rbit 0.3.0` (61 MB) which the
-  plugin measures with `--version`: 30 first-party crates, lockfile, vendored
-  deps. Two things it taught the plugin: this workspace's own
+  plugin measures with `--version`: 26 crates plus 4 tools (30 workspace
+  members, counted from manifests), lockfile, vendored deps. Two things it taught the plugin: this workspace's own
   `.cargo/config.toml` redirects artifacts to `.cargo-build/`, so `target/release`
   alone misses the binary; and rbit's default port `:3000` is the port forgejo
   already answers on here — a real collision, not a hypothetical one;
