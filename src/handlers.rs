@@ -5453,6 +5453,10 @@ fn tile_circuit(
 ) -> String {
     let mut results: HashMap<String, String> = HashMap::new();
     let mut cards = String::new();
+    let resolver = circuit
+        .resolver
+        .as_deref()
+        .unwrap_or(crate::plugins::resolve::NAME);
 
     for node in circuit.order() {
         let content = if let Some(input) = &node.input {
@@ -5481,6 +5485,10 @@ fn tile_circuit(
 
         let mut fields: serde_json::Map<String, serde_json::Value> =
             serde_json::Map::new();
+        // What the tile's render function produced, kept apart from the meta
+        // panel this page adds: the artifact is the tile's output, not our
+        // presentation of it.
+        let mut artifact: Option<String> = None;
         let card_body = match registry.execute(&node.tile, &input) {
             Ok(map) => {
                 for (k, v) in &map {
@@ -5498,6 +5506,7 @@ fn tile_circuit(
                         html_escape(&node.tile)
                     ),
                 };
+                artifact = map.get("html").cloned();
                 if !fields.is_empty() {
                     let mut pairs: Vec<String> = fields
                         .iter()
@@ -5547,6 +5556,23 @@ fn tile_circuit(
         } else {
             ""
         };
+        // An element is a composition of functions: render produced the bytes,
+        // resolve addresses them. Both are calls into the plugin registry, so
+        // either can be another plugin without this loop changing.
+        let address = match &artifact {
+            Some(html) => match address_artifact(registry, resolver, &node.tile, html) {
+                Ok(cid) => format!(
+                    " <span class=\"artifact-cid\" title=\"this node's artifact, addressed by plugin `{}`\">{}</span>",
+                    html_escape(resolver),
+                    html_escape(&cid)
+                ),
+                Err(e) => format!(
+                    " <span class=\"tile-note\">unaddressed: {}</span>",
+                    html_escape(&e)
+                ),
+            },
+            None => String::new(),
+        };
         let res = format!(
             "{}{}{}",
             TILE_ROUTE,
@@ -5554,7 +5580,7 @@ fn tile_circuit(
             query
         );
         let head = format!(
-            "<span class=\"node-id\">{id}</span> <a href=\"{base}/tile/plugin/{tile}/{paste}{query}\">{tile}{chip}</a>{from}{output}",
+            "<span class=\"node-id\">{id}</span> <a href=\"{base}/tile/plugin/{tile}/{paste}{query}\">{tile}{chip}</a>{from}{output}{address}",
             id = html_escape(&node.id),
             base = html_escape(base_path),
             tile = html_escape(&node.tile),
@@ -5562,7 +5588,8 @@ fn tile_circuit(
             query = query,
             chip = chip,
             from = from,
-            output = output
+            output = output,
+            address = address
         );
         cards.push_str(&format!(
             "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
@@ -5587,13 +5614,44 @@ fn tile_circuit(
     };
 
     format!(
-        "<div class=\"tiles-section circuit\"><h3>🔌 Circuit <span class=\"tile-note\">{nodes} nodes · {edges} edges · <code>{cid}</code> · drawn in topological order</span></h3>{drawing}{cards}</div>",
+        "<div class=\"tiles-section circuit\"><h3>🔌 Circuit <span class=\"tile-note\">{nodes} nodes · {edges} edges · <code>{cid}</code> · artifacts addressed by <code>{resolver}</code> · drawn in topological order</span></h3>{drawing}{cards}</div>",
         nodes = circuit.nodes.len(),
         edges = circuit.edges.len(),
         cid = html_escape(&circuit.cid()),
+        resolver = html_escape(resolver),
         drawing = drawing,
         cards = cards
     )
+}
+
+/// Address one node's artifact through the resolver plugin the circuit named.
+///
+/// A resolver is a plugin, so this is an ordinary registry call — the same one
+/// `/plugin/{name}/{id}` makes. That is the whole point: replacing the resolver
+/// is registering another plugin under that name, not teaching the renderer a
+/// second way to resolve. A resolver that is missing or returns no address is
+/// reported on the card, never filled in silently.
+fn address_artifact(
+    registry: &plugin::PluginRegistry,
+    resolver: &str,
+    tile: &str,
+    html: &str,
+) -> Result<String, String> {
+    let mut extra: HashMap<String, String> = HashMap::new();
+    extra.insert("mediaType".to_string(), "text/html".to_string());
+    extra.insert("tile".to_string(), tile.to_string());
+    let input = plugin::PluginInput {
+        id: String::new(),
+        content: html.as_bytes().to_vec(),
+        mime: "text/html".into(),
+        url: String::new(),
+        extra,
+        meta: plugin::PasteMeta::default(),
+    };
+    let out = registry.execute(resolver, &input)?;
+    out.get("cid")
+        .cloned()
+        .ok_or_else(|| format!("resolver `{resolver}` returned no cid"))
 }
 
 /// A paste that says it is a circuit and is not: the page says which rule it

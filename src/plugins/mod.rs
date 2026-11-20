@@ -9,6 +9,7 @@ pub mod nora;
 pub mod pipelight;
 pub mod pipelite;
 pub mod planner;
+pub mod resolve;
 pub mod screenshot;
 pub mod shmem;
 pub mod sops;

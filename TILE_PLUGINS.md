@@ -25,6 +25,7 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 | `lean-ctx` | `src/plugins/lean_ctx.rs` | lean-ctx agent context — MCP tools, memory, knowledge, packages, sessions |
 | `lean-worker` | `src/plugins/lean_worker.rs` | Aristotle compilation worker — `run_planner`, `oracle_status` |
 | `planner` | `src/plugins/planner.rs` | GOAP A\* plan, tile tasks, narrative, oracle status |
+| `resolve` | `src/plugins/resolve.rs` | Content-address a rendered artifact — CIDv1, raw, sha2-256 |
 | `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `query`, `list` over the DASL CID blocks |
 | `sops` | `src/plugins/sops.rs` | age/GPG encrypted secrets for deploy configs |
 | `tantivy` | `src/plugins/tantivy.rs` | full-text search over the paste archive |
@@ -461,6 +462,48 @@ that reason.
 The page draws the edges above the cards (`text_native → check`) and repeats
 each node's parents in its head, so the graph is readable without reassembling it
 from card order.
+
+### A resolver is a plugin, and an element is functions
+
+Resolution is not a layer of its own. Addressing an artifact is `execute` on a
+plugin — `resolve` in `src/plugins/resolve.rs` — so it is registered in the same
+registry, listed by `/plugins`, and callable the same way:
+
+```
+curl -X POST localhost:8090/plugin/resolve/some-paste -d '{}'   # addresses that paste's bytes
+```
+
+That makes an element of a circuit a composition of functions rather than one
+opaque step. Each node runs:
+
+| Function | Who | What it returns |
+|---|---|---|
+| `render` | the tile (`registry.execute(node.tile)`) | `html` — the artifact |
+| `resolve` | a resolver plugin (`registry.execute(circuit.resolver)`) | `cid`, `mediaType`, `bytes` |
+
+Both are ordinary plugin calls, so either can be swapped without the circuit
+renderer learning a second way to do anything. Which resolver addresses the
+artifacts is part of the document: `"resolver": "resolve-remote"` on the circuit
+names another plugin, and since it is in the document it is in the CID. A
+resolver that is not registered is reported on each card — `unaddressed: plugin
+'resolve-remote' not found` — and is never quietly omitted or filled in with
+some other address.
+
+The two addresses mean different things and are written differently on purpose:
+
+- the circuit's own address is **`bafyrei…`** — CIDv1/dag-cbor over the canonical
+  document, what `/paste/<id>/circuit.cbor` serves;
+- each node's artifact address is **`bafkrei…`** — CIDv1/raw/sha2-256 over the
+  html the tile produced, which is what `ipfs add --raw-leaves --cid-version=1`
+  computes for those bytes. Checked that way: the `check` node's chip on the
+  live page is `bafkreibzxplx75x5nibjglf6xexzigt3m5y7tmbvvf2phuwai6nlxqgrtm`,
+  and `ipfs add` on that tile's html for the same input returns the same string.
+
+Two nodes that render the same bytes carry the same artifact CID, whatever
+artifact each used — the native and wasm nodes in the demo paste are addressed
+identically because wasm renders what native renders. That equality is a
+property of the artifact, not of the target, which is what makes the address
+worth recording.
 
 ## 8. Build & verify
 

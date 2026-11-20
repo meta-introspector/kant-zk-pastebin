@@ -60,6 +60,11 @@ pub struct Circuit {
     /// The node whose result is the circuit's result.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub output: Option<String>,
+    /// The plugin that addresses each node's artifact. Absent means the
+    /// built-in `resolve`; naming another plugin replaces it without the
+    /// circuit renderer learning a second way to resolve anything.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resolver: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -126,6 +131,13 @@ impl Circuit {
         }
         if self.nodes.is_empty() {
             return Err("a circuit with no nodes renders nothing".to_string());
+        }
+        if let Some(resolver) = &self.resolver {
+            if resolver.trim().is_empty() {
+                return Err(
+                    "`resolver` names no plugin: leave it out to use `resolve`".to_string(),
+                );
+            }
         }
         let mut seen: HashMap<&str, usize> = HashMap::new();
         for (i, node) in self.nodes.iter().enumerate() {
@@ -369,6 +381,9 @@ impl Circuit {
         if let Some(output) = &self.output {
             pairs.push(("output", Value::Text(output.clone())));
         }
+        if let Some(resolver) = &self.resolver {
+            pairs.push(("resolver", Value::Text(resolver.clone())));
+        }
         let doc = canonical_map(pairs);
         let mut bytes = Vec::new();
         ciborium::ser::into_writer(&doc, &mut bytes).expect("a circuit is CBOR-serialisable");
@@ -411,7 +426,7 @@ fn canonical_map(pairs: Vec<(&str, ciborium::value::Value)>) -> ciborium::value:
 /// multicodec field is. Not CBOR's integer head: `0x71` is one byte here and
 /// two there (`0x18 0x71`), and writing the CBOR form gives a well-formed
 /// looking CID that `ipfs dag put` disagrees with.
-fn varint(mut n: u64) -> Vec<u8> {
+pub(crate) fn varint(mut n: u64) -> Vec<u8> {
     let mut out = Vec::new();
     while n >= 0x80 {
         out.push((n as u8) | 0x80);
@@ -488,6 +503,34 @@ mod tests {
         );
         assert!(err.contains("loops"), "{err}");
         assert!(err.contains("a → b → a"), "{err}");
+    }
+
+    #[test]
+    fn naming_a_resolver_addresses_a_different_document() {
+        let plain = parsed(
+            r#"{"type": "tile-circuit", "version": "1",
+                "nodes": [{"id": "a", "tile": "org_tile"}]}"#,
+        );
+        let swapped = parsed(
+            r#"{"type": "tile-circuit", "version": "1", "resolver": "resolve-remote",
+                "nodes": [{"id": "a", "tile": "org_tile"}]}"#,
+        );
+        // Which resolver addresses the artifacts is part of the request, so it
+        // is part of the document, so it is part of the address.
+        assert_ne!(plain.cid(), swapped.cid());
+        let bytes = String::from_utf8_lossy(&swapped.to_dag_cbor()).to_string();
+        assert!(bytes.contains("resolve-remote"));
+    }
+
+    #[test]
+    fn a_resolver_name_that_names_nothing_is_refused() {
+        let err = Circuit::from_paste(
+            r#"{"type": "tile-circuit", "version": "1", "resolver": " ",
+                "nodes": [{"id": "a", "tile": "org_tile"}]}"#,
+        )
+        .unwrap()
+        .unwrap_err();
+        assert!(err.contains("names no plugin"), "{err}");
     }
 
     #[test]
