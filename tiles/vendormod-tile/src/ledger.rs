@@ -206,9 +206,11 @@ pub fn build() -> Option<Ledger> {
         .cloned()
         .unwrap_or_default();
     let exclude = root_manifest.array("workspace", "exclude");
+    // Manifest values are kept as written, so a version arrives quoted.
     let version = root_manifest
         .table("workspace.package")
         .and_then(|entries| entries.get("version").cloned())
+        .map(|value| value.trim_matches('"').to_string())
         .unwrap_or_else(|| "unknown".to_string());
 
     // Members, and every dependency each one declares.

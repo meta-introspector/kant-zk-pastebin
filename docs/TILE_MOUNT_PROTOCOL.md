@@ -506,6 +506,54 @@ depend on them. "Continue vendorizing" is that list, not a status: the 2 modules
 already vendored are transitive patches that no member names, so "2 vendored"
 and "0 of the worklist vendored" are both true and must be said separately.
 
+### Onboarding is five surfaces, not one
+
+"Onboarded" was the last claim still being made in prose, so the tile now
+measures it per surface. A crate can be in the module registry, absent from the
+crate registry, unbuildable outside the workspace, invisible in the build
+chroot and unknown to systemd all at once; each row is a different fix, and each
+is read rather than assumed.
+
+| surface | what is read | state when the tile was last asked |
+|---|---|---|
+| `vendormod` | registry entries whose path segment is the project | **up** — 30 of 3023 entries name rbit |
+| `nora` | the sparse index document cargo would request, per module | **gone** — 0 of 30 have one |
+| `flake.nix` | a `flake.nix` in each member and at the workspace root | **gone** — 0 of 30, no root flake |
+| `chroot` | the checkout's path as it appears inside the chroot root | **up** — after a bind mount, binary present |
+| `systemd` | `rbit*` units, plus the tile's own plugin drop-in | **gone** — no rbit unit; the drop-in is installed |
+
+What the two `up` rows took, and what the three `gone` ones still need:
+
+- **vendormod.** The 30 members were appended to
+  `vendormod-registry.json` as `rbit/<crate>` at 0.3.0, pointing at the GitHub
+  project. This is an edit to a generated artifact: `cargo-vendormod ingest`
+  rebuilds the file from its `source_dir` (`/home/mdupont/dasl`) and would drop
+  them, and the tool's `onboard` subcommand is a stub, so there is no add-one
+  path yet. A backup sits beside the file, and the entries say `not scanned` in
+  `git_status` so a reader can tell them from scanned rows. Onboarding that
+  survives regeneration means adding rbit to that source tree, which is a
+  decision about someone else's checkout, not a write a tile should make.
+- **chroot.** `/mnt/data3/chroot/data/chroot/kant/rgit` did not exist. A bind
+  mount of `/mnt/data3/kant/rgit` there makes the checkout, and the 61 MB binary
+  at `target/release/rbit`, readable from inside the chroot. It is a mount, so
+  it does not survive a reboot; persisting it is a `.mount` unit, and the tile
+  reports the path's absence rather than pretending the mount is permanent.
+- **nora.** 404 for every module. Publishing is `cargo publish --registry nora`
+  in dependency order, which needs a token and 30 ordered publishes; the tile
+  says what is missing and does not attempt it.
+- **flake.nix.** rbit ships no flake, per member or at the root, so a module
+  cannot be built without the workspace's path dependencies.
+- **systemd.** The tile's own registration *is* a unit drop-in (`TILES_DIR`);
+  rbit has no unit, and inventing one that binds the default `:3000` would
+  collide with forgejo on the same host.
+
+Two measurement rules came out of writing it. The nora sweep is one request per
+module **in parallel**: nora answers a missing crate in 12–27 ms, so 30
+sequential probes outran a 600 ms budget and reported `unknown` for a registry
+that had answered every query. And an unreachable index is `unknown`, never
+`gone` — "0 of 30" from a refused port is a claim about the crates that the port
+did not support.
+
 Environment knobs, all with host defaults: `KANT_GITPLAN_ORG`, `KANT_GIT_MIRRORS`,
 `KANT_WORKTREE_ROOTS`, `KANT_TASKS_DIR`, `KANT_NORA_BASE`, `KANT_NORA_CONFIG`,
 `KANT_PIPELIGHT_API`, `KANT_PIPELIGHT_ROOTS`, `KANT_FORGEJO_BASE`,

@@ -29,6 +29,7 @@ use serde_json::json;
 
 pub mod ledger;
 pub mod manifest;
+pub mod onboard;
 
 use ledger::{Ledger, ThirdParty};
 
@@ -172,6 +173,12 @@ fn render(input: &str) -> Response {
             "measured": true,
             "headline": headline(&measured),
             "status": status(&measured),
+            "onboarding": onboard::matrix(
+                std::path::Path::new(&measured.root),
+                &measured.members,
+                measured.registered(),
+                measured.registry.as_ref().map(|registry| registry.modules).unwrap_or(0),
+            ),
             "ledger": measured,
             "worklist": measured.remaining().iter().map(|dep| json!({
                 "crate": dep.name,
@@ -306,6 +313,25 @@ fn index_html(measured: &Ledger) -> String {
         measured.vendored_count(),
         measured.third_party_count()
     ));
+
+    // Five surfaces, five separate answers: "onboarded" is not one fact.
+    out.push_str("<h2>onboarding by surface</h2>");
+    let mut body = String::new();
+    for cell in onboard::matrix(
+        std::path::Path::new(&measured.root),
+        &measured.members,
+        measured.registered(),
+        measured.registry.as_ref().map(|registry| registry.modules).unwrap_or(0),
+    ) {
+        body.push_str(&format!(
+            "<tr><td>{} <b>{}</b></td><td>{}</td><td class=\"bar\">{}</td></tr>",
+            lamp(cell.state, cell.state),
+            esc(cell.substrate),
+            esc(&cell.evidence),
+            esc(&cell.next)
+        ));
+    }
+    out.push_str(&rows(&["surface", "what was read", "what remains"], body));
 
     // What is vendored, and whether it is actually pinned.
     out.push_str("<h2>vendored by path</h2>");
@@ -464,8 +490,16 @@ mod tests {
             .as_str()
             .unwrap()
             .starts_with("continue vendorizing"));
-        // The registry has no rbit entry here, so the status must not be "up".
-        assert_eq!(value["status"], "warn");
+        // The status is the conjunction, not a constant: it may only be "up" when
+        // the registry names the project *and* every vendored module is pinned.
+        let registered = value["ledger"]["registry"]["rbit_entries"].as_u64().unwrap_or(0);
+        let pinned = value["ledger"]["vendored"]
+            .as_array()
+            .map(|modules| modules.iter().all(|module| {
+                module["patched"] == true && module["excluded"] == true
+            }))
+            .unwrap_or(false);
+        assert_eq!(value["status"], if registered > 0 && pinned { "up" } else { "warn" });
         let worklist = value["worklist"].as_array().unwrap();
         assert!(!worklist.is_empty());
         let first = &worklist[0];

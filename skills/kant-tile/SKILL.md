@@ -215,6 +215,13 @@ pub trait Plugin: Send + Sync {
   a tile reachable; `TILES_DIR` at startup makes the same `.so` a plugin that
   `/plugins` lists. Neither implies the other, and only the plugin one needs a
   restart — report which of the two you actually verified.
+- **"Onboarded" is a conjunction of surfaces.** Registry entry, crate index,
+  flake, chroot visibility and a unit are five independent facts about one
+  module; measure each with its own probe and print them as five rows. When the
+  surface you wrote is a *generated* artifact (a registry rebuilt by `ingest`),
+  say in the same breath that the append can vanish — otherwise the green row
+  is a promise the next scan breaks. Probe many hosts in parallel and treat a
+  refused connection as `unknown`, never as "0 of N".
 - **Two half-steps are not one fact.** "2 modules vendored by path" and "0 of the
   74 third-party crates a member names resolve to a vendor path" are both true
   of rbit: the vendored modules are transitive patches nothing names directly.
