@@ -203,6 +203,14 @@ pub trait Plugin: Send + Sync {
   `git --version` run as the unit's user with the unit's supplementary groups;
   a stored library replaced under a loaded tile needs `DELETE`+`PUT` (a plain
   `/api/tiles/reload` keeps the old mapping).
+- **Probe by project, not by literal name.** A plugin that looked for a binary
+  named `rgit` reported `missing` while 52 MB of that forge's source (it is
+  called `rbit`) sat on disk. Look for every name the project ships, then for
+  its source workspace, and rank the answer: `up` only when a binary answers
+  `--version`, `degraded` for a source tree, `missing` for neither.
+- **A built binary is not where the textbook says.** This workspace's
+  `.cargo/config.toml` set `build-dir`, so artifacts landed in `.cargo-build/`
+  and `target/release/` stayed empty; the probe checks both.
 - Env knobs with defaults (`KANT_GITPLAN_ORG`, `KANT_NORA_BASE`,
   `KANT_PIPELIGHT_API`, `KANT_FORGEJO_BASE`, `KANT_SPARQL_URL`, …) so the tile
   runs from a mount document without host changes.

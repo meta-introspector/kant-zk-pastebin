@@ -432,8 +432,20 @@ What it measured on this host, the first time it ran:
 - `fast-pipelight-api.service` answers on `:8091`, which is the port gitplan.org
   still lists as SPARQL, so a SPARQL query there returns 404 and the tile says
   "not the SPARQL endpoint" rather than calling it down;
-- no `rgit` binary or repository exists; the plugin reports `missing` and shows
-  the `git` that actually reads the mirrors;
+- the Rust forge is called **rbit**, and `rgit` is the name people use for it;
+  the plugin now finds both. The source arrived as a 12.9 MB paste attachment
+  (`20261119_164309_rbit_main_hphakpe27cz3`, `application/octet-stream` — a zip
+  with a flat content type, which is why it is not findable by filename), and
+  `cargo build --release -p rbit-server` produced `rbit 0.3.0` (61 MB) which the
+  plugin measures with `--version`: 30 first-party crates, lockfile, vendored
+  deps. Two things it taught the plugin: this workspace's own
+  `.cargo/config.toml` redirects artifacts to `.cargo-build/`, so `target/release`
+  alone misses the binary; and rbit's default port `:3000` is the port forgejo
+  already answers on here — a real collision, not a hypothetical one;
+- a project is not a literal binary name. `rgit` was reported `missing` for a
+  day while 52 MB of its source sat on disk, because the probe looked for the
+  wrong string; the fix was to search by project, report a source tree as
+  `degraded` (not `up`), and only claim `up` when a binary answers;
 - the forgejo join has to try the flattened mirror name (`mdupont/github.com__
   <owner>__<repo>`) and then the search API; most units genuinely have no
   project, which is the plan's own measured baseline.
