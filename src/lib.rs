@@ -50,4 +50,5 @@ pub mod tantivy_search;
 pub mod tile_executor;
 pub mod tile_isolation;
 pub mod tiles;
+pub mod wasm_tile;
 pub mod view;

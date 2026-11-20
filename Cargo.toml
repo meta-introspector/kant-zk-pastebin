@@ -85,6 +85,7 @@ tantivy = "0.22"
 futures = "0.3"
 tokio-postgres = { version = "0.7", features = ["with-uuid-1", "with-chrono-0_4"] }
 deadpool-postgres = { version = "0.12" }
+wasmtime = { version = "50.0.1", default-features = false, features = ["runtime", "cranelift"] }
 
 [dev-dependencies]
 chromiumoxide = "0.7"

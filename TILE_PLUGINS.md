@@ -70,6 +70,20 @@ entry runs natively (the `.so` is loaded in the parent process).
 `LoadedTile` now keeps its `lib_path` (`LoadedTile::lib_path()`) so the
 executor can dlopen the same file from inside the chroot.
 
+A wasm host cannot hand a tile a pointer into its own address space, so the
+interface has one more symbol, exported by every tile that is built for wasm:
+
+```c
+unsigned char *tile_alloc(size_t len);      /* a buffer in the module's memory */
+void           tile_dealloc(unsigned char *ptr, size_t len);
+```
+
+The host asks for `len` bytes (terminator included), writes the input there,
+and calls `tile_render` with that offset — the same call the dlopen'd loader
+makes, with a pointer the callee can actually dereference. Native tiles are
+unaffected: `tile_alloc` is additive, and a deploy that never asks for wasm
+never calls it.
+
 `tile_render` receives the paste's own content as a single string
 (`PluginInput::tile_input()`), not a JSON envelope: a tile decides what that
 string means — a CID for `ipld-query-tile`, a query for `sparql-query-tile`,
@@ -261,7 +275,11 @@ org_tile.wasm                       # cargo build --target wasm32-unknown-unknow
 ```
 
 Both are discovered from `TILES_DIR`, named by the file: `lib<name>.so` is the
-native artifact, `<name>.wasm` the wasm one, and either may be absent.
+native artifact, `<name>.wasm` the wasm one, and either may be absent. All six
+tile crates in `tiles/` build both ways today (`zos-circuit-tile` is the
+exception: it depends on `erdfa-dasl`, a native crate, so it has no wasm
+artifact). Suspiciously, nothing in them had to change — they are functions of
+one string, and the only thing a wasm build needs beyond that is `tile_alloc`.
 
 ### The reference says which artifact
 
@@ -291,8 +309,8 @@ in-process loader and the chrooted executor answer the same paste identically:
 
 | Reference | Answer |
 |---|---|
-| no target, or `target=native` | the native artifact |
-| `target=wasm`, artifact present | refused: names the `.wasm` path and says this build links no wasm runtime |
+| no target, or `target=native` | the native artifact, in process or in its chroot |
+| `target=wasm`, artifact present | the wasm artifact, in a fresh `Store` |
 | `target=wasm`, no artifact | refused: says only native exists |
 | `target=wasip2` | refused: names the unknown target and the ones this build knows |
 
@@ -300,14 +318,33 @@ Refusal rather than fallback is the point: a paste that asked for one program
 must not be quietly shown another. The refusal is an error inside the card, so
 the rest of the composition still renders.
 
-**Not there yet:** the wasm path stops at the refusal. The artifact is built and
-named, but no wasm runtime is linked in, so `target=wasm` cannot render. That is
-one dependency and one executor (instantiate the module, call `tile_render` with
-the input string in linear memory, read the result back) — not a change to any
-tile. Also unimplemented is the DAG-CBOR side of a circuit: `ciborium` and
-`ipld-core` are already dependencies, so a paste can carry a CID-addressed
-datagram document, but the schema of that document (which fields name tiles,
-targets, inputs and edges) is a decision, not a default.
+### What the wasm host gives a tile
+
+`src/wasm_tile.rs` runs the module with wasmtime: build an `Engine`, compile the
+file, instantiate with an empty `Linker`, place the input through `tile_alloc`,
+call `tile_render` or `tile_render_meta`, read the NUL-terminated result out of
+linear memory, and let the tile free both sides.
+
+Three policies are deliberate:
+
+- **No imports.** A module that imports anything is refused, naming the
+  imports: a tile is handed its input, it is not given a host. No WASI, no
+  clock, no filesystem — the same guarantee `chroot` gives natively, from the
+  other direction.
+- **Fuel.** `Store::set_fuel` bounds a render, so a tile that loops is stopped
+  instead of holding the request open.
+- **The sandbox is the artifact's, not the deployment's.** A wasm artifact runs
+  in process even when the native artifact of the same tile is configured for a
+  chroot, because the module cannot reach the filesystem to begin with.
+
+Compilation happens per render (~15 ms for the 555 KB org tile) and could be
+cached by artifact path and mtime if it ever shows up in a profile.
+
+**Not there yet:** the DAG-CBOR side of a circuit. `ciborium` and `ipld-core`
+are already dependencies, so a paste can carry a CID-addressed datagram
+document, but the schema of that document (which fields name tiles, targets,
+inputs and edges) is a decision, not a default; the RDFa graph is the
+specification until it is made.
 
 ## 7. Composition on a paste page
 

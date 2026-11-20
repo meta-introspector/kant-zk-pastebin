@@ -54,6 +54,7 @@ mod splitter;
 // so the executor and its namespace plumbing have to be declared here too.
 mod tile_executor;
 mod tile_isolation;
+mod wasm_tile;
 
 #[derive(Parser)]
 #[command(

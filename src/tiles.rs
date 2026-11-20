@@ -67,15 +67,18 @@ pub(crate) fn targets_of(name: &str) -> Vec<TileTarget> {
 /// through the in-process loader and the same tile reached through the chrooted
 /// executor cannot disagree about it.
 pub(crate) enum TargetChoice {
-    Render(TileTarget),
-    /// The paste asked for an artifact that exists but cannot run here, or for a
-    /// target nobody compiled. Named, never silently replaced by native.
+    /// Run the tile natively, through dlopen.
+    Native,
+    /// Run the tile's wasm artifact, by path.
+    Wasm(PathBuf),
+    /// The paste asked for an artifact nobody compiled, or for a target this
+    /// build does not know. Named, never silently replaced by native.
     Refuse(String),
 }
 
 pub(crate) fn choose_target(name: &str, input: &PluginInput) -> TargetChoice {
     let raw = match input.extra.get(TARGET_KEY) {
-        None => return TargetChoice::Render(TileTarget::Native),
+        None => return TargetChoice::Native,
         Some(raw) => raw,
     };
     match TileTarget::parse(raw) {
@@ -83,18 +86,13 @@ pub(crate) fn choose_target(name: &str, input: &PluginInput) -> TargetChoice {
             "tile '{}': unknown target {:?} — this build knows native, wasm",
             name, raw
         )),
-        Some(TileTarget::Native) => TargetChoice::Render(TileTarget::Native),
+        Some(TileTarget::Native) => TargetChoice::Native,
         Some(TileTarget::Wasm) => match wasm_artifact(name) {
             None => TargetChoice::Refuse(format!(
                 "tile '{}' asked for the wasm target but only native exists",
                 name
             )),
-            Some(path) => TargetChoice::Refuse(format!(
-                "tile '{}' asked for the wasm target: {} exists, but this build links no wasm \
-                 runtime. Ask for target=native or leave the target out.",
-                name,
-                path.display()
-            )),
+            Some(path) => TargetChoice::Wasm(path),
         },
     }
 }
@@ -224,15 +222,16 @@ impl Plugin for TilePlugin {
     }
 
     /// Which artifact a reference asked for is `choose_target`'s decision; a
-    /// target that exists but cannot run here is an error naming the artifact,
-    /// because falling back would render a different program than the one the
-    /// composition asked for.
+    /// target nobody compiled is an error naming it, because falling back would
+    /// render a different program than the one the composition asked for.
     fn execute(&self, input: &PluginInput) -> PluginResult {
         match choose_target(self.tile.name(), input) {
             TargetChoice::Refuse(msg) => Err(msg),
-            TargetChoice::Render(TileTarget::Native) => self.render_native(input),
-            // `choose_target` refuses wasm while no runtime is linked in.
-            TargetChoice::Render(TileTarget::Wasm) => self.render_native(input),
+            TargetChoice::Native => self.render_native(input),
+            TargetChoice::Wasm(path) => {
+                let rendered = crate::wasm_tile::render(&path, &input.tile_input(), &input.tile_meta_json())?;
+                crate::tile_executor::tile_result_map(&rendered)
+            }
         }
     }
 }

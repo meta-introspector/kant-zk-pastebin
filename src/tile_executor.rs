@@ -116,6 +116,26 @@ pub fn resolve_tile_config(
 // TileExecutor
 // ---------------------------------------------------------------------------
 
+/// A tile's JSON reply as a `PluginResult`. Every target produces the same JSON,
+/// so this is the one place a tile's output is read.
+pub(crate) fn tile_result_map(output: &str) -> PluginResult {
+    let parsed: serde_json::Value =
+        serde_json::from_str(output).map_err(|e| format!("parse tile response: {}", e))?;
+    let mut map = HashMap::new();
+    if let Some(obj) = parsed.as_object() {
+        for (k, v) in obj {
+            map.insert(
+                k.clone(),
+                match v {
+                    serde_json::Value::String(s) => s.clone(),
+                    other => other.to_string(),
+                },
+            );
+        }
+    }
+    Ok(map)
+}
+
 /// An executor for a single tile. Wraps a DiscoveredTile and manages
 /// its execution lifecycle (process spawning, IPC, cleanup).
 pub struct TileExecutor {
@@ -196,22 +216,7 @@ impl TileExecutor {
                 free_fn(result_ptr);
             }
 
-            let parsed: serde_json::Value = serde_json::from_str(&result_str)
-                .map_err(|e| format!("parse tile response: {}", e))?;
-
-            let mut map = HashMap::new();
-            if let Some(obj) = parsed.as_object() {
-                for (k, v) in obj {
-                    map.insert(
-                        k.clone(),
-                        match v {
-                            serde_json::Value::String(s) => s.clone(),
-                            other => other.to_string(),
-                        },
-                    );
-                }
-            }
-            Ok(map)
+            tile_result_map(&result_str)
         }
     }
 }
@@ -246,17 +251,25 @@ impl Plugin for TileExecutor {
         // A paste may ask for a particular artifact of this tile; the decision
         // is `tiles::choose_target`'s, so the chrooted path and the in-process
         // path answer a reference the same way.
-        match crate::tiles::choose_target(self.tile.name(), input) {
-            crate::tiles::TargetChoice::Refuse(msg) => return Err(msg),
-            crate::tiles::TargetChoice::Render(_) => {}
+        let tile_input = input.tile_input();
+        let tile_meta = input.tile_meta_json();
+
+        let choice = crate::tiles::choose_target(self.tile.name(), input);
+        // A wasm artifact carries its own sandbox — no syscalls, no filesystem,
+        // no ambient authority — so it runs here whether or not the native
+        // artifact of the same tile is chrooted.
+        if let crate::tiles::TargetChoice::Wasm(path) = choice {
+            let rendered = crate::wasm_tile::render(&path, &tile_input, &tile_meta)?;
+            return tile_result_map(&rendered);
+        }
+        if let crate::tiles::TargetChoice::Refuse(msg) = choice {
+            return Err(msg);
         }
 
         // The tile ABI is one string: the paste's own content (see
         // `PluginInput::tile_input`). Isolated tiles receive the same string
         // over the pipe; only their JSON *output* is parsed.
-        let tile_input = input.tile_input();
-        let tile_meta = input.tile_meta_json();
-
+        //
         // Execute via isolated child process or native dlopen
         match &self.config {
             Some(cfg) if !cfg.native => execute_isolated(&self.tile, cfg, &tile_input, &tile_meta),
@@ -289,22 +302,7 @@ fn execute_isolated(
     wait_finish(&mut handle)
         .map_err(|e| format!("wait: {}", e))?;
 
-    let parsed: serde_json::Value = serde_json::from_str(&output)
-        .map_err(|e| format!("parse output: {}", e))?;
-
-    let mut map = HashMap::new();
-    if let Some(obj) = parsed.as_object() {
-        for (k, v) in obj {
-            map.insert(
-                k.clone(),
-                match v {
-                    serde_json::Value::String(s) => s.clone(),
-                    other => other.to_string(),
-                },
-            );
-        }
-    }
-    Ok(map)
+    tile_result_map(&output)
 }
 
 #[cfg(test)]

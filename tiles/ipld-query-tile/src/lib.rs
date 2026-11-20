@@ -104,6 +104,31 @@ pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
     }
 }
 
+/// Hand the host a buffer inside this module's memory to write the input into.
+///
+/// A dlopen'd caller hands over a pointer into its own address space, which
+/// means nothing to a wasm module: pointers are offsets into this module's
+/// linear memory. So a tile that can be loaded as wasm exports an allocator, the
+/// host writes the NUL-terminated input at the returned offset, and calls
+/// `tile_render` with it. `len` includes the terminator, so it is never zero.
+#[no_mangle]
+pub extern "C" fn tile_alloc(len: usize) -> *mut u8 {
+    let mut buf: Vec<u8> = Vec::with_capacity(len);
+    let ptr = buf.as_mut_ptr();
+    std::mem::forget(buf);
+    ptr
+}
+
+/// Give back a buffer from `tile_alloc`, once the host is done with it.
+#[no_mangle]
+pub extern "C" fn tile_dealloc(ptr: *mut u8, len: usize) {
+    if !ptr.is_null() && len > 0 {
+        unsafe {
+            drop(Vec::from_raw_parts(ptr, 0, len));
+        }
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn tile_free_result(ptr: *mut c_char) {
     if !ptr.is_null() {
