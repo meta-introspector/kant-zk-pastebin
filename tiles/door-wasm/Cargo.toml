@@ -1,0 +1,14 @@
+[package]
+name = "door-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The door renderer as a wasm module: a host fetches the page, this draws the frame"
+
+[lib]
+name = "door_wasm"
+# A module for wasm32, and the same code as a native `.so` for hosts that
+# would rather `dlopen` a door than run a wasm runtime.
+crate-type = ["cdylib"]
+
+[dependencies]
+door-core = { path = "../door-core" }

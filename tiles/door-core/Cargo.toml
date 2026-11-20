@@ -8,4 +8,10 @@ description = "Door rendering: a page laid out into a fixed ASCII frame"
 name = "door_core"
 crate-type = ["rlib"]
 
+# `door`: the same frame, rendered from a shell where there is no server. Shares
+# the crate's geometry and renderers rather than piping through the pastebin.
+[[bin]]
+name = "door"
+path = "src/main.rs"
+
 [dependencies]

@@ -4,7 +4,9 @@
 //! same crate the `obscura_door` tile plugin links against. This module is the
 //! route: it turns a query string into a door spec, renders it off the async
 //! workers, and answers either as a page (a form plus the frame) or as the
-//! frame alone (`?format=text`), which is what you want in a terminal.
+//! frame alone (`?format=text`), which is what you want in a terminal. A client
+//! that does not ask for HTML — `curl`, a script, `Accept: */*` — gets the frame
+//! without having to remember the flag.
 //!
 //! Two properties are worth stating because they are deliberate:
 //!
@@ -35,6 +37,33 @@ pub fn spec_from_pairs(pairs: &[(String, String)], origin: &str) -> Spec {
         spec.renderer = Renderer::Source;
     }
     spec
+}
+
+/// Whether to answer with the frame alone rather than the page that shows it.
+///
+/// `?format=text` (or a bare `?text`) asks outright. Without either, the
+/// client's `Accept` decides: a browser lists `text/html` and gets the page, a
+/// terminal (`curl` sends `Accept: */*`) gets the frame. So
+/// `curl 'host:8090/door?url=/tiles'` is a door, and the same URL in a browser
+/// is the door plus the form that made it.
+pub fn wants_text(format: Option<&str>, has_text_flag: bool, accept: Option<&str>) -> bool {
+    if let Some(format) = format {
+        return format.eq_ignore_ascii_case("text");
+    }
+    if has_text_flag {
+        return true;
+    }
+    let accept = match accept {
+        Some(accept) => accept.to_ascii_lowercase(),
+        // A request that says nothing about what it wants is not a browser.
+        None => return true,
+    };
+    match (accept.find("text/html"), accept.find("text/plain")) {
+        // Both named: whichever was asked for first wins.
+        (Some(html), Some(plain)) => plain < html,
+        (Some(_), None) => false,
+        (None, _) => true,
+    }
 }
 
 fn allow_remote() -> bool {
@@ -77,11 +106,13 @@ pub async fn door_page(
         .collect();
     let spec = spec_from_pairs(&pairs, &origin);
 
-    let as_text = query
-        .get("format")
-        .map(|f| f.eq_ignore_ascii_case("text"))
-        .unwrap_or(false)
-        || query.contains_key("text");
+    let as_text = wants_text(
+        query.get("format").map(String::as_str),
+        query.contains_key("text"),
+        req.headers()
+            .get(actix_web::http::header::ACCEPT)
+            .and_then(|value| value.to_str().ok()),
+    );
 
     let door = match guard(&spec, &origin) {
         Some(refused) => refused,
@@ -291,6 +322,24 @@ mod tests {
         assert!(html.contains("(window from line 41)"), "{html}");
         // One renderer per link, not two that disagree by position.
         assert_eq!(html.matches("renderer=").count(), 2, "{html}");
+    }
+
+    #[test]
+    fn a_terminal_gets_the_frame_and_a_browser_gets_the_page() {
+        // curl, wget, a script: no format asked for, and no HTML in Accept.
+        assert!(wants_text(None, false, Some("*/*")));
+        assert!(wants_text(None, false, None));
+        assert!(wants_text(None, false, Some("text/plain")));
+        // A browser asks for the page.
+        assert!(!wants_text(
+            None,
+            false,
+            Some("text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+        ));
+        // An explicit format beats Accept, either way.
+        assert!(wants_text(Some("text"), false, Some("text/html")));
+        assert!(!wants_text(Some("html"), false, Some("*/*")));
+        assert!(wants_text(None, true, Some("text/html")));
     }
 
     #[test]

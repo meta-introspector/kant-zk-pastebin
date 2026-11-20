@@ -537,6 +537,23 @@ pub fn dump_browser(url: &str) -> Result<String, String> {
 // The source renderer
 // ---------------------------------------------------------------------------
 
+/// The page a renderer hands to `compose`: an HTML body reduced to markdown,
+/// anything else taken as it is.
+///
+/// Shared by the socket renderer and the local runtimes — the `door` binary and
+/// the wasm module — so a page laid out in a terminal, a page laid out in a
+/// browser, and a page drawn from bytes a caller already had all go through the
+/// same reduction. Given the same content type and body, they cannot draw
+/// different doors.
+pub fn page_text(content_type: &str, body: &[u8]) -> String {
+    let text = String::from_utf8_lossy(body).to_string();
+    if content_type.to_ascii_lowercase().contains("html") {
+        html_to_markdown(&text)
+    } else {
+        text
+    }
+}
+
 /// Fetch `url` over plain HTTP and reduce the page to the same markdown shape
 /// the browser renderer produces.
 ///
@@ -557,15 +574,8 @@ pub fn dump_source(url: &str) -> Result<String, String> {
         if !(200..300).contains(&status) {
             return Err(format!("{url} answered HTTP {status}"));
         }
-        let content_type = header(&headers, "content-type")
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        let text = String::from_utf8_lossy(&body).to_string();
-        return Ok(if content_type.contains("html") {
-            html_to_markdown(&text)
-        } else {
-            text
-        });
+        let content_type = header(&headers, "content-type").unwrap_or_default();
+        return Ok(page_text(&content_type, &body));
     }
     Err(format!("too many redirects from {url}"))
 }

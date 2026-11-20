@@ -584,18 +584,43 @@ sandbox_data3`.
 
 A door is a page shown through a fixed text window — 80 columns by 20 rows, the
 terminal a BBS caller was given. The rendering is one crate, `tiles/door-core`
-(lib `door_core`), and there are two surfaces over it:
+(lib `door_core`), and four surfaces over it:
 
 | Surface | Where | What it draws |
 |---|---|---|
-| `GET /door` | `src/door.rs` | Any page of this server: `?url=/tiles&cols=100&rows=30&renderer=source`. Answers as a page with the form that made the door, or `?format=text` for the frame alone |
+| `GET /door` | `src/door.rs` | Any page of this server: `?url=/tiles&cols=100&rows=30&renderer=source`. Answers as a page with the form that made the door to a client that asks for HTML, and as the frame alone to one that does not (`curl`) or that passes `?format=text` |
 | `obscura_door` tile | `tiles/obscura-door` | A paste's door card. The plugin is now only the tile ABI (`tile_ping`, `tile_render`, `tile_render_meta`, `tile_free_result`) over the same crate |
+| `door` | `tiles/door-core/src/main.rs` | The same door from a shell, fetching the page itself: `door url=/tiles from=20`, or `door --page - < page.md` for text you already have |
+| `door-wasm` | `tiles/door-wasm` + `scripts/door-wasm.mjs` | The same door compiled to `wasm32-unknown-unknown`, with a node host for the network and the filesystem |
 
 The crate owns the spec, the two renderers, the markdown reduction and the
 frame, so a door drawn for a paste and a door drawn for a route cannot drift
 apart. The spec is the same on both: `url` (a path on this server, or an
 absolute URL), `cols`/`rows` (or one `Door: 100x30` value), `renderer`, and
 `skip`/`from`.
+
+**Local doors.** `scripts/door-install.sh` builds and installs both local
+runtimes into `$PREFIX` (default `~/.local`): `door` (native, 772K) and
+`door-wasm` (a 91K module plus the node host). Their arguments are the route's
+query string, word for word — `url=/tiles from=20 cols=100` — because the route,
+the paste door, the binary and the module all build a `Spec` with the same
+`from_query`. A door found in a terminal is therefore repeated on the command
+line unchanged, and all four draw the same frame from the same page.
+
+The wasm module is the renderer alone: a sandbox has neither socket nor browser,
+so the host fetches (or reads a file) and hands the bytes in through linear
+memory — `door_alloc`, `door_free`, and `door_render`, which returns
+`[u64 length][utf-8 frame]`. A page that never arrived and a `renderer=browser`
+door both come back as frames with one sentence saying so, for the same reason a
+socket refusal does: a door that shows nothing is indistinguishable from a dead
+one. The crate also builds natively as a `cdylib`, for a host that would rather
+`dlopen` a door than run a wasm runtime.
+
+**Which answer.** Without a `format`, `/door` reads the `Accept` header: a
+browser lists `text/html` and gets the page (form, frame, explanations), while
+`curl` sends `*/*` and gets the frame. `?format=text` and `?format=html` override
+that in either direction, and a script that wants the frame needs no flag at all:
+`curl '127.0.0.1:8090/door?url=/tiles&from=20'`.
 
 **Two renderers, one window.**
 
@@ -663,8 +688,9 @@ so `?target=wasm` is refused by the usual rule rather than silently served from
 the native artifact. `/door` itself is not a tile: it takes the request's own
 origin, so a door served behind a proxy draws the server it was opened from.
 
-Live: `/door?url=/tiles&format=text` (this page as a door), the same page from
-its twentieth line with `/door?url=/tiles&from=20&format=text`, and the pastes
+Live: `curl '127.0.0.1:18090/door?url=/tiles&from=20'` (this page as a door,
+from its twentieth line, no format flag), `door url=/tiles from=20` and
+`door-wasm url=/tiles from=20` for the same frame locally, and the pastes
 `20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_bbs_chroot_browser`
 and `20261120_195620_the_tiles_page_from_line_20_api_url` (a paste whose door
 says `From: 20`).
@@ -677,6 +703,9 @@ nix develop -c cargo check --all-targets
 
 # the release binary the flake ships
 make build            # nix build .#kant-pastebin
+
+# both local doors -> ~/.local/bin/{door,door-wasm}
+scripts/door-install.sh
 
 # the tile as a loadable plugin .so
 nix develop -c cargo build --release --manifest-path tiles/vaicu-task-tile/Cargo.toml
