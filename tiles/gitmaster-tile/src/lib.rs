@@ -374,6 +374,44 @@ fn office_html(cx: &Ctx) -> String {
     shell("gitmaster", "the gitplan policy, measured", &body)
 }
 
+/// rbit is thirty plugins, not one. This is the tree they hang from: every
+/// workspace member as its own route, with the module count stated so an empty
+/// list is visibly empty rather than quietly short.
+fn modules_html(_cx: &Ctx) -> String {
+    let root = plugins::rbit::workspace();
+    let modules = root
+        .as_deref()
+        .map(plugins::rbit::discover)
+        .unwrap_or_default();
+    let mut out = format!(
+        "<h2>rgit, decomposed</h2><p class=\"note\">every member of the rbit workspace is a plugin of its own — {} found on this host</p>",
+        modules.len()
+    );
+    let Some(root) = root else {
+        out.push_str(
+            "<p class=\"mono\">no workspace to decompose; <a href=\"plugins/rgit\">rgit</a> says why</p>",
+        );
+        return out;
+    };
+    if modules.is_empty() {
+        out.push_str("<p class=\"mono\">the workspace lists no members</p>");
+        return out;
+    }
+    out.push_str("<div class=\"grid\">");
+    for module in &modules {
+        let finding = plugins::rbit::finding_for(module, &root);
+        out.push_str(&format!(
+            "<div class=\"card\"><a href=\"plugins/{}\">{}</a> {}<div class=\"mono\">{}</div></div>",
+            module.slug(),
+            lamp(finding.status),
+            esc(module.slug()),
+            esc(&finding.headline)
+        ));
+    }
+    out.push_str("</div>");
+    out
+}
+
 fn plugin_page(plugin: &dyn Plugin, cx: &Ctx, query: &std::collections::BTreeMap<String, String>) -> Response {
     let mut body = format!("<p class=\"what\">{}</p>", esc(plugin.what()));
     if plugin.id() == "plocate" {
@@ -400,6 +438,9 @@ fn plugin_page(plugin: &dyn Plugin, cx: &Ctx, query: &std::collections::BTreeMap
         }
     }
     body.push_str(&finding_html(&probe(plugin, cx)));
+    if plugin.id() == "rgit" {
+        body.push_str(&modules_html(cx));
+    }
     html(shell(plugin.title(), plugin.id(), &body))
 }
 
@@ -508,10 +549,11 @@ fn render(request_text: &str) -> Response {
                 ));
             }
             body.push_str("</div>");
+            body.push_str(&modules_html(&cx));
             if json_wanted {
                 return json_response(&fleet_json(&cx));
             }
-            html(shell("plugins", "one per source", &body))
+            html(shell("plugins", "one per source, one per module", &body))
         }
         "conformance" => {
             let report = scoreboard(&cx, limit_from(&request.query));

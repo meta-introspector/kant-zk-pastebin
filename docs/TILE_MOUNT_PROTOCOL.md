@@ -394,9 +394,16 @@ is the short version of all of this.
 ### A tile with plugins: the gitmaster
 
 `tiles/gitmaster-tile/` is the other shape a cdylib takes: one library that
-reads seven sources and shows them as one office. `plugin.rs` holds the trait —
+reads eight sources and shows them as one office. `plugin.rs` holds the trait —
 `id`, `title`, `what`, `probe(&Ctx) -> Finding` — and `plugins/mod.rs` is the
 registry, so adding a source is adding a module and a line, not a new tile.
+The trait returns `&str`, not `&'static str`, for one reason: a source can be
+decomposed. rbit is a 30-member workspace, so each member is a plugin of its own
+(`rbit-core`, `rbit-git`, `rbit-server`, …) whose id is the crate name read from
+the manifest on disk; `find()` resolves a member only if the workspace really
+lists it, and a plausible-looking name that is not a member is a 404. `plugins`
+shows the tree, `plugins/<crate>` is one module's manifest, source size,
+dependencies and vendored modules.
 `conformance.rs` is a second layer over the same findings: gitplan.org's five
 properties, measured per unit.
 
@@ -404,8 +411,9 @@ properties, measured per unit.
 |---|---|
 | `/tile/gitmaster/` | the office: the plan, one lamp per plugin, the scoreboard top |
 | `…/plan` | `~/dotagents/gitplan.org`, parsed — headings and the numbered policy |
-| `…/plugins` | the registry: what each plugin is evidence for |
+| `…/plugins` | the registry: what each plugin is evidence for, then rbit decomposed |
 | `…/plugins/<id>` | one source; `…/plugins/plocate?q=nginx` is a search |
+| `…/plugins/<crate>` | one rbit workspace member — its manifest, source, deps |
 | `…/conformance` | the five properties per unit, `?limit=` to widen, `?format=json` |
 | `…/fleet.json` | everything above, as JSON |
 
@@ -446,6 +454,15 @@ What it measured on this host, the first time it ran:
   day while 52 MB of its source sat on disk, because the probe looked for the
   wrong string; the fix was to search by project, report a source tree as
   `degraded` (not `up`), and only claim `up` when a binary answers;
+- **vendormod is two onboardings, and they disagree.** rbit carries `gix-utils`
+  and `sqlx-sqlite` in `vendor/rust/`, pinned by path and excluded from the
+  workspace — 2 of 2 pinned — while the vendormod registry (2,993 modules,
+  `source_dir = /home/mdupont/dasl`) holds **no entry naming rbit**. The plugin
+  reports both and stays `degraded`: carrying vendored modules is not the same
+  fact as being registered. Measuring it also caught a false positive worth
+  recording — a substring test for "rbit" counted `submodules/arbitrary` as an
+  rbit entry and flipped the finding to `up`. Only a path segment that *is* the
+  project counts;
 - the forgejo join has to try the flattened mirror name (`mdupont/github.com__
   <owner>__<repo>`) and then the search API; most units genuinely have no
   project, which is the plan's own measured baseline.

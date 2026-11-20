@@ -124,15 +124,15 @@ pub fn page_title(html: &str) -> Option<String> {
 }
 
 impl Plugin for Pipelight {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "pipelight"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "pipelight"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the orchestrator: does the binary resolve, which repos carry a pipeline, does the front answer"
     }
 

@@ -75,15 +75,15 @@ pub fn is_ours(path: &str) -> bool {
 }
 
 impl Plugin for Systemd {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "systemd"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "systemd"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the fleet: running units, and whether each ExecStart still resolves"
     }
 

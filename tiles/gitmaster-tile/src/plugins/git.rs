@@ -100,15 +100,15 @@ pub fn scan_worktrees(roots: &[std::path::PathBuf], budget: usize, deadline: Ins
 }
 
 impl Plugin for Git {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "git"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "git mirrors"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the mirror rule: bare mirrors first, a worktree only when the mirror is missing"
     }
 

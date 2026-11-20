@@ -99,15 +99,15 @@ fn facts_for(path: &Path, text: &str) -> Vec<Fact> {
 }
 
 impl Plugin for Plan {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "plan"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "gitplan.org"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the policy: five server properties, the mirror rule, the open decisions"
     }
 

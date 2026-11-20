@@ -106,15 +106,15 @@ pub fn cache_counters(metrics: &str) -> Vec<(String, String, u64)> {
 }
 
 impl Plugin for Nora {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "nora"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "nora (getnora)"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the registry: is it answering, what does it hold, and is the crates.io proxy still on"
     }
 

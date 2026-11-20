@@ -71,15 +71,15 @@ pub fn search(term: &str, limit: usize) -> Result<(usize, Vec<String>), String> 
 }
 
 impl Plugin for Plocate {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "plocate"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "plocate"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the filesystem index: what it holds, and whether this process may read it"
     }
 

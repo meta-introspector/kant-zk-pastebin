@@ -203,6 +203,19 @@ pub trait Plugin: Send + Sync {
   `git --version` run as the unit's user with the unit's supplementary groups;
   a stored library replaced under a loaded tile needs `DELETE`+`PUT` (a plain
   `/api/tiles/reload` keeps the old mapping).
+- **Decompose a workspace instead of summarising it.** rbit is 30 workspace
+  members; one plugin saying "the binary is built" cannot say which module a
+  fact belongs to. Give each member its own plugin whose id is the crate name,
+  resolve the route only for members the workspace actually lists, and let the
+  parent page show the tree. This is the one place `Plugin::id` must return
+  `&str` rather than `&'static str`.
+- **A substring match is not an identity.** For "onboarded in the vendormod
+  registry", `name.contains("rbit")` matched `submodules/arbitrary` and turned a
+  `degraded` host into `up`. Match a whole path segment.
+- **A symlink to a directory is not a file.** `symlink_metadata().is_dir()` is
+  false for a link, so a readable linked checkout reported as `file` and the
+  plugin fell through to a stale registry. Report `dir (symlink)` and say
+  `unreadable here` when the link's target cannot be opened.
 - **Probe by project, not by literal name.** A plugin that looked for a binary
   named `rgit` reported `missing` while 52 MB of that forge's source (it is
   called `rbit`) sat on disk. Look for every name the project ships, then for

@@ -172,15 +172,15 @@ pub fn inspect_source(root: &Path) -> Option<Source> {
 }
 
 impl Plugin for Rgit {
-    fn id(&self) -> &'static str {
+    fn id(&self) -> &str {
         "rgit"
     }
 
-    fn title(&self) -> &'static str {
+    fn title(&self) -> &str {
         "rgit (rbit)"
     }
 
-    fn what(&self) -> &'static str {
+    fn what(&self) -> &str {
         "the Rust git forge: a built binary, a measured source tree, or an honest absence"
     }
 

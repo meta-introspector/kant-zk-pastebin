@@ -59,6 +59,17 @@ impl Status {
         }
     }
 
+    /// A plugin whose evidence is a workspace binary: built is `Up`, source
+    /// alone is `Degraded`. Used by the decomposed modules, which are only ever
+    /// as built as the workspace around them.
+    pub fn if_built(built: bool) -> Status {
+        if built {
+            Status::Up
+        } else {
+            Status::Degraded
+        }
+    }
+
     pub fn parse(text: &str) -> Status {
         match text.trim().to_ascii_lowercase().as_str() {
             "up" | "pass" => Status::Up,
@@ -204,11 +215,12 @@ impl Ctx {
 
 /// Something the office can read and show.
 pub trait Plugin: Send + Sync {
-    /// Stable route: `/tile/gitmaster/plugins/<id>`.
-    fn id(&self) -> &'static str;
-    fn title(&self) -> &'static str;
+    /// Stable route: `/tile/gitmaster/plugins/<id>`. Not `&'static str`: the
+    /// rbit modules are plugins whose id is the crate name read from disk.
+    fn id(&self) -> &str;
+    fn title(&self) -> &str;
     /// One line for the index: what this plugin is the evidence for.
-    fn what(&self) -> &'static str;
+    fn what(&self) -> &str;
     /// Read the source. Must not write, and must finish inside a few hundred
     /// milliseconds; callers cache the result.
     fn probe(&self, cx: &Ctx) -> Finding;
@@ -219,15 +231,15 @@ pub trait Plugin: Send + Sync {
 pub fn path_state(path: &Path) -> &'static str {
     match std::fs::symlink_metadata(path) {
         Err(_) => "missing",
-        Ok(meta) => {
-            if meta.file_type().is_symlink() && !path.exists() {
-                "broken link"
-            } else if meta.is_dir() {
-                "dir"
-            } else {
-                "file"
-            }
-        }
+        Ok(meta) if meta.file_type().is_symlink() => match std::fs::metadata(path) {
+            // A link whose target is in a directory this user cannot traverse
+            // looks broken; that is a different fact from "not there".
+            Err(_) => "broken link",
+            Ok(target) if target.is_dir() => "dir (symlink)",
+            Ok(_) => "file (symlink)",
+        },
+        Ok(meta) if meta.is_dir() => "dir",
+        Ok(_) => "file",
     }
 }
 
@@ -268,6 +280,9 @@ mod tests {
         let link = dir.join("gone");
         std::os::unix::fs::symlink("/nix/store/does-not-exist", &link).unwrap();
         assert_eq!(path_state(&link), "broken link");
+        let linked = dir.join("linked");
+        std::os::unix::fs::symlink(&dir, &linked).unwrap();
+        assert_eq!(path_state(&linked), "dir (symlink)");
         assert_eq!(path_state(&dir), "dir");
         assert_eq!(path_state(&dir.join("nothing")), "missing");
         let _ = std::fs::remove_dir_all(&dir);
