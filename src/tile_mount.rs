@@ -26,9 +26,15 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use actix_web::{web, HttpRequest, HttpResponse};
+use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 
+use crate::tile_host::TileHost;
+
 pub const PROTOCOL: &str = "kant-tile/1";
+
+const BASE64: base64::engine::general_purpose::GeneralPurpose =
+    base64::engine::general_purpose::STANDARD;
 const BODY_LIMIT: usize = 2 * 1024 * 1024;
 const DEFAULT_TIMEOUT_MS: u64 = 3_000;
 
@@ -45,6 +51,10 @@ fn default_timeout() -> u64 {
 pub struct MountDoc {
     #[serde(default = "default_protocol")]
     pub protocol: String,
+    /// Empty only on the way in: `PUT /api/tiles/<name>` takes the name from
+    /// the path when the document omits it, and a document loaded from a mount
+    /// directory without one is refused by [`valid_name`].
+    #[serde(default)]
     pub name: String,
     #[serde(default)]
     pub title: String,
@@ -165,6 +175,12 @@ pub struct TileResponse {
     pub headers: BTreeMap<String, String>,
     #[serde(default)]
     pub body: String,
+    /// A body that is not text — an image, a PDF — base64-encoded, with
+    /// `content_type` naming what the bytes are. A tile cannot put arbitrary
+    /// bytes in `body`, because a JSON string is UTF-8. When this is set the
+    /// bytes are served as they are and `body` is ignored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_base64: Option<String>,
 }
 
 fn ok_status() -> u16 {
@@ -182,6 +198,7 @@ impl TileResponse {
             content_type: "text/html; charset=utf-8".to_string(),
             headers: BTreeMap::new(),
             body,
+            body_base64: None,
         }
     }
 
@@ -191,6 +208,7 @@ impl TileResponse {
             content_type: "application/json".to_string(),
             headers: BTreeMap::new(),
             body: serde_json::to_string_pretty(&body).unwrap_or_default(),
+            body_base64: None,
         }
     }
 
@@ -200,6 +218,7 @@ impl TileResponse {
             content_type: "text/plain; charset=utf-8".to_string(),
             headers: BTreeMap::new(),
             body: format!("{message}\n"),
+            body_base64: None,
         }
     }
 }
@@ -264,7 +283,14 @@ impl MountTable {
     /// nginx fronts, and a document is a decision someone made about one of
     /// those surfaces. The collision is reported, not resolved silently.
     pub fn discover() -> Self {
-        let dirs = mount_dirs();
+        Self::discover_in(mount_dirs())
+    }
+
+    /// Discover from an explicit list, in load order: a document in an earlier
+    /// directory wins a name, and the web surfaces are added last. The host
+    /// passes the list it also fingerprints, so what a table was built from and
+    /// what is watched for change cannot disagree.
+    pub fn discover_in(dirs: Vec<String>) -> Self {
         let mut table = Self::empty(dirs.clone());
         for dir in &dirs {
             table.load_dir(Path::new(dir));
@@ -397,13 +423,13 @@ impl MountTable {
     ) -> Result<TileResponse, String> {
         let library = {
             let mut libraries = self.libraries.lock().unwrap();
-            match libraries.get(&mount.doc.name) {
+            match libraries.get(&mount.cid) {
                 Some(library) => Arc::clone(library),
                 None => {
                     let library = unsafe { libloading::Library::new(path) }
                         .map_err(|error| format!("load {path}: {error}"))?;
                     let library = Arc::new(library);
-                    libraries.insert(mount.doc.name.clone(), Arc::clone(&library));
+                    libraries.insert(mount.cid.clone(), Arc::clone(&library));
                     library
                 }
             }
@@ -419,11 +445,59 @@ impl MountTable {
     pub fn error_of(&self, mount: &Mount) -> Option<String> {
         mount.error.clone()
     }
+
+    /// Keep the cdylibs the previous table loaded, for the descriptors that did
+    /// not change, and drop the rest. Libraries are keyed by descriptor CID, so
+    /// a document whose provider changed never answers from the old library.
+    pub(crate) fn adopt_libraries(&mut self, older: &MountTable) {
+        let live: Vec<&str> = self.mounts.iter().map(|mount| mount.cid.as_str()).collect();
+        let old = older.libraries.lock().unwrap();
+        let mut new = self.libraries.lock().unwrap();
+        for (cid, library) in old.iter() {
+            if live.contains(&cid.as_str()) {
+                new.entry(cid.clone()).or_insert_with(|| Arc::clone(library));
+            }
+        }
+        new.retain(|cid, _| live.contains(&cid.as_str()));
+    }
 }
 
-/// Mount directories, in load order. An explicit `KANT_TILE_MOUNTS` replaces
-/// the default rather than adding to it, so a deployment can pin its set.
+/// Mount directories, in load order: `KANT_TILE_MOUNTS`, then the publish
+/// directory. An explicit `KANT_TILE_MOUNTS` replaces the default rather than
+/// adding to it, so a deployment can pin its set.
 pub fn mount_dirs() -> Vec<String> {
+    let mut dirs = mount_dirs_raw();
+    // A published document (`PUT /api/tiles/{name}`) lives here, and is in the
+    // load list whether it was written before this process started or by a
+    // provider that was just started: "published" and "mounted" cannot
+    // disagree. A directory that does not exist yet is not listed, so an unused
+    // publish directory is not reported as a missing mount directory.
+    let published = publish_dir();
+    if published.is_dir() {
+        let published = published.display().to_string();
+        if !dirs.contains(&published) {
+            dirs.push(published);
+        }
+    }
+    dirs
+}
+
+/// Where `PUT /api/tiles/{name}` writes: `KANT_TILE_PUBLISH_DIR`, else
+/// `<first mount directory>/published`.
+pub fn publish_dir() -> PathBuf {
+    if let Ok(value) = std::env::var("KANT_TILE_PUBLISH_DIR") {
+        let value = value.trim().to_string();
+        if !value.is_empty() {
+            return PathBuf::from(value);
+        }
+    }
+    match mount_dirs_raw().first() {
+        Some(first) => Path::new(first).join("published"),
+        None => PathBuf::from("tiles/mounts/published"),
+    }
+}
+
+fn mount_dirs_raw() -> Vec<String> {
     if let Ok(value) = std::env::var("KANT_TILE_MOUNTS") {
         return value
             .split(':')
@@ -652,6 +726,7 @@ pub fn interpret_output(text: &str) -> TileResponse {
                     content_type: "text/plain; charset=utf-8".to_string(),
                     headers: BTreeMap::new(),
                     body: text.to_string(),
+                    body_base64: None,
                 }
             };
         }
@@ -664,6 +739,7 @@ pub fn interpret_output(text: &str) -> TileResponse {
             content_type: "text/plain; charset=utf-8".to_string(),
             headers: BTreeMap::new(),
             body: format!("{trimmed}\n"),
+            body_base64: None,
         }
     }
 }
@@ -803,6 +879,7 @@ async fn call_http(
         content_type,
         headers,
         body,
+        body_base64: None,
     })
 }
 
@@ -911,6 +988,7 @@ async fn serve_file(path: &Path) -> Result<TileResponse, String> {
         content_type: content_type.to_string(),
         headers: BTreeMap::new(),
         body: String::from_utf8_lossy(&bytes).to_string(),
+        body_base64: None,
     })
 }
 
@@ -983,10 +1061,17 @@ pub fn doc_from_paste(content: &str) -> Option<MountDoc> {
 /// launch state from the priority queue, which is where the chroot run is
 /// recorded. Approving the paste is the only trigger, exactly as it is for a
 /// build.
+///
+/// `live` says the mount already answers on this host. Then the card reports
+/// that and drops the launch row: approving a tile that is serving would start
+/// a rehearsal, not a deployment, and the buttons would be pointing at a queue
+/// entry that does not exist (`/api/priority/` → 404) whenever the paste has
+/// not been scanned yet. A state is shown only when there is one to show.
 pub fn render_paste_tile(
     body: &str,
     base_path: &str,
     state: Option<&crate::priority::Item>,
+    live: bool,
 ) -> String {
     let Some(doc) = doc_from_paste(body) else {
         return String::new();
@@ -1057,15 +1142,52 @@ pub fn render_paste_tile(
         }
         None => ("not queued".to_string(), String::new()),
     };
-    let log = match state
-        .and_then(|i| i.last_run.as_ref())
-        .and_then(|r| r.log.clone())
-    {
-        Some(log) => format!(
-            r#"<pre id="tile-launch-log-{id}" style="background:#0d0d1a;color:#9f9;padding:8px;border-radius:4px;margin-top:6px;max-height:260px;overflow:auto;font-size:11px;white-space:pre-wrap;display:none">{}</pre>"#,
-            crate::priority::html_escape(&log)
-        ),
-        None => format!(r#"<pre id="tile-launch-log-{id}" style="display:none"></pre>"#),
+    let (state_label, run_line) = if live {
+        ("live · mounted".to_string(), String::new())
+    } else {
+        (state_label, run_line)
+    };
+    let log = if live {
+        String::new()
+    } else {
+        match state
+            .and_then(|i| i.last_run.as_ref())
+            .and_then(|r| r.log.clone())
+        {
+            Some(log) => format!(
+                r#"<pre id="tile-launch-log-{id}" style="background:#0d0d1a;color:#9f9;padding:8px;border-radius:4px;margin-top:6px;max-height:260px;overflow:auto;font-size:11px;white-space:pre-wrap;display:none">{}</pre>"#,
+                crate::priority::html_escape(&log)
+            ),
+            None => format!(r#"<pre id="tile-launch-log-{id}" style="display:none"></pre>"#),
+        }
+    };
+
+    // Only a queued, not-yet-live paste has a launch to offer, and only it gets
+    // the buttons: they act on a queue entry, and an empty id has none.
+    let launch_buttons = if state.is_some() && !live {
+        format!(
+            r##"<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+<button style="background:#0f0;color:#000;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','approve')">▶ Launch in the chroot</button>
+<button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','reject')">❌ Reject</button>
+<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','')">↻ State</button>
+<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLog('{paste}')">📜 Log</button>
+<button id="tile-copy-{paste}" style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLogCopy('{paste}')">📋 Copy</button>
+</div>"##,
+            paste = id,
+            bp = bp,
+        )
+    } else {
+        String::new()
+    };
+    let state_colour = if live { "#0f0" } else { "#ffcc00" };
+    let note = if live {
+        r#"<div style="color:#0f0;font-size:11px;margin-top:6px">live: the mount answers above, at its own URL — approving would run a rehearsal in the chroot, so the launch row is not offered.</div>"#.to_string()
+    } else if state.is_none() {
+        format!(
+            r#"<div style="color:#888;font-size:11px;margin-top:6px">this paste is not in the priority queue yet; <a style="color:#0ff" href="{bp}/priority">the queue</a> adds tile pastes when it next scans.</div>"#
+        )
+    } else {
+        r#"<div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: kant-priority-worker starts this binary inside the chroot with only this mount, requests the tile over loopback, and records the answer. approving again re-runs.</div>"#.to_string()
     };
 
     format!(
@@ -1078,18 +1200,12 @@ pub fn render_paste_tile(
 {source_block}
 {hydration}
 <div style="margin-top:8px;color:#aaa;font-size:12px">
-launch state <span id="tile-launch-state-{paste}" style="color:#ffcc00">{state_label}</span>
+launch state <span id="tile-launch-state-{paste}" style="color:{state_colour}">{state_label}</span>
 </div>
 {run_line}
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
-<button style="background:#0f0;color:#000;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','approve')">▶ Launch in the chroot</button>
-<button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','reject')">❌ Reject</button>
-<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLaunch('{paste}','{bp}','')">↻ State</button>
-<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLog('{paste}')">📜 Log</button>
-<button id="tile-copy-{paste}" style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="tileLogCopy('{paste}')">📋 Copy</button>
-</div>
+{launch_buttons}
 {log}
-<div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: kant-priority-worker starts this binary inside the chroot with only this mount, requests the tile over loopback, and records the answer. approving again re-runs.</div>
+{note}
 <script>
 if (!window.tileLaunch) {{
   window.tileLaunch = function (paste, bp, decision) {{
@@ -1182,17 +1298,307 @@ if (!window.tileLaunch) {{
         },
         hydration = hydration,
         paste = id,
-        bp = bp,
+        state_colour = state_colour,
         state_label = crate::priority::html_escape(&state_label),
         run_line = run_line,
+        launch_buttons = launch_buttons,
         log = log,
+        note = note,
     )
 }
 
 // ── HTTP surface ────────────────────────────────────────────────────────────
 
-fn base_path() -> String {
+pub fn base_path() -> String {
     std::env::var("BASE_PATH").unwrap_or_default()
+}
+
+/// How deep a tile may nest another. A page composes a few levels; a tree is a
+/// different structure and belongs to whoever owns the tree.
+pub const NEST_DEPTH: usize = 4;
+
+/// One `<kant-tile …>` marker in a rendered body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Nest {
+    start: usize,
+    end: usize,
+    pub name: String,
+    pub path: String,
+    pub query: BTreeMap<String, String>,
+}
+
+/// The markers in a body, in the order they appear.
+///
+/// A tile composes another by writing the element in its own output:
+///
+/// ```html
+/// <kant-tile name="plocate" path="search" query="q=nginx"></kant-tile>
+/// <kant-tile name="forgejo" />
+/// ```
+///
+/// The host, not the browser, resolves it: it calls the mount the marker names
+/// and inlines the answer, so a new provider joins an existing page without
+/// either side knowing about the other and without a client that understands
+/// the element. The closing tag is optional and consumed when present.
+pub fn nests(body: &str) -> Vec<Nest> {
+    const OPEN: &str = "<kant-tile";
+    const CLOSE: &str = "</kant-tile>";
+    let mut out = Vec::new();
+    let mut at = 0;
+    while let Some(found) = body[at..].find(OPEN) {
+        let start = at + found;
+        let rest = &body[start + OPEN.len()..];
+        let Some(len) = tag_end(rest) else { break };
+        let tag = &rest[..len];
+        let mut end = start + OPEN.len() + len + 1;
+        let after = body[end..].trim_start_matches([' ', '\t', '\r', '\n']);
+        let skipped = body[end..].len() - after.len();
+        if after.starts_with(CLOSE) {
+            end += skipped + CLOSE.len();
+        }
+        let mut name = String::new();
+        let mut path = String::new();
+        let mut query = BTreeMap::new();
+        for (key, value) in tag_attributes(tag) {
+            match key.as_str() {
+                "name" => name = value,
+                "path" => path = value.trim_start_matches('/').to_string(),
+                "query" => query = parse_query(&value),
+                _ => {}
+            }
+        }
+        out.push(Nest {
+            start,
+            end,
+            name,
+            path,
+            query,
+        });
+        at = end;
+    }
+    out
+}
+
+/// The index of the `>` that closes the element, skipping quotes so a value
+/// may contain one.
+fn tag_end(tag: &str) -> Option<usize> {
+    let mut quote: Option<char> = None;
+    for (index, ch) in tag.char_indices() {
+        match (quote, ch) {
+            (None, '>') => return Some(index),
+            (None, '"') | (None, '\'') => quote = Some(ch),
+            (Some(open), ch) if ch == open => quote = None,
+            _ => {}
+        }
+    }
+    None
+}
+
+fn tag_attributes(tag: &str) -> Vec<(String, String)> {
+    let chars: Vec<char> = tag.chars().collect();
+    let mut out = Vec::new();
+    let mut index = 0;
+    while index < chars.len() {
+        while index < chars.len() && (chars[index].is_whitespace() || chars[index] == '/') {
+            index += 1;
+        }
+        let start = index;
+        while index < chars.len() && chars[index] != '=' && !chars[index].is_whitespace() {
+            index += 1;
+        }
+        let key: String = chars[start..index].iter().collect::<String>().to_lowercase();
+        if key.is_empty() {
+            break;
+        }
+        while index < chars.len() && chars[index].is_whitespace() {
+            index += 1;
+        }
+        if index >= chars.len() || chars[index] != '=' {
+            out.push((key, String::new()));
+            continue;
+        }
+        index += 1;
+        while index < chars.len() && chars[index].is_whitespace() {
+            index += 1;
+        }
+        let value = if index < chars.len() && (chars[index] == '"' || chars[index] == '\'') {
+            let quote = chars[index];
+            index += 1;
+            let start = index;
+            while index < chars.len() && chars[index] != quote {
+                index += 1;
+            }
+            let value: String = chars[start..index].iter().collect();
+            index += 1;
+            value
+        } else {
+            let start = index;
+            while index < chars.len() && !chars[index].is_whitespace() {
+                index += 1;
+            }
+            chars[start..index].iter().collect()
+        };
+        out.push((key, decode_entities(&value)));
+    }
+    out
+}
+
+/// The five entities an attribute value needs. A provider writes HTML, so a `&`
+/// in a query arrives as `&amp;`.
+fn decode_entities(value: &str) -> String {
+    value
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
+}
+
+fn parse_query(raw: &str) -> BTreeMap<String, String> {
+    let mut query = BTreeMap::new();
+    for pair in raw.split('&').filter(|pair| !pair.is_empty()) {
+        let (key, value) = match pair.split_once('=') {
+            Some((key, value)) => (key, value),
+            None => (pair, ""),
+        };
+        let decode = |text: &str| {
+            urlencoding::decode(text)
+                .map(|value| value.into_owned())
+                .unwrap_or_else(|_| text.to_string())
+        };
+        query.insert(decode(key), decode(value));
+    }
+    query
+}
+
+/// The identity of one nesting step: the same mount, path and query is the
+/// same tile, so seeing it twice on the trail is a cycle rather than a second
+/// copy.
+fn nest_key(name: &str, path: &str, query: &BTreeMap<String, String>) -> String {
+    let query = query
+        .iter()
+        .map(|(key, value)| format!("{key}={value}"))
+        .collect::<Vec<_>>()
+        .join("&");
+    if query.is_empty() {
+        format!("{name}/{path}")
+    } else {
+        format!("{name}/{path}?{query}")
+    }
+}
+
+fn nested_error(mount: &str, message: &str) -> String {
+    format!(
+        r#"<div class="kant-tile-error" data-tile="{mount}" style="border:1px solid #f55;color:#f55;padding:6px 8px;margin:4px 0;font-family:monospace;font-size:11px;white-space:pre-wrap">nested tile '{mount}' failed: {message}</div>"#,
+        mount = crate::priority::html_escape(mount),
+        message = crate::priority::html_escape(message),
+    )
+}
+
+/// Resolve every marker in a body, recursively, and return the composed body,
+/// how many tiles were inlined, and what failed.
+///
+/// Only a `200 text/html` answer is composed: a tile that answers JSON is data,
+/// not a fragment. A child that fails does not fail the page — it is replaced
+/// by a visible box, because a missing tile in the middle of a page is exactly
+/// the kind of thing that must not look like an empty one.
+pub async fn expand(
+    body: String,
+    table: Arc<MountTable>,
+    depth: usize,
+    trail: Vec<String>,
+) -> (String, usize, Vec<String>) {
+    let markers = nests(&body);
+    if markers.is_empty() {
+        return (body, 0, Vec::new());
+    }
+    let mut out = String::with_capacity(body.len());
+    let mut errors: Vec<String> = Vec::new();
+    let mut inlined = 0usize;
+    let mut at = 0usize;
+    for nest in markers {
+        out.push_str(&body[at..nest.start]);
+        at = nest.end;
+        if depth == 0 {
+            let message = format!("nesting is deeper than {NEST_DEPTH}");
+            errors.push(format!("{}/{}: {message}", nest.name, nest.path));
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
+        if !valid_name(&nest.name) {
+            let message = format!("'{}' is not one URL segment", nest.name);
+            errors.push(message.clone());
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
+        if !valid_tail(&nest.path) {
+            let message = "path escapes the mount".to_string();
+            errors.push(format!("{}/{}: {message}", nest.name, nest.path));
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
+        let key = nest_key(&nest.name, &nest.path, &nest.query);
+        if trail.iter().any(|seen| *seen == key) {
+            let message = format!("cycle: {} -> {key}", trail.join(" -> "));
+            errors.push(message.clone());
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
+        let Some(mount) = table.find(&nest.name) else {
+            let message = "no such mount".to_string();
+            errors.push(format!("{key}: {message}"));
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        };
+        if mount.builtin_route().is_some() {
+            let message = "a builtin mount is a route in this binary, not a fragment".to_string();
+            errors.push(format!("{key}: {message}"));
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
+        if let Some(error) = table.error_of(mount) {
+            errors.push(format!("{key}: did not load: {error}"));
+            out.push_str(&nested_error(&nest.name, &format!("did not load: {error}")));
+            continue;
+        }
+        let request = TileRequest::new(&nest.name, "GET", &nest.path, nest.query.clone(), None);
+        let mut child_trail = trail.clone();
+        child_trail.push(key.clone());
+        match table.call(mount, request).await {
+            Ok(response) if response.status == 200 && response.content_type.starts_with("text/html") => {
+                if out.len() + response.body.len() > BODY_LIMIT {
+                    let message = format!("body limit {BODY_LIMIT} bytes reached");
+                    errors.push(format!("{key}: {message}"));
+                    out.push_str(&nested_error(&nest.name, &message));
+                    continue;
+                }
+                let (child, nested, failures) = Box::pin(expand(
+                    response.body,
+                    Arc::clone(&table),
+                    depth - 1,
+                    child_trail,
+                ))
+                .await;
+                inlined += nested + 1;
+                errors.extend(failures);
+                out.push_str(&child);
+            }
+            Ok(response) => {
+                let message = format!(
+                    "answered {} {} (a nested tile is composed only from 200 text/html)",
+                    response.status, response.content_type
+                );
+                errors.push(format!("{key}: {message}"));
+                out.push_str(&nested_error(&nest.name, &message));
+            }
+            Err(error) => {
+                errors.push(format!("{key}: {error}"));
+                out.push_str(&nested_error(&nest.name, &error));
+            }
+        }
+    }
+    out.push_str(&body[at..]);
+    (out, inlined, errors)
 }
 
 /// One client for every `http` mount; the per-mount deadline is set on the
@@ -1211,13 +1617,82 @@ async fn http_client(timeout_ms: u64) -> reqwest::Client {
     CLIENT.clone()
 }
 
+/// The paste view's live tile: a paste that *is* a mount document shows the
+/// mount answering, not a picture of the document.
+///
+/// A paste body is text and the page escapes it, so the only HTML it can carry
+/// is HTML this host fetched itself from a mount — the same bytes `/tile/<name>`
+/// would serve, composed the same way. A mount that is not live, or that answers
+/// nothing textual, adds nothing: the card still names it.
+pub async fn render_paste_live_tile(body: &str, table: Arc<MountTable>) -> String {
+    let Some(doc) = doc_from_paste(body) else {
+        return String::new();
+    };
+    if !valid_name(&doc.name) {
+        return String::new();
+    }
+    let Some(mount) = table.find(&doc.name) else {
+        return String::new();
+    };
+    if mount.error.is_some() {
+        return String::new();
+    }
+
+    let request = TileRequest {
+        protocol: PROTOCOL.to_string(),
+        mount: doc.name.clone(),
+        method: "GET".to_string(),
+        path: String::new(),
+        query: BTreeMap::new(),
+        body: None,
+    };
+
+    match table.call(mount, request).await {
+        Ok(response) if response.status == 200 && response.content_type.starts_with("text/html") => {
+            let mut body = response.body;
+            if body.contains("<kant-tile") {
+                let trail = vec![nest_key(&doc.name, "", &BTreeMap::new())];
+                let (composed, _, failures) =
+                    expand(body, Arc::clone(&table), NEST_DEPTH, trail).await;
+                for failure in &failures {
+                    log::warn!("paste tile {}: {}", doc.name, failure);
+                }
+                body = composed;
+            }
+            format!(
+                r#"<div class="paste-live-tile" style="margin:10px 0;border:1px solid #1d2740">{body}</div>"#
+            )
+        }
+        Ok(response)
+            if response.status == 200
+                && response.content_type.starts_with("image/")
+                && response.body_base64.is_some() =>
+        {
+            format!(
+                r#"<img alt="{}" style="max-width:100%;border:1px solid #1d2740" src="data:{};base64,{}">"#,
+                crate::priority::html_escape(&doc.name),
+                response.content_type,
+                response.body_base64.unwrap_or_default()
+            )
+        }
+        Ok(response) if response.status == 200 && response.content_type.starts_with("image/svg") => {
+            format!(
+                r#"<div class="paste-live-tile" style="margin:10px 0">{}</div>"#,
+                response.body
+            )
+        }
+        _ => String::new(),
+    }
+}
+
 /// `GET /tile/{mount}` — the mount's root.
 pub async fn render(
     req: HttpRequest,
     path: web::Path<String>,
     query: web::Query<BTreeMap<String, String>>,
-    table: web::Data<MountTable>,
+    host: web::Data<TileHost>,
 ) -> HttpResponse {
+    let table = host.get();
     render_mount(&req, path.into_inner(), String::new(), query, None, table).await
 }
 
@@ -1227,8 +1702,9 @@ pub async fn render_tail(
     path: web::Path<(String, String)>,
     query: web::Query<BTreeMap<String, String>>,
     body: web::Bytes,
-    table: web::Data<MountTable>,
+    host: web::Data<TileHost>,
 ) -> HttpResponse {
+    let table = host.get();
     let (mount, tail) = path.into_inner();
     let carries_body = !matches!(req.method(), &actix_web::http::Method::GET | &actix_web::http::Method::HEAD);
     let body = if carries_body && !body.is_empty() {
@@ -1245,7 +1721,7 @@ async fn render_mount(
     tail: String,
     query: web::Query<BTreeMap<String, String>>,
     body: Option<String>,
-    table: web::Data<MountTable>,
+    table: Arc<MountTable>,
 ) -> HttpResponse {
     let Some(mount) = table.find(&name) else {
         return not_found(&format!("no mount named '{name}'"));
@@ -1278,7 +1754,28 @@ async fn render_mount(
         body,
     );
     match table.call(mount, request).await {
-        Ok(response) => {
+        Ok(mut response) => {
+            // A tile may place another tile in its own body; the host resolves
+            // the markers before the answer leaves, so composition needs no
+            // client support and no restart of either side.
+            let mut nested = 0usize;
+            let mut nested_errors: Vec<String> = Vec::new();
+            if response.status == 200
+                && response.content_type.starts_with("text/html")
+                && response.body_base64.is_none()
+                && response.body.contains("<kant-tile")
+            {
+                let trail = vec![nest_key(
+                    &name,
+                    tail.trim_start_matches('/'),
+                    &BTreeMap::new(),
+                )];
+                let (composed, inlined, failures) =
+                    expand(response.body, Arc::clone(&table), NEST_DEPTH, trail).await;
+                response.body = composed;
+                nested = inlined;
+                nested_errors = failures;
+            }
             let mut builder = HttpResponse::build(
                 actix_web::http::StatusCode::from_u16(response.status)
                     .unwrap_or(actix_web::http::StatusCode::BAD_GATEWAY),
@@ -1291,7 +1788,26 @@ async fn render_mount(
                     }
                 }
             }
-            builder.body(response.body)
+            if nested > 0 {
+                builder.append_header(("x-tile-nested", nested.to_string()));
+            }
+            if !nested_errors.is_empty() {
+                builder.append_header(("x-tile-nested-errors", nested_errors.len().to_string()));
+                for error in &nested_errors {
+                    log::warn!("tile {name}: {error}");
+                }
+            }
+            // Bytes, when the tile answered with them: a PNG cannot travel in
+            // `body`, which is a JSON string.
+            match response.body_base64.as_deref() {
+                Some(encoded) => match BASE64.decode(encoded) {
+                    Ok(bytes) => builder.body(bytes),
+                    Err(error) => HttpResponse::BadGateway()
+                        .content_type("text/plain; charset=utf-8")
+                        .body(format!("mount '{name}': body_base64 is not base64: {error}\n")),
+                },
+                None => builder.body(response.body),
+            }
         }
         Err(error) => HttpResponse::BadGateway()
             .content_type("text/plain; charset=utf-8")
@@ -1311,7 +1827,8 @@ fn not_found(message: &str) -> HttpResponse {
 }
 
 /// `GET /api/tiles` — the mount table as JSON.
-pub async fn api_list(table: web::Data<MountTable>) -> HttpResponse {
+pub async fn api_list(host: web::Data<TileHost>) -> HttpResponse {
+    let table = host.get();
     let mounts: Vec<serde_json::Value> = table
         .mounts
         .iter()
@@ -1320,6 +1837,8 @@ pub async fn api_list(table: web::Data<MountTable>) -> HttpResponse {
     HttpResponse::Ok().json(serde_json::json!({
         "protocol": PROTOCOL,
         "dirs": table.dirs,
+        "publish_dir": publish_dir().display().to_string(),
+        "reloads": host.reloads(),
         "mounts": mounts,
         "errors": table.errors,
         "notes": table.notes,
@@ -1328,8 +1847,9 @@ pub async fn api_list(table: web::Data<MountTable>) -> HttpResponse {
 }
 
 /// `GET /api/tiles/{name}` — one descriptor.
-pub async fn api_one(path: web::Path<String>, table: web::Data<MountTable>) -> HttpResponse {
+pub async fn api_one(path: web::Path<String>, host: web::Data<TileHost>) -> HttpResponse {
     let name = path.into_inner();
+    let table = host.get();
     match table.find(&name) {
         Some(mount) => HttpResponse::Ok().json(mount_json(mount)),
         None => HttpResponse::NotFound().json(serde_json::json!({
@@ -1337,6 +1857,116 @@ pub async fn api_one(path: web::Path<String>, table: web::Data<MountTable>) -> H
             "mounts": table.mounts.iter().map(|m| m.doc.name.clone()).collect::<Vec<_>>(),
         })),
     }
+}
+
+/// `PUT /api/tiles/{name}` — a local server announces a tile and it is mounted
+/// before this response is written.
+///
+/// The body is the mount document. The path names the mount; a document that
+/// omits `name` takes the path's. It is written into the publish directory and
+/// the table is rebuilt, so the tile answers at `/tile/{name}` immediately —
+/// no restart of the host and no plugin registry to reload.
+///
+/// A document naming an `exec` provider runs with this process's privileges, so
+/// the endpoint is loopback-only and needs `KANT_TILE_PUBLISH_TOKEN`
+/// (`x-tile-token`); see [`crate::tile_host::publish_allowed`]. The other way to
+/// publish is to write the same document into a mount directory, which the host
+/// also picks up without a restart.
+pub async fn api_publish(
+    req: HttpRequest,
+    path: web::Path<String>,
+    body: web::Bytes,
+    host: web::Data<TileHost>,
+) -> HttpResponse {
+    if let Err((status, message)) = crate::tile_host::publish_allowed(&req) {
+        return HttpResponse::build(
+            actix_web::http::StatusCode::from_u16(status)
+                .unwrap_or(actix_web::http::StatusCode::FORBIDDEN),
+        )
+        .json(serde_json::json!({ "error": message }));
+    }
+    let name = path.into_inner();
+    let text = String::from_utf8_lossy(&body).to_string();
+    let mut doc: MountDoc = match serde_json::from_str(&text) {
+        Ok(doc) => doc,
+        Err(error) => {
+            return HttpResponse::BadRequest()
+                .json(serde_json::json!({ "error": format!("document: {error}") }))
+        }
+    };
+    if doc.name.trim().is_empty() {
+        doc.name = name.clone();
+    }
+    if doc.name != name {
+        return HttpResponse::BadRequest().json(serde_json::json!({
+            "error": format!(
+                "the path names '{name}' but the document names '{}': one mount, one name",
+                doc.name
+            )
+        }));
+    }
+    match host.publish(&doc) {
+        Ok(published) => HttpResponse::Created().json(serde_json::json!({
+            "protocol": PROTOCOL,
+            "name": doc.name,
+            "cid": published.cid,
+            "endpoint": published.endpoint,
+            "document": published.path.display().to_string(),
+            "live": published.error.is_none(),
+            "error": published.error,
+            "reloads": host.reloads(),
+        })),
+        Err((status, message)) => HttpResponse::build(
+            actix_web::http::StatusCode::from_u16(status)
+                .unwrap_or(actix_web::http::StatusCode::INTERNAL_SERVER_ERROR),
+        )
+        .json(serde_json::json!({ "error": message })),
+    }
+}
+
+/// `DELETE /api/tiles/{name}` — remove a document this host published. A mount
+/// that came from anywhere else is not this endpoint's to remove.
+pub async fn api_unpublish(
+    req: HttpRequest,
+    path: web::Path<String>,
+    host: web::Data<TileHost>,
+) -> HttpResponse {
+    if let Err((status, message)) = crate::tile_host::publish_allowed(&req) {
+        return HttpResponse::build(
+            actix_web::http::StatusCode::from_u16(status)
+                .unwrap_or(actix_web::http::StatusCode::FORBIDDEN),
+        )
+        .json(serde_json::json!({ "error": message }));
+    }
+    let name = path.into_inner();
+    match host.unpublish(&name) {
+        Ok(removed) => HttpResponse::Ok().json(serde_json::json!({
+            "protocol": PROTOCOL,
+            "name": name,
+            "removed": removed.display().to_string(),
+            "reloads": host.reloads(),
+        })),
+        Err((status, message)) => HttpResponse::build(
+            actix_web::http::StatusCode::from_u16(status)
+                .unwrap_or(actix_web::http::StatusCode::NOT_FOUND),
+        )
+        .json(serde_json::json!({ "error": message })),
+    }
+}
+
+/// `POST /api/tiles/reload` — rebuild the table now. The host already reloads
+/// when a document's length or mtime changes; this is for the change a
+/// fingerprint cannot see (same bytes' length, same second) and for the nginx
+/// tree the generated web mounts are read from.
+pub async fn api_reload(host: web::Data<TileHost>) -> HttpResponse {
+    let table = host.reload();
+    HttpResponse::Ok().json(serde_json::json!({
+        "protocol": PROTOCOL,
+        "mounts": table.mounts.len(),
+        "dirs": table.dirs,
+        "errors": table.errors,
+        "reloads": host.reloads(),
+    }))
 }
 
 fn mount_json(mount: &Mount) -> serde_json::Value {
@@ -1362,7 +1992,8 @@ fn mount_json(mount: &Mount) -> serde_json::Value {
 
 /// `GET /tiles` — the mount table: what is mounted, who renders it, and how to
 /// call it.
-pub async fn page(req: HttpRequest, table: web::Data<MountTable>) -> HttpResponse {
+pub async fn page(req: HttpRequest, host: web::Data<TileHost>) -> HttpResponse {
+    let table = host.get();
     let bp = base_path();
     let at = chrono::Utc::now().format("%Y-%m-%d %H:%M:%SZ");
     let base_url = crate::handlers::normalized_base_url(&req, &bp);
@@ -1601,17 +2232,30 @@ mod tests {
 "#;
         let parsed = doc_from_paste(body).expect("the document");
         assert_eq!(parsed.name, "forgejo");
-        let card = render_paste_tile(body, "/pastebin", None);
+        let card = render_paste_tile(body, "/pastebin", None, false);
         assert!(card.contains("/pastebin/tile/forgejo/"));
         assert!(card.contains("http"));
         assert!(card.contains("http://127.0.0.1:3000"));
         assert!(card.contains("not queued"));
+        // No queue entry, so no buttons: they would call /api/priority/ and 404.
+        assert!(!card.contains("Launch in the chroot"));
+        assert!(!card.contains("tileLaunch('"));
+    }
+
+    #[test]
+    fn a_live_mount_is_reported_live_not_queued() {
+        let body = r#"{"protocol":"kant-tile/1","name":"harbormaster","provider":{"kind":"cdylib","path":"/tmp/x.so"}}"#;
+        let card = render_paste_tile(body, "/pastebin", None, true);
+        assert!(card.contains("live · mounted"));
+        assert!(!card.contains("not queued"));
+        assert!(!card.contains("Launch in the chroot"));
+        assert!(!card.contains("HTTP 404"));
     }
 
     #[test]
     fn prose_about_the_protocol_is_not_a_tile_card() {
         assert!(doc_from_paste("the mount uses \"kant-tile/1\" for this").is_none());
-        assert!(render_paste_tile("nothing here", "", None).is_empty());
+        assert!(render_paste_tile("nothing here", "", None, false).is_empty());
     }
 
     #[test]
@@ -1960,5 +2604,134 @@ mod tests {
             .await
             .unwrap_err();
         assert!(error.starts_with("builtin:"));
+    }
+
+    #[test]
+    fn a_body_names_the_tiles_it_composes() {
+        let found = nests(
+            r#"<p>before</p>
+<kant-tile name="plocate" path="search" query="q=nginx&amp;limit=5"></kant-tile>
+<kant-tile name='forgejo' />
+<p>after</p>"#,
+        );
+        assert_eq!(found.len(), 2);
+        assert_eq!(found[0].name, "plocate");
+        assert_eq!(found[0].path, "search");
+        assert_eq!(found[0].query.get("q").map(String::as_str), Some("nginx"));
+        assert_eq!(found[0].query.get("limit").map(String::as_str), Some("5"));
+        assert_eq!(found[1].name, "forgejo");
+        assert!(found[1].path.is_empty());
+    }
+
+    #[test]
+    fn prose_and_other_elements_are_not_markers() {
+        assert!(nests("<p>write &lt;kant-tile name=\"x\"&gt; to nest</p>").is_empty());
+        assert!(nests("<div data-tile=\"x\">plain</div>").is_empty());
+        assert!(nests("<kant-tile name=\"unterminated").is_empty());
+    }
+
+    #[test]
+    fn a_marker_is_the_same_tile_as_its_own_top_level_request() {
+        assert_eq!(nest_key("a", "", &BTreeMap::new()), "a/");
+        let mut query = BTreeMap::new();
+        query.insert("q".to_string(), "nginx".to_string());
+        assert_eq!(nest_key("a", "search", &query), "a/search?q=nginx");
+    }
+
+    #[tokio::test]
+    async fn a_tile_composes_another_tiles_answer() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = std::env::temp_dir().join(format!("tile-nest-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let inner = dir.join("inner.sh");
+        std::fs::write(&inner, "#!/bin/sh\nprintf '<b>inner</b>'\n").unwrap();
+        std::fs::set_permissions(&inner, std::fs::Permissions::from_mode(0o755)).unwrap();
+
+        let table = Arc::new(MountTable::from_docs(vec![doc(
+            "inner",
+            Provider::Exec {
+                command: vec![inner.display().to_string()],
+                timeout_ms: 4_000,
+            },
+        )]));
+        let (body, inlined, errors) = expand(
+            "<div><kant-tile name=\"inner\"></kant-tile></div>".to_string(),
+            Arc::clone(&table),
+            NEST_DEPTH,
+            vec![nest_key("page", "", &BTreeMap::new())],
+        )
+        .await;
+        assert_eq!(inlined, 1, "{body}");
+        assert!(errors.is_empty(), "{errors:?}");
+        assert_eq!(body, "<div><b>inner</b></div>");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn a_missing_nested_tile_is_a_visible_box_not_an_empty_one() {
+        let table = Arc::new(MountTable::from_docs(vec![doc(
+            "here",
+            Provider::Exec {
+                command: vec!["/bin/echo".into()],
+                timeout_ms: 1_000,
+            },
+        )]));
+        let (body, inlined, errors) = expand(
+            "<p>a</p><kant-tile name=\"gone\" />".to_string(),
+            table,
+            NEST_DEPTH,
+            Vec::new(),
+        )
+        .await;
+        assert_eq!(inlined, 0);
+        assert_eq!(errors.len(), 1);
+        assert!(body.contains("kant-tile-error"));
+        assert!(body.contains("no such mount"));
+        assert!(body.starts_with("<p>a</p>"));
+    }
+
+    #[tokio::test]
+    async fn a_cycle_is_reported_rather_than_expanded_forever() {
+        let table = Arc::new(MountTable::from_docs(vec![doc(
+            "loop",
+            Provider::Exec {
+                command: vec!["/bin/echo".into()],
+                timeout_ms: 1_000,
+            },
+        )]));
+        let mut trail = Vec::new();
+        trail.push(nest_key("loop", "", &BTreeMap::new()));
+        let (body, inlined, errors) = expand(
+            "<kant-tile name=\"loop\" />".to_string(),
+            table,
+            NEST_DEPTH,
+            trail,
+        )
+        .await;
+        assert_eq!(inlined, 0);
+        assert!(errors[0].contains("cycle"), "{errors:?}");
+        assert!(body.contains("cycle"));
+    }
+
+    #[tokio::test]
+    async fn nesting_stops_at_its_depth() {
+        let table = Arc::new(MountTable::from_docs(vec![doc(
+            "deep",
+            Provider::Exec {
+                command: vec!["/bin/echo".into()],
+                timeout_ms: 1_000,
+            },
+        )]));
+        let (_, inlined, errors) = expand(
+            "<kant-tile name=\"deep\" />".to_string(),
+            table,
+            0,
+            Vec::new(),
+        )
+        .await;
+        assert_eq!(inlined, 0);
+        assert!(errors[0].contains("deeper than"), "{errors:?}");
     }
 }

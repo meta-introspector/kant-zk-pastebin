@@ -8,8 +8,8 @@ request; it does not link this crate and nothing here has to change.
 ## What is mounted
 
 A mount is one JSON document, `*.json` in a mounts directory. The host reads
-them once at startup (a bad document is listed with its error rather than
-taking the host down).
+them at startup and again whenever one changes (a bad document is listed with
+its error rather than taking the host down; see "The table is live" below).
 
 ```json
 {
@@ -91,7 +91,9 @@ renderer may also return:
   (this is what the existing `.so` tiles already return, so they are mounted
   unchanged);
 - plain text, served as `text/plain` — useful for `exec` wrappers that just
-  print a command's output.
+  print a command's output;
+- `body_base64` instead of `body` when the answer is bytes — see *Bytes, when a
+  tile answers an image* below.
 
 The host caps a response at 2 MiB (marking `x-tile-truncated`), applies the
 mount's deadline to `exec` and `http`, and passes the status through. A provider
@@ -105,8 +107,13 @@ unset, `./tiles/mounts` is used when that directory exists.
 
 - `GET /tiles` — the table: mount, renderer, descriptor CID, a try-it form for
   `exec`/`http`, load errors.
-- `GET /api/tiles` — the same as JSON, plus `dirs` and `errors`.
+- `GET /api/tiles` — the same as JSON, plus `dirs`, `publish_dir`, `reloads`
+  and `errors`.
 - `GET /api/tiles/<name>` — one descriptor.
+- `PUT /api/tiles/<name>` — publish a document; mounted before the response is
+  written (loopback only, with a token).
+- `DELETE /api/tiles/<name>` — unpublish what `PUT` wrote.
+- `POST /api/tiles/reload` — rebuild the table now.
 - `GET|POST /tile/<name>[/<path>]` — the mount.
 - `GET /web-tiles`, `GET /api/web-tiles[?probe=1]` — the nginx surfaces, and
   the mounts generated from them.
@@ -114,6 +121,100 @@ unset, `./tiles/mounts` is used when that directory exists.
 The descriptor's `cid` is a CIDv1 (raw codec, sha2-256, base32) of the exact
 document that was mounted, so the same declaration always has the same address
 and a changed one never does.
+
+## The table is live
+
+Mount documents are not read once and kept. On every request the host compares
+a fingerprint of the mount directories — each directory's existence and mtime,
+and each `*.json`'s length and mtime — with the fingerprint the table was built
+from, at most once per 250 ms, and rebuilds when it differs. Three things
+follow, and they are the reason the protocol has a host at all:
+
+- a document dropped into a mount directory is mounted on the next request;
+- a document written by `PUT /api/tiles/<name>` answers before that response is
+  written;
+- a `cdylib` is loaded once per descriptor CID and kept across reloads whose
+  document did not change — a changed document is a new CID and a new library,
+  so a mount never answers from the previous version of itself.
+
+The fingerprint is a stat, not a read. A document rewritten to the same length
+inside the same mtime tick is invisible to it, and so is a change to the nginx
+tree the generated web mounts come from: `POST /api/tiles/reload` rebuilds
+regardless. `/api/tiles` reports `reloads`, the count since the process started.
+
+## Composition: a tile inside a tile
+
+A tile composes another by writing the element in its own output:
+
+```html
+<p>Search the index:</p>
+<kant-tile name="plocate" path="search" query="q=nginx"></kant-tile>
+<kant-tile name="forgejo" />
+```
+
+The **host** resolves it: it calls the named mount with `GET <path>?<query>`
+and inlines the answer before the outer response leaves. The closing tag is
+optional and consumed when present. Attribute values are read as HTML, so a `&`
+arrives as `&amp;`, and `query` is decoded per pair. Nothing in the browser has
+to understand the element, and neither tile knows about the other — a new
+provider joins an existing page by being named in it.
+
+A page is not a program, so composition has rules:
+
+| rule | why |
+|---|---|
+| only a `200 text/html` answer is inlined | a tile that answers JSON is data, not a fragment |
+| depth at most 4 | a page composes a few levels; a tree has an owner |
+| the same `mount/path?query` twice on one trail is a cycle | reported, not expanded |
+| `..`, a leading `/`, a NUL or a backslash in `path` is refused | the namespace rule of `/tile/<name>/<path>`, unchanged |
+| a `builtin` mount cannot be nested | its routes are this binary's own, not a fragment |
+| a child that fails becomes a visible `div.kant-tile-error` | a gap in a page must not look like an empty tile |
+
+### Bytes, when a tile answers an image
+
+`body` is a JSON string and cannot carry a PNG. A tile that answers bytes returns
+`body_base64` — standard base64 — with `content_type` naming what the bytes are;
+the host serves them decoded, and nesting skips such a response (an image is not
+a fragment). `/tile/harbormaster/noc.png` is the worked example: a 2400×1040 PNG
+whose ledger and SVG travel inside an `iTXt` chunk, so the picture can be posted
+anywhere and still be read back into the data that drew it.
+
+### A paste that is a mount
+
+A paste whose body is a `kant-tile/1` document is a tile, not a note about one:
+the paste view renders the card **and** the mount answering at its root, so a
+reader sees the tile itself. The body stays text (it is escaped like any paste),
+which is exactly why the host, not the browser, fetches the tile: the bytes shown
+are the bytes `/tile/<name>` would serve, composed the same way.
+
+The response carries `x-tile-nested: <n>` (how many tiles were inlined) and,
+when anything failed, `x-tile-nested-errors: <n>`; every failure is logged with
+the mount it belongs to, and the box names the mount and the reason.
+
+## Publishing from a new server
+
+A server that has just started announces its tile to a running host:
+
+```bash
+curl -X PUT http://127.0.0.1:8090/pastebin/api/tiles/plocate \
+  -H "x-tile-token: $KANT_TILE_PUBLISH_TOKEN" \
+  -H 'content-type: application/json' \
+  -d '{"protocol":"kant-tile/1","name":"plocate","title":"🔎 plocate",
+       "provider":{"kind":"http","base":"http://127.0.0.1:8089","timeout_ms":2000}}'
+```
+
+The document is written into the publish directory — `KANT_TILE_PUBLISH_DIR`,
+else `<first mount directory>/published` — with a write-then-rename, then the
+table is rebuilt, so the `cid` and `endpoint` in the response describe a tile
+that already answers. `DELETE /api/tiles/<name>` removes a document `PUT`
+wrote; a mount that came from anywhere else is not that endpoint's to remove.
+
+Publishing is a local act, and the guard is deliberate: a published document
+can name an `exec` provider, which runs with this process's privileges. So the
+endpoint requires a loopback peer and `KANT_TILE_PUBLISH_TOKEN` in
+`x-tile-token`. With no token set it answers `503` and says so — the honest
+path is a file in a mount directory, which also needs no restart. Two ways,
+one table.
 
 ## Web tiles: the nginx tree, mounted
 
@@ -229,6 +330,67 @@ Manifest fields map straight across:
 | `commands` | the mount's `path` segments |
 | `plugin_a11y_coords` | `a11y` |
 
+### Worked example: the harbormaster — a cdylib that answers bytes
+
+`tiles/harbormaster-tile/` is the whole path end to end: a zos-shaped `cdylib`
+that draws a NOC, answers a PNG, and was published onto this host without a
+restart. Three dependencies (serde, serde_json, resvg), no host code.
+
+| path | answer |
+|---|---|
+| `/tile/harbormaster/` | the office as HTML with inline SVG: one ship per service, one lantern each |
+| `…/noc.svg` | the same drawing standalone (CSS animation, no script) |
+| `…/noc.png` | `body_base64`, 2400×1040, ledger and SVG inside an `iTXt` chunk |
+| `…/fleet.json` | the ledger alone |
+
+The fleet is `?ships=forgejo:3000,pastebin:8090` (`name:port`, or
+`name:host:port`), or `{"ships":[…]}` in a `POST` body; with neither it is this
+host's own quay. A ship is *under way* when a 200 ms TCP connect succeeds, *in
+fog* when the name resolves and the port refuses, *aground* when the name does
+not resolve. That is a connect, not a health check, and the tile says so.
+
+Build, install, publish — the three commands a new tile needs:
+
+```bash
+cargo build --release --manifest-path tiles/harbormaster-tile/Cargo.toml
+sudo install -o kant -g kant -m 755 \
+  tiles/harbormaster-tile/target/release/libharbormaster_tile.so \
+  /mnt/data3/kant/pastebin-cidrefs/tiles/harbormaster/libharbormaster_tile.so
+
+curl -X PUT http://127.0.0.1:8090/api/tiles/harbormaster \
+  -H "x-tile-token: $(sudo cat /mnt/data3/kant/tile-publish-token)" \
+  -H 'content-type: application/json' \
+  --data-binary '{"protocol":"kant-tile/1","name":"harbormaster",
+    "provider":{"kind":"cdylib","path":"/mnt/data3/kant/pastebin-cidrefs/tiles/harbormaster/libharbormaster_tile.so"}}'
+```
+
+The install directory is the deployment's mount directory, not the checkout:
+`PrivateTmp=yes` and `ProtectSystem=strict` mean the unit cannot load a library
+out of the repository. `PUT` answers 201 with the `cid` and `endpoint` of a tile
+that already serves — the table is rebuilt before the response is written.
+
+The PNG is the shareable form, and the `iTXt` chunk carries the whole ledger, so
+a picture posted anywhere can be read back into the data that drew it:
+
+```bash
+python3 - <<'PY'
+import struct, json
+d = open('noc.png','rb').read(); i = 8
+while i < len(d):
+    n, = struct.unpack('>I', d[i:i+4]); k = d[i+4:i+8]
+    if k == b'iTXt':
+        b = d[i+8:i+8+n]
+        print(json.loads(b[b.index(0)+3:].split(b'\0', 2)[2])['ships'])
+    i += 12 + n
+PY
+```
+
+And a paste that *is* the document shows it: paste the mount document and the
+page renders the card — `launch state live · mounted` once the mount answers,
+`not queued` with a link to `/priority` while it does not, and the chroot launch
+row only for a queued paste whose mount is not live. `skills/kant-tile/SKILL.md`
+is the short version of all of this.
+
 ## Deployment notes (this host)
 
 - `KANT_TILE_MOUNTS` must be absolute; the unit runs with `HOME=/var/empty` and
@@ -239,6 +401,11 @@ Manifest fields map straight across:
   is `root:plocate 0640`, and `NoNewPrivileges=yes` disables plocate's setgid
   bit, so the unit carries `SupplementaryGroups=plocate`. Without it the tile
   answers 502 with plocate's `Permission denied`, not an empty result.
+- `KANT_TILE_PUBLISH_TOKEN` turns on `PUT /api/tiles/<name>`. Unset is the
+  default and answers 503; a deployment that publishes sets it in the unit's
+  environment and keeps the host on loopback behind nginx.
+- `KANT_TILE_PUBLISH_DIR` must be writable by the unit and outside `/tmp`, for
+  the same `PrivateTmp=yes` reason as the mount directories.
 
 ## A mount's own hydration
 

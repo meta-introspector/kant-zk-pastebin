@@ -1,0 +1,16 @@
+[package]
+name = "harbormaster-tile"
+version = "0.1.0"
+edition = "2021"
+description = "The harbourmaster's office: a NOC of the harbour, drawn as a tile"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+# SVG -> PNG in this process, so a tile can hand out a shareable image without
+# a browser, a shell pipeline or a second binary.
+resvg = "0.48"

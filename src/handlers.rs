@@ -1126,6 +1126,7 @@ fn is_safe_paste_id(id: &str) -> bool {
 pub async fn get_paste(
     path: web::Path<String>,
     req: actix_web::HttpRequest,
+    host: web::Data<crate::tile_host::TileHost>,
 ) -> Result<HttpResponse> {
     let id = path.into_inner();
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
@@ -1322,6 +1323,14 @@ pub async fn get_paste(
                 None => String::new(),
             };
 
+            // A restore-approval paste lists what would be linked and where from;
+            // the tile records the approved subset as another paste, so the
+            // decision is readable without this page being consulted again.
+            let restore_tile = match plugins::restore::parse(body) {
+                Some(req) => plugins::restore::render_tile_html(&id, &base_path, &req),
+                None => String::new(),
+            };
+
             let git2nora_tile = if plugins::git2nora::is_publishable_crate(body) {
                 plugins::git2nora::render_git2nora_tile_html(&id, &base_path)
             } else {
@@ -1338,8 +1347,16 @@ pub async fn get_paste(
             // about one: the card names the mount and its launch state, and the
             // document itself is the thing the queue launches.
             let queued = priority::item(&priority_spool(), &id);
-            let tile_mount_tile =
-                crate::tile_mount::render_paste_tile(body, &base_path, queued.as_ref());
+            // The mount answering at its root is the same test the live slot
+            // uses, so the card can report "live" exactly when something is
+            // actually being served above it.
+            let live_tile = crate::tile_mount::render_paste_live_tile(body, host.get()).await;
+            let tile_mount_tile = crate::tile_mount::render_paste_tile(
+                body,
+                &base_path,
+                queued.as_ref(),
+                !live_tile.is_empty(),
+            );
 
             // Code links are a build request. The tile shows them and the
             // review gate; the queue entry supplies the state so the page does
@@ -1410,10 +1427,12 @@ pub async fn get_paste(
                 body: String,
                 pipelight_tile: String,
                 approval_tile: String,
+                restore_tile: String,
                 git2nora_tile: String,
                 goap_tile: String,
                 links_tile: String,
                 tile_mount_tile: String,
+                live_tile: String,
                 github_tile: String,
                 ghzone_tile: String,
                 selinux_tile: String,
@@ -1439,10 +1458,12 @@ pub async fn get_paste(
                 body: body.to_string(),
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
+                restore_tile: restore_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
                 goap_tile: goap_tile.to_string(),
                 links_tile: links_tile.to_string(),
                 tile_mount_tile: tile_mount_tile.to_string(),
+                live_tile: live_tile.to_string(),
                 github_tile: github_tile.to_string(),
                 ghzone_tile: ghzone_tile.to_string(),
                 selinux_tile: selinux_tile.to_string(),
@@ -1511,7 +1532,9 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
 {approval_tile}
+{restore_tile}
 {tile_mount_tile}
+{live_tile}
 {links_tile}
 {pipelight_tile}
 {git2nora_tile}
@@ -1693,6 +1716,7 @@ function bundleSelected() {{
                 approval_tile = page.approval_tile,
                 links_tile = page.links_tile,
                 tile_mount_tile = page.tile_mount_tile,
+                live_tile = page.live_tile,
                 git2nora_tile = page.git2nora_tile,
                 goap_tile = page.goap_tile,
                 github_tile = page.github_tile,

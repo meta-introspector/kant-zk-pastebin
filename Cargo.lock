@@ -2975,6 +2975,7 @@ dependencies = [
  "actix-multipart",
  "actix-web",
  "anyhow",
+ "base64 0.22.1",
  "bzip2",
  "chromiumoxide",
  "chrono",

@@ -49,6 +49,9 @@ pub mod hydration;
 pub mod surface;
 pub mod xref;
 pub mod tile_mount;
+// The live mount table: the same documents, re-read when they change, so a new
+// tile is surfaced without restarting the host.
+pub mod tile_host;
 pub mod web_tiles;
 pub mod tagging;
 pub mod tantivy_search;

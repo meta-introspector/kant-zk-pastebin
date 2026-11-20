@@ -851,8 +851,9 @@ fn static_ready(dir: &str) -> bool {
 /// `GET /api/web-tiles[?probe=1]` — the nginx web tiles as JSON.
 pub async fn api(
     query: web::Query<BTreeMap<String, String>>,
-    table: web::Data<crate::tile_mount::MountTable>,
+    host: web::Data<crate::tile_host::TileHost>,
 ) -> HttpResponse {
+    let table = host.get();
     let probe = query.get("probe").map(String::as_str) == Some("1");
     let ports = if probe {
         probe_ports(&table.web_tiles).await
@@ -903,8 +904,9 @@ pub async fn api(
 pub async fn page(
     req: HttpRequest,
     query: web::Query<BTreeMap<String, String>>,
-    table: web::Data<crate::tile_mount::MountTable>,
+    host: web::Data<crate::tile_host::TileHost>,
 ) -> HttpResponse {
+    let table = host.get();
     let bp = base_path();
     let base_url = crate::handlers::normalized_base_url(&req, &bp);
     let probed = query.get("probe").map(String::as_str) == Some("1");

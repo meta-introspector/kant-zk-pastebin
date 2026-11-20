@@ -37,6 +37,7 @@ mod hydration;
 mod surface;
 mod xref;
 mod tile_mount;
+mod tile_host;
 mod web_tiles;
 mod tagging;
 mod tiles;
@@ -1211,6 +1212,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(github_refs::GitHubPlugin::new()));
     registry.register(Box::new(plugins::ghzone::GhZonePlugin::new()));
     registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
+    registry.register(Box::new(plugins::restore::RestorePlugin::new()));
     registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
     registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
     registry.register(Box::new(plugins::fs_dedup::FsDedupPlugin::new()));
@@ -1299,19 +1301,30 @@ async fn main() -> std::io::Result<()> {
     let pg_pool = web::Data::new(pg_pool);
     log::info!("Postgres pool initialized");
 
-    // Tile mounts: the mount documents are read once, and a cdylib that fails
-    // to load is reported in the table rather than retried per request.
-    let mount_table = web::Data::new(tile_mount::MountTable::discover());
-    for mount in &mount_table.mounts {
+    // Tile mounts: the table is read at startup and kept current. A document
+    // dropped in a mount directory, or published by a local server over
+    // `PUT /api/tiles/{name}`, is mounted on the next request, so a new tile
+    // does not need this process restarted. A cdylib that fails to load is
+    // reported in the table rather than retried per request.
+    let tile_host = web::Data::new(tile_host::TileHost::discover());
+    {
+        let table = tile_host.get();
+        for mount in &table.mounts {
+            log::info!(
+                "TILE MOUNT {} ({}) from {}",
+                mount.doc.name,
+                mount.doc.provider.kind(),
+                mount.origin.display()
+            );
+        }
+        for error in &table.errors {
+            log::warn!("TILE MOUNT: {}", error);
+        }
         log::info!(
-            "TILE MOUNT {} ({}) from {}",
-            mount.doc.name,
-            mount.doc.provider.kind(),
-            mount.origin.display()
+            "TILE MOUNTS: {} dirs, publish dir {}",
+            table.dirs.len(),
+            tile_mount::publish_dir().display()
         );
-    }
-    for error in &mount_table.errors {
-        log::warn!("TILE MOUNT: {}", error);
     }
 
     let openapi = ApiDoc::openapi();
@@ -1326,7 +1339,7 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(cors)
             .app_data(registry.clone())
-            .app_data(mount_table.clone())
+            .app_data(tile_host.clone())
             .app_data(mesh_state.clone())
             .app_data(pg_pool.clone())
             .app_data(web::PayloadConfig::new(256 * 1024 * 1024)) // 256MB max upload
@@ -1577,7 +1590,17 @@ async fn main() -> std::io::Result<()> {
             .route("/web-tiles", web::get().to(web_tiles::page))
             .route("/api/web-tiles", web::get().to(web_tiles::api))
             .route("/api/tiles", web::get().to(tile_mount::api_list))
-            .route("/api/tiles/{name}", web::get().to(tile_mount::api_one))
+            // Rebuild now, for a change the directory fingerprint cannot see.
+            .route("/api/tiles/reload", web::post().to(tile_mount::api_reload))
+            .service(
+                web::resource("/api/tiles/{name}")
+                    .route(web::get().to(tile_mount::api_one))
+                    // A local server announces its tile here and it is mounted
+                    // before the response is written. Loopback only, with
+                    // `x-tile-token` = KANT_TILE_PUBLISH_TOKEN.
+                    .route(web::put().to(tile_mount::api_publish))
+                    .route(web::delete().to(tile_mount::api_unpublish)),
+            )
             .route("/tile/{mount}", web::get().to(tile_mount::render))
             .service(
                 web::resource("/tile/{mount}/{tail:.*}")

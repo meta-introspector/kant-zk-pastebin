@@ -11,6 +11,7 @@ pub mod lean_ctx;
 pub mod lean_worker;
 pub mod nora;
 pub mod pipelight;
+pub mod restore;
 pub mod pipelite;
 pub mod planner;
 pub mod screenshot;
