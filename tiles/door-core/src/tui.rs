@@ -13,14 +13,26 @@
 //! binary has no dependencies, and `stty` is the one program that already knows
 //! how to put a terminal back. Output goes to `/dev/tty` as well, so a door can
 //! be looked at with stdout redirected.
+//!
+//! A terminal does not tell a program its size has changed unless it asks, and
+//! a blocking read never asks: the door would keep the old window until the next
+//! key. So the reads happen in a thread that blocks as they always did, and the
+//! drawing loop waits on it with a timeout — an idle tick looks at the size, and
+//! a resize is redrawn a fifth of a second later, with no key pressed.
 
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::process::{Command, Stdio};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::thread;
+use std::time::Duration;
 
 use door_core::{self, Spec};
 
 const KEYS: &str = "q quit · j/k line · space/b page · g/G top/end · l links · r reload";
+
+/// How long the drawing loop waits for a key before looking at the size again.
+const TICK: Duration = Duration::from_millis(200);
 
 #[derive(Debug, PartialEq)]
 pub enum Key {
@@ -35,6 +47,8 @@ pub enum Key {
     Reload,
     Digit(u8),
     Redraw,
+    /// Nothing was typed within a tick: a look at the terminal's size is due.
+    Idle,
     Other,
 }
 
@@ -69,6 +83,12 @@ pub fn parse_key(bytes: &[u8]) -> Key {
 
 /// Where the last window starts, for `G`: the end of the page, without a window
 /// that begins past it and so shows nothing.
+/// Whether the frame on screen is still the one the terminal wants: an idle tick
+/// at the size already drawn needs no work, and everything else does.
+pub fn redraw_needed(idle: bool, drawn: Option<(usize, usize)>, size: (usize, usize)) -> bool {
+    !idle || drawn != Some(size)
+}
+
 pub fn end_skip(total: usize, body_rows: usize) -> usize {
     total.saturating_sub(body_rows.saturating_sub(1))
 }
@@ -82,6 +102,8 @@ pub fn run(mut spec: Spec) -> Result<(), String> {
     let mut fetched = false;
     let mut pending: Option<Vec<String>> = None;
     let mut notice: Option<String> = None;
+    let mut drawn: Option<(usize, usize)> = None;
+    let mut idle = false;
 
     loop {
         if !fetched {
@@ -91,9 +113,15 @@ pub fn run(mut spec: Spec) -> Result<(), String> {
             text = page;
             fetched = true;
             notice = None;
+            drawn = None;
+            idle = false;
         }
 
         let (cols, rows) = term.size();
+        // An idle tick at the size already on screen is the common case, and it
+        // is the one that must not touch the terminal: a redraw every fifth of a
+        // second would flicker for no reason. Any key, and any resize, redraws.
+        let redraw = redraw_needed(idle, drawn, (cols, rows));
         let draw_rows = rows.saturating_sub(1).max(8);
         let total = door_core::door_lines(&text, cols.saturating_sub(4)).len();
         let body_rows = draw_rows.saturating_sub(4).max(1);
@@ -118,9 +146,13 @@ pub fn run(mut spec: Spec) -> Result<(), String> {
             (None, Some(notice)) => notice.clone(),
             (None, None) => format!("{KEYS} · {} · line {}/{}", spec.target, skip + 1, total),
         };
-        term.draw(&door.frame, &status)?;
+        if redraw {
+            term.draw(&door.frame, &status)?;
+            drawn = Some((cols, rows));
+        }
 
         let key = term.key()?;
+        idle = matches!(key, Key::Idle);
         if !matches!(key, Key::Digit(_)) && !matches!(key, Key::Links) {
             pending = None;
         }
@@ -149,7 +181,7 @@ pub fn run(mut spec: Spec) -> Result<(), String> {
                     }
                 }
             }
-            Key::Redraw | Key::Other => {}
+            Key::Redraw | Key::Idle | Key::Other => {}
         }
     }
     Ok(())
@@ -158,6 +190,8 @@ pub fn run(mut spec: Spec) -> Result<(), String> {
 struct Term {
     tty: File,
     saved: String,
+    keys: Receiver<Key>,
+    drawn: Option<(usize, usize)>,
 }
 
 impl Term {
@@ -169,7 +203,20 @@ impl Term {
             .map_err(|e| format!("--tui needs a terminal: {e}"))?;
         let saved = stty(&tty, &["-g"])?.trim().to_string();
         stty(&tty, &["raw", "-echo"])?;
-        let mut term = Term { tty, saved };
+        // Keys are read in a thread, because a read here would block past a
+        // resize: the drawing loop can only look at the size when it is not
+        // waiting for a byte that may never come.
+        let reader = tty
+            .try_clone()
+            .map_err(|e| format!("cloning the terminal: {e}"))?;
+        let (sender, keys) = mpsc::channel();
+        thread::spawn(move || read_keys(reader, sender));
+        let mut term = Term {
+            tty,
+            saved,
+            keys,
+            drawn: None,
+        };
         term.enter()?;
         Ok(term)
     }
@@ -189,8 +236,15 @@ impl Term {
     }
 
     fn draw(&mut self, frame: &[String], status: &str) -> Result<(), String> {
-        let (cols, _) = self.size();
-        let mut out = String::from("\x1b[H");
+        let (cols, rows) = self.size();
+        let mut out = String::new();
+        // A shrink leaves the old frame's bottom lines on screen, since the new
+        // one is drawn from the top and is shorter: clear, but only on a shrink,
+        // because a clear on every keypress is a visible flash.
+        if matches!(self.drawn, Some((was_cols, was_rows)) if was_cols > cols || was_rows > rows) {
+            out.push_str("\x1b[2J");
+        }
+        out.push_str("\x1b[H");
         for line in frame {
             out.push_str(line);
             out.push_str("\x1b[K\r\n");
@@ -199,6 +253,7 @@ impl Term {
         out.push_str("\x1b[2K\x1b[7m");
         out.push_str(&status);
         out.push_str("\x1b[0m");
+        self.drawn = Some((cols, rows));
         self.write_bytes(out.as_bytes())
     }
 
@@ -209,44 +264,64 @@ impl Term {
             .map_err(|e| format!("writing to the terminal: {e}"))
     }
 
-    /// One keypress: a byte, or a whole escape sequence. A read interrupted by a
-    /// resize (`SIGWINCH`) is a request to redraw at the new size.
+    /// The next key, or `Key::Idle` when nothing was typed within a tick: the
+    /// moment the drawing loop gets to ask how big the terminal is now.
     fn key(&mut self) -> Result<Key, String> {
-        let mut first = [0u8; 1];
-        loop {
-            match self.tty.read(&mut first) {
-                Ok(0) => return Ok(Key::Quit),
-                Ok(_) => break,
-                Err(e) if e.kind() == io::ErrorKind::Interrupted => return Ok(Key::Redraw),
-                Err(e) => return Err(format!("reading the terminal: {e}")),
-            }
+        match self.keys.recv_timeout(TICK) {
+            Ok(key) => Ok(key),
+            Err(RecvTimeoutError::Timeout) => Ok(Key::Idle),
+            Err(RecvTimeoutError::Disconnected) => Ok(Key::Quit),
         }
-        if first[0] != 0x1b {
-            return Ok(parse_key(&first));
-        }
-        // An escape sequence arrives in one burst; read up to two more bytes.
-        let mut rest = Vec::new();
-        let mut byte = [0u8; 1];
-        while rest.len() < 2 {
-            match self.tty.read(&mut byte) {
-                Ok(0) => break,
-                Ok(_) => {
-                    rest.push(byte[0]);
-                    // `\x1b[5~` and friends: the third byte is the parameter.
-                    if rest == [b'[', b'5'] || rest == [b'[', b'6'] {
-                        continue;
-                    }
-                    if rest.len() == 2 {
-                        break;
-                    }
+    }
+}
+
+/// Read keys from the terminal until it closes, sending each one as it is known.
+///
+/// A sequence is assembled here, where a read may block as long as it likes, so
+/// an arrow key is never split by the timeout that lets the drawing loop notice
+/// a resize. A read interrupted by `SIGWINCH` is a request to redraw at the new
+/// size, and it costs no syscall to notice.
+fn read_keys(mut tty: File, keys: Sender<Key>) {
+    let mut byte = [0u8; 1];
+    loop {
+        match tty.read(&mut byte) {
+            // The terminal is gone, or nobody is drawing any more.
+            Ok(0) => return,
+            Ok(_) => {}
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => {
+                if keys.send(Key::Redraw).is_err() {
+                    return;
                 }
-                Err(e) if e.kind() == io::ErrorKind::Interrupted => break,
-                Err(_) => break,
+                continue;
+            }
+            Err(_) => return,
+        }
+
+        let mut bytes = vec![byte[0]];
+        if byte[0] == 0x1b {
+            // An escape sequence arrives in one burst; read up to two more
+            // bytes, and a third for `\x1b[5~` and `\x1b[6~`.
+            let mut rest = [0u8; 1];
+            while bytes.len() < 4 {
+                match tty.read(&mut rest) {
+                    Ok(0) => break,
+                    Ok(_) => {
+                        bytes.push(rest[0]);
+                        if bytes.len() == 3 && (bytes[2] == b'5' || bytes[2] == b'6') {
+                            continue;
+                        }
+                        if bytes.len() >= 3 {
+                            break;
+                        }
+                    }
+                    Err(_) => break,
+                }
             }
         }
-        let mut bytes = vec![0x1b];
-        bytes.extend(rest);
-        Ok(parse_key(&bytes))
+
+        if keys.send(parse_key(&bytes)).is_err() {
+            return;
+        }
     }
 }
 
@@ -296,6 +371,16 @@ mod tests {
         assert_eq!(parse_key(b"\x1b[5~"), Key::PageUp);
         assert_eq!(parse_key(b"\x1b"), Key::Other);
         assert_eq!(parse_key(b"z"), Key::Other);
+    }
+
+    #[test]
+    fn an_idle_tick_at_the_same_size_draws_nothing() {
+        assert!(!redraw_needed(true, Some((80, 24)), (80, 24)));
+        assert!(redraw_needed(true, Some((80, 24)), (100, 24)));
+        assert!(redraw_needed(true, Some((80, 24)), (80, 30)));
+        // Nothing drawn yet, or a key that arrived: always draw.
+        assert!(redraw_needed(true, None, (80, 24)));
+        assert!(redraw_needed(false, Some((80, 24)), (80, 24)));
     }
 
     #[test]

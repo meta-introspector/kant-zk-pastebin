@@ -605,7 +605,7 @@ absolute URL), `cols`/`rows` (or one `Door: 100x30` value), `renderer`, and
 `skip`/`from`.
 
 **Local doors.** `scripts/door-install.sh` builds and installs four artifacts
-into `$PREFIX` (default `~/.local`): `door` (native, 812K), `door-wasm` (a 92K
+into `$PREFIX` (default `~/.local`): `door` (native, 872K), `door-wasm` (a 92K
 module plus the node host), `door-so` (a 520K `.so` plus the ctypes host) and
 `door-client.js` (the browser client, which the server also serves itself). Their
 arguments are the route's query string, word for word — `url=/tiles from=20
@@ -619,7 +619,11 @@ loaded and a module that cannot be instantiated both fail silently otherwise.
 window is the terminal's size, `j`/`k` (or arrows) move a line, `space`/`b` a
 page, `g`/`G` the top and the end, `l` lists the page's links numbered and a
 digit follows one, `r` reloads, `q` quits. The page is fetched once and kept, so
-scrolling costs no requests. Raw mode is `stty` on `/dev/tty` rather than a
+scrolling costs no requests, and a resize is followed without a keypress: the
+keys are read in a thread, so the drawing loop can wait with a timeout, look at
+the size five times a second, and redraw only when it changed — an idle door
+touches the terminal not at all. A shrink clears first, because the old frame
+is taller than the new one and its bottom lines would otherwise stay. Raw mode is `stty` on `/dev/tty` rather than a
 termios binding — the binary has no dependencies, and `stty` is the one program
 that already knows how to put a terminal back — and the frame is written to
 `/dev/tty` too, so stdout can stay redirected. Links come from
