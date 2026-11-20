@@ -1,0 +1,12 @@
+[package]
+name = "obscura-door"
+version = "0.1.0"
+edition = "2021"
+description = "A page rendered by obscura, dumped into an 80x20 ASCII door"
+
+[lib]
+name = "obscura_door"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"

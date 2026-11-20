@@ -1157,7 +1157,7 @@ fn is_safe_paste_id(id: &str) -> bool {
 pub async fn get_paste(
     path: web::Path<String>,
     req: actix_web::HttpRequest,
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
 ) -> Result<HttpResponse> {
     let id = path.into_inner();
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
@@ -1276,10 +1276,17 @@ pub async fn get_paste(
             let composed = body_without_graph(body);
             let tiles_html = match crate::circuit::Circuit::from_paste(&composed) {
                 Some(Ok(circuit)) => {
-                    let reg = registry.lock().unwrap();
                     let paste_url = format!("{}/paste/{}", base_url, encode(&id));
                     let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
-                    tile_circuit(&reg, &base_path, &id, &composed, &meta, &paste_url, &circuit)
+                    tile_circuit(
+                        registry.as_ref(),
+                        &base_path,
+                        &id,
+                        &composed,
+                        &meta,
+                        &paste_url,
+                        &circuit,
+                    )
                 }
                 Some(Err(e)) => circuit_error(&base_path, &id, &e),
                 None => {
@@ -1301,11 +1308,10 @@ pub async fn get_paste(
                     if refs.is_empty() {
                         String::new()
                     } else {
-                        let reg = registry.lock().unwrap();
                         let paste_url = format!("{}/paste/{}", base_url, encode(&id));
                         let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
                         tile_composition(
-                            &reg,
+                            registry.as_ref(),
                             &base_path,
                             &base_url,
                             &id,
@@ -4738,9 +4744,9 @@ async fn enrich_qid(_qid: &str) -> Result<HttpResponse> {
 
 /// GET /plugins - List available plugins
 pub async fn list_plugins(
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
 ) -> Result<HttpResponse> {
-    let reg = registry.lock().unwrap();
+    let reg = registry.as_ref();
     let plugins: Vec<_> = reg
         .list()
         .iter()
@@ -4753,7 +4759,7 @@ pub async fn list_plugins(
 pub async fn run_plugin(
     path: web::Path<(String, String)>,
     req: actix_web::HttpRequest,
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
     body: web::Json<std::collections::HashMap<String, String>>,
 ) -> Result<HttpResponse> {
     let (plugin_name, paste_id) = path.into_inner();
@@ -4777,8 +4783,7 @@ pub async fn run_plugin(
         meta,
     };
 
-    let reg = registry.lock().unwrap();
-    match reg.execute(&plugin_name, &input) {
+    match registry.execute(&plugin_name, &input) {
         Ok(result) => Ok(HttpResponse::Ok().json(result)),
         Err(e) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e}))),
     }
@@ -5879,11 +5884,10 @@ pub async fn paste_circuit_cbor(path: web::Path<String>) -> ActixResult<HttpResp
 
 /// GET /tiles — the tiles this process loaded, each linking to its page.
 pub async fn tiles_index(
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
 ) -> ActixResult<HttpResponse> {
     let base_path = env::var("BASE_PATH").unwrap_or_default();
-    let reg = registry.lock().unwrap();
-    let tiles = registered_tiles(&reg);
+    let tiles = registered_tiles(registry.as_ref());
 
     let rows = if tiles.is_empty() {
         "<tr><td colspan=\"3\" class=\"empty\">No tiles loaded — point TILES_DIR at a directory of tile artifacts (<code>lib&lt;name&gt;.so</code>, <code>&lt;name&gt;.wasm</code>).</td></tr>".to_string()
@@ -6109,22 +6113,20 @@ fn tile_page(
 pub async fn tile_plugin_page(
     req: HttpRequest,
     path: web::Path<String>,
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
 ) -> ActixResult<HttpResponse> {
     let name = path.into_inner();
-    let reg = registry.lock().unwrap();
-    Ok(tile_page(&req, &name, "", &reg))
+    Ok(tile_page(&req, &name, "", registry.as_ref()))
 }
 
 /// GET /tile/plugin/{name}/{id} — a tile fed the content of one paste.
 pub async fn tile_plugin_page_with_paste(
     req: HttpRequest,
     path: web::Path<(String, String)>,
-    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    registry: web::Data<plugin::PluginRegistry>,
 ) -> ActixResult<HttpResponse> {
     let (name, paste_id) = path.into_inner();
-    let reg = registry.lock().unwrap();
-    Ok(tile_page(&req, &name, &paste_id, &reg))
+    Ok(tile_page(&req, &name, &paste_id, registry.as_ref()))
 }
 
 

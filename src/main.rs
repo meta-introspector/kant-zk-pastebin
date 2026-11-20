@@ -730,7 +730,8 @@ async fn main() -> std::io::Result<()> {
         log::warn!("TILES_DIR not set — no tile plugins loaded");
     }
 
-    let registry = web::Data::new(std::sync::Mutex::new(registry));
+    // Immutable after startup, so it is shared rather than locked.
+    let registry = web::Data::new(registry);
 
     // Relay-to-relay mesh. Peer relays come from MESH_PEER_RELAYS
     // (comma-separated); this node's own advertised URL from MESH_RELAY_URL.

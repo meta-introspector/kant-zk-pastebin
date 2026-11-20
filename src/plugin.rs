@@ -155,9 +155,27 @@ impl PluginInput {
     }
 }
 
-/// Plugin registry
+/// One registered plugin and the gate that lets it render.
+///
+/// The gate is per plugin, not one lock for the registry, and that distinction
+/// is the whole reason this struct exists. A tile is a `.so` that is not
+/// promised to be re-entrant, so two renders of the *same* tile should not
+/// overlap — that is what the gate keeps. Two different tiles have no such
+/// relation, and serializing them was not a safety property but a queue: a tile
+/// that took a second made every other tile wait a second, and a tile that
+/// fetched its own server waited for itself until it timed out.
+struct PluginSlot {
+    plugin: Box<dyn Plugin>,
+    gate: std::sync::Mutex<()>,
+}
+
+/// Plugin registry — read-only once the server starts.
+///
+/// Nothing registers a plugin after startup, so a `&PluginRegistry` can be
+/// shared across worker threads without a lock. `execute` takes only its own
+/// plugin's gate, which means the registry is never held while a tile runs.
 pub struct PluginRegistry {
-    plugins: HashMap<String, Box<dyn Plugin>>,
+    plugins: HashMap<String, PluginSlot>,
 }
 
 impl PluginRegistry {
@@ -170,25 +188,42 @@ impl PluginRegistry {
     pub fn register(&mut self, plugin: Box<dyn Plugin>) {
         let name = plugin.name().to_string();
         log::info!("🔌 Registered plugin: {} v{}", name, plugin.version());
-        self.plugins.insert(name, plugin);
+        self.plugins.insert(
+            name,
+            PluginSlot {
+                plugin,
+                gate: std::sync::Mutex::new(()),
+            },
+        );
     }
 
     pub fn get(&self, name: &str) -> Option<&dyn Plugin> {
-        self.plugins.get(name).map(|p| p.as_ref())
+        self.plugins.get(name).map(|slot| slot.plugin.as_ref())
     }
 
     pub fn list(&self) -> Vec<(&str, &str, &str)> {
         self.plugins
             .values()
-            .map(|p| (p.name(), p.version(), p.description()))
+            .map(|slot| {
+                (
+                    slot.plugin.name(),
+                    slot.plugin.version(),
+                    slot.plugin.description(),
+                )
+            })
             .collect()
     }
 
     pub fn execute(&self, name: &str, input: &PluginInput) -> PluginResult {
-        self.plugins
+        let slot = self
+            .plugins
             .get(name)
-            .ok_or_else(|| format!("plugin '{}' not found", name))?
-            .execute(input)
+            .ok_or_else(|| format!("plugin '{}' not found", name))?;
+        // A tile that panicked mid-render leaves its gate poisoned; the next
+        // render still gets the gate rather than a panic of its own, because a
+        // broken tile should answer "tile error" and not take the page with it.
+        let _gate = slot.gate.lock().unwrap_or_else(|e| e.into_inner());
+        slot.plugin.execute(input)
     }
 }
 

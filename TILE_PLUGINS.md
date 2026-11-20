@@ -580,6 +580,56 @@ and `kant/spool` moves in step with the pastebin itself.
 Live example: `20261120_151302_what_the_chroot_did_today_chroot_activity_tile_
 sandbox_data3`.
 
+### A door: the page through a browser, 80x20
+
+`tiles/obscura-door` is a zos tile plugin — the usual three symbols
+(`tile_ping`, `tile_render`, `tile_free_result`), plus `tile_render_meta` for
+the paste's own URL — that asks [Obscura](https://github.com/h4ckf0r0day/obscura)
+to render a page and dumps what the browser rendered into a fixed 80x20 ASCII
+frame. Served at `/tile/plugin/obscura_door`, imported by composition like any
+other tile. A paste says which page to show with a `URL:` line in its body
+(default `/tile/plugin/chroot_activity`) and may resize with `Door: 100x30`.
+
+Why the browser, and not the tile's own HTML: a door that re-renders the page
+would only show what this pastebin already believes. The frame is Obscura's
+answer — its heading, its table order, its "Open paste" box — so a disagreement
+between door and page is a bug report about Obscura, not a second opinion.
+
+Two things in the browser's output decide the shape:
+
+- **markdown, not text.** Obscura's text dump runs table cells together
+  (`data/cargo-target-kant222459.0 GB`); its markdown dump keeps the pipes, so
+  the door can line columns up inside 80 columns.
+- **ASCII only.** A glyph that draws two cells (emoji, CJK) would shift every
+  column after it, so non-ASCII is dropped rather than mis-measured.
+
+The frame is exactly `rows` lines of exactly `cols` columns: border, title with
+target and elapsed, rule, page, border. A page longer than the frame ends with
+`... N more lines` rather than a silent cut, because a door that hides the rest
+of the page is worse than a small door.
+
+`OBSCURA_BIN` points at the browser (default: the onboarding worktree at
+`/mnt/data1/time-2026/11-nov/20/obscura/dist/obscura`). It is set with
+`OBSCURA_ALLOW_PRIVATE_NETWORK=1`, because the door only ever names the server
+it is served from, and a door that cannot see its own machine is furniture.
+
+**The bug this tile found.** The first version timed out at 30 s, and every
+other tile page hung with it: `home` and `browse` answered while `/tiles` and
+`/tile/plugin/*` did not, which is a lock, not a worker shortage. The registry
+was a `Mutex<PluginRegistry>` held across every render, so a tile that fetched
+its own server waited for the lock it was holding. The registry is now shared
+by `Arc` — nothing registers a plugin after startup — and each plugin carries
+its own gate, so two renders of the same `.so` still do not overlap while two
+different tiles no longer queue behind each other. `/tiles` answers in under a
+millisecond while the door is rendering.
+
+The door is native only: it spawns a browser, which a wasm artifact cannot do,
+so `?target=wasm` is refused by the usual rule rather than silently served from
+the native artifact.
+
+Live example: `20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_
+bbs_chroot_browser`.
+
 ## 8. Build & verify
 
 ```bash
