@@ -1877,6 +1877,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "door-core"
+version = "0.1.0"
+
+[[package]]
 name = "downcast-rs"
 version = "1.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3192,6 +3196,7 @@ dependencies = [
  "data-encoding",
  "deadpool-postgres",
  "dirs-next",
+ "door-core",
  "env_logger",
  "flate2",
  "futures",

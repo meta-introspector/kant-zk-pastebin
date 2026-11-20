@@ -49,6 +49,10 @@ walkdir = "2"
 libloading = "0.8"
 regex-lite = "0.1"
 
+# Doors: a page laid out into a fixed ASCII frame. The same crate the
+# `obscura_door` tile plugin links against, so /door and the plugin agree.
+door-core = { path = "tiles/door-core" }
+
 # Tile isolation: namespace management, chroot execution, dlmopen
 nix = { version = "0.29", features = ["fs", "sched", "signal", "user", "mount"] }
 

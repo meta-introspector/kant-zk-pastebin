@@ -5,6 +5,7 @@ pub mod archive_store;
 pub mod archive_utils;
 pub mod dasl;
 pub mod db;
+pub mod door;
 pub mod git_mount;
 pub mod handlers;
 pub mod ipfs;

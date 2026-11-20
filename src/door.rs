@@ -1,0 +1,270 @@
+//! `/door` — a page of this server, rendered into a fixed ASCII frame.
+//!
+//! The door itself (geometry, the two renderers, the frame) is `door-core`, the
+//! same crate the `obscura_door` tile plugin links against. This module is the
+//! route: it turns a query string into a door spec, renders it off the async
+//! workers, and answers either as a page (a form plus the frame) or as the
+//! frame alone (`?format=text`), which is what you want in a terminal.
+//!
+//! Two properties are worth stating because they are deliberate:
+//!
+//! * A door here renders *this* server's pages by default. An absolute URL to
+//!   another host is refused unless `DOOR_ALLOW_REMOTE=1`: the source renderer
+//!   would otherwise let anyone on the internet ask this process to fetch any
+//!   plain-HTTP address it can reach.
+//! * The default renderer is `source`, not the browser. It reads the page's own
+//!   HTML over a socket, so `/door` works on a machine with no browser
+//!   installed; `?renderer=browser` asks for Obscura when it is there.
+
+use std::collections::HashMap;
+use std::env;
+
+use actix_web::{web, HttpRequest, HttpResponse};
+use door_core::{Door, Renderer, Spec};
+
+use crate::handlers::normalized_base_url;
+
+/// A door spec from a query string. `url` names the page, `cols`/`rows` (or
+/// `Door: 100x30` as one `door=` value) its window, `renderer` its renderer.
+pub fn spec_from_pairs(pairs: &[(String, String)], origin: &str) -> Spec {
+    let mut spec = Spec::from_query(pairs, origin, None);
+    // The route draws this server's pages, which it can read directly. A
+    // browser is the exception, so it is opt-in here rather than the default.
+    if !pairs.iter().any(|(k, _)| k.eq_ignore_ascii_case("renderer")) {
+        spec.renderer = Renderer::Source;
+    }
+    spec
+}
+
+fn allow_remote() -> bool {
+    matches!(
+        env::var("DOOR_ALLOW_REMOTE").as_deref(),
+        Ok("1") | Ok("true") | Ok("yes")
+    )
+}
+
+/// The refusal for a page that is not on this server, as a rendered door, or
+/// `None` when the door may go ahead.
+pub fn guard(spec: &Spec, origin: &str) -> Option<Door> {
+    let target_origin = door_core::origin_of(&spec.url())?;
+    // `origin` may carry a base path (`http://host/kant`); the authority is
+    // what decides whether a page is on this server.
+    let here = door_core::origin_of(origin);
+    if Some(&target_origin) == here.as_ref() || allow_remote() {
+        return None;
+    }
+    Some(door_core::compose_error(
+        spec,
+        spec.url(),
+        &format!(
+            "a door on this server renders this server's pages ({origin}); {target_origin} is another host (set DOOR_ALLOW_REMOTE=1 to allow it)"
+        ),
+        0,
+    ))
+}
+
+/// GET /door — render a page into a frame.
+pub async fn door_page(
+    req: HttpRequest,
+    query: web::Query<HashMap<String, String>>,
+) -> actix_web::Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let origin = normalized_base_url(&req, &base_path);
+    let pairs: Vec<(String, String)> = query
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    let spec = spec_from_pairs(&pairs, &origin);
+
+    let as_text = query
+        .get("format")
+        .map(|f| f.eq_ignore_ascii_case("text"))
+        .unwrap_or(false)
+        || query.contains_key("text");
+
+    let door = match guard(&spec, &origin) {
+        Some(refused) => refused,
+        None => {
+            let spec = spec.clone();
+            // Rendering blocks: a browser is a child process, the source
+            // renderer is a socket that may take a second. Neither belongs on
+            // an async worker.
+            web::block(move || door_core::render(&spec))
+                .await
+                .map_err(|e| {
+                    actix_web::error::ErrorInternalServerError(format!("door render failed: {e}"))
+                })?
+        }
+    };
+
+    if as_text {
+        return Ok(HttpResponse::Ok()
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("{}\n", door.text())));
+    }
+
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(page(&spec, &door, &base_path)))
+}
+
+fn input(value: &str) -> String {
+    door_core::html_escape(value)
+}
+
+fn text_link(spec: &Spec, base_path: &str) -> String {
+    format!(
+        "{base}/door?url={url}&cols={cols}&rows={rows}&renderer={renderer}&format=text",
+        base = base_path,
+        url = urlencoding::encode(&spec.target),
+        cols = spec.cols,
+        rows = spec.rows,
+        renderer = spec.renderer.name(),
+    )
+}
+
+/// The door as a page: the form that asks for a door, and the door it just
+/// drew. The frame is the same `door-core` card the tile plugin returns, so a
+/// door looks the same wherever it is shown.
+fn page(spec: &Spec, door: &Door, base_path: &str) -> String {
+    let renderers = [Renderer::Source, Renderer::Browser]
+        .iter()
+        .map(|renderer| {
+            format!(
+                "<option value=\"{name}\"{selected}>{name}</option>",
+                name = renderer.name(),
+                selected = if *renderer == spec.renderer { " selected" } else { "" }
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("");
+
+    let error = door
+        .error
+        .as_ref()
+        .map(|e| format!("<p class=\"err\">{}</p>", input(e)))
+        .unwrap_or_default();
+
+    format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Door — {target}</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #e0e0e0; }}
+  h1 {{ color: #4cc9f0; border-bottom: 2px solid #4cc9f0; padding-bottom: 10px; }}
+  a {{ color: #4cc9f0; }}
+  .nav a {{ margin-right: 15px; }}
+  form {{ margin: 14px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }}
+  label {{ display: flex; flex-direction: column; font-size: 0.75rem; color: #9aa4b2; }}
+  input, select {{ background: #0f1524; color: #e0e0e0; border: 1px solid #2a3a5e; padding: 5px 7px; border-radius: 3px; }}
+  input[name=url] {{ width: 32rem; max-width: 60vw; }}
+  button {{ background: #4cc9f0; color: #08111f; border: none; padding: 7px 14px; border-radius: 3px; font-weight: 600; cursor: pointer; }}
+  .err {{ color: #e84b3d; }}
+  .note {{ color: #9aa4b2; font-size: 0.85rem; max-width: 70rem; }}
+  code {{ background: #0f1524; padding: 2px 5px; border-radius: 3px; }}
+</style>
+</head>
+<body>
+<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a><a href="{base_path}/tiles">🧱 Tiles</a><a href="{base_path}/door">🖥 Door</a></div>
+<h1>🖥 Door</h1>
+<p class="note">A door is a fixed window — 80 columns by 20 rows by default — through which a
+page is shown as text. <code>source</code> reads this server's HTML over a socket;
+<code>obscura</code> asks the Obscura browser for its own markdown dump. The frame is
+exactly the size asked for, and a page longer than it ends with a count of the lines it
+could not show.</p>
+<form method="get" action="{base_path}/door">
+  <label>page <input name="url" value="{target}" placeholder="/tiles"></label>
+  <label>cols <input name="cols" type="number" value="{cols}" min="40" max="200"></label>
+  <label>rows <input name="rows" type="number" value="{rows}" min="8" max="100"></label>
+  <label>renderer <select name="renderer">{renderers}</select></label>
+  <button type="submit">Draw</button>
+</form>
+<p class="note"><a href="{base_path}{text_query}">this door as plain text</a> ·
+<a href="{base_path}/door?url={url_query}&cols={cols}&rows={rows}&renderer=obscura">the same page through obscura</a> ·
+{lines} line(s) of page, {took} ms</p>
+{error}
+{door}
+</body>
+</html>"#,
+        base_path = input(base_path),
+        target = input(&spec.target),
+        cols = spec.cols,
+        rows = spec.rows,
+        renderers = renderers,
+        text_query = input(&text_link(spec, "")),
+        url_query = urlencoding::encode(&spec.target),
+        lines = door.lines,
+        took = door.took_ms,
+        error = error,
+        door = door.html(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_route_reads_this_server_by_default() {
+        let spec = spec_from_pairs(&[], "http://127.0.0.1:18090");
+        assert_eq!(spec.target, "/");
+        assert_eq!((spec.cols, spec.rows), (80, 20));
+        assert_eq!(spec.renderer, Renderer::Source);
+        assert_eq!(spec.url(), "http://127.0.0.1:18090/");
+
+        // A browser is opt-in on the route, and a size can be asked for.
+        let pairs = vec![
+            ("url".to_string(), "/tiles".to_string()),
+            ("cols".to_string(), "100".to_string()),
+            ("rows".to_string(), "30".to_string()),
+            ("renderer".to_string(), "browser".to_string()),
+        ];
+        let spec = spec_from_pairs(&pairs, "http://127.0.0.1:18090");
+        assert_eq!(spec.target, "/tiles");
+        assert_eq!((spec.cols, spec.rows), (100, 30));
+        assert_eq!(spec.renderer, Renderer::Browser);
+    }
+
+    #[test]
+    fn a_door_will_not_fetch_another_host_without_being_asked() {
+        let origin = "http://127.0.0.1:18090";
+        let mut spec = Spec::new(origin, "/tiles");
+        assert!(guard(&spec, origin).is_none());
+
+        spec.target = "http://example.com/".to_string();
+        let refused = guard(&spec, origin).expect("another host is refused");
+        assert!(refused.error.unwrap().contains("DOOR_ALLOW_REMOTE"));
+        assert_eq!(refused.frame.len(), 20);
+    }
+
+    #[test]
+    fn the_page_shows_the_frame_and_the_form_that_made_it() {
+        let spec = spec_from_pairs(
+            &[("url".to_string(), "/tiles".to_string())],
+            "http://127.0.0.1:18090",
+        );
+        let door = door_core::compose(
+            &spec,
+            spec.url(),
+            "# Tiles\n\n| tile | targets |\n| org_tile | native |\n",
+            7,
+        );
+        let html = page(&spec, &door, "");
+        assert!(html.contains("ascii-door"), "{html}");
+        assert!(html.contains("name=\"url\" value=\"/tiles\""), "{html}");
+        assert!(html.contains("format=text"), "{html}");
+        assert!(html.contains("org_tile"), "{html}");
+        // The frame in the page is the frame, not an escaped table.
+        assert_eq!(found_frame_lines(&html), 20, "a page door is 20 rows");
+    }
+
+    fn found_frame_lines(html: &str) -> usize {
+        let start = html.find("<pre class=\"ascii-door\"").unwrap();
+        let end = start + html[start..].find("</pre>").unwrap();
+        let frame = &html[start..end];
+        frame.matches('\n').count() + 1
+    }
+}

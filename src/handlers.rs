@@ -40,7 +40,7 @@ struct AccessCommands {
 /// which honour `X-Forwarded-Proto` / `X-Forwarded-Host`, so a paste served
 /// through a proxy advertises the public URL rather than the loopback address
 /// the process happens to bind.
-fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
+pub(crate) fn normalized_base_url(req: &actix_web::HttpRequest, base_path: &str) -> String {
     let normalized_base_path = if base_path.is_empty() {
         String::new()
     } else if base_path.starts_with('/') {
@@ -357,6 +357,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/git-browse">📁 Git</a>
 <a href="{base_path}/splitter/">✂️ Splitter</a>
 <a href="{base_path}/tiles">🧱 Tiles</a>
+<a href="{base_path}/door">🖥 Door</a>
 <a href="{base_path}/openapi.json">📖 API</a>
 <a href="{base_path}/tile/ipfs">📦 IPFS</a>
 <a href="{base_path}/tile/task-attachments">📋 Tasks</a>
@@ -5929,7 +5930,7 @@ pub async fn tiles_index(
 </style>
 </head>
 <body>
-<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a></div>
+<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a><a href="{base_path}/door?url={base_path}/tiles">🖥 This page as a door</a></div>
 <h1>🧱 Tiles</h1>
 <p>{count} tile(s) loaded from <code>TILES_DIR</code>. Each renders a paste against its own meaning of the
 paste's content; open one for its empty-input view, or with a paste id to see it fed that paste.</p>

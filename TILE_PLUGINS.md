@@ -580,55 +580,79 @@ and `kant/spool` moves in step with the pastebin itself.
 Live example: `20261120_151302_what_the_chroot_did_today_chroot_activity_tile_
 sandbox_data3`.
 
-### A door: the page through a browser, 80x20
+### A door: any page, through a renderer, 80x20
 
-`tiles/obscura-door` is a zos tile plugin — the usual three symbols
-(`tile_ping`, `tile_render`, `tile_free_result`), plus `tile_render_meta` for
-the paste's own URL — that asks [Obscura](https://github.com/h4ckf0r0day/obscura)
-to render a page and dumps what the browser rendered into a fixed 80x20 ASCII
-frame. Served at `/tile/plugin/obscura_door`, imported by composition like any
-other tile. A paste says which page to show with a `URL:` line in its body
-(default `/tile/plugin/chroot_activity`) and may resize with `Door: 100x30`.
+A door is a page shown through a fixed text window — 80 columns by 20 rows, the
+terminal a BBS caller was given. The rendering is one crate, `tiles/door-core`
+(lib `door_core`), and there are two surfaces over it:
 
-Why the browser, and not the tile's own HTML: a door that re-renders the page
-would only show what this pastebin already believes. The frame is Obscura's
-answer — its heading, its table order, its "Open paste" box — so a disagreement
-between door and page is a bug report about Obscura, not a second opinion.
+| Surface | Where | What it draws |
+|---|---|---|
+| `GET /door` | `src/door.rs` | Any page of this server: `?url=/tiles&cols=100&rows=30&renderer=source`. Answers as a page with the form that made the door, or `?format=text` for the frame alone |
+| `obscura_door` tile | `tiles/obscura-door` | A paste's door card. The plugin is now only the tile ABI (`tile_ping`, `tile_render`, `tile_render_meta`, `tile_free_result`) over the same crate |
 
-Two things in the browser's output decide the shape:
+The crate owns the spec, the two renderers, the markdown reduction and the
+frame, so a door drawn for a paste and a door drawn for a route cannot drift
+apart. The spec is the same on both: `url` (a path on this server, or an
+absolute URL), `cols`/`rows` (or one `Door: 100x30` value), and `renderer`.
+
+**Two renderers, one window.**
+
+- `browser` (the default for a paste door) asks [Obscura](https://github.com/h4ckf0r0day/obscura)
+  for its markdown dump. This is the renderer that sees a page the way a
+  browser does, so its answer is the door's content even when it disagrees with
+  the page's own HTML — a disagreement is a bug report about Obscura, not a
+  second opinion.
+- `source` (the default for `/door`) reads the page's own HTML over a plain
+  socket and reduces it to the same markdown shape: headings keep their level,
+  table rows keep their pipes, `<script>`/`<style>`/the document head are
+  dropped, and entities are decoded. No browser, no child process, no TLS — it
+  is what makes `/door` work on a machine with no browser installed, and it
+  answers in under a millisecond for a page on this server. `https` URLs are
+  refused with a sentence pointing at `renderer=browser`.
+
+Two things in the output decide the shape:
 
 - **markdown, not text.** Obscura's text dump runs table cells together
-  (`data/cargo-target-kant222459.0 GB`); its markdown dump keeps the pipes, so
-  the door can line columns up inside 80 columns.
+  (`data/cargo-target-kant222459.0 GB`); its markdown dump keeps the pipes, and
+  the HTML reduction produces the same pipes, so columns can be lined up inside
+  80 columns.
 - **ASCII only.** A glyph that draws two cells (emoji, CJK) would shift every
   column after it, so non-ASCII is dropped rather than mis-measured.
 
-The frame is exactly `rows` lines of exactly `cols` columns: border, title with
-target and elapsed, rule, page, border. A page longer than the frame ends with
-`... N more lines` rather than a silent cut, because a door that hides the rest
-of the page is worse than a small door.
+The frame is exactly `rows` lines of exactly `cols` columns: border, title
+naming the renderer, target and elapsed time, rule, page, border. A page longer
+than the frame ends with `... N more lines` rather than a silent cut, because a
+door that hides the rest of the page is worse than a small door.
+
+**Refusals, all as a rendered door rather than an error page.** A door will not
+render the paste that contains it (it would fetch itself), will not render
+`/door` (it would open a door inside a door), and `/door` will not fetch another
+host unless `DOOR_ALLOW_REMOTE=1` — otherwise the source renderer would let
+anyone ask this process to fetch any plain-HTTP address it can reach.
 
 `OBSCURA_BIN` points at the browser (default: the onboarding worktree at
 `/mnt/data1/time-2026/11-nov/20/obscura/dist/obscura`). It is set with
 `OBSCURA_ALLOW_PRIVATE_NETWORK=1`, because the door only ever names the server
 it is served from, and a door that cannot see its own machine is furniture.
 
-**The bug this tile found.** The first version timed out at 30 s, and every
-other tile page hung with it: `home` and `browse` answered while `/tiles` and
+**The bug the door found.** The first version timed out at 30 s, and every other
+tile page hung with it: `home` and `browse` answered while `/tiles` and
 `/tile/plugin/*` did not, which is a lock, not a worker shortage. The registry
 was a `Mutex<PluginRegistry>` held across every render, so a tile that fetched
-its own server waited for the lock it was holding. The registry is now shared
-by `Arc` — nothing registers a plugin after startup — and each plugin carries
-its own gate, so two renders of the same `.so` still do not overlap while two
+its own server waited for the lock it was holding. The registry is now shared by
+`Arc` — nothing registers a plugin after startup — and each plugin carries its
+own gate, so two renders of the same `.so` still do not overlap while two
 different tiles no longer queue behind each other. `/tiles` answers in under a
 millisecond while the door is rendering.
 
-The door is native only: it spawns a browser, which a wasm artifact cannot do,
+The tile is native only: it spawns a browser, which a wasm artifact cannot do,
 so `?target=wasm` is refused by the usual rule rather than silently served from
-the native artifact.
+the native artifact. `/door` itself is not a tile: it takes the request's own
+origin, so a door served behind a proxy draws the server it was opened from.
 
-Live example: `20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_
-bbs_chroot_browser`.
+Live: `/door?url=/tiles&format=text` (this page as a door), and the paste
+`20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_bbs_chroot_browser`.
 
 ## 8. Build & verify
 

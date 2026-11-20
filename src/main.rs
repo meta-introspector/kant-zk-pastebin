@@ -8,6 +8,7 @@ use utoipa_swagger_ui::SwaggerUi;
 
 mod api;
 mod dasl;
+mod door;
 mod upload_handler;
 mod svg_anim;
 mod gallery;
@@ -959,6 +960,8 @@ async fn main() -> std::io::Result<()> {
             // The .so tiles as pages: the list, one tile's default view, and
             // one tile fed a paste's content.
             .route("/tiles", web::get().to(handlers::tiles_index))
+            // Any page of this server, rendered into a fixed ASCII frame.
+            .route("/door", web::get().to(door::door_page))
             .route("/tile/plugin/{name}", web::get().to(handlers::tile_plugin_page))
             .route(
                 "/tile/plugin/{name}/{id}",
