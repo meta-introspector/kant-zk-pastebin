@@ -688,6 +688,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
     registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
     registry.register(Box::new(plugins::planner::PlannerPlugin::new()));
+    registry.register(Box::new(plugins::chroot_activity::ChrootActivityPlugin::new()));
     registry.register(Box::new(plugins::resolve::ResolvePlugin::new()));
     registry.register(Box::new(plugins::shmem::ShmemPlugin::new()));
     registry.register(Box::new(plugins::sops::SopsPlugin::new()));

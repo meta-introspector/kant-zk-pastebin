@@ -21,6 +21,7 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 
 | Plugin | File | What it answers |
 |---|---|---|
+| `chroot_activity` | `src/plugins/chroot_activity.rs` | What the chroot root wrote recently — files by region, 1 h and 24 h windows, newest changes |
 | `github` | `src/plugins/github.rs` | GitHub issues & PRs — parse refs, render the tile, `fetch`/`attach`/`task`/`pull`/`worktree` actions |
 | `lean-ctx` | `src/plugins/lean_ctx.rs` | lean-ctx agent context — MCP tools, memory, knowledge, packages, sessions |
 | `lean-worker` | `src/plugins/lean_worker.rs` | Aristotle compilation worker — `run_planner`, `oracle_status` |
@@ -543,6 +544,41 @@ Three rules keep it a page rather than a graph traversal:
 Live example on the dev server: `20261120_143257_a_tile_made_of_a_tile_tiles_
 circuit_resolver_nested_composition` composes one plain tile and one nested
 circuit paste; the nested card carries the circuit's four artifact addresses.
+
+### A tile that reads the chroot it cannot run in
+
+`chroot_activity` is the complement of a tile: a tile is executed in its own
+root and sees its layer, not the host's, so the one thing a tile cannot do is
+report on the sandbox around it. This one runs in the server process and reads
+the tree directly — `/mnt/data3/chroot` by default, `CHROOT_ACTIVITY_ROOT` to
+point it elsewhere — at render time. Every number it prints is a file mtime,
+not a log that someone remembered to write.
+
+It is a tile in the ordinary sense: `is_tile()`, served at
+`/tile/plugin/chroot_activity`, importable with
+`<link rel="owl:imports" href="/tile/plugin/chroot_activity" />`. On a paste it
+is a card like any other, rendered from the same walk.
+
+Four rules keep the walk from becoming a filesystem crawl:
+
+- the read-only trees a chroot is built from (`nix`, `usr`, `proc`, `lib…`,
+  plus `target`/`node_modules`/`.git`) are not entered — a store of immutable
+  files is not activity — and the ones skipped are printed;
+- symlinks are not followed, so the walk stays inside the root it was given;
+- it is breadth-first and newest-first, so when `MAX_ENTRIES` stops it, the part
+  not read is depth and the cold half, not a whole region;
+- it says whether the budget was reached. A narrow window that admits it is
+  narrower is the point; a view that silently covers less than it claims is the
+  failure mode.
+
+The card shows, per region, how many files changed in the last hour and the last
+day and how many bytes that was, then the ten newest changes with their age.
+Current dev chroot: ~82k files and ~530 changes a day, walked in about a second
+cold. `data/tmp` is the loudest region, `data/cargo-target-kant` is the largest,
+and `kant/spool` moves in step with the pastebin itself.
+
+Live example: `20261120_151302_what_the_chroot_did_today_chroot_activity_tile_
+sandbox_data3`.
 
 ## 8. Build & verify
 
