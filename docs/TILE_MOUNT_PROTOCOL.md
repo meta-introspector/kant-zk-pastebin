@@ -391,6 +391,58 @@ page renders the card — `launch state live · mounted` once the mount answers,
 row only for a queued paste whose mount is not live. `skills/kant-tile/SKILL.md`
 is the short version of all of this.
 
+### A tile with plugins: the gitmaster
+
+`tiles/gitmaster-tile/` is the other shape a cdylib takes: one library that
+reads seven sources and shows them as one office. `plugin.rs` holds the trait —
+`id`, `title`, `what`, `probe(&Ctx) -> Finding` — and `plugins/mod.rs` is the
+registry, so adding a source is adding a module and a line, not a new tile.
+`conformance.rs` is a second layer over the same findings: gitplan.org's five
+properties, measured per unit.
+
+| path | answer |
+|---|---|
+| `/tile/gitmaster/` | the office: the plan, one lamp per plugin, the scoreboard top |
+| `…/plan` | `~/dotagents/gitplan.org`, parsed — headings and the numbered policy |
+| `…/plugins` | the registry: what each plugin is evidence for |
+| `…/plugins/<id>` | one source; `…/plugins/plocate?q=nginx` is a search |
+| `…/conformance` | the five properties per unit, `?limit=` to widen, `?format=json` |
+| `…/fleet.json` | everything above, as JSON |
+
+A `Finding` is a `Status`, one sentence, facts and a table. `Status::Unknown` is
+the default answer: shmem has no per-service registration step and SPARQL holds
+no unit records, so those two cells stay `unknown` for every unit rather than
+turning green because the endpoint answered. `score()` counts passes over
+*measurable* cells, which is why a row reads `1/3`, not `1/5`.
+
+Findings are cached for 20 s per plugin, the scoreboard for 60 s: `systemctl
+show` per unit and `plocate -c` per term are cheap but not free, and a tile that
+polls on every request would make the office a load source. Probes are bounded —
+a 400 ms filesystem deadline, `timeout 3 find` for pipeline files, 200 ms per
+forgejo lookup — and a truncated scan says so instead of reporting a total it
+did not reach.
+
+What it measured on this host, the first time it ran:
+
+- nora 0.9.2 answers with 7 registries, and `/mnt/data1/nora/config/nora.toml`
+  still carries `[cargo] proxy = "https://crates.io"` — cached, not offline-pure,
+  exactly the caveat gitplan.org records;
+- 17 `pipelight.toml` files, and **no `pipelight` binary resolves** — `~/bin` and
+  `/run/system-manager/sw/bin` are both empty of it, which is the 203/EXEC class;
+- `fast-pipelight-api.service` answers on `:8091`, which is the port gitplan.org
+  still lists as SPARQL, so a SPARQL query there returns 404 and the tile says
+  "not the SPARQL endpoint" rather than calling it down;
+- no `rgit` binary or repository exists; the plugin reports `missing` and shows
+  the `git` that actually reads the mirrors;
+- the forgejo join has to try the flattened mirror name (`mdupont/github.com__
+  <owner>__<repo>`) and then the search API; most units genuinely have no
+  project, which is the plan's own measured baseline.
+
+Environment knobs, all with host defaults: `KANT_GITPLAN_ORG`, `KANT_GIT_MIRRORS`,
+`KANT_WORKTREE_ROOTS`, `KANT_TASKS_DIR`, `KANT_NORA_BASE`, `KANT_NORA_CONFIG`,
+`KANT_PIPELIGHT_API`, `KANT_PIPELIGHT_ROOTS`, `KANT_FORGEJO_BASE`,
+`KANT_SPARQL_URL`.
+
 ## Deployment notes (this host)
 
 - `KANT_TILE_MOUNTS` must be absolute; the unit runs with `HOME=/var/empty` and

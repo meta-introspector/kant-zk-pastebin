@@ -171,6 +171,46 @@ threads: *under way* = connect, *in fog* = name resolves and port refuses,
 *aground* = name does not resolve. Read the PNG back with a 6-line Python snippet
 in the protocol doc's worked example.
 
+## A tile with plugins
+
+When one tile must read several sources (a plan, a registry, an orchestrator,
+an index, the unit list), make the sources plugins inside the library rather
+than separate tiles or host code. `tiles/gitmaster-tile/` is the pattern:
+
+```rust
+pub trait Plugin: Send + Sync {
+    fn id(&self) -> &'static str;          // route: /plugins/<id>
+    fn title(&self) -> &'static str;
+    fn what(&self) -> &'static str;        // one line: what it is evidence for
+    fn probe(&self, cx: &Ctx) -> Finding;  // read, never write
+}
+```
+
+- `Finding` carries a `Status` (`Up`, `Degraded`, `Down`, `Missing`, `Unknown`),
+  a sentence, facts and an optional table. Render the same value to HTML and to
+  JSON so a page and `?format=json` cannot disagree.
+- **Unmeasured is not a pass.** `Unknown` must mean "not measured", never
+  "fine". gitmaster's shmem and SPARQL cells are `unknown` for every unit
+  because no per-service measurement exists; its score counts passes over
+  measurable cells only.
+- **Cache with a TTL** (20 s per plugin, 60 s for a heavy report). Every probe
+  runs on the request path: a tile that shells out per render becomes a load
+  source for the services it is watching.
+- **Bound every scan**: a deadline for filesystem walks, `timeout N find` for
+  whole-tree searches, a cap on units, and a `truncated` fact when the cap was
+  hit — a floor must not be printed as a total.
+- **Exec is allowed and should be visible.** `systemctl show`, `plocate -c`,
+  `git --version` run as the unit's user with the unit's supplementary groups;
+  a stored library replaced under a loaded tile needs `DELETE`+`PUT` (a plain
+  `/api/tiles/reload` keeps the old mapping).
+- Env knobs with defaults (`KANT_GITPLAN_ORG`, `KANT_NORA_BASE`,
+  `KANT_PIPELIGHT_API`, `KANT_FORGEJO_BASE`, `KANT_SPARQL_URL`, …) so the tile
+  runs from a mount document without host changes.
+
+A worked publish is the same three commands as above, with
+`{"kind":"cdylib","path":"…/libgitmaster_tile.so"}`; the tile answers at
+`/tile/gitmaster/`, `/plan`, `/plugins/<id>`, `/conformance`, `/fleet.json`.
+
 ## Pitfalls worth the keystrokes
 
 - `KANT_TILE_MOUNTS` must be absolute; the unit has `HOME=/var/empty` and no
