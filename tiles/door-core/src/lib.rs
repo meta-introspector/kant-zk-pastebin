@@ -58,6 +58,10 @@ const MAX_COLS: usize = 200;
 const MIN_ROWS: usize = 8;
 const MAX_ROWS: usize = 100;
 
+/// How far into a page a door will look. Far past any page this server has, but
+/// a ceiling keeps `?skip=` from being a way to ask for arithmetic on nonsense.
+const MAX_SKIP: usize = 1_000_000;
+
 // ---------------------------------------------------------------------------
 // What the door was asked to show
 // ---------------------------------------------------------------------------
@@ -98,6 +102,10 @@ pub struct Spec {
     pub cols: usize,
     pub rows: usize,
     pub renderer: Renderer,
+    /// Lines of the page to drop before the window starts. A page longer than a
+    /// door is read a window at a time; without this the only part of a long
+    /// page anyone can see is its top.
+    pub skip: usize,
     /// The server the target lives on (`http://host:port`). A target written as
     /// a path is resolved against it, so a door served behind a proxy draws the
     /// same server it was opened from.
@@ -114,14 +122,15 @@ impl Spec {
             cols: COLS,
             rows: ROWS,
             renderer: Renderer::Browser,
+            skip: 0,
             origin: origin.to_string(),
             paste: None,
         }
     }
 
     /// A door named by `Key: value` lines in a paste — `URL:`, `Door: 100x30`,
-    /// `Renderer: source`. This is the shape a paste header already has, so a
-    /// door spec does not need a second syntax to be readable.
+    /// `Renderer: source`, `From: 41`. This is the shape a paste header already
+    /// has, so a door spec does not need a second syntax to be readable.
     pub fn from_fields(
         content: &str,
         origin: &str,
@@ -186,6 +195,25 @@ impl Spec {
                     true
                 }
                 Err(_) => false,
+            },
+            // Where in the page the window starts. `Skip`/`Offset` count lines
+            // already shown — the number a frame's `... N more lines` gives
+            // you; `From`/`Line` is the line number a person would say out
+            // loud, counting from one. Both, because a reader who just saw
+            // "20 more lines" has a count, not a line number.
+            "skip" | "offset" | "door-skip" => match value.parse::<usize>() {
+                Ok(skip) => {
+                    self.skip = skip.min(MAX_SKIP);
+                    true
+                }
+                Err(_) => false,
+            },
+            "from" | "line" | "door-from" => match value.parse::<usize>() {
+                Ok(line) if line > 0 => {
+                    self.skip = (line - 1).min(MAX_SKIP);
+                    true
+                }
+                _ => false,
             },
             "renderer" | "door-renderer" => match Renderer::parse(value) {
                 Some(renderer) => {
@@ -353,8 +381,9 @@ pub fn render(spec: &Spec) -> Door {
 /// available to the page, so it is laid out to `cols - 4`.
 pub fn compose(spec: &Spec, url: String, text: &str, took_ms: u128) -> Door {
     let lines = door_lines(text, spec.cols.saturating_sub(4));
+    let body = window(&lines, spec.skip);
     let title = title_line(spec, took_ms, false);
-    let framed = frame(&title, &lines, spec.cols, spec.rows);
+    let framed = frame(&title, &body, spec.cols, spec.rows);
     Door {
         spec: spec.clone(),
         url,
@@ -365,6 +394,33 @@ pub fn compose(spec: &Spec, url: String, text: &str, took_ms: u128) -> Door {
         took_ms,
         error: None,
     }
+}
+
+/// The rows a door starting at `skip` shows, out of a page of `lines`.
+///
+/// A window that starts below the top says so with a marker row — the mirror
+/// of the `... N more lines` the frame puts at the bottom, so a door in the
+/// middle of a page reads as being in the middle rather than as a page that
+/// starts mid-sentence. A skip past the end is not an error: it is a door with
+/// one sentence saying how long the page actually is.
+pub fn window(lines: &[String], skip: usize) -> Vec<String> {
+    let start = skip.min(lines.len());
+    let mut body = Vec::new();
+    if start > 0 {
+        body.push(format!("... {start} earlier lines"));
+    }
+    if start == lines.len() {
+        // The line asked for, not the clamped one: "nothing at line 3" for a
+        // request for line 501 would be a door arguing with its reader.
+        body.push(format!(
+            "nothing at line {}: the page is {} line(s) long",
+            skip + 1,
+            lines.len()
+        ));
+    } else {
+        body.extend(lines[start..].iter().cloned());
+    }
+    body
 }
 
 /// A door that could not be opened. The frame is still a frame: the error is
@@ -1206,5 +1262,74 @@ mod tests {
         assert_eq!(door.title(), "obscura | 80x20 | /tiles | 12 ms");
         assert!(door.text().contains("Tiles"));
         assert_eq!(door.lines(), 2);
+    }
+
+    #[test]
+    fn a_door_can_start_below_the_top_of_a_long_page() {
+        let spec = Spec::new("http://h:1", "/long");
+        let mut body = String::new();
+        for i in 1..=100 {
+            body.push_str(&format!("line {i}\n\n"));
+        }
+        let page = compose(&spec, spec.url(), &body, 1);
+        assert_eq!(page.lines(), 100);
+        assert!(page.text().contains("line 1"), "{page}", page = page.text());
+        assert!(!page.text().contains("earlier lines"));
+
+        let mut spec = Spec::new("http://h:1", "/long");
+        assert!(spec.set("from", "41"));
+        assert_eq!(spec.skip, 40);
+        let middle = compose(&spec, spec.url(), &body, 1);
+        let text = middle.text();
+        assert!(text.contains("... 40 earlier lines"), "{text}");
+        assert!(text.contains("line 41"), "{text}");
+        assert!(!text.contains("| line 40 "), "{text}");
+        // Whichever window is shown, the frame is the frame.
+        assert_eq!(middle.frame.len(), ROWS);
+        assert!(middle.frame.iter().all(|l| l.chars().count() == COLS));
+        // A skip given as a count and a start given as a line number agree.
+        let mut counted = Spec::new("http://h:1", "/long");
+        assert!(counted.set("skip", "40"));
+        assert_eq!(counted.skip, spec.skip);
+        assert!(counted.set("offset", "0"));
+        assert_eq!(counted.skip, 0);
+        assert!(!counted.set("from", "0"), "line numbers start at one");
+    }
+
+    #[test]
+    fn a_paste_can_name_the_window_it_wants() {
+        let spec = Spec::from_fields(
+            "URL: /long\nDoor: 100x30\nFrom: 21\n",
+            "http://h:1",
+            None,
+            "/",
+        );
+        assert_eq!(spec.skip, 20);
+        assert_eq!((spec.cols, spec.rows), (100, 30));
+    }
+
+    #[test]
+    fn a_skip_past_the_end_is_a_sentence_about_the_page() {
+        let spec = Spec::new("http://h:1", "/short");
+        let mut spec = spec;
+        spec.skip = 500;
+        let door = compose(&spec, spec.url(), "# a\n\n# b\n", 0);
+        let text = door.text();
+        assert!(text.contains("nothing at line 501"), "{text}");
+        assert!(text.contains("the page is 2 line(s) long"), "{text}");
+        assert!(door.error.is_none(), "looking past the end is not a failure");
+        assert_eq!(door.frame.len(), ROWS);
+    }
+
+    #[test]
+    fn a_window_is_the_page_with_the_lines_before_it_marked() {
+        let lines: Vec<String> = (0..10).map(|i| format!("l{i}")).collect();
+        assert_eq!(window(&lines, 0), lines);
+        let mid = window(&lines, 3);
+        assert_eq!(mid[0], "... 3 earlier lines");
+        assert_eq!(mid[1], "l3");
+        assert_eq!(mid.len(), 1 + 7);
+        assert_eq!(window(&lines, 10)[0], "... 10 earlier lines");
+        assert_eq!(window(&lines, 99).len(), 2);
     }
 }

@@ -594,7 +594,8 @@ terminal a BBS caller was given. The rendering is one crate, `tiles/door-core`
 The crate owns the spec, the two renderers, the markdown reduction and the
 frame, so a door drawn for a paste and a door drawn for a route cannot drift
 apart. The spec is the same on both: `url` (a path on this server, or an
-absolute URL), `cols`/`rows` (or one `Door: 100x30` value), and `renderer`.
+absolute URL), `cols`/`rows` (or one `Door: 100x30` value), `renderer`, and
+`skip`/`from`.
 
 **Two renderers, one window.**
 
@@ -625,6 +626,17 @@ naming the renderer, target and elapsed time, rule, page, border. A page longer
 than the frame ends with `... N more lines` rather than a silent cut, because a
 door that hides the rest of the page is worse than a small door.
 
+**A page is read a window at a time.** `... N more lines` is a count, and a
+count you cannot spend is a dead end, so the same spec carries where the window
+starts: `skip`/`offset` counts lines already seen, `from`/`line` is the line
+number a person would say (`From: 41` in a paste, `?from=41` on the route). The
+window then opens with `... 40 earlier lines`, the mirror of the marker at the
+bottom, so a mid-page door reads as mid-page rather than as a page that begins
+mid-sentence. A skip past the end is not an error either: it is a door saying
+`nothing at line 501: the page is 27 line(s) long`. The form and both links on
+`/door` keep the offset, because a door that forgets its window on the next
+click is a door you cannot read with.
+
 **Refusals, all as a rendered door rather than an error page.** A door will not
 render the paste that contains it (it would fetch itself), will not render
 `/door` (it would open a door inside a door), and `/door` will not fetch another
@@ -651,8 +663,11 @@ so `?target=wasm` is refused by the usual rule rather than silently served from
 the native artifact. `/door` itself is not a tile: it takes the request's own
 origin, so a door served behind a proxy draws the server it was opened from.
 
-Live: `/door?url=/tiles&format=text` (this page as a door), and the paste
-`20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_bbs_chroot_browser`.
+Live: `/door?url=/tiles&format=text` (this page as a door), the same page from
+its twentieth line with `/door?url=/tiles&from=20&format=text`, and the pastes
+`20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_bbs_chroot_browser`
+and `20261120_195620_the_tiles_page_from_line_20_api_url` (a paste whose door
+says `From: 20`).
 
 ## 8. Build & verify
 

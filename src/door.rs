@@ -25,7 +25,8 @@ use door_core::{Door, Renderer, Spec};
 use crate::handlers::normalized_base_url;
 
 /// A door spec from a query string. `url` names the page, `cols`/`rows` (or
-/// `Door: 100x30` as one `door=` value) its window, `renderer` its renderer.
+/// `Door: 100x30` as one `door=` value) its window, `renderer` its renderer, and
+/// `from`/`skip` says where in a long page the window starts.
 pub fn spec_from_pairs(pairs: &[(String, String)], origin: &str) -> Spec {
     let mut spec = Spec::from_query(pairs, origin, None);
     // The route draws this server's pages, which it can read directly. A
@@ -112,14 +113,28 @@ fn input(value: &str) -> String {
     door_core::html_escape(value)
 }
 
-fn text_link(spec: &Spec, base_path: &str) -> String {
-    format!(
-        "{base}/door?url={url}&cols={cols}&rows={rows}&renderer={renderer}&format=text",
-        base = base_path,
+/// A link to the same door, `&from=` and all, so following it does not quietly
+/// jump back to the top of the page — the one thing that would make a window
+/// useless for reading.
+fn door_query(spec: &Spec, renderer: Renderer) -> String {
+    let mut query = format!(
+        "url={url}&cols={cols}&rows={rows}&renderer={renderer}",
         url = urlencoding::encode(&spec.target),
         cols = spec.cols,
         rows = spec.rows,
-        renderer = spec.renderer.name(),
+        renderer = renderer.name(),
+    );
+    if spec.skip > 0 {
+        query.push_str(&format!("&from={}", spec.skip + 1));
+    }
+    query
+}
+
+fn text_link(spec: &Spec, base_path: &str) -> String {
+    format!(
+        "{base}/door?{query}&format=text",
+        base = base_path,
+        query = door_query(spec, spec.renderer)
     )
 }
 
@@ -174,17 +189,21 @@ fn page(spec: &Spec, door: &Door, base_path: &str) -> String {
 page is shown as text. <code>source</code> reads this server's HTML over a socket;
 <code>obscura</code> asks the Obscura browser for its own markdown dump. The frame is
 exactly the size asked for, and a page longer than it ends with a count of the lines it
-could not show.</p>
+could not show. A long page is read a window at a time, so <code>from</code> (a line
+number) or <code>skip</code> (lines to drop) starts the window further down — and the
+window begins with a count of the lines above it. A paste says the same thing with
+<code>From: 41</code>.</p>
 <form method="get" action="{base_path}/door">
   <label>page <input name="url" value="{target}" placeholder="/tiles"></label>
   <label>cols <input name="cols" type="number" value="{cols}" min="40" max="200"></label>
   <label>rows <input name="rows" type="number" value="{rows}" min="8" max="100"></label>
   <label>renderer <select name="renderer">{renderers}</select></label>
+  <label>from line <input name="from" type="number" value="{from}" min="1"></label>
   <button type="submit">Draw</button>
 </form>
 <p class="note"><a href="{base_path}{text_query}">this door as plain text</a> ·
-<a href="{base_path}/door?url={url_query}&cols={cols}&rows={rows}&renderer=obscura">the same page through obscura</a> ·
-{lines} line(s) of page, {took} ms</p>
+<a href="{base_path}/door?{browser_query}">the same page through obscura</a> ·
+{lines} line(s) of page{from_note}, {took} ms</p>
 {error}
 {door}
 </body>
@@ -195,7 +214,13 @@ could not show.</p>
         rows = spec.rows,
         renderers = renderers,
         text_query = input(&text_link(spec, "")),
-        url_query = urlencoding::encode(&spec.target),
+        browser_query = input(&door_query(spec, Renderer::Browser)),
+        from = spec.skip + 1,
+        from_note = if spec.skip > 0 {
+            format!(" (window from line {})", spec.skip + 1)
+        } else {
+            String::new()
+        },
         lines = door.lines,
         took = door.took_ms,
         error = error,
@@ -238,6 +263,34 @@ mod tests {
         let refused = guard(&spec, origin).expect("another host is refused");
         assert!(refused.error.unwrap().contains("DOOR_ALLOW_REMOTE"));
         assert_eq!(refused.frame.len(), 20);
+    }
+
+    #[test]
+    fn the_route_can_open_a_window_partway_into_a_page() {
+        let pairs = vec![
+            ("url".to_string(), "/paste/long".to_string()),
+            ("from".to_string(), "41".to_string()),
+        ];
+        let spec = spec_from_pairs(&pairs, "http://127.0.0.1:18090");
+        assert_eq!(spec.skip, 40);
+
+        let mut body = String::new();
+        for i in 1..=80 {
+            body.push_str(&format!("line {i}\n\n"));
+        }
+        let door = door_core::compose(&spec, spec.url(), &body, 2);
+        assert!(door.text().contains("... 40 earlier lines"), "{}", door.text());
+        assert!(door.text().contains("line 41"), "{}", door.text());
+
+        // The form and the links carry the window: a door that forgets its
+        // offset on the next click is a door you cannot read with.
+        let html = page(&spec, &door, "");
+        assert!(html.contains("name=\"from\" type=\"number\" value=\"41\""), "{html}");
+        // `&` is escaped in the href, as it must be for the link to be a link.
+        assert!(html.contains("from=41&amp;format=text"), "{html}");
+        assert!(html.contains("(window from line 41)"), "{html}");
+        // One renderer per link, not two that disagree by position.
+        assert_eq!(html.matches("renderer=").count(), 2, "{html}");
     }
 
     #[test]
