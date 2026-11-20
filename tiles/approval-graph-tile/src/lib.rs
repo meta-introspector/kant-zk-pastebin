@@ -63,7 +63,6 @@ pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
     }
 }
 
-/// Free memory allocated by tile_render.
 /// Hand the host a buffer inside this module's memory to write the input into.
 ///
 /// A dlopen'd caller hands over a pointer into its own address space, which
@@ -89,6 +88,7 @@ pub extern "C" fn tile_dealloc(ptr: *mut u8, len: usize) {
     }
 }
 
+/// Free memory allocated by tile_render.
 #[no_mangle]
 pub extern "C" fn tile_free_result(ptr: *mut c_char) {
     if !ptr.is_null() {
