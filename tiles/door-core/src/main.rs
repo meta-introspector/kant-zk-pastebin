@@ -6,6 +6,11 @@
 //! repeated here with the URL's query pasted as arguments. `--page` draws text
 //! you already have, with no socket involved — which is also how the wasm
 //! runtime (`scripts/door-wasm.mjs`) is fed, so the two local doors agree.
+//!
+//! `--tui` is the same door as a full-screen client: the frame sized to the
+//! terminal, the page scrolled a line or a page at a time, and the page's own
+//! links followed with `l` and a digit. Nothing about it is a second renderer —
+//! it composes with `door-core` exactly as the one-shot door does.
 
 use std::env;
 use std::io::Read;
@@ -25,6 +30,7 @@ door — a page in an ASCII frame
   door url=/tiles cols=100 rows=30    a bigger window
   door --page notes.md url=notes.md   draw a file, no network
   door --page - < notes.md            ... or stdin
+  door --tui url=/tiles                full screen: scroll, links, reload
 
 arguments (also accepted with two dashes, as --url /tiles)
   url=/path | URL          the page; a path resolves against the origin
@@ -41,15 +47,21 @@ options
   --type TYPE              content type of --page (default: HTML if the body
                            looks like HTML, else plain text)
   --html                   print the HTML fragment rather than the frame
+  --tui                    full screen, sized to the terminal; keys:
+                           q quit, j/k line, space/b page, g/G top/end,
+                           l then 1-9 follow that link, r reload
   --version                print the version
   --help                   this
 ";
+
+mod tui;
 
 struct Args {
     pairs: Vec<(String, String)>,
     page: Option<Vec<u8>>,
     content_type: Option<String>,
     html: bool,
+    tui: bool,
 }
 
 impl Args {
@@ -59,6 +71,7 @@ impl Args {
             page: None,
             content_type: None,
             html: false,
+            tui: false,
         };
         let mut rest = argv.into_iter();
         while let Some(arg) = rest.next() {
@@ -81,6 +94,7 @@ impl Args {
                     return Ok(None);
                 }
                 "--html" => args.html = true,
+                "--tui" | "--full" => args.tui = true,
                 "--page" => {
                     let path = value("--page")?;
                     let mut buf = Vec::new();
@@ -172,6 +186,19 @@ fn main() -> ExitCode {
     };
 
     let spec = args.spec();
+    if args.tui {
+        if args.page.is_some() {
+            eprintln!("door: --tui fetches its own page; --page is for one-shot doors");
+            return ExitCode::FAILURE;
+        }
+        return match tui::run(spec) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(e) => {
+                eprintln!("door: {e}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     let door = match args.page {
         Some(ref body) => {
             let text = door_core::page_text(&args.content_type(), body);

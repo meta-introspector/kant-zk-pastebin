@@ -584,28 +584,49 @@ sandbox_data3`.
 
 A door is a page shown through a fixed text window — 80 columns by 20 rows, the
 terminal a BBS caller was given. The rendering is one crate, `tiles/door-core`
-(lib `door_core`), and four surfaces over it:
+(lib `door_core`), and every surface below is that one crate:
 
 | Surface | Where | What it draws |
 |---|---|---|
-| `GET /door` | `src/door.rs` | Any page of this server: `?url=/tiles&cols=100&rows=30&renderer=source`. Answers as a page with the form that made the door to a client that asks for HTML, and as the frame alone to one that does not (`curl`) or that passes `?format=text` |
+| `GET /door` | `src/door.rs` | Any page of this server: `?url=/tiles&cols=100&rows=30&renderer=source`. A page with the form that made the door to a client that asks for HTML, the frame alone to one that does not (`curl`) or that passes `?format=text`. The frame's geometry comes back as `X-Door-Window`, `X-Door-From`, `X-Door-Lines`, `X-Door-Renderer`, `X-Door-Took-Ms` and `X-Door-Url` headers |
+| `GET /door/api` | `src/door.rs` | The same door as data: the page's text, the window (`url`, `cols`, `rows`, `from`), the `links` in it, and any `error`. The server fetches; the caller lays out |
+| `GET /door/client` | `src/door.rs` + `assets/door-client.js` | A page whose `<pre>` is empty in the HTML and filled in the browser: `client.js` asks `/door/api` for the text and instantiates `/door/door.wasm` to draw it |
+| `GET /door/door.wasm` | `src/door.rs` | That module, `application/wasm`, for the page and for any other host |
 | `obscura_door` tile | `tiles/obscura-door` | A paste's door card. The plugin is now only the tile ABI (`tile_ping`, `tile_render`, `tile_render_meta`, `tile_free_result`) over the same crate |
 | `door` | `tiles/door-core/src/main.rs` | The same door from a shell, fetching the page itself: `door url=/tiles from=20`, or `door --page - < page.md` for text you already have |
+| `door --tui` | `tiles/door-core/src/tui.rs` | The full client: the frame sized to the terminal, scrolled by line or page, the page's links followed with `l` and a digit, `r` to reload |
 | `door-wasm` | `tiles/door-wasm` + `scripts/door-wasm.mjs` | The same door compiled to `wasm32-unknown-unknown`, with a node host for the network and the filesystem |
+| `door-so` | `tiles/door-wasm` + `scripts/door-so.py` | The same renderer as a native `.so`, `dlopen`ed by `ctypes` — the smallest host there is |
 
 The crate owns the spec, the two renderers, the markdown reduction and the
 frame, so a door drawn for a paste and a door drawn for a route cannot drift
-apart. The spec is the same on both: `url` (a path on this server, or an
+apart. The spec is the same on all of them: `url` (a path on this server, or an
 absolute URL), `cols`/`rows` (or one `Door: 100x30` value), `renderer`, and
 `skip`/`from`.
 
-**Local doors.** `scripts/door-install.sh` builds and installs both local
-runtimes into `$PREFIX` (default `~/.local`): `door` (native, 772K) and
-`door-wasm` (a 91K module plus the node host). Their arguments are the route's
-query string, word for word — `url=/tiles from=20 cols=100` — because the route,
-the paste door, the binary and the module all build a `Spec` with the same
-`from_query`. A door found in a terminal is therefore repeated on the command
-line unchanged, and all four draw the same frame from the same page.
+**Local doors.** `scripts/door-install.sh` builds and installs four artifacts
+into `$PREFIX` (default `~/.local`): `door` (native, 812K), `door-wasm` (a 92K
+module plus the node host), `door-so` (a 520K `.so` plus the ctypes host) and
+`door-client.js` (the browser client, which the server also serves itself). Their
+arguments are the route's query string, word for word — `url=/tiles from=20
+cols=100` — because the route, the paste door, the binary, the module and the
+shared object all build a `Spec` with the same `from_query`. A door found in a
+terminal is therefore repeated on the command line unchanged. The installer
+finishes by making each artifact draw a 60x10 door: a `.so` that cannot be
+loaded and a module that cannot be instantiated both fail silently otherwise.
+
+**Full client.** `door --tui url=/tiles` is the frame and nothing else: the
+window is the terminal's size, `j`/`k` (or arrows) move a line, `space`/`b` a
+page, `g`/`G` the top and the end, `l` lists the page's links numbered and a
+digit follows one, `r` reloads, `q` quits. The page is fetched once and kept, so
+scrolling costs no requests. Raw mode is `stty` on `/dev/tty` rather than a
+termios binding — the binary has no dependencies, and `stty` is the one program
+that already knows how to put a terminal back — and the frame is written to
+`/dev/tty` too, so stdout can stay redirected. Links come from
+`door_core::links`: `html_to_markdown` keeps an anchor's destination as
+`[text](href)`, `door_lines` strips it back to the text for the frame, and the
+destinations survive for a client to follow. A link to `/door` itself is not
+offered — a door inside a door is the one thing a door refuses.
 
 The wasm module is the renderer alone: a sandbox has neither socket nor browser,
 so the host fetches (or reads a file) and hands the bytes in through linear
@@ -613,8 +634,17 @@ memory — `door_alloc`, `door_free`, and `door_render`, which returns
 `[u64 length][utf-8 frame]`. A page that never arrived and a `renderer=browser`
 door both come back as frames with one sentence saying so, for the same reason a
 socket refusal does: a door that shows nothing is indistinguishable from a dead
-one. The crate also builds natively as a `cdylib`, for a host that would rather
-`dlopen` a door than run a wasm runtime.
+one. The crate also builds natively as a `cdylib`, which is what `door-so` and
+the browser client are for.
+
+**Client-side rendering.** `/door/client` is the same door drawn by the reader's
+own machine. The server's HTML there is a form and an empty `<pre>`; `client.js`
+fetches `/door/api` (the server still does the fetching — only it can reach its
+own pages), writes the spec lines and the page text into the module's memory,
+and takes the frame back. So the frame in a browser, the frame in `curl` and the
+frame in the TUI are produced by the same Rust layout code, one of them compiled
+to wasm. The page's links are clickable, and clicking one re-renders in place
+without a round trip through the server's renderer.
 
 **Which answer.** Without a `format`, `/door` reads the `Accept` header: a
 browser lists `text/html` and gets the page (form, frame, explanations), while
@@ -689,8 +719,10 @@ the native artifact. `/door` itself is not a tile: it takes the request's own
 origin, so a door served behind a proxy draws the server it was opened from.
 
 Live: `curl '127.0.0.1:18090/door?url=/tiles&from=20'` (this page as a door,
-from its twentieth line, no format flag), `door url=/tiles from=20` and
-`door-wasm url=/tiles from=20` for the same frame locally, and the pastes
+from its twentieth line, no format flag), `/door/api?url=/tiles` for the data,
+`/door/client?url=/tiles` drawn in the browser, `door --tui url=/tiles` for the
+full client, and `door url=/tiles from=20`, `door-wasm …` and `door-so …` for
+the same frame locally, and the pastes
 `20261120_153420_the_activity_tile_as_a_door_obscura_ascii_door_bbs_chroot_browser`
 and `20261120_195620_the_tiles_page_from_line_20_api_url` (a paste whose door
 says `From: 20`).
@@ -704,7 +736,7 @@ nix develop -c cargo check --all-targets
 # the release binary the flake ships
 make build            # nix build .#kant-pastebin
 
-# both local doors -> ~/.local/bin/{door,door-wasm}
+# door + --tui, door-wasm, door-so, door-client.js -> ~/.local
 scripts/door-install.sh
 
 # the tile as a loadable plugin .so

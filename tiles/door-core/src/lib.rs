@@ -361,9 +361,20 @@ impl Door {
 /// answer. Never fails — an error is a door with a sentence in it, because a
 /// door that shows nothing is indistinguishable from a dead one.
 pub fn render(spec: &Spec) -> Door {
+    render_keeping_text(spec).0
+}
+
+/// A door and the page text it was drawn from.
+///
+/// A client that shows a frame and then lets the reader follow a link needs the
+/// text as well as the frame, and fetching the page twice would be two chances
+/// to see different pages. The API returns the text; the TUI keeps it. Both get
+/// it from the same place the server does, so a client cannot draw a door from
+/// something the server would not have drawn.
+pub fn render_keeping_text(spec: &Spec) -> (Door, String) {
     let url = spec.url();
     if let Some(why) = spec.refusal() {
-        return compose_error(spec, url, &why, 0);
+        return (compose_error(spec, url, &why, 0), String::new());
     }
     let started = Instant::now();
     let dumped = match spec.renderer {
@@ -372,8 +383,11 @@ pub fn render(spec: &Spec) -> Door {
     };
     let took = started.elapsed().as_millis();
     match dumped {
-        Ok(text) => compose(spec, url, &text, took),
-        Err(e) => compose_error(spec, url, &e, took),
+        Ok(text) => {
+            let door = compose(spec, url, &text, took);
+            (door, text)
+        }
+        Err(e) => (compose_error(spec, url, &e, took), String::new()),
     }
 }
 
@@ -726,6 +740,10 @@ pub fn html_to_markdown(html: &str) -> String {
 
     let mut out = String::with_capacity(html.len() / 2);
     let mut skip_until: Option<String> = None;
+    // Open anchors, as their destinations: `[text](href)` is the one piece of
+    // markdown that survives into the text, so a client can follow a link
+    // (`links`). `door_lines` strips it back to the text, so a frame is unchanged.
+    let mut open_links: Vec<String> = Vec::new();
     let mut rest = html;
 
     while let Some(lt) = rest.find('<') {
@@ -776,6 +794,24 @@ pub fn html_to_markdown(html: &str) -> String {
                 out.push_str(&"#".repeat(level));
                 out.push(' ');
             }
+            "a" if closing => {
+                if let Some(href) = open_links.pop() {
+                    out.push_str("](");
+                    out.push_str(&href);
+                    out.push(')');
+                }
+            }
+            "a" => {
+                match attribute(tag, "href").filter(|href| navigable(href)) {
+                    Some(href) => {
+                        out.push('[');
+                        open_links.push(href);
+                    }
+                    // A link to a fragment or a mail address keeps its text and
+                    // loses its destination, as every other dropped attribute.
+                    None => {}
+                }
+            }
             "td" | "th" if !closing => {
                 out.push_str(" | ");
             }
@@ -801,6 +837,62 @@ pub fn html_to_markdown(html: &str) -> String {
         out.push_str(&decode_entities(rest));
     }
     out
+}
+
+/// The path of a link, absolute or root-relative, without its query.
+fn path_of(href: &str) -> &str {
+    let href = match href.find("://") {
+        Some(scheme) => {
+            let after = &href[scheme + 3..];
+            match after.find('/') {
+                Some(slash) => &after[slash..],
+                None => "/",
+            }
+        }
+        None => href,
+    };
+    href.split(['?', '#']).next().unwrap_or(href)
+}
+
+/// Whether a destination is a page a door could be opened on.
+fn navigable(href: &str) -> bool {
+    !href.is_empty()
+        && !href.starts_with('#')
+        && !href.starts_with("mailto:")
+        && !href.starts_with("javascript:")
+}
+
+/// One attribute's value from a tag's text, quoted or not.
+fn attribute(tag: &str, name: &str) -> Option<String> {
+    let mut rest = tag;
+    while let Some(at) = rest.find(name) {
+        let before = rest[..at].chars().next_back();
+        let after = &rest[at + name.len()..];
+        let separated = before.map_or(true, |c| c.is_whitespace());
+        if separated {
+            let after = after.trim_start();
+            if let Some(value) = after.strip_prefix('=') {
+                let value = value.trim_start();
+                let value = match value.chars().next() {
+                    Some(quote @ ('"' | '\'')) => {
+                        let body = &value[1..];
+                        match body.split_once(quote) {
+                            Some((inner, _)) => inner.to_string(),
+                            None => body.to_string(),
+                        }
+                    }
+                    _ => value
+                        .split(|c: char| c.is_whitespace() || c == '>')
+                        .next()
+                        .unwrap_or("")
+                        .to_string(),
+                };
+                return Some(decode_entities(&value));
+            }
+        }
+        rest = after;
+    }
+    None
 }
 
 fn decode_entities(text: &str) -> String {
@@ -951,6 +1043,62 @@ fn collapse(line: &str) -> String {
 /// A table as fixed columns that fit the door: numbers right-aligned, text
 /// left-aligned, two spaces between fields. A door shows a table by lining it
 /// up, not by drawing pipes.
+/// The links a page offers, in the order a reader meets them: markdown
+/// destinations, absolute URLs, and root-relative paths.
+///
+/// A frame keeps the text of a link and drops the destination, which is right
+/// for reading and useless for navigating. This is what a client uses to put
+/// the destinations back — the TUI's `l`, the API's `links` — so that following
+/// a link does not mean re-reading the page's HTML.
+pub fn links(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |candidate: &str| {
+        let candidate = candidate
+            .trim()
+            .trim_end_matches(['.', ',', ')', ':', ';']);
+        // A fragment is not a page, and a mail link is not a door. Nor is a
+        // path with a placeholder in it (`/plugin/<tile>/<paste id>` in prose):
+        // offering that as a link would be offering a 404.
+        if candidate.len() < 2
+            || candidate.starts_with('#')
+            || candidate.starts_with("mailto:")
+            || candidate.contains(['<', '>', '*', '{', '}'])
+        {
+            return;
+        }
+        let navigable = candidate.starts_with("http://")
+            || candidate.starts_with("https://")
+            || (candidate.starts_with('/') && !candidate.starts_with("//"));
+        // A door cannot render the door page itself — that is a door inside a
+        // door, and `Spec::refusal` says so — so it is not offered as somewhere
+        // to go. Every page of this server links to it.
+        let path = path_of(candidate);
+        if navigable && path != "/door" && !out.iter().any(|existing| existing == candidate) {
+            out.push(candidate.to_string());
+        }
+    };
+
+    for line in text.lines() {
+        // Markdown links: the destination is the half worth keeping.
+        let mut rest = line;
+        while let Some((_, after)) = rest.split_once("](") {
+            match after.split_once(')') {
+                Some((dest, tail)) => {
+                    push(dest);
+                    rest = tail;
+                }
+                None => break,
+            }
+        }
+        // Bare URLs and paths, without the punctuation prose wraps them in.
+        for word in line.split_whitespace() {
+            let word = word.trim_matches(|c: char| "()[]<>{}\"',".contains(c));
+            push(word);
+        }
+    }
+    out
+}
+
 pub fn render_table(rows: &[Vec<String>], width: usize) -> Vec<String> {
     let columns = rows.iter().map(|r| r.len()).max().unwrap_or(0);
     if columns == 0 {
@@ -1341,5 +1489,61 @@ mod tests {
         assert_eq!(mid.len(), 1 + 7);
         assert_eq!(window(&lines, 10)[0], "... 10 earlier lines");
         assert_eq!(window(&lines, 99).len(), 2);
+    }
+
+    #[test]
+    fn a_link_keeps_its_destination_in_the_text_and_loses_it_in_the_frame() {
+        let html = r##"<body><p>see <a href="/tiles">the tiles</a> and <a href="#top">top</a></p></body>"##;
+        let markdown = html_to_markdown(html);
+        assert!(markdown.contains("[the tiles](/tiles)"), "{markdown}");
+        assert!(!markdown.contains("#top"), "{markdown}");
+        assert_eq!(links(&markdown), vec!["/tiles".to_string()]);
+        // What the frame shows is the text of the link, not its markdown.
+        let lines = door_lines(&markdown, 80);
+        assert!(lines.iter().any(|l| l.contains("see the tiles and top")), "{lines:?}");
+        assert!(!lines.iter().any(|l| l.contains("/tiles")), "{lines:?}");
+    }
+
+    #[test]
+    fn an_attribute_is_read_quoted_or_not() {
+        assert_eq!(attribute(r#"a href="/x" class="y""#, "href"), Some("/x".to_string()));
+        assert_eq!(attribute(r#"a href='/x'"#, "href"), Some("/x".to_string()));
+        assert_eq!(attribute("a href=/x", "href"), Some("/x".to_string()));
+        assert_eq!(attribute("a class=x", "href"), None);
+    }
+
+    #[test]
+    fn a_pages_links_are_the_half_a_frame_drops() {
+        let text = "# Tiles\n\n- [tiles](/tiles) and [pastes](/browse?tab=paste)\n- see http://example.com/x, then /paste/abc.\n- [top](#top) and [mail](mailto:a@b)\n- derivation: NAND) then (/nand) is a path like any other\n";
+        assert_eq!(
+            links(text),
+            vec![
+                "/tiles".to_string(),
+                "/browse?tab=paste".to_string(),
+                "http://example.com/x".to_string(),
+                "/paste/abc".to_string(),
+                // A bare path in prose is offered too: a reader who can see
+                // where it goes should be able to go there.
+                "/nand".to_string(),
+            ]
+        );
+        // Paths and URLs are the same door; a repeated one is offered once.
+        assert_eq!(links("/tiles /tiles [x](/tiles)"), vec!["/tiles".to_string()]);
+        // The door page itself is the one page a door refuses to draw.
+        assert_eq!(
+            links("[door](/door?url=/tiles) /door /door/client /tiles"),
+            vec!["/door/client".to_string(), "/tiles".to_string()]
+        );
+        assert!(links("no links here").is_empty());
+    }
+
+    #[test]
+    fn the_text_a_door_was_drawn_from_comes_back_with_it() {
+        let spec = Spec::new("http://h:1", "/p");
+        let (door, text) = render_keeping_text(&spec);
+        // Nothing is listening on this origin: the door is a sentence, and the
+        // text is empty rather than a page that was never fetched.
+        assert!(door.error.is_some());
+        assert!(text.is_empty());
     }
 }

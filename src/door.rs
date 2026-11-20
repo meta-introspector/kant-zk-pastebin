@@ -8,6 +8,16 @@
 //! that does not ask for HTML — `curl`, a script, `Accept: */*` — gets the frame
 //! without having to remember the flag.
 //!
+//! The same door is offered three more ways, for clients that would rather not
+//! be handed a finished page:
+//!
+//! * `GET /door/api` — the page's text, the window, and the links in it, as
+//!   JSON. The server does the fetching (it can reach its own pages); the client
+//!   does the layout.
+//! * `GET /door/client` — a page whose frame is drawn in the browser from that
+//!   JSON by `door.wasm`, the same layout code compiled for wasm.
+//! * `GET /door/door.wasm` — that module, for the page and for anyone else.
+//!
 //! Two properties are worth stating because they are deliberate:
 //!
 //! * A door here renders *this* server's pages by default. An absolute URL to
@@ -21,7 +31,7 @@
 use std::collections::HashMap;
 use std::env;
 
-use actix_web::{web, HttpRequest, HttpResponse};
+use actix_web::{web, HttpRequest, HttpResponse, HttpResponseBuilder};
 use door_core::{Door, Renderer, Spec};
 
 use crate::handlers::normalized_base_url;
@@ -130,7 +140,16 @@ pub async fn door_page(
     };
 
     if as_text {
-        return Ok(HttpResponse::Ok()
+        // A frame that says what it is: a script can size the next window from
+        // these instead of counting the columns of the title line.
+        let mut response = HttpResponse::Ok();
+        header(&mut response, "X-Door-Window", format!("{}x{}", door.cols, door.rows));
+        header(&mut response, "X-Door-From", spec.skip + 1);
+        header(&mut response, "X-Door-Lines", door.lines);
+        header(&mut response, "X-Door-Renderer", spec.renderer.name());
+        header(&mut response, "X-Door-Took-Ms", door.took_ms);
+        header(&mut response, "X-Door-Url", spec.url());
+        return Ok(response
             .content_type("text/plain; charset=utf-8")
             .body(format!("{}\n", door.text())));
     }
@@ -138,6 +157,191 @@ pub async fn door_page(
     Ok(HttpResponse::Ok()
         .content_type("text/html; charset=utf-8")
         .body(page(&spec, &door, &base_path)))
+}
+
+/// GET /door/api — a door as data.
+///
+/// The server fetches (it is the only one of the pair that can reach this
+/// server's pages), and answers with the page's text, the window that would show
+/// it, and the links in it. A client that draws its own frame — the browser page
+/// below, the TUI in `door-core`'s binary — composes from exactly the text the
+/// route would have drawn from, so the two cannot disagree about the page.
+pub async fn door_api(
+    req: HttpRequest,
+    query: web::Query<HashMap<String, String>>,
+) -> actix_web::Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let origin = normalized_base_url(&req, &base_path);
+    let pairs: Vec<(String, String)> = query
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    let spec = spec_from_pairs(&pairs, &origin);
+
+    let (door, text) = match guard(&spec, &origin) {
+        Some(refused) => (refused, String::new()),
+        None => {
+            let spec = spec.clone();
+            web::block(move || door_core::render_keeping_text(&spec))
+                .await
+                .map_err(|e| {
+                    actix_web::error::ErrorInternalServerError(format!("door render failed: {e}"))
+                })?
+        }
+    };
+
+    let body = serde_json::json!({
+        "url": spec.target,
+        "path": spec.url(),
+        "origin": origin,
+        "cols": spec.cols,
+        "rows": spec.rows,
+        "from": spec.skip + 1,
+        "renderer": spec.renderer.name(),
+        "took_ms": door.took_ms,
+        "lines": door.lines,
+        "text": text,
+        "links": door_core::links(&text),
+        "error": door.error,
+    });
+    Ok(HttpResponse::Ok()
+        .content_type("application/json; charset=utf-8")
+        .body(body.to_string()))
+}
+
+/// GET /door/client — the door page for a client that draws its own frame.
+///
+/// The form and an empty `<pre>`: `client.js` asks `/door/api` for the text and
+/// `/door/door.wasm` for the layout, and the frame in the browser is drawn by
+/// `door-core` compiled to wasm. The server never renders this page's frame, so
+/// the page is the same size whatever the page being shown.
+pub async fn door_client(
+    req: HttpRequest,
+    query: web::Query<HashMap<String, String>>,
+) -> actix_web::Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let origin = normalized_base_url(&req, &base_path);
+    let pairs: Vec<(String, String)> = query
+        .iter()
+        .map(|(key, value)| (key.clone(), value.clone()))
+        .collect();
+    let spec = spec_from_pairs(&pairs, &origin);
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(client_page(&spec, &base_path)))
+}
+
+/// GET /door/client.js — the browser client. Not linked into the page inline:
+/// it is the same file for every door, so a browser fetches it once.
+pub async fn door_client_js() -> HttpResponse {
+    HttpResponse::Ok()
+        .content_type("application/javascript; charset=utf-8")
+        .body(CLIENT_JS)
+}
+
+const CLIENT_JS: &str = include_str!("../assets/door-client.js");
+
+/// Where the wasm module is, if this server can find it.
+///
+/// The module is this crate's layout code built for `wasm32-unknown-unknown`, so
+/// it is an artifact rather than a dependency of the server binary: `$DOOR_WASM`,
+/// the build tree, or an installed copy. A server that has not built it says so
+/// — serving a page whose frame never arrives would be a door that looks dead.
+fn wasm_path() -> Result<String, String> {
+    let mut candidates: Vec<String> = Vec::new();
+    if let Ok(path) = env::var("DOOR_WASM") {
+        candidates.push(path);
+    }
+    candidates.push("door.wasm".to_string());
+    candidates.push("tiles/door-wasm/door.wasm".to_string());
+    if let Ok(home) = env::var("HOME") {
+        candidates.push(format!("{home}/.local/lib/door/door.wasm"));
+    }
+    for candidate in &candidates {
+        if std::path::Path::new(candidate).is_file() {
+            return Ok(candidate.clone());
+        }
+    }
+    Err(format!(
+        "no door.wasm (looked in {}); build it with scripts/door-install.sh or set DOOR_WASM",
+        candidates.join(", ")
+    ))
+}
+
+/// GET /door/door.wasm — the layout, for the client page and for any other host
+/// that would rather run a module than a binary.
+pub async fn door_wasm() -> actix_web::Result<HttpResponse> {
+    let path = wasm_path().map_err(actix_web::error::ErrorNotFound)?;
+    let bytes = std::fs::read(&path)
+        .map_err(|e| actix_web::error::ErrorInternalServerError(format!("reading {path}: {e}")))?;
+    Ok(HttpResponse::Ok()
+        .content_type("application/wasm")
+        .body(bytes))
+}
+
+/// The client page. A form in the query string, a frame that arrives empty.
+fn client_page(spec: &Spec, base_path: &str) -> String {
+    format!(
+        r#"<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Door client — {target}</title>
+<style>
+  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #1a1a2e; color: #e0e0e0; }}
+  h1 {{ color: #4cc9f0; border-bottom: 2px solid #4cc9f0; padding-bottom: 10px; }}
+  a {{ color: #4cc9f0; }}
+  .nav a {{ margin-right: 15px; }}
+  form {{ margin: 14px 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }}
+  label {{ display: flex; flex-direction: column; font-size: 0.75rem; color: #9aa4b2; }}
+  input, select {{ background: #0f1524; color: #e0e0e0; border: 1px solid #2a3a5e; padding: 5px 7px; border-radius: 3px; }}
+  input[name=url] {{ width: 32rem; max-width: 60vw; }}
+  button {{ background: #4cc9f0; color: #08111f; border: none; padding: 7px 14px; border-radius: 3px; font-weight: 600; cursor: pointer; }}
+  pre.ascii-door {{ background: #0f1524; border: 1px solid #2a3a5e; padding: 10px; overflow-x: auto; line-height: 1.15; font-size: 13px; }}
+  .note {{ color: #9aa4b2; font-size: 0.85rem; max-width: 70rem; }}
+  .err {{ color: #e84b3d; }}
+  #links a {{ margin-right: 12px; }}
+  code {{ background: #0f1524; padding: 2px 5px; border-radius: 3px; }}
+</style>
+</head>
+<body id="door" data-api="{base_path}/door/api" data-wasm="{base_path}/door/door.wasm">
+<div class="nav"><a href="{base_path}/">🏠 Home</a><a href="{base_path}/browse">📚 Browse</a><a href="{base_path}/tiles">🧱 Tiles</a><a href="{base_path}/door">🖥 Door</a></div>
+<h1>🖥 Door client</h1>
+<p class="note">This frame is drawn in your browser. The server only fetched the page and
+handed over its text (<code>/door/api</code>); the layout is <code>door.wasm</code> — the same
+<code>door-core</code> the terminal and the server use, compiled for wasm. The empty
+<code>&lt;pre&gt;</code> below is all the HTML there is.</p>
+<form id="door-form" method="get" action="{base_path}/door/client">
+  <label>page <input name="url" value="{target}" placeholder="/tiles"></label>
+  <label>cols <input name="cols" type="number" value="{cols}" min="40" max="200"></label>
+  <label>rows <input name="rows" type="number" value="{rows}" min="8" max="100"></label>
+  <label>from line <input name="from" type="number" value="{from}" min="1"></label>
+  <button type="submit">Draw</button>
+</form>
+<p class="note" id="status">loading…</p>
+<pre class="ascii-door" id="frame"></pre>
+<p class="note" id="links"></p>
+<p class="note"><a href="{base_path}/door?url={target}&amp;cols={cols}&amp;rows={rows}">the server-rendered door</a> ·
+<a href="{base_path}/door?url={target}&amp;cols={cols}&amp;rows={rows}&amp;format=text">the frame as curl sees it</a></p>
+<script src="{base_path}/door/client.js"></script>
+</body>
+</html>"#,
+        base_path = input(base_path),
+        target = input(&spec.target),
+        cols = spec.cols,
+        rows = spec.rows,
+        from = spec.skip + 1,
+    )
+}
+
+/// Add a response header, skipping values a header cannot carry (a page target
+/// with a non-ASCII path, say) rather than failing the whole frame over a label.
+fn header(response: &mut HttpResponseBuilder, name: &'static str, value: impl std::fmt::Display) {
+    let text = value.to_string();
+    if let Ok(value) = actix_web::http::header::HeaderValue::from_str(&text) {
+        response.insert_header((name, value));
+    }
 }
 
 fn input(value: &str) -> String {
@@ -234,6 +438,7 @@ window begins with a count of the lines above it. A paste says the same thing wi
 </form>
 <p class="note"><a href="{base_path}{text_query}">this door as plain text</a> ·
 <a href="{base_path}/door?{browser_query}">the same page through obscura</a> ·
+<a href="{base_path}/door/client?{client_query}">drawn in your browser</a> ·
 {lines} line(s) of page{from_note}, {took} ms</p>
 {error}
 {door}
@@ -246,6 +451,17 @@ window begins with a count of the lines above it. A paste says the same thing wi
         renderers = renderers,
         text_query = input(&text_link(spec, "")),
         browser_query = input(&door_query(spec, Renderer::Browser)),
+        client_query = input(&format!(
+            "url={url}&cols={cols}&rows={rows}{from}",
+            url = urlencoding::encode(&spec.target),
+            cols = spec.cols,
+            rows = spec.rows,
+            from = if spec.skip > 0 {
+                format!("&from={}", spec.skip + 1)
+            } else {
+                String::new()
+            },
+        )),
         from = spec.skip + 1,
         from_note = if spec.skip > 0 {
             format!(" (window from line {})", spec.skip + 1)
@@ -361,6 +577,30 @@ mod tests {
         assert!(html.contains("org_tile"), "{html}");
         // The frame in the page is the frame, not an escaped table.
         assert_eq!(found_frame_lines(&html), 20, "a page door is 20 rows");
+    }
+
+    #[test]
+    fn the_client_page_is_a_form_and_an_empty_frame() {
+        let spec = spec_from_pairs(
+            &[("url".to_string(), "/tiles".to_string())],
+            "http://127.0.0.1:18090",
+        );
+        let html = client_page(&spec, "");
+        assert!(html.contains("data-api=\"/door/api\""), "{html}");
+        assert!(html.contains("data-wasm=\"/door/door.wasm\""), "{html}");
+        assert!(
+            html.contains("<pre class=\"ascii-door\" id=\"frame\"></pre>"),
+            "the frame arrives empty: the browser draws it"
+        );
+        assert!(html.contains("/door/client.js"), "{html}");
+
+        // The server page offers the client page, and the offer carries the
+        // window but not a renderer: the client always composes source text.
+        let door = door_core::compose(&spec, spec.url(), "# hi\n", 0);
+        let page = page(&spec, &door, "");
+        assert!(page.contains("drawn in your browser"), "{page}");
+        assert!(page.contains("/door/client?url=%2Ftiles"), "{page}");
+        assert_eq!(page.matches("renderer=").count(), 2, "{page}");
     }
 
     fn found_frame_lines(html: &str) -> usize {

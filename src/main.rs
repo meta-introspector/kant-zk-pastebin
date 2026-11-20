@@ -962,6 +962,13 @@ async fn main() -> std::io::Result<()> {
             .route("/tiles", web::get().to(handlers::tiles_index))
             // Any page of this server, rendered into a fixed ASCII frame.
             .route("/door", web::get().to(door::door_page))
+            // The same door for clients that draw their own frame: the page's
+            // text as JSON, the module that lays it out, and a page that does
+            // the drawing in the browser.
+            .route("/door/api", web::get().to(door::door_api))
+            .route("/door/client", web::get().to(door::door_client))
+            .route("/door/client.js", web::get().to(door::door_client_js))
+            .route("/door/door.wasm", web::get().to(door::door_wasm))
             .route("/tile/plugin/{name}", web::get().to(handlers::tile_plugin_page))
             .route(
                 "/tile/plugin/{name}/{id}",
