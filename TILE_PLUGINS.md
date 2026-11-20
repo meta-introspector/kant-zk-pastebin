@@ -505,6 +505,45 @@ identically because wasm renders what native renders. That equality is a
 property of the artifact, not of the target, which is what makes the address
 worth recording.
 
+A circuit posted through the API is stored with the server's own RDFa provenance
+graph after the text it was given. That tail is the paste's, not the circuit's,
+so the document is read up to its JSON value and markup after it is allowed;
+anything else after the value is still trailing junk and still refused
+(`Circuit::from_paste`, `parse_document`).
+
+### A paste is a tile, so a composition can nest
+
+`owl:imports` names a tile by URL, and a paste has a URL too, so there is no
+second kind of nesting to invent: `/paste/<id>` in a composition imports that
+paste's own composition. The card gets the class `tile-nested` and the nested
+paste renders inside it — its tiles, its circuit, whatever it is — as it would
+render alone.
+
+```html
+&lt;link rel=&quot;owl:imports&quot; inlist=&quot;&quot; href=&quot;/tile/plugin/org_tile&quot; /&gt;
+&lt;link rel=&quot;owl:imports&quot; inlist=&quot;&quot; href=&quot;/paste/20261120_142625_a_circuit_…&quot; /&gt;
+```
+
+What that buys the resolver work: a circuit's DAG — four node cards, each with
+the `bafkrei…` address of the artifact it produced — becomes one tile in another
+paste's composition, without either paste knowing what the other contains. The
+nested paste is read from the same spool and is fed *its own* body, never the
+importer's, so the same paste renders identically in both places.
+
+Three rules keep it a page rather than a graph traversal:
+
+- nesting stops at `NEST_LIMIT` (3) compositions deep, with a note and a link to
+  the paste on its own;
+- a paste that imports a paste that imports it back is refused where the cycle
+  appears (`cycle: paste <id> is already being imported above this card`);
+- a nested paste with no graph is read by its `Tiles:` header the way a page
+  reads one, so the same paste does not compose differently depending on who
+  imported it.
+
+Live example on the dev server: `20261120_143257_a_tile_made_of_a_tile_tiles_
+circuit_resolver_nested_composition` composes one plain tile and one nested
+circuit paste; the nested card carries the circuit's four artifact addresses.
+
 ## 8. Build & verify
 
 ```bash

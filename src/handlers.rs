@@ -1307,6 +1307,7 @@ pub async fn get_paste(
                         tile_composition(
                             &reg,
                             &base_path,
+                            &base_url,
                             &id,
                             composed.as_bytes(),
                             &meta,
@@ -1486,6 +1487,8 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .tile-head a{{color:#0ff}}
 .tile-note{{font-size:12px;color:#888;font-weight:normal}}
 .tile-err{{color:#f55;background:#1a0000;border-left:3px solid #f55;padding:8px}}
+.tile-nested{{border-left:3px solid #2a3a5e;padding-left:14px;background:#0b1220}}
+.tile-nested .tile-card{{border-top-color:#1a2740}}
 </style>
 </head><body>
 <div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
@@ -4896,6 +4899,9 @@ struct TileRef {
     /// The local tile that URL names, when this process serves it. `None`
     /// means the card stays a link rather than a render.
     name: Option<String>,
+    /// The paste that URL names, when it names one: a paste is a tile, so
+    /// importing one nests its composition inside this card.
+    paste: Option<String>,
     /// Which artifact the paste asked for — `target=wasm` on the reference, or
     /// `data-target="wasm"` on the element. `None` is "whatever this process
     /// runs" (native), so a composition written before targets existed means
@@ -4905,8 +4911,47 @@ struct TileRef {
 
 impl TileRef {
     fn new(url: String, name: Option<String>, target: Option<String>) -> Self {
-        Self { url, name, target }
+        Self {
+            url,
+            name,
+            paste: None,
+            target,
+        }
     }
+
+    fn paste(url: String, id: String) -> Self {
+        Self {
+            url,
+            name: None,
+            paste: Some(id),
+            target: None,
+        }
+    }
+}
+
+/// The paste a reference names, when it names one. A paste is a tile, so
+/// `<link rel="owl:imports" href="/paste/<id>" />` imports another paste's
+/// composition rather than a `.so`; this process reads it from its own spool and
+/// fetches nothing. The route is matched with its `BASE_PATH` prefix, the way a
+/// tile URL is, so a paste deployed under `/pastebin` writes the same graph.
+fn paste_ref_from_url(url: &str) -> Option<String> {
+    let path = url
+        .trim()
+        .split(|c| c == '?' || c == '#')
+        .next()
+        .unwrap_or(url);
+    let raw = path.split("/paste/").nth(1)?.trim_end_matches('/');
+    if raw.is_empty() || raw.contains('/') {
+        return None;
+    }
+    let decoded = urlencoding::decode(raw)
+        .map(|c| c.into_owned())
+        .unwrap_or_else(|_| raw.to_string());
+    let id = decoded.trim();
+    if id.is_empty() || id.contains('/') {
+        return None;
+    }
+    Some(id.to_string())
 }
 
 /// The `target=` a tile reference carries, as written. Validating it is the
@@ -5277,6 +5322,10 @@ fn rdfa_composition(content: &str) -> Vec<TileRef> {
                 .map(|(_, v)| v.trim().to_string())
                 .filter(|v| !v.is_empty());
             if !href.is_empty() && !refs.iter().any(|r| r.url == href) {
+                if let Some(id) = paste_ref_from_url(&href) {
+                    refs.push(TileRef::paste(href, id));
+                    continue;
+                }
                 let name = tile_name_from_url(&href);
                 let target = data_target.or_else(|| target_from_url(&href));
                 refs.push(TileRef::new(href, name, target));
@@ -5351,11 +5400,37 @@ fn body_without_graph(body: &str) -> String {
 fn tile_composition(
     registry: &plugin::PluginRegistry,
     base_path: &str,
+    base_url: &str,
     paste_id: &str,
     content: &[u8],
     meta: &plugin::PasteMeta,
     url: &str,
     refs: &[TileRef],
+) -> String {
+    tile_composition_inner(
+        registry, base_path, base_url, paste_id, content, meta, url, refs, 0, &[],
+    )
+}
+
+/// How deeply one composition may import another. A paste is a tile, so a paste
+/// can import a paste; the limit keeps a page a page.
+const NEST_LIMIT: usize = 3;
+
+/// The same rendering, with the nesting it stands in: `depth` is how many
+/// compositions deep this paste is, and `stack` is the pastes being imported
+/// above it, so a paste that names a paste that names it back is refused where
+/// the cycle appears rather than followed.
+fn tile_composition_inner(
+    registry: &plugin::PluginRegistry,
+    base_path: &str,
+    base_url: &str,
+    paste_id: &str,
+    content: &[u8],
+    meta: &plugin::PasteMeta,
+    url: &str,
+    refs: &[TileRef],
+    depth: usize,
+    stack: &[String],
 ) -> String {
     if refs.is_empty() {
         return String::new();
@@ -5379,8 +5454,16 @@ fn tile_composition(
                     .extra
                     .insert(crate::tiles::TARGET_KEY.to_string(), target.clone());
             }
-            let body = match &r.name {
-                Some(name) if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) => {
+            let body = match (&r.paste, &r.name) {
+                (Some(pid), _) => nested_paste(
+                    registry,
+                    base_path,
+                    base_url,
+                    pid,
+                    depth + 1,
+                    stack,
+                ),
+                (None, Some(name)) if registry.get(name).map(|p| p.is_tile()).unwrap_or(false) => {
                     match render_tile(registry, name, &input) {
                         Ok(render) => format!("{}{}", render.body, render.details),
                         Err(e) => format!(
@@ -5389,18 +5472,23 @@ fn tile_composition(
                         ),
                     }
                 }
-                Some(name) => format!(
+                (None, Some(name)) => format!(
                     "<p class=\"tile-err\">no tile named <code>{}</code> is loaded — see <a href=\"{}/tiles\">all tiles</a></p>",
                     html_escape(name),
                     html_escape(base_path)
                 ),
-                None => format!(
+                (None, None) => format!(
                     "<p class=\"tile-err\">this process serves no tile at <code>{}</code> — the URL is kept as written rather than fetched</p>",
                     html_escape(&r.url)
                 ),
             };
-            let head = match &r.name {
-                Some(name) => format!(
+            let head = match (&r.paste, &r.name) {
+                (Some(pid), _) => format!(
+                    "<a href=\"{base}/paste/{id}\">{id}</a> <span class=\"tile-note\">paste imported into this composition</span>",
+                    base = html_escape(base_path),
+                    id = html_escape(&encode(pid))
+                ),
+                (None, Some(name)) => format!(
                     "<a href=\"{base}/tile/plugin/{name}/{id}{query}\">{name}{target}</a>",
                     base = html_escape(base_path),
                     name = html_escape(name),
@@ -5414,10 +5502,11 @@ fn tile_composition(
                         None => String::new(),
                     }
                 ),
-                None => format!("<code>{}</code>", html_escape(&r.url)),
+                (None, None) => format!("<code>{}</code>", html_escape(&r.url)),
             };
             format!(
-                "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+                "<div class=\"tile-card{}\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+                if r.paste.is_some() { " tile-nested" } else { "" },
                 res = html_escape(&r.url),
                 head = head,
                 body = body
@@ -5432,6 +5521,104 @@ fn tile_composition(
         n = refs.len(),
         cards = cards
     )
+}
+
+/// Render the composition of a paste that another paste imported — what nesting
+/// means here. Its own body is what its tiles are fed, never the body of the
+/// paste that imported it, so a nested composition renders as the page it would
+/// be on its own; only the card around it is the importer's. A circuit nested
+/// this way renders as its DAG, artifacts and addresses included, because that
+/// is what the paste is.
+fn nested_paste(
+    registry: &plugin::PluginRegistry,
+    base_path: &str,
+    base_url: &str,
+    id: &str,
+    depth: usize,
+    stack: &[String],
+) -> String {
+    let alone = format!(
+        "<a href=\"{base}/paste/{id}\">open it on its own</a>",
+        base = html_escape(base_path),
+        id = html_escape(&encode(id))
+    );
+    if depth > NEST_LIMIT {
+        return format!(
+            "<p class=\"tile-note\">{} compositions deep, which is the limit — {}</p>",
+            NEST_LIMIT, alone
+        );
+    }
+    if stack.iter().any(|s| s == id) {
+        return format!(
+            "<p class=\"tile-err\">cycle: paste <code>{}</code> is already being imported above this card</p>",
+            html_escape(id)
+        );
+    }
+    let Some(content) = storage::load_content(id) else {
+        return format!(
+            "<p class=\"tile-err\">no paste <code>{}</code> in the spool — {}</p>",
+            html_escape(id),
+            alone
+        );
+    };
+
+    let url = format!("{}/paste/{}", base_url, encode(id));
+    let meta = plugin::PasteMeta::from_paste(id, &url, &content);
+    let composed = body_without_graph(paste_body(&content));
+    let mut stack: Vec<String> = stack.to_vec();
+    stack.push(id.to_string());
+
+    match crate::circuit::Circuit::from_paste(&composed) {
+        Some(Ok(circuit)) => {
+            tile_circuit(registry, base_path, id, &composed, &meta, &url, &circuit)
+        }
+        Some(Err(e)) => circuit_error(base_path, id, &e),
+        None => {
+            let mut refs = rdfa_composition(&content);
+            if refs.is_empty() {
+                refs = tile_refs_from_names(&tiles_header(&content));
+            }
+            if refs.is_empty() {
+                format!(
+                    "<p class=\"tile-note\">paste <code>{}</code> composes no tiles of its own — {}</p>",
+                    html_escape(id),
+                    alone
+                )
+            } else {
+                tile_composition_inner(
+                    registry,
+                    base_path,
+                    base_url,
+                    id,
+                    composed.as_bytes(),
+                    &meta,
+                    &url,
+                    &refs,
+                    depth,
+                    &stack,
+                )
+            }
+        }
+    }
+}
+
+/// The `Tiles:` header, for a paste written before its graph existed. A nested
+/// paste is read the same way a page reads it, or the same paste would compose
+/// differently depending on who imported it.
+fn tiles_header(content: &str) -> Vec<String> {
+    content
+        .lines()
+        .take_while(|line| !line.trim().is_empty())
+        .find_map(|line| {
+            line.split_once(':').and_then(|(key, value)| {
+                if key.trim().eq_ignore_ascii_case("Tiles") {
+                    Some(tile_names(value))
+                } else {
+                    None
+                }
+            })
+        })
+        .unwrap_or_default()
 }
 
 /// Render a circuit: one card per node, in the order the edges allow rather
@@ -9437,6 +9624,45 @@ mod rdf_composition_tests {
     }
 
     #[test]
+    #[test]
+    fn a_paste_url_in_the_graph_is_a_nested_composition_not_a_tile() {
+        let graph = "<link rel=\"owl:imports\" inlist=\"\" \
+                     href=\"/paste/20260101_000000_circuit\" />\n\
+                     <link rel=\"owl:imports\" href=\"/tile/plugin/org_tile\" />";
+        let refs = rdfa_composition(graph);
+        assert_eq!(refs.len(), 2, "one paste and one tile: {refs:?}");
+        assert_eq!(refs[0].paste.as_deref(), Some("20260101_000000_circuit"));
+        assert_eq!(refs[0].name, None, "a paste is not a .so: {refs:?}");
+        assert_eq!(refs[1].paste, None);
+        assert_eq!(refs[1].name.as_deref(), Some("org_tile"));
+    }
+
+    #[test]
+    fn a_paste_reference_is_read_the_same_under_a_base_path_and_a_query() {
+        assert_eq!(paste_ref_from_url("/paste/abc"), Some("abc".to_string()));
+        assert_eq!(
+            paste_ref_from_url("/pastebin/paste/abc"),
+            Some("abc".to_string())
+        );
+        assert_eq!(paste_ref_from_url("/paste/abc/"), Some("abc".to_string()));
+        assert_eq!(
+            paste_ref_from_url("https://example.org/paste/abc?tiles=org_tile"),
+            Some("abc".to_string())
+        );
+        assert_eq!(paste_ref_from_url("/tile/plugin/org_tile"), None);
+        assert_eq!(paste_ref_from_url("/paste/"), None);
+        assert_eq!(paste_ref_from_url("/paste/a/b"), None);
+    }
+
+    #[test]
+    fn the_tiles_header_is_read_for_a_paste_with_no_graph() {
+        let content = "Title: older\nTiles: org_tile, sparql_query_tile@wasm\n\n* body\n";
+        let (name, target) = split_target(&tiles_header(content)[1]);
+        assert_eq!(name, "sparql_query_tile");
+        assert_eq!(target.as_deref(), Some("wasm"));
+        assert_eq!(tiles_header("* no header\n"), Vec::<String>::new());
+    }
+
     fn a_nested_element_does_not_end_the_graph_early() {
         // rdf_demo's shape: the graph's own element holds another element
         let body = "* one\n\n\

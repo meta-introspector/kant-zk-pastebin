@@ -34,6 +34,28 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
 
+/// The document ends at its JSON value. A paste posted through the API is stored
+/// with the server's own provenance graph after the text it was given, and that
+/// graph belongs to the paste rather than to the circuit — so markup after the
+/// value is the paste's tail. Anything else after the value is still trailing
+/// junk and still refused, because a document that stops meaning what it says
+/// halfway through should not be half-read.
+fn parse_document(text: &str) -> Result<Circuit, String> {
+    let mut stream = serde_json::Deserializer::from_str(text).into_iter::<Circuit>();
+    let circuit = stream
+        .next()
+        .ok_or_else(|| "the document is empty".to_string())?
+        .map_err(|e| e.to_string())?;
+    let rest = text[stream.byte_offset()..].trim();
+    if !rest.is_empty() && !rest.starts_with('<') && !rest.starts_with("&lt;") {
+        return Err(format!(
+            "trailing characters after the document: {:.40}",
+            rest
+        ));
+    }
+    Ok(circuit)
+}
+
 /// The `type` a document has to carry to be read as a circuit — the same
 /// discriminator spelling `/api/bundle` uses for its `dag-bundle`.
 pub const CIRCUIT_TYPE: &str = "tile-circuit";
@@ -108,7 +130,7 @@ impl Circuit {
             return None;
         }
         Some(
-            serde_json::from_str::<Circuit>(trimmed)
+            parse_document(trimmed)
                 .map_err(|e| format!("this paste says `{CIRCUIT_TYPE}` but does not parse: {e}"))
                 .and_then(|c| c.validate().map(|_| c)),
         )
@@ -452,6 +474,27 @@ mod tests {
       "edges": [{"from": "native", "to": "check"}],
       "output": "check"
     }"#;
+
+    #[test]
+    fn a_pastes_own_provenance_graph_after_the_document_is_not_junk() {
+        // What the API stores after a posted circuit: the server's escaped
+        // RDFa describing the paste, which is the paste's tail, not the circuit.
+        let stored = format!(
+            "{DIAMOND}\n\n\n&lt;div typeof=\"erdfa:SheafSection\" about=\"#bafk0f\"&gt;\n  \
+             &lt;meta property=\"dasl:type\" content=\"1\" /&gt;\n&lt;/div&gt;\n"
+        );
+        let circuit = parsed(&stored);
+        assert_eq!(circuit.nodes.len(), 3);
+        assert!(stored.contains("&lt;div"), "the tail is still there");
+    }
+
+    #[test]
+    fn prose_after_the_document_is_still_refused() {
+        let err = Circuit::from_paste(&format!("{DIAMOND}\n\nnot json at all"))
+            .expect("still a circuit document")
+            .expect_err("and still trailing junk");
+        assert!(err.contains("trailing characters"), "{err}");
+    }
 
     fn parsed(json: &str) -> Circuit {
         Circuit::from_paste(json)
