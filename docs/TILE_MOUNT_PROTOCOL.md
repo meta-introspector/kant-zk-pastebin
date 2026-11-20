@@ -330,6 +330,36 @@ Manifest fields map straight across:
 | `commands` | the mount's `path` segments |
 | `plugin_a11y_coords` | `a11y` |
 
+### The same `.so` is a plugin: `TILES_DIR`
+
+Mounting makes a tile reachable. Registering it as a **plugin** is a second,
+separate step, and the host can do it without any host code: `src/tiles.rs`
+scans `TILES_DIR` at startup and wraps every tile it finds as a `Plugin`, so it
+appears in `/plugins` and can be run at `POST /plugin/<name>/<paste-id>`.
+
+The scan is literal, and worth knowing before naming a crate:
+
+- `TILES_DIR` is a colon-separated list of directories, scanned **flat** — a
+  subdirectory is not searched;
+- only files matching `lib*.so` are considered;
+- each is opened, `tile_ping` must return `1`, and `tile_render` plus
+  `tile_free_result` must resolve, else the file is skipped with a warning and
+  the host starts anyway;
+- the plugin name is the file stem **without the `lib` prefix**, so
+  `libvendormod.so` registers as `vendormod`. That is why
+  `tiles/vendormod-tile` sets `[lib] name = "vendormod"` instead of taking the
+  crate name (`libvendormod_tile.so` would register as `vendormod_tile`).
+
+Discovery happens **once, at startup**. A new `.so` appears in `/plugins` only
+after a restart; `PUT /api/tiles/<name>` still mounts it immediately, and the two
+registrations cannot disagree, because the mount document names the same file.
+
+On this host the drop-in `zzzzzz-tiles-dir.conf` sets
+`TILES_DIR=/mnt/data3/kant/pastebin-cidrefs/tiles/vendormod`. After the restart
+`/plugins` listed `vendormod` beside the ten built-ins, `POST
+/plugin/vendormod/<paste-id>` answered 200, and the mount table was unchanged at
+171 mounts with no loader errors — the registry and the table are independent.
+
 ### Worked example: the harbormaster — a cdylib that answers bytes
 
 `tiles/harbormaster-tile/` is the whole path end to end: a zos-shaped `cdylib`
@@ -466,6 +496,15 @@ What it measured on this host, the first time it ran:
 - the forgejo join has to try the flattened mirror name (`mdupont/github.com__
   <owner>__<repo>`) and then the search API; most units genuinely have no
   project, which is the plan's own measured baseline.
+
+`vendormod` then outgrew its plugin slot: the same measurement is also a
+tile and a plugin of its own (`tiles/vendormod-tile/`, mounted at
+`/tile/vendormod`, registered as `vendormod`). It reports the two onboardings as
+two facts and prints the work that remains — the 74 third-party crates the 30
+members name, 0 of which resolve to a vendor path, ordered by how many members
+depend on them. "Continue vendorizing" is that list, not a status: the 2 modules
+already vendored are transitive patches that no member names, so "2 vendored"
+and "0 of the worklist vendored" are both true and must be said separately.
 
 Environment knobs, all with host defaults: `KANT_GITPLAN_ORG`, `KANT_GIT_MIRRORS`,
 `KANT_WORKTREE_ROOTS`, `KANT_TASKS_DIR`, `KANT_NORA_BASE`, `KANT_NORA_CONFIG`,

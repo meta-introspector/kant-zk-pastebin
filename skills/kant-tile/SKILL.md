@@ -77,10 +77,22 @@ not in `/tmp`.
 
 ```bash
 cargo build --release --manifest-path tiles/harbormaster-tile/Cargo.toml
+sudo install -d -o kant -g kant -m 755 /mnt/data3/kant/pastebin-cidrefs/tiles/harbormaster
 sudo install -o kant -g kant -m 755 \
   tiles/harbormaster-tile/target/release/libharbormaster_tile.so \
   /mnt/data3/kant/pastebin-cidrefs/tiles/harbormaster/libharbormaster_tile.so
 ```
+
+The same `.so` can also be a host **plugin** (`/plugins`), not only a mount: at
+startup `src/tiles.rs` scans `TILES_DIR` — a flat, colon-separated list of
+directories — wraps every `lib*.so` whose `tile_ping` returns 1 and whose render
+and free symbols resolve, and registers it under the file stem **minus `lib`**.
+Name the library for the plugin you want: `tiles/vendormod-tile` sets
+`[lib] name = "vendormod"` so it registers as `vendormod`, not
+`vendormod_tile`. Discovery is once per start, so adding a plugin means a
+restart (`systemctl restart kant-pastebin`) while adding a mount does not. Keep
+one directory per plugin and set it in a drop-in, e.g.
+`Environment="TILES_DIR=/mnt/data3/kant/pastebin-cidrefs/tiles/vendormod"`.
 
 ### 3. Publish or drop
 
@@ -179,9 +191,9 @@ than separate tiles or host code. `tiles/gitmaster-tile/` is the pattern:
 
 ```rust
 pub trait Plugin: Send + Sync {
-    fn id(&self) -> &'static str;          // route: /plugins/<id>
-    fn title(&self) -> &'static str;
-    fn what(&self) -> &'static str;        // one line: what it is evidence for
+    fn id(&self) -> &str;            // route: /plugins/<id> — &str, not &'static str
+    fn title(&self) -> &str;         // so a crate name read from a manifest fits
+    fn what(&self) -> &str;          // one line: what it is evidence for
     fn probe(&self, cx: &Ctx) -> Finding;  // read, never write
 }
 ```
@@ -199,6 +211,15 @@ pub trait Plugin: Send + Sync {
 - **Bound every scan**: a deadline for filesystem walks, `timeout N find` for
   whole-tree searches, a cap on units, and a `truncated` fact when the cap was
   hit — a floor must not be printed as a total.
+- **A mount and a plugin are two registrations.** `PUT /api/tiles/<name>` makes
+  a tile reachable; `TILES_DIR` at startup makes the same `.so` a plugin that
+  `/plugins` lists. Neither implies the other, and only the plugin one needs a
+  restart — report which of the two you actually verified.
+- **Two half-steps are not one fact.** "2 modules vendored by path" and "0 of the
+  74 third-party crates a member names resolve to a vendor path" are both true
+  of rbit: the vendored modules are transitive patches nothing names directly.
+  Count them apart, with the list that says which is which, instead of adding
+  them into one reassuring number.
 - **Exec is allowed and should be visible.** `systemctl show`, `plocate -c`,
   `git --version` run as the unit's user with the unit's supplementary groups;
   a stored library replaced under a loaded tile needs `DELETE`+`PUT` (a plain
