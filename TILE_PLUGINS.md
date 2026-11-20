@@ -404,6 +404,64 @@ level deeper* remains a value rather than becoming markup:
 - `GET /tiles` lists what is loaded; `GET /tile/plugin/<name>/<id>` is the
   single-tile view of the same render.
 
+### The same composition as a DAG
+
+An `inlist` is a chain, and a chain is a DAG with nothing to say about which
+node feeds which. A paste can carry that instead — a circuit, written as a
+DAG-CBOR document and detected by its `type`:
+
+```json
+{"type": "tile-circuit", "version": "1",
+ "nodes": [
+   {"id": "text_native", "tile": "org_tile"},
+   {"id": "text_module", "tile": "org_tile", "target": "wasm"},
+   {"id": "check", "tile": "sparql_query_tile", "target": "wasm",
+    "input": "SELECT * WHERE { ?s ?p ?o } LIMIT 5"},
+   {"id": "echo", "tile": "org_tile", "target": "wasm", "input_from": "text_module"}
+ ],
+ "edges": [{"from": "text_native", "to": "check"},
+           {"from": "text_module", "to": "echo"}],
+ "output": "check"}
+```
+
+`src/circuit.rs` reads it, `GET /paste/<id>` renders it. What it enforces:
+
+- **It is a DAG.** `edges` order the render; `order()` is Kahn's algorithm with
+  document order as the tie-break, so the same paste renders in the same order
+  every time. A loop is refused by name — `a → b → a` — not with "invalid".
+- `input_from` is an edge too. It is the one edge that also carries data: the
+  downstream node is fed its parent's JSON fields (`html` excluded), which is
+  what that tile computed rather than what it drew. An edge alone only orders
+  the render, because a tile is a function of one string and there is nothing to
+  fan in.
+- A node is fed one string: its own `input`, else its `input_from` parent's
+  result, else the circuit's `input`, else the paste body. A node that names
+  both `input` and `input_from` is refused rather than guessed at.
+- Node ids are unique, every edge and `input_from` lands on a node, `output`
+  names one, and `target` names an artifact of that tile at render time, with
+  the same refusal a `?target=` on a URL gets.
+- `version` is checked: a circuit written for a version this build does not read
+  is refused by number, not half-read.
+
+**One document, one address.** `Circuit::to_dag_cbor` writes canonical bytes —
+map keys sorted length-then-bytes, absent optionals absent — and `cid()` is a
+CIDv1 with the dag-cbor codec over a sha2-256 of those bytes. `GET
+/paste/<id>/circuit.cbor` returns exactly those bytes, so the address the page
+shows can be checked independently:
+
+```
+curl -s localhost:8090/paste/circuit/circuit.cbor -o c.cbor
+ipfs dag put --input-codec=dag-cbor --store-codec=dag-cbor c.cbor
+```
+
+The two CIDs are equal — that is how the varint in the CID header was found to
+be CBOR-encoded instead of LEB128, and there is a test pinning `bafyrei…` for
+that reason.
+
+The page draws the edges above the cards (`text_native → check`) and repeats
+each node's parents in its head, so the graph is readable without reassembling it
+from card order.
+
 ## 8. Build & verify
 
 ```bash

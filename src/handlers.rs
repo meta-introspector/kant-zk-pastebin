@@ -1269,36 +1269,52 @@ pub async fn get_paste(
                         .unwrap_or(v)
                 })
                 .filter(|v| !v.trim().is_empty());
-            let refs = match override_spec {
-                Some(spec) => tile_refs_from_names(&tile_names(&spec)),
-                None => {
-                    let mut refs = rdfa_composition(&content);
-                    if refs.is_empty() {
-                        refs = tile_refs_from_names(
-                            &headers
-                                .get("Tiles")
-                                .map(|s| tile_names(s))
-                                .unwrap_or_default(),
-                        );
-                    }
-                    refs
+            // A paste can also be a circuit: a DAG-CBOR document that names its
+            // nodes and the edges between them, so the order to render in is the
+            // graph's rather than the document's. It is a composition with names,
+            // so it wins over an RDFa graph the same paste may still carry.
+            let composed = body_without_graph(body);
+            let tiles_html = match crate::circuit::Circuit::from_paste(&composed) {
+                Some(Ok(circuit)) => {
+                    let reg = registry.lock().unwrap();
+                    let paste_url = format!("{}/paste/{}", base_url, encode(&id));
+                    let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
+                    tile_circuit(&reg, &base_path, &id, &composed, &meta, &paste_url, &circuit)
                 }
-            };
-            let tiles_html = if refs.is_empty() {
-                String::new()
-            } else {
-                let reg = registry.lock().unwrap();
-                let paste_url = format!("{}/paste/{}", base_url, encode(&id));
-                let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
-                tile_composition(
-                    &reg,
-                    &base_path,
-                    &id,
-                    body_without_graph(body).as_bytes(),
-                    &meta,
-                    &paste_url,
-                    &refs,
-                )
+                Some(Err(e)) => circuit_error(&base_path, &id, &e),
+                None => {
+                    let refs = match override_spec {
+                        Some(spec) => tile_refs_from_names(&tile_names(&spec)),
+                        None => {
+                            let mut refs = rdfa_composition(&content);
+                            if refs.is_empty() {
+                                refs = tile_refs_from_names(
+                                    &headers
+                                        .get("Tiles")
+                                        .map(|s| tile_names(s))
+                                        .unwrap_or_default(),
+                                );
+                            }
+                            refs
+                        }
+                    };
+                    if refs.is_empty() {
+                        String::new()
+                    } else {
+                        let reg = registry.lock().unwrap();
+                        let paste_url = format!("{}/paste/{}", base_url, encode(&id));
+                        let meta = plugin::PasteMeta::from_paste(&id, &paste_url, &content);
+                        tile_composition(
+                            &reg,
+                            &base_path,
+                            &id,
+                            composed.as_bytes(),
+                            &meta,
+                            &paste_url,
+                            &refs,
+                        )
+                    }
+                }
             };
 
             let commands = access_commands(&base_url, &id, ipfs_cid);
@@ -5416,6 +5432,204 @@ fn tile_composition(
         n = refs.len(),
         cards = cards
     )
+}
+
+/// Render a circuit: one card per node, in the order the edges allow rather
+/// than the order the document wrote them. Each node is fed what it says it is
+/// fed — its own `input`, its `input_from` node's result, the circuit's
+/// `input`, or the paste body — and rendered through the artifact it names.
+///
+/// The edges are drawn as text above the cards as well as named in each card's
+/// head: a DAG read card by card loses the shape the document spent the trouble
+/// to write, and the shape is the part worth looking at.
+fn tile_circuit(
+    registry: &plugin::PluginRegistry,
+    base_path: &str,
+    paste_id: &str,
+    body: &str,
+    meta: &plugin::PasteMeta,
+    url: &str,
+    circuit: &crate::circuit::Circuit,
+) -> String {
+    let mut results: HashMap<String, String> = HashMap::new();
+    let mut cards = String::new();
+
+    for node in circuit.order() {
+        let content = if let Some(input) = &node.input {
+            input.clone()
+        } else if let Some(from) = &node.input_from {
+            // A data edge carries the upstream tile's JSON fields, `html`
+            // excluded: what a tile computed, not what it drew.
+            results.get(from).cloned().unwrap_or_default()
+        } else {
+            circuit.input.clone().unwrap_or_else(|| body.to_string())
+        };
+
+        let mut input = plugin::PluginInput {
+            id: paste_id.to_string(),
+            content: content.into_bytes(),
+            mime: "text/plain".into(),
+            url: url.to_string(),
+            extra: HashMap::new(),
+            meta: meta.clone(),
+        };
+        if let Some(target) = &node.target {
+            input
+                .extra
+                .insert(crate::tiles::TARGET_KEY.to_string(), target.clone());
+        }
+
+        let mut fields: serde_json::Map<String, serde_json::Value> =
+            serde_json::Map::new();
+        let card_body = match registry.execute(&node.tile, &input) {
+            Ok(map) => {
+                for (k, v) in &map {
+                    if k != "html" {
+                        fields.insert(
+                            k.clone(),
+                            serde_json::Value::String(v.clone()),
+                        );
+                    }
+                }
+                let mut body = match map.get("html") {
+                    Some(html) => html.clone(),
+                    None => format!(
+                        "<p class=\"tile-err\">tile <code>{}</code> returned no html</p>",
+                        html_escape(&node.tile)
+                    ),
+                };
+                if !fields.is_empty() {
+                    let mut pairs: Vec<String> = fields
+                        .iter()
+                        .map(|(k, v)| {
+                            format!("{}: {}", k, v.as_str().unwrap_or_default())
+                        })
+                        .collect();
+                    pairs.sort();
+                    body.push_str(&format!(
+                        "<details><summary>meta</summary><pre>{}</pre></details>",
+                        html_escape(&pairs.join("\n"))
+                    ));
+                }
+                body
+            }
+            Err(e) => format!(
+                "<p class=\"tile-err\">tile error: {}</p>",
+                html_escape(&e)
+            ),
+        };
+        results.insert(
+            node.id.clone(),
+            serde_json::to_string(&fields).unwrap_or_else(|_| "{}".to_string()),
+        );
+
+        let query = node
+            .target
+            .as_ref()
+            .map(|t| format!("?target={}", html_escape(t)))
+            .unwrap_or_default();
+        let chip = node
+            .target
+            .as_ref()
+            .map(|t| format!(" <span class=\"tile-target\">@</span>{}", html_escape(t)))
+            .unwrap_or_default();
+        let parents = circuit.parents(&node.id);
+        let from = if parents.is_empty() {
+            String::new()
+        } else {
+            format!(
+                " <span class=\"tile-note\">← {}</span>",
+                html_escape(&parents.join(", "))
+            )
+        };
+        let output = if circuit.output.as_deref() == Some(node.id.as_str()) {
+            " <span class=\"tile-target\">output</span>"
+        } else {
+            ""
+        };
+        let res = format!(
+            "{}{}{}",
+            TILE_ROUTE,
+            html_escape(&node.tile),
+            query
+        );
+        let head = format!(
+            "<span class=\"node-id\">{id}</span> <a href=\"{base}/tile/plugin/{tile}/{paste}{query}\">{tile}{chip}</a>{from}{output}",
+            id = html_escape(&node.id),
+            base = html_escape(base_path),
+            tile = html_escape(&node.tile),
+            paste = html_escape(&encode(paste_id)),
+            query = query,
+            chip = chip,
+            from = from,
+            output = output
+        );
+        cards.push_str(&format!(
+            "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+            res = html_escape(&res),
+            head = head,
+            body = card_body
+        ));
+    }
+
+    let drawing = if circuit.edges.is_empty() {
+        String::new()
+    } else {
+        let lines: Vec<String> = circuit
+            .edges
+            .iter()
+            .map(|e| format!("{} → {}", e.from, e.to))
+            .collect();
+        format!(
+            "<pre class=\"circuit-edges\">{}</pre>",
+            html_escape(&lines.join("\n"))
+        )
+    };
+
+    format!(
+        "<div class=\"tiles-section circuit\"><h3>🔌 Circuit <span class=\"tile-note\">{nodes} nodes · {edges} edges · <code>{cid}</code> · drawn in topological order</span></h3>{drawing}{cards}</div>",
+        nodes = circuit.nodes.len(),
+        edges = circuit.edges.len(),
+        cid = html_escape(&circuit.cid()),
+        drawing = drawing,
+        cards = cards
+    )
+}
+
+/// A paste that says it is a circuit and is not: the page says which rule it
+/// broke, because a circuit is a document a person is editing and "invalid" is
+/// not an answer.
+fn circuit_error(base_path: &str, paste_id: &str, err: &str) -> String {
+    format!(
+        "<div class=\"tiles-section circuit\"><h3>🔌 Circuit</h3><p class=\"tile-err\">circuit error: {err}</p><p class=\"tile-note\">paste <a href=\"{base}/paste/{paste}\">{paste}</a> claims to be a <code>{kind}</code>; the schema is in TILE_PLUGINS.md.</p></div>",
+        err = html_escape(err),
+        base = html_escape(base_path),
+        paste = html_escape(paste_id),
+        kind = crate::circuit::CIRCUIT_TYPE
+    )
+}
+
+/// GET /paste/{id}/circuit.cbor — the canonical DAG-CBOR bytes of a paste's
+/// circuit. The page shows the CID; this is what the CID is a hash of, so the
+/// claim can be checked with `ipfs dag put --input-codec dag-cbor --store-codec
+/// dag-cbor`.
+pub async fn paste_circuit_cbor(path: web::Path<String>) -> ActixResult<HttpResponse> {
+    let id = path.into_inner();
+    let content = read_paste_content_by_id(&id)
+        .ok_or_else(|| actix_web::error::ErrorNotFound("no such paste"))?;
+    let body = paste_body(&content);
+    let circuit = crate::circuit::Circuit::from_paste(body)
+        .ok_or_else(|| {
+            actix_web::error::ErrorBadRequest("this paste is not a tile circuit")
+        })?
+        .map_err(actix_web::error::ErrorBadRequest)?;
+    Ok(HttpResponse::Ok()
+        .content_type("application/cbor")
+        .insert_header((
+            "Content-Disposition",
+            format!("inline; filename=\"{}.cbor\"", id.replace('"', "")),
+        ))
+        .body(circuit.to_dag_cbor()))
 }
 
 /// GET /tiles — the tiles this process loaded, each linking to its page.

@@ -47,6 +47,7 @@ pub mod tagging;
 pub mod tantivy_search;
 
 
+pub mod circuit;
 pub mod tile_executor;
 pub mod tile_isolation;
 pub mod tiles;

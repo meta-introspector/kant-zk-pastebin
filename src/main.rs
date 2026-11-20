@@ -52,6 +52,7 @@ mod nix_skill;
 mod splitter;
 // The bin compiles its own copy of the crate modules (see `mod tiles` above),
 // so the executor and its namespace plumbing have to be declared here too.
+mod circuit;
 mod tile_executor;
 mod tile_isolation;
 mod wasm_tile;
@@ -802,6 +803,11 @@ async fn main() -> std::io::Result<()> {
             .route("/paste-form", web::post().to(handlers::create_paste_form))
             .route("/paste-multipart", web::post().to(handlers::create_paste_multipart))
             .route("/paste/{id}", web::get().to(handlers::get_paste))
+            // The bytes the circuit's CID is a hash of, for `ipfs dag put`.
+            .route(
+                "/paste/{id}/circuit.cbor",
+                web::get().to(handlers::paste_circuit_cbor),
+            )
             .route(
                 "/paste/{id}/split",
                 web::get().to(handlers::get_paste_split),
