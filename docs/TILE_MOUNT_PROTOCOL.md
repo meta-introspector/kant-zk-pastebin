@@ -406,6 +406,21 @@ is the short version of all of this.
   environment and keeps the host on loopback behind nginx.
 - `KANT_TILE_PUBLISH_DIR` must be writable by the unit and outside `/tmp`, for
   the same `PrivateTmp=yes` reason as the mount directories.
+- The source the service runs is a git worktree, not a copy:
+  `/mnt/data3/kant/pastebin-tiles-prod`, branch `deploy/tiles-prod`, branched
+  from the merge commit production was already running. Its `git status` is
+  empty and its tip is what `kant-pastebin` was built from, so "what is running"
+  has an answer. The tile work first reached this host by rsyncing a dirty tree
+  into a build directory with no `.git`; once that tree's uncommitted work was
+  committed, the copy earned nothing, so it was removed and only its `target/`
+  remains as the shared build cache.
+- To deploy: build in that worktree with
+  `CARGO_TARGET_DIR=/mnt/data3/kant/gh-tiles-build/target cargo build --release
+  --bin kant-pastebin`, `install -m 755` the binary to
+  `/mnt/data3/kant/pastebin-tiles-bin/kant-pastebin`, restart the unit, then
+  request a tile: `systemctl is-active` says the process is up, not that the
+  tile answers. Landing newer mainline work on the deploy branch is a merge, not
+  another copy.
 
 ## A mount's own hydration
 
