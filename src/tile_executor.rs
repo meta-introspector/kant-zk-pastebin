@@ -99,6 +99,7 @@ pub fn resolve_tile_config(
                     lib_path: std::path::PathBuf::from(parts[2]),
                     rootfs,
                     native: false,
+                    berth: None,
                 });
             }
         } else if parts.len() == 1 && parts[0] == tile_name {
@@ -153,6 +154,23 @@ impl TileExecutor {
         let config = config.map(|mut cfg| {
             if cfg.lib_path.as_os_str().is_empty() {
                 cfg.lib_path = tile.lib_path().to_path_buf();
+            }
+            // An isolated tile is a process of its own, so it gets its own
+            // socket; a native tile runs in this process and must not claim
+            // an address that the pastebin itself would then have to share.
+            if !cfg.native {
+                match crate::berths::for_process(tile.name()) {
+                    Ok(berth) => {
+                        log::info!(
+                            "tile {} berth {} ({})",
+                            tile.name(),
+                            berth.socket(),
+                            berth.url()
+                        );
+                        cfg.berth = Some(berth);
+                    }
+                    Err(why) => log::warn!("tile {} has no berth: {why}", tile.name()),
+                }
             }
             cfg
         });

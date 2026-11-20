@@ -65,6 +65,7 @@ Locations are env-tunable so E2E can point the whole module at a sandbox.
 | `src/tiles.rs` | loads standalone `.so` tiles from `TILES_DIR`, wraps them as `Plugin`s (`tile_ping` / `tile_render` / `tile_free_result`) |
 | `src/tile_executor.rs` | resolves `TILE_CHROOTS`, picks native vs isolated, runs the tile and turns its JSON into a `PluginResult` |
 | `src/tile_isolation.rs` | `clone(CLONE_NEWUSER\|CLONE_NEWPID\|CLONE_NEWNS)` → chroot → `dlopen` → `tile_render`, JSON over pipes |
+| `src/berths.rs` | the interim address allocator: a zone and a port per isolated process, until portd owns them |
 
 `TILE_CHROOTS` format: `tile_name:chroot_path:lib_path,...`. A tile with no
 entry runs natively (the `.so` is loaded in the parent process).
@@ -185,6 +186,44 @@ TILE_CHROOT_BASE=/mnt/data3/chroot/system-manager/root:$K/base \
 TILE_CHROOTS="org_tile:$K/apps/org_tile:/lib/liborg_tile.so" \
   ./target/release/kant-pastebin
 ```
+
+### A berth: an address and a port per process
+
+A port is not an identity when every isolated process shares one address space:
+two tiles that both want to listen collide, and a socket cannot be named on its
+own. portd already records which service owns which socket, and
+`chroot-loopback-aliases.service` already gives each jail its own zone
+(`127.64.<zone>.1` with `fd00:64:<zone>::1` alongside). portd and harbourmaster
+are where this is going; until the pastebin talks to them, `src/berths.rs` is
+the pastebin's own portd for the one thing it spawns itself.
+
+Every tile that is isolated into namespaces is given a **berth**: a zone and a
+port that belong to it alone.
+
+| Field | Example | Meaning |
+|---|---|---|
+| `BERTH_ZONE` | `128` | the zone, shared by both address forms |
+| `BERTH_IPV4` | `127.64.128.1` | the half that is reachable today: all of `127/8` is loopback, no privilege needed |
+| `BERTH_IPV6` | `fd00:64:80::1` | the half that names the socket portd and harbourmaster will route |
+| `BERTH_PORT` | `20000` | the port this process alone uses |
+| `BERTH_ADDR` | `[fd00:64:80::1]:20000` | the berth as a socket string |
+| `BERTH_URL` | `http://127.64.128.1:20000/` | what a client on this host can open |
+
+The berth is allocated at registration (`TileExecutor::new`, so once per process
+name, logged as `tile org_tile berth [fd00:64:80::1]:20000`) and persisted to
+`$KANT_BERTHS` (default `/mnt/data3/kant-pastebin/berths.json`), so a tile keeps
+the same socket across restarts. Zones come from `128..=254` — clear of the low
+zones the chroot aliases hold — and ports from `20000..=39999`; neither is reused
+while its owner is in the registry. A native tile gets no berth: it runs inside
+the pastebin process, which already has one.
+
+`berths::bind` takes a berth's socket. The IPv4 listener needs nothing; the IPv6
+one sets `IPV6_FREEBIND`, because a berth is not an address the kernel was told
+about and a process must be able to take the socket it was given without root
+and without waiting for the alias service. Both listeners share the berth's port
+(`V6ONLY` keeps them from colliding). Making the IPv6 form connectable *from
+this host* still means `ip -6 addr add fd00:64:<zone>::1/128 dev lo` — the alias
+service's job today, portd's once it owns berths.
 
 ## 4. The forge as a typed layer
 

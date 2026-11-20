@@ -36,6 +36,7 @@ mod storage;
 mod summary;
 mod tagging;
 mod tiles;
+mod berths;
 mod view;
 mod db;
 mod ports;

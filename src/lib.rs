@@ -52,5 +52,6 @@ pub mod circuit;
 pub mod tile_executor;
 pub mod tile_isolation;
 pub mod tiles;
+pub mod berths;
 pub mod wasm_tile;
 pub mod view;

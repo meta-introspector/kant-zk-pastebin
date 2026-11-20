@@ -40,6 +40,12 @@ pub struct TileConfig {
     pub rootfs: Vec<PathBuf>,
     /// Whether to run this tile natively (no namespace isolation).
     pub native: bool,
+    /// The address and port that belong to this process alone.
+    ///
+    /// portd will own this once the pastebin talks to it; until then the berth
+    /// is allocated here and handed to the child, so a chrooted tile can name
+    /// its own socket instead of sharing an address with every other tile.
+    pub berth: Option<crate::berths::Berth>,
 }
 
 impl Default for TileConfig {
@@ -50,6 +56,7 @@ impl Default for TileConfig {
             lib_path: PathBuf::new(),
             rootfs: Vec::new(),
             native: false,
+            berth: None,
         }
     }
 }
@@ -148,6 +155,13 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
             let ld_path = CString::new("LD_LIBRARY_PATH=/lib:/usr/lib").unwrap();
             unsafe { libc::putenv(ld_path.into_raw()) };
 
+            // The process's own address and port, so a tile that wants to
+            // listen does not have to guess or share. Nothing here makes the
+            // child listen: a door that only renders never opens a socket.
+            if let Some(berth) = &cfg.berth {
+                export_berth(berth);
+            }
+
             // Read input JSON
             let payload = match read_input_json() {
                 Ok(s) => s,
@@ -228,6 +242,25 @@ pub fn spawn_tile_execution(cfg: &TileConfig) -> Result<TileHandle, String> {
         from_child: Some(unsafe { OwnedFd::from_raw_fd(from_child_r) }),
         native: false,
     })
+}
+
+/// Put a berth into this process's environment, where the tile it is about to
+/// dlopen can read it.
+///
+/// `putenv` rather than a fresh environment because the child is a fork, not an
+/// exec: its environment is already the parent's, and nothing outside this
+/// process is affected by adding to it.
+fn export_berth(berth: &crate::berths::Berth) -> usize {
+    let mut exported = 0;
+    for (key, value) in berth.env() {
+        if let Ok(pair) = CString::new(format!("{key}={value}")) {
+            // The CString is handed to the environment, which keeps the
+            // pointer: leaking it is what `putenv` requires.
+            unsafe { libc::putenv(pair.into_raw()) };
+            exported += 1;
+        }
+    }
+    exported
 }
 
 /// Map this process's uid and gid into the child's new user namespace.
@@ -671,5 +704,28 @@ mod payload_tests {
     #[test]
     fn a_nul_in_the_metadata_is_not_a_second_split() {
         assert_eq!(split_payload("a\0b\0c\0"), ("a", "b\0c"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_child_can_read_its_berth_from_the_environment() {
+        let berth = crate::berths::Berth {
+            name: "isolation_test".to_string(),
+            zone: 201,
+            port: 20001,
+        };
+        assert_eq!(export_berth(&berth), 7);
+
+        // The same function the child runs before it dlopens the tile.
+        assert_eq!(std::env::var("BERTH_NAME").unwrap(), "isolation_test");
+        assert_eq!(std::env::var("BERTH_IPV4").unwrap(), "127.64.201.1");
+        assert_eq!(std::env::var("BERTH_IPV6").unwrap(), "fd00:64:c9::1");
+        assert_eq!(std::env::var("BERTH_PORT").unwrap(), "20001");
+        assert_eq!(std::env::var("BERTH_ADDR").unwrap(), "[fd00:64:c9::1]:20001");
+        assert_eq!(std::env::var("BERTH_URL").unwrap(), "http://127.64.201.1:20001/");
     }
 }
