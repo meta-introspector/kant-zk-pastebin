@@ -271,7 +271,117 @@ pub struct MountTable {
     pub notes: Vec<String>,
     /// The nginx web surfaces the generated mounts came from.
     pub web_tiles: Vec<crate::web_tiles::WebTile>,
-    libraries: Mutex<BTreeMap<String, Arc<libloading::Library>>>,
+    /// What each descriptor's library was read out of, so a rebuilt `.so` is
+    /// noticed and reloaded instead of answered from cache until a restart.
+    libraries: Mutex<BTreeMap<String, LoadedLibrary>>,
+}
+
+/// What a `.so` looked like when it was loaded.
+///
+/// dlopen keys an open library by device and inode, and both `install` and `cp`
+/// rewrite a file in place without changing either — so a rebuilt library keeps
+/// answering with the code that was mapped first until the process restarts.
+/// The stamp is how a reload notices; [`content_copy`] is how the new bytes get
+/// a file identity of their own to be loaded under.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct FileStamp {
+    dev: u64,
+    ino: u64,
+    len: u64,
+    modified: (i64, i64),
+}
+
+impl FileStamp {
+    fn of(path: &Path) -> Option<Self> {
+        use std::os::unix::fs::MetadataExt;
+        let meta = std::fs::metadata(path).ok()?;
+        Some(Self {
+            dev: meta.dev(),
+            ino: meta.ino(),
+            len: meta.len(),
+            modified: (meta.mtime(), meta.mtime_nsec()),
+        })
+    }
+}
+
+/// A library the table is answering from, and the file it was read out of.
+struct LoadedLibrary {
+    stamp: Option<FileStamp>,
+    lib: Arc<libloading::Library>,
+    /// The private copy the handle was opened from. A mapped file can be
+    /// unlinked without disturbing the mapping, so a copy is removed once
+    /// nothing answers from it and the code already running is unaffected.
+    copy: Option<PathBuf>,
+}
+
+impl LoadedLibrary {
+    fn load(path: &str, stamp: Option<FileStamp>) -> Result<Self, String> {
+        // Load a copy, not the mount's own path: an in-place rewrite keeps the
+        // inode, and dlopen would return the library that is already mapped —
+        // the restart-until-now behaviour this replaces.
+        if let Some(copy) = content_copy(Path::new(path)) {
+            match unsafe { libloading::Library::new(&copy) } {
+                Ok(lib) => {
+                    return Ok(Self {
+                        stamp,
+                        lib: Arc::new(lib),
+                        copy: Some(copy),
+                    })
+                }
+                Err(error) => {
+                    log::warn!("tile copy {:?} did not load: {error}", copy);
+                    let _ = std::fs::remove_file(&copy);
+                }
+            }
+        }
+        // No copy could be made (a read-only or full cache directory, or a
+        // file that vanished): load the path itself, and accept that a rebuild
+        // in place will not be seen until this entry is dropped.
+        let lib = unsafe { libloading::Library::new(path) }
+            .map_err(|error| format!("load {path}: {error}"))?;
+        Ok(Self {
+            stamp,
+            lib: Arc::new(lib),
+            copy: None,
+        })
+    }
+}
+
+/// Where reloaded libraries are kept: `KANT_TILE_LIB_CACHE`, else a directory in
+/// the process's temporary space.
+fn cache_dir() -> PathBuf {
+    match std::env::var("KANT_TILE_LIB_CACHE") {
+        Ok(value) if !value.trim().is_empty() => PathBuf::from(value),
+        _ => std::env::temp_dir().join("kant-tile-libs"),
+    }
+}
+
+/// Copy a `.so` to a name derived from its own bytes, and return that path.
+///
+/// Content-addressed rather than stamp-addressed on purpose: two loads of the
+/// same bytes share one copy, a rebuild gets a new file, and nothing depends on
+/// a clock that can repeat. `None` means no copy was possible and the caller
+/// should fall back to loading the original path.
+fn content_copy(path: &Path) -> Option<PathBuf> {
+    use sha2::{Digest, Sha256};
+    let bytes = std::fs::read(path).ok()?;
+    let digest = Sha256::digest(&bytes);
+    let name = path.file_name()?.to_str()?;
+    let dir = cache_dir();
+    std::fs::create_dir_all(&dir).ok()?;
+    let copy = dir.join(format!(
+        "{name}-{}.so",
+        hex::encode(&digest[..8])
+    ));
+    if copy.is_file() {
+        return Some(copy);
+    }
+    // Written under a temporary name and renamed, so a reader never opens half
+    // a library.
+    let staging = dir.join(format!(".{name}.{}.tmp", hex::encode(&digest[..8])));
+    std::fs::write(&staging, &bytes).ok()?;
+    std::fs::rename(&staging, &copy).ok()?;
+    Some(copy)
 }
 
 impl MountTable {
@@ -423,13 +533,21 @@ impl MountTable {
     ) -> Result<TileResponse, String> {
         let library = {
             let mut libraries = self.libraries.lock().unwrap();
+            let stamp = FileStamp::of(Path::new(path));
             match libraries.get(&mount.cid) {
-                Some(library) => Arc::clone(library),
-                None => {
-                    let library = unsafe { libloading::Library::new(path) }
-                        .map_err(|error| format!("load {path}: {error}"))?;
-                    let library = Arc::new(library);
-                    libraries.insert(mount.cid.clone(), Arc::clone(&library));
+                Some(entry) if entry.stamp == stamp => Arc::clone(&entry.lib),
+                _ => {
+                    let loaded = LoadedLibrary::load(path, stamp)?;
+                    let library = Arc::clone(&loaded.lib);
+                    let replaced = libraries.insert(mount.cid.clone(), loaded);
+                    if let Some(previous) = replaced {
+                        log::info!(
+                            "tile {}: reloaded {:?} -> {path}",
+                            mount.doc.name,
+                            previous.copy,
+                        );
+                    }
+                    prune_copies(&libraries);
                     library
                 }
             }
@@ -455,10 +573,38 @@ impl MountTable {
         let mut new = self.libraries.lock().unwrap();
         for (cid, library) in old.iter() {
             if live.contains(&cid.as_str()) {
-                new.entry(cid.clone()).or_insert_with(|| Arc::clone(library));
+                new.entry(cid.clone()).or_insert_with(|| LoadedLibrary {
+                    stamp: library.stamp,
+                    lib: Arc::clone(&library.lib),
+                    copy: library.copy.clone(),
+                });
             }
         }
         new.retain(|cid, _| live.contains(&cid.as_str()));
+        drop(old);
+        drop(new);
+        prune_copies(&self.libraries.lock().unwrap());
+    }
+}
+
+/// Remove library copies nothing answers from any more. A copy still mapped by
+/// a request in flight is skipped, because its entry is still in the map; one
+/// that was just replaced can go, since unlinking a mapped file leaves the
+/// mapping — and the code running out of it — intact.
+fn prune_copies(libraries: &BTreeMap<String, LoadedLibrary>) {
+    let live: std::collections::BTreeSet<&Path> = libraries
+        .values()
+        .filter_map(|entry| entry.copy.as_deref())
+        .collect();
+    let Ok(entries) = std::fs::read_dir(cache_dir()) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let is_library = path.extension().map_or(false, |ext| ext == "so");
+        if is_library && !live.contains(path.as_path()) {
+            let _ = std::fs::remove_file(&path);
+        }
     }
 }
 
@@ -2733,5 +2879,68 @@ mod tests {
         .await;
         assert_eq!(inlined, 0);
         assert!(errors[0].contains("deeper than"), "{errors:?}");
+    }
+
+    fn scratch(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "kant-tile-stamp-{}-{tag}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("scratch dir");
+        dir
+    }
+
+    #[test]
+    fn a_rebuild_in_place_is_loaded_from_a_different_file() {
+        // `install` and `cp` rewrite the destination, keeping its inode; dlopen
+        // keys a mapped library by inode, so the same path would hand back the
+        // code that was mapped first. The copy is what makes the rebuild
+        // visible, and it is the point of the whole reload path.
+        let dir = scratch("in-place");
+        let path = dir.join("libexample.so");
+        std::fs::write(&path, b"first build").unwrap();
+        let first = content_copy(&path).expect("a copy of the first build");
+        let inode = {
+            use std::os::unix::fs::MetadataExt;
+            std::fs::metadata(&path).unwrap().ino()
+        };
+        std::fs::write(&path, b"second build").unwrap();
+        let inode_after = {
+            use std::os::unix::fs::MetadataExt;
+            std::fs::metadata(&path).unwrap().ino()
+        };
+        assert_eq!(inode, inode_after, "the rewrite keeps the inode");
+        let second = content_copy(&path).expect("a copy of the second build");
+        assert_ne!(first, second, "a rebuild must not load through the old path");
+        assert_eq!(std::fs::read(&first).unwrap(), b"first build");
+        assert_eq!(std::fs::read(&second).unwrap(), b"second build");
+        // The same bytes are one copy, not a new one per request.
+        assert_eq!(content_copy(&path).unwrap(), second);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_stamp_notices_a_rewrite_in_place() {
+        let dir = scratch("stamp");
+        let path = dir.join("libexample.so");
+        std::fs::write(&path, b"first build").unwrap();
+        let first = FileStamp::of(&path).expect("a stamp");
+        std::fs::write(&path, b"second build, longer").unwrap();
+        let second = FileStamp::of(&path).expect("a stamp");
+        assert_ne!(first, second, "the cache has to see the rewrite to reload");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_library_that_is_not_a_library_reports_the_load_error() {
+        let dir = scratch("not-a-lib");
+        let path = dir.join("libbroken.so");
+        std::fs::write(&path, b"not an ELF object at all").unwrap();
+        let error = LoadedLibrary::load(path.to_str().unwrap(), FileStamp::of(&path))
+            .err()
+            .expect("a broken library must not load");
+        assert!(error.contains("load "), "{error}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }
