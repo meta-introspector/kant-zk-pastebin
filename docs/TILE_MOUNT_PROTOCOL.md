@@ -605,6 +605,42 @@ the one service in the stack that already binds `::`. With no global v6 address
 and an A record that points at loopback, the stack is IPv6-capable, not
 IPv6-reachable, and the page says that instead of claiming dual-stack.
 
+#### Upgrading a tile's code: the restart was the loader's, not the tiles'
+
+Until now a rebuilt cdylib needed `systemctl restart kant-pastebin`, and the
+mount table was not the whole reason. `install` and `cp` rewrite a file in
+place, so the `.so` keeps its inode — and dlopen keys an open library by device
+and inode, so a second `Library::new` on the same path hands back the code that
+was mapped first. The table cached by descriptor CID as well, which is the hash
+of the mount *document* and does not change when only the code does.
+
+Both ends now say "this is a different file": each cached entry records the
+device, inode, length and mtime-with-nanoseconds of the library it came from,
+and a changed stamp loads it again — out of a content-addressed copy in the
+process's temporary directory, so the new bytes always have a path dlopen has
+never seen. Copies are pruned once nothing answers from them; unlinking a mapped
+library leaves the requests already running in it intact, which is why the swap
+does not have to wait for them.
+
+Measured on 2026-11-20 against one process (PID 4066930): `libfast.so` rebuilt
+in place with a marker in its heading, `POST /api/tiles/reload`, marker served —
+three times, `probe-1`, `probe-2`, then the source of record reverted, whose
+build came back byte-identical to the library that had been running
+(`267d4176…`). Same PID throughout; no restart. A tile upgrade is now
+
+```sh
+cargo build --release --manifest-path tiles/<tile>/Cargo.toml
+sudo install -o kant -g kant -m 755 tiles/<tile>/target/release/lib<tile>.so \
+    /mnt/data3/kant/pastebin-cidrefs/tiles/<tile>/lib<tile>.so
+curl -X POST http://127.0.0.1:8090/api/tiles/reload
+```
+
+The service was restarted once to move onto the binary with this loader; that
+was the last one it needs. For the record, `~/zos-server`'s `hot-reload-dev`
+branch does not contain a loader that would have done this — its dev server is
+restarted by a file watcher, and `test-hot-swap.sh` starts a second server on a
+second port, which swaps processes rather than code.
+
 #### The nora column went from 0/9 to 8/9, and why it was 0
 
 The first reading was not a registry problem. Eight of the nine manifests had no
