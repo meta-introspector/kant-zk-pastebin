@@ -584,9 +584,20 @@ Three rules it follows, each of which changed an answer:
   crates, none of them in nora when this page was first written, is the
   onboarding finding — it is not an outage, and printing it as one would hide the
   work (the column now reads 8/9, see below).
-- **Declared ≠ installed.** `deploy/units/` declares six units; systemd has
-  seven. The seventh (`fast-gui2proof-tile.service`) runs and cannot be
-  redeployed from this repository, so it is named rather than counted away.
+- **Declared ≠ installed.** Both sets are listed — `deploy/units/*.service` top
+  level only, and `/etc/systemd/system/fast-*.service` — and any unit systemd
+  has that the repository does not name is printed by name. The seventh
+  (`fast-gui2proof-tile.service`) used to be exactly that: running on `:8404`
+  with nothing in the repository that would recreate it. It is declared now,
+  byte for byte as installed, with a comment block on what is odd about it — a
+  `--planner` path of `/nix/store/placeholder` that does not exist, a
+  `--planner-dir` spelled `dasl-goap-planar` where the directory is
+  `dasl-goap-planner`, and `root` with no `StateDirectory`. Those are recorded
+  rather than fixed: correcting them means restarting a live service around a
+  planner path the unit file cannot know, and the tile is the second reading of
+  the pair, not a deployment. 7 declared, 7 answering, 7 installed, 0
+  undeclared — the unit is `active` but `disabled`, so it still will not come
+  back after a reboot.
 
 IPv6 is reported as it is: one global address, a ULA on `lo`
 (`fd00:64:4::1`), two link-local interfaces, six listeners on `tcp6`. Forgejo is
