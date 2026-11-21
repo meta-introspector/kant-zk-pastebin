@@ -1,0 +1,63 @@
+[Unit]
+Description=pipeline tile service — the only process allowed to start a pipelight run (127.0.0.1:8092)
+Documentation=file:///mnt/data3/kant/pastebin-tiles-prod/docs/TILE_MOUNT_PROTOCOL.md
+Documentation=file:///mnt/data3/kant/pastebin-tiles-prod/tiles/pipeline-tile/src/service.rs
+After=network.target nora.service
+Wants=nora.service
+
+[Service]
+Type=simple
+# mdupont, not kant: the pipelines this service runs live in mdupont's worktree,
+# they write .pipelight/logs there, and publishing to nora reads the token in
+# ~/.cargo/credentials.toml. As kant every run would fail at the first write,
+# with a permission error rather than a pipeline error.
+User=mdupont
+Group=mdupont
+WorkingDirectory=/mnt/data3/kant/pastebin-tiles-prod
+
+# The binary is the build output of that worktree on purpose: the service is the
+# code of the checkout, so an upgrade is `cargo build --release` there followed
+# by `systemctl restart kant-pipeline-tile` — no second copy to drift.
+ExecStart=/mnt/data3/kant/pastebin-tiles-prod/tiles/pipeline-tile/target/release/pipeline serve --port 8092 --allow publish-nora-tiles --pipelight /home/mdupont/.local/bin/pipelight
+
+# PIPELIGHT_ROOT pins the repository the service reads and runs, so the answer
+# never depends on where systemd happens to start it.
+Environment="PIPELIGHT_ROOT=/mnt/data3/kant/pastebin-tiles-prod"
+Environment="PIPELINE_API=127.0.0.1:8092"
+Environment="HOME=/home/mdupont"
+# cargo and rustc live in the nix profile, not in ~/.cargo/bin: without it every
+# step dies with `sh: 1: cargo: not found` and the pipeline reports a build
+# failure that has nothing to do with the build.
+Environment="PATH=/home/mdupont/.nix-profile/bin:/home/mdupont/.local/bin:/home/mdupont/.cargo/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="RUST_LOG=info"
+
+# Loopback only. The tile is what faces the public /pastebin/; a run trigger in
+# the clear on a routable port would be reachable by anything on the network.
+# --allow is the rest of the boundary: a pipeline must be both declared in
+# pipelight.toml and named here at startup, so no request can pick one.
+Restart=always
+RestartSec=2
+TimeoutStartSec=0
+TimeoutStopSec=0
+
+# --- hardening --------------------------------------------------------------
+# Writes are confined to the data root (worktree, .pipelight state, target) and
+# the cargo home (registry locks + the nora upload); everywhere else is read
+# only. No chroot: the service runs cargo and git, which want the real /home,
+# /nix and /usr, and the binds that would take are the ones it already has.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/mnt/data3 /home/mdupont/.cargo /tmp
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

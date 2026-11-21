@@ -595,6 +595,35 @@ just the newest start time. The step's `duration` and `commands` are frequently
 every in-progress run unreadable, and the tile showed "never run" for a build
 that was running.
 
+There is one more gap, and it is the one that misleads: pipelight writes a run's
+first document a moment *after* the process starts, so a page reloaded
+immediately after clicking Run still holds the **previous** run — and printed
+its `succeeded`, which is a claim about a build that has not begun. The service
+knows what it spawned, so the tile asks it (`GET /api/pipelines`) and prints
+**`starting`** when the service's pid is not the one in the log. A starting run
+shows every step `pending`, never the old run's step states.
+
+#### Keeping it up: `kant-pipeline-tile.service`
+
+The unit lives beside this document (installed to `/etc/systemd/system/`), and
+its comments are the reasoning. Two details are worth repeating because both
+produce failures that look like pipeline failures:
+
+- **`PATH` must include `/home/mdupont/.nix-profile/bin`.** `cargo` and `rustc`
+  are nix-profile binaries and are *not* in `~/.cargo/bin`. Without it every
+  step dies in 46 ms with `sh: 1: cargo: not found` and the run is reported as a
+  build failure — which is what the first run under this unit did.
+- **`ExecStart` points at the worktree's `target/release/pipeline`.** The
+  service is the code of that checkout, so the upgrade is `cargo build
+  --release` there then `systemctl restart kant-pipeline-tile`; there is no
+  installed copy to drift from the source. For the same reason the unit runs as
+  `mdupont`: the runs write `.pipelight/` in that worktree and publish using the
+  token in `~/.cargo/credentials.toml`.
+
+The unit is `ProtectSystem=strict` with writes only to `/mnt/data3`, `~/.cargo`
+and `/tmp`, and it holds on loopback. Verified under the unit: a run started
+from the tile, followed by uuid, `succeeded` on all five steps, `NRestarts=0`.
+
 #### The pipeline it exists for: `publish-nora-tiles`
 
 `pipelight.toml` now declares it: build `nora-tile` and `vendormod-tile`,

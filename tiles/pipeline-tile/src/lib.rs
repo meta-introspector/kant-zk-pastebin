@@ -205,15 +205,16 @@ fn render(input: &str) -> Response {
         .unwrap_or_default();
     let runs = model::load_runs(&root);
     let service_up = service_health();
+    let live = live_states();
 
     let segments: Vec<&str> = path.split('/').filter(|s| !s.is_empty()).collect();
     match (segments.as_slice(), method.as_str()) {
         ([], "GET") => {
             let all = request.query.get("all").is_some_and(|value| value == "1");
             if wants_json {
-                return json(&index_json(&root, &declared, &runs, &service_up, all));
+                return json(&index_json(&root, &declared, &runs, &service_up, &live, all));
             }
-            html(shell("pipelines", &index_html(&root, &declared, &runs, &service_up, all)))
+            html(shell("pipelines", &index_html(&root, &declared, &runs, &service_up, &live, all)))
         }
         (["pipeline", name], "GET") => {
             let name = decode(name);
@@ -222,11 +223,11 @@ fn render(input: &str) -> Response {
             };
             let run = runs.iter().find(|run| run.name == name);
             if wants_json {
-                return json(&pipeline_json(pipeline, run, &root));
+                return json(&pipeline_json(pipeline, run, &root, live.get(&name)));
             }
             html(shell(
                 &format!("pipeline {name}"),
-                &pipeline_html(pipeline, run, &root, &service_up),
+                &pipeline_html(pipeline, run, &root, &service_up, live.get(&name)),
             ))
         }
         (["logs", name], "GET") => {
@@ -266,6 +267,68 @@ fn render(input: &str) -> Response {
             ),
         ),
         _ => error(404, "no such page: /, /pipeline/<name>, /logs/<name>, POST /run/<name>"),
+    }
+}
+
+/// What the service says it is running, per pipeline.
+///
+/// The tile reads `.pipelight/logs` itself, and pipelight writes a run's first
+/// document a moment after the process starts. In that gap the recorded run is
+/// the *previous* one, so a page reloaded straight after clicking Run showed the
+/// last build's "succeeded" for a build that had not begun — and it was read as
+/// exactly that. The service knows what it spawned, so the page asks it.
+struct Live {
+    state: String,
+    pid: Option<u32>,
+}
+
+fn live_states() -> std::collections::BTreeMap<String, Live> {
+    let mut out = std::collections::BTreeMap::new();
+    let Ok((200, body)) = api::call(
+        &api::service_address(),
+        "GET",
+        "/api/pipelines",
+        None,
+        Duration::from_millis(600),
+    ) else {
+        return out;
+    };
+    let Ok(document) = serde_json::from_str::<serde_json::Value>(&body) else {
+        return out;
+    };
+    let entries = document.get("pipelines").and_then(|list| list.as_array());
+    for pipeline in entries.into_iter().flatten() {
+        let (Some(name), Some(state)) = (
+            pipeline.get("name").and_then(|value| value.as_str()),
+            pipeline.get("state").and_then(|value| value.as_str()),
+        ) else {
+            continue;
+        };
+        out.insert(
+            name.to_string(),
+            Live {
+                state: state.to_string(),
+                pid: pipeline.get("pid").and_then(|value| value.as_u64()).map(|pid| pid as u32),
+            },
+        );
+    }
+    out
+}
+
+/// The state to print, which is not always the state recorded in the log.
+///
+/// `running` only when the recorded run is the one the service spawned. A live
+/// service whose pid is not the recorded run's means the new run has started
+/// and pipelight has not written it yet: that is `starting`, not the previous
+/// run's verdict.
+fn figure_state(run: Option<&model::Run>, live: Option<&Live>) -> String {
+    let recorded = run.map(|run| run.state).unwrap_or("never run");
+    match live {
+        Some(live) if live.state == "running" => match (run.and_then(|run| run.pid), live.pid) {
+            (Some(recorded), Some(spawned)) if recorded == spawned => "running".to_string(),
+            _ => "starting".to_string(),
+        },
+        _ => recorded.to_string(),
     }
 }
 
@@ -316,6 +379,7 @@ fn index_json(
     declared: &[model::Pipeline],
     runs: &[model::Run],
     service: &Result<String, String>,
+    live: &std::collections::BTreeMap<String, Live>,
     all: bool,
 ) -> serde_json::Value {
     let service = match service {
@@ -331,14 +395,15 @@ fn index_json(
             .filter(|pipeline| all || pipeline.touches_nora())
             .map(|pipeline| {
                 let run = runs.iter().find(|run| run.name == pipeline.name);
+                let live = live.get(&pipeline.name);
                 serde_json::json!({
                     "name": pipeline.name,
                     "steps": pipeline.steps.iter().map(|step| step.name.clone()).collect::<Vec<_>>(),
-                    "state": run.map(|run| run.state).unwrap_or("never run"),
+                    "state": figure_state(run, live),
                     "progress": run.map(|run| run.progress()).unwrap_or_else(|| format!("0/{}", pipeline.steps.len())),
                     "started": run.map(|run| run.started.clone()),
                     "finished": run.and_then(|run| run.ended.clone()),
-                    "pid": run.and_then(|run| run.pid),
+                    "pid": live.and_then(|live| live.pid).or_else(|| run.and_then(|run| run.pid)),
                     "output_tail": run.and_then(|run| run.steps.iter().rev().find_map(|step| {
                         (!step.output.is_empty()).then(|| step.output.clone())
                     })),
@@ -352,6 +417,7 @@ fn pipeline_json(
     pipeline: &model::Pipeline,
     run: Option<&model::Run>,
     root: &std::path::Path,
+    live: Option<&Live>,
 ) -> serde_json::Value {
     serde_json::json!({
         "protocol": "kant-tile/1",
@@ -362,11 +428,11 @@ fn pipeline_json(
             "name": step.name,
             "commands": step.commands,
         })).collect::<Vec<_>>(),
-        "state": run.map(|run| run.state).unwrap_or("never run"),
+        "state": figure_state(run, live),
         "uuid": run.map(|run| run.uuid.clone()),
         "started": run.map(|run| run.started.clone()),
         "finished": run.and_then(|run| run.ended.clone()),
-        "pid": run.and_then(|run| run.pid),
+        "pid": live.and_then(|live| live.pid).or_else(|| run.and_then(|run| run.pid)),
         "steps": run.map(|run| run.steps.iter().map(|step| serde_json::json!({
             "name": step.name,
             "state": step.state,
@@ -397,7 +463,7 @@ fn esc(text: &str) -> String {
 fn lamp(state: &str) -> String {
     let kind = match state {
         "succeeded" | "ok" => "up",
-        "running" => "live",
+        "running" | "starting" => "live",
         "failed" => "down",
         "stale" => "stale",
         _ => "idle",
@@ -445,6 +511,7 @@ fn index_html(
     declared: &[model::Pipeline],
     runs: &[model::Run],
     service: &Result<String, String>,
+    live: &std::collections::BTreeMap<String, Live>,
     all: bool,
 ) -> String {
     let mut out = String::new();
@@ -479,28 +546,32 @@ fn index_html(
     out.push_str("<table><thead><tr><th>pipeline</th><th>state</th><th>steps</th><th>started</th><th></th></tr></thead><tbody>");
     for pipeline in shown {
         let run = runs.iter().find(|run| run.name == pipeline.name);
-        let state = run.map(|run| run.state).unwrap_or("never run");
+        let state = figure_state(run, live.get(&pipeline.name));
         let progress = run
             .map(|run| run.progress())
             .unwrap_or_else(|| format!("0/{}", pipeline.steps.len()));
         let started = run.map(|run| short(&run.started)).unwrap_or_default();
-        let notes = run
-            .map(|run| match (run.raw.as_str(), run.state) {
-                ("running" | "started", "stale") => format!(
-                    " <span class=\"stale\">marked {} but pid {} is gone</span>",
-                    esc(&run.raw),
-                    run.pid.map(|pid| pid.to_string()).unwrap_or_else(|| "?".into())
-                ),
-                (raw, _) if !raw.is_empty() => format!(" <span class=\"fact\">pipelight says {}</span>", esc(raw)),
-                _ => String::new(),
-            })
-            .unwrap_or_default();
+        let notes = match state.as_str() {
+            // The previous run's verdict must not stand in for a new one.
+            "starting" => " <span class=\"stale\">requested — pipelight has not recorded it yet</span>".to_string(),
+            _ => run
+                .map(|run| match (run.raw.as_str(), run.state) {
+                    ("running" | "started", "stale") => format!(
+                        " <span class=\"stale\">marked {} but pid {} is gone</span>",
+                        esc(&run.raw),
+                        run.pid.map(|pid| pid.to_string()).unwrap_or_else(|| "?".into())
+                    ),
+                    (raw, _) if !raw.is_empty() => format!(" <span class=\"fact\">pipelight says {}</span>", esc(raw)),
+                    _ => String::new(),
+                })
+                .unwrap_or_default(),
+        };
         out.push_str(&format!(
             "<tr><td><a href=\"pipeline/{name}\">{name}</a>{notes}</td><td>{lamp}{state}</td><td class=\"mono\">{progress}</td><td class=\"fact\">{started}</td><td><form action=\"run/{name}\" method=\"post\"><button type=\"submit\">▶ run</button></form></td></tr>",
             name = esc(&pipeline.name),
             notes = notes,
-            lamp = lamp(state),
-            state = esc(state),
+            lamp = lamp(&state),
+            state = esc(&state),
             progress = progress,
             started = started,
         ));
@@ -522,18 +593,24 @@ fn pipeline_html(
     run: Option<&model::Run>,
     root: &std::path::Path,
     service: &Result<String, String>,
+    live: Option<&Live>,
 ) -> String {
     let name = esc(&pipeline.name);
     let mut out = String::new();
-    let state = run.map(|run| run.state).unwrap_or("never run");
+    let state = figure_state(run, live);
     out.push_str(&format!(
         "<p>{}<b>{state}</b> ({})</p>\n",
-        lamp(state),
+        lamp(&state),
         pipeline.steps.len()
     ));
 
-    match run {
-        Some(run) if run.state == "running" => out.push_str(
+    if state == "starting" {
+        out.push_str(
+            "<p class=\"fact\">the service spawned a run and pipelight has not written its first record yet — this page reloads every 2 s · <a href=\"../logs\">tail</a></p>\n<meta http-equiv=\"refresh\" content=\"2\">",
+        );
+    } else {
+        match run {
+        Some(_) if state == "running" => out.push_str(
             "<p class=\"fact\">running — this page reloads every 3 s while it does · <a href=\"../logs\">tail</a></p>\n<meta http-equiv=\"refresh\" content=\"3\">",
         ),
         Some(run) => out.push_str(&format!(
@@ -547,6 +624,7 @@ fn pipeline_html(
             run.progress()
         )),
         None => out.push_str("<p class=\"fact\">this pipeline has never run in this root</p>\n"),
+        }
     }
 
     if service.is_ok() {
@@ -562,10 +640,14 @@ fn pipeline_html(
 
     out.push_str("<h2>steps</h2><table><thead><tr><th>step</th><th>state</th><th>command</th></tr></thead><tbody>");
     for step in &pipeline.steps {
-        let step_state = run
+        let step_state = match state.as_str() {
+            // A starting run has no steps yet; the previous run's must not show.
+            "starting" => "pending",
+            _ => run
             .and_then(|run| run.steps.iter().find(|candidate| candidate.name == step.name))
             .map(|recorded| recorded.state)
-            .unwrap_or("pending");
+            .unwrap_or("pending"),
+        };
         let command = step.commands.first().cloned().unwrap_or_default();
         out.push_str(&format!(
             "<tr><td class=\"mono\">{}</td><td>{}{}</td><td class=\"mono\">{}</td></tr>",
@@ -639,6 +721,34 @@ mod tests {
         let response = parse(r#"{"protocol":"kant-tile/1","method":"GET","path":"/run/publish-nora-tiles","query":{}}"#);
         assert_eq!(response.status, 405);
         assert!(response.body.contains("POST"));
+    }
+
+    #[test]
+    fn a_starting_run_is_not_the_previous_runs_verdict() {
+        let recorded = model::Run {
+            uuid: "u".into(),
+            name: "p".into(),
+            raw: "succeeded".into(),
+            state: "succeeded",
+            started: "2026-11-20 21:46:45.5 -05:00".into(),
+            ended: None,
+            pid: Some(7),
+            steps: Vec::new(),
+        };
+        // The service spawned pid 42; the log still holds pid 7's success.
+        let spawned = Live { state: "running".into(), pid: Some(42) };
+        assert_eq!(figure_state(Some(&recorded), Some(&spawned)), "starting");
+        // Same pid: this *is* the recorded run.
+        let same = Live { state: "running".into(), pid: Some(7) };
+        assert_eq!(figure_state(Some(&recorded), Some(&same)), "running");
+        // A service that is not running that pipeline changes nothing.
+        let idle = Live { state: "succeeded".into(), pid: Some(7) };
+        assert_eq!(figure_state(Some(&recorded), Some(&idle)), "succeeded");
+        assert_eq!(figure_state(Some(&recorded), None), "succeeded");
+        assert_eq!(figure_state(None, None), "never run");
+        // No recorded run at all, but the service is running one.
+        let fresh = Live { state: "running".into(), pid: Some(42) };
+        assert_eq!(figure_state(None, Some(&fresh)), "starting");
     }
 
     #[test]
