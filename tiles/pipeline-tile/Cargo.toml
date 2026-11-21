@@ -5,6 +5,14 @@ edition = "2021"
 description = "pipelight pipelines as a zos plugin: a tile, a CLI and the only process that runs pipelines"
 publish = false
 
+[features]
+# The `.so` exports (`tile_ping`, `tile_render`, `tile_free_result`) are one
+# consumer of this library, not the library itself. Another tile that wants the
+# reader must not link a second copy of those `#[no_mangle]` symbols, so it
+# depends on this crate with `default-features = false`.
+default = ["tile-abi"]
+tile-abi = []
+
 [lib]
 name = "pipeline"
 crate-type = ["cdylib", "rlib"]

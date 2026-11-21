@@ -58,7 +58,7 @@ pub fn pipelight_bin() -> PathBuf {
 
 /// The mount's own path, for links out of the tile. `BASE_PATH` is what the host
 /// serves under (empty on loopback, `/pastebin` behind nginx).
-fn prefix() -> String {
+pub fn prefix() -> String {
     if let Ok(explicit) = std::env::var("PIPELINE_TILE_PATH") {
         return explicit.trim_end_matches('/').to_string();
     }
@@ -70,11 +70,13 @@ fn prefix() -> String {
 // Tile ABI
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "tile-abi")]
 #[no_mangle]
 pub extern "C" fn tile_ping() -> i32 {
     1
 }
 
+#[cfg(feature = "tile-abi")]
 #[no_mangle]
 pub extern "C" fn tile_render(input: *const std::os::raw::c_char) -> *mut std::os::raw::c_char {
     let text = if input.is_null() {
@@ -96,6 +98,7 @@ pub extern "C" fn tile_render(input: *const std::os::raw::c_char) -> *mut std::o
         .unwrap_or(std::ptr::null_mut())
 }
 
+#[cfg(feature = "tile-abi")]
 #[no_mangle]
 pub unsafe extern "C" fn tile_free_result(pointer: *mut std::os::raw::c_char) {
     if !pointer.is_null() {
@@ -108,7 +111,7 @@ pub unsafe extern "C" fn tile_free_result(pointer: *mut std::os::raw::c_char) {
 // ---------------------------------------------------------------------------
 
 #[derive(Debug, Default, Deserialize)]
-struct Request {
+pub struct Request {
     #[serde(default)]
     method: String,
     #[serde(default)]
@@ -118,7 +121,7 @@ struct Request {
 }
 
 #[derive(serde::Serialize)]
-struct Response {
+pub struct Response {
     status: u16,
     content_type: &'static str,
     body: String,
@@ -126,7 +129,7 @@ struct Response {
     headers: BTreeMap<String, String>,
 }
 
-fn html(body: String) -> Response {
+pub fn html(body: String) -> Response {
     Response {
         status: 200,
         content_type: "text/html; charset=utf-8",
@@ -135,7 +138,7 @@ fn html(body: String) -> Response {
     }
 }
 
-fn text(status: u16, body: String) -> Response {
+pub fn text(status: u16, body: String) -> Response {
     Response {
         status,
         content_type: "text/plain; charset=utf-8",
@@ -144,11 +147,11 @@ fn text(status: u16, body: String) -> Response {
     }
 }
 
-fn error(status: u16, message: &str) -> Response {
+pub fn error(status: u16, message: &str) -> Response {
     text(status, format!("{message}\n"))
 }
 
-fn json(value: &serde_json::Value) -> Response {
+pub fn json(value: &serde_json::Value) -> Response {
     Response {
         status: 200,
         content_type: "application/json",
@@ -187,7 +190,7 @@ fn decode(value: &str) -> String {
     String::from_utf8_lossy(&out).to_string()
 }
 
-fn render(input: &str) -> Response {
+pub fn render(input: &str) -> Response {
     let request: Request = serde_json::from_str(input).unwrap_or_default();
     let path = request.path.trim_matches('/').to_string();
     let wants_json = request

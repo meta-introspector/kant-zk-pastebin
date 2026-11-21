@@ -1,0 +1,29 @@
+[package]
+name = "fast-tile"
+version = "0.1.0"
+edition = "2021"
+description = "~/projects/fast as a zos tile — its services, nix pins, nora coverage, pipelines, forgejo, chroots and IPv6, measured"
+publish = false
+
+# An explicit list, so packaging does not ask git which files belong to the
+# crate: this repository has a submodule that is not checked out in every
+# worktree, and `cargo publish` fails on it with a bare ENOENT.
+include = ["src/**", "Cargo.toml"]
+
+[lib]
+# The host registers a TILES_DIR `.so` under its file stem minus `lib`, so this
+# names the plugin: `libfast.so` registers as `fast`.
+name = "fast"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The pipeline reader, not a second one: `model::declared` and `model::load_runs`
+# are how pipelight's log format is understood in this repository, including the
+# rule that a run whose pid is gone is stale. Two readers would drift.
+# The package is `pipeline-tile`; its library is `pipeline`, which is what the
+# `use` statements name. `default-features = false` drops its `.so` exports:
+# two copies of `tile_render` in one cdylib is a link error, and this crate is
+# the one that should export an ABI.
+pipeline-tile = { path = "../pipeline-tile", default-features = false }

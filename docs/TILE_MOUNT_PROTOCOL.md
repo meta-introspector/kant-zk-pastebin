@@ -554,6 +554,52 @@ document cargo would request, at the crates.io prefix path (`serde` →
 Crate names reach a URL path, so anything that is not `[A-Za-z0-9_-]{1,64}` is
 refused before any request is made.
 
+### fast: the workspace the services came from, measured
+
+`tiles/fast-tile/` mounts `~/projects/fast` at `/tile/fast`. That directory is
+where this host's own services came from — the pipelight front (:8091), the tile
+service (:8870), the GOAP planner (:8842), the findings dashboard (:18100), the
+go-live API (:8080) — and it is not a git repository, so there is no commit to
+read. The page is therefore a reading of the host, not of a checkout, and it
+answers for the six things that directory is made of:
+
+| section | what is measured |
+|---|---|
+| services | `deploy/units/*.service`: bind, port, and whether that port is listening |
+| nix | `nix/flake.lock` inputs and what each is pinned to; `nix/manifests/` |
+| nora | each `crates/` workspace member, asked of nora's sparse index |
+| pipelight | the declared pipelines and each one's last run |
+| forgejo | `GET /api/v1/version` on the forge |
+| chroot | the `/mnt/data3/chroot-*` roots, and whether each has its own store |
+| ipv6 | global addresses, link-local interfaces, and listeners on `tcp6` |
+
+Three rules it follows, each of which changed an answer:
+
+- **Nothing is spawned.** The web tier does not fork, so "is the unit up" is
+  asked as "is its port listening", read from `/proc/net/tcp{,6}`. That is also
+  the part a caller cares about; a unit that is `active` with nothing listening
+  is not a service.
+- **Absent ≠ unknown.** A crate the index does not name is `absent`; an index
+  that does not answer is `unknown`, and the page says which. Nine workspace
+  crates, none of them in nora, is the onboarding finding — it is not an outage,
+  and printing it as one would hide the work.
+- **Declared ≠ installed.** `deploy/units/` declares six units; systemd has
+  seven. The seventh (`fast-gui2proof-tile.service`) runs and cannot be
+  redeployed from this repository, so it is named rather than counted away.
+
+IPv6 is reported as it is: one global address, a ULA on `lo`
+(`fd00:64:4::1`), two link-local interfaces, six listeners on `tcp6`. Forgejo is
+the one service in the stack that already binds `::`. With no global v6 address
+and an A record that points at loopback, the stack is IPv6-capable, not
+IPv6-reachable, and the page says that instead of claiming dual-stack.
+
+The pipeline reading is `pipeline::model`, not a second parser: the same code
+that decides a run is `stale` when its pid is gone. Linking it meant the
+`.so` exports had to become optional — two `tile_render` symbols in one cdylib
+is a link error — so `pipeline-tile` now has a `tile-abi` feature, on by default,
+and a crate that wants only the reader depends on it with
+`default-features = false`.
+
 ### pipeline: a tile that starts a build, and the one process allowed to
 
 `tiles/pipeline-tile/` is the first plugin that does something rather than only
