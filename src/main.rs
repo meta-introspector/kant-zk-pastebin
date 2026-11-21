@@ -28,6 +28,8 @@ mod model;
 mod plugin;
 mod plugins;
 mod rename;
+// The ZOS plugins discovery found, hosted in this process (see `src/zos.rs`).
+mod zos;
 mod search;
 mod search_core;
 mod share;
@@ -73,6 +75,10 @@ struct Cli {
 #[derive(Subcommand)]
 enum Commands {
     Split(SplitArgs),
+    /// Run a ZOS plugin operation — the command `zos_server <operation>` was.
+    ///
+    /// With no operation, lists the plugins this server hosts and theirs.
+    Zos(ZosArgs),
     SplitUrl(SplitUrlArgs),
     Profiles,
     TestShareMenu,
@@ -80,6 +86,17 @@ enum Commands {
     Archive(ArchiveArgs),
     /// Copy the IPFS references of another spool catalogue into this spool.
     ImportRefs(ImportRefsArgs),
+}
+
+#[derive(Parser)]
+struct ZosArgs {
+    /// The operation to call, e.g. `portd_health`.
+    operation: Option<String>,
+    /// The operation's JSON argument (default `{}`).
+    args: Option<String>,
+    /// Read the argument JSON from this file, or `-` for stdin.
+    #[arg(long)]
+    input: Option<String>,
 }
 
 #[derive(Parser)]
@@ -198,6 +215,10 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
             run_split_url_cli(args).await?;
             Ok(true)
         }
+        Some(Commands::Zos(args)) => {
+            run_zos_cli(args)?;
+            Ok(true)
+        }
         Some(Commands::Profiles) => {
             println!(
                 "{}",
@@ -224,6 +245,35 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
         }
         None => Ok(false),
     }
+}
+
+/// `kant-pastebin zos …` — the operation a `zos_server` command used to be.
+///
+/// The plugin is not named: operations are flat (`portd_health`), so the host
+/// finds the plugin that publishes one, the way the server's command list did.
+fn run_zos_cli(args: ZosArgs) -> Result<(), String> {
+    let host = zos::Zos::from_env();
+    let Some(operation) = args.operation else {
+        if let Some(note) = host.note() {
+            eprintln!("no ZOS plugins: {note}");
+        }
+        for (name, version, description, path, operations) in host.list() {
+            println!("{name} v{version} — {description}");
+            println!("  {}", operations.join("  "));
+            println!("  {}", path.display());
+        }
+        for refusal in host.refusals() {
+            eprintln!("refused: {}: {}", refusal.entry, refusal.reason);
+        }
+        return Ok(());
+    };
+    let input = match (args.input.as_deref(), args.args) {
+        (Some(path), _) => read_input(Some(path))?,
+        (None, Some(json)) => json,
+        (None, None) => String::new(),
+    };
+    println!("{}", host.invoke_operation(&operation, &input)?);
+    Ok(())
 }
 
 fn run_import_refs_cli(args: ImportRefsArgs) -> Result<(), String> {
@@ -734,6 +784,30 @@ async fn main() -> std::io::Result<()> {
         log::warn!("TILES_DIR not set — no tile plugins loaded");
     }
 
+    // The ZOS plugins a `.so` registry names, hosted here rather than in a
+    // daemon next to this one: this server is the ZOS server, so what discovery
+    // found is callable from its own routes and its own command line.
+    let zos_host = std::sync::Arc::new(zos::Zos::from_env());
+    match zos_host.note() {
+        Some(note) => log::info!("🧩 no ZOS plugins: {note}"),
+        None => log::info!(
+            "🧩 ZOS host: {} plugin(s) from {}",
+            zos_host.list().len(),
+            zos_host.registry().display()
+        ),
+    }
+    for (name, version, _, path, operations) in zos_host.list() {
+        log::info!(
+            "🧩 ZOS plugin: {name} v{version} — {} operation(s) ({})",
+            operations.len(),
+            path.display()
+        );
+    }
+    for refusal in zos_host.refusals() {
+        log::warn!("🧩 ZOS plugin refused: {}: {}", refusal.entry, refusal.reason);
+    }
+    let zos_host = web::Data::new(zos_host);
+
     // Immutable after startup, so it is shared rather than locked.
     let registry = web::Data::new(registry);
 
@@ -798,6 +872,7 @@ async fn main() -> std::io::Result<()> {
         App::new()
             .wrap(cors)
             .app_data(registry.clone())
+            .app_data(zos_host.clone())
             .app_data(mesh_state.clone())
             .app_data(pg_pool.clone())
             .app_data(web::PayloadConfig::new(256 * 1024 * 1024)) // 256MB max upload
@@ -960,6 +1035,9 @@ async fn main() -> std::io::Result<()> {
             .route("/api/bundle", web::post().to(handlers::api_bundle))
             .route("/plugin/{name}/{id}", web::post().to(handlers::run_plugin))
             .route("/plugins", web::get().to(handlers::list_plugins))
+            // The ZOS plugins: what loaded, and one operation with its JSON.
+            .route("/zos", web::get().to(handlers::zos_host))
+            .route("/zos/{plugin}/{operation}", web::post().to(handlers::zos_invoke))
             // The .so tiles as pages: the list, one tile's default view, and
             // one tile fed a paste's content.
             .route("/tiles", web::get().to(handlers::tiles_index))

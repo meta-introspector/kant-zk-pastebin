@@ -1,0 +1,23 @@
+[Unit]
+Description=Kant pastebin as the ZOS server — pastes, tiles and ZOS plugin operations in one process (127.0.0.1:8096)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/mnt/data2/pastebin-tile-pages
+# The same binary the production unit runs, started beside it on a port of its
+# own: taking 8090 is the site's cutover, not a thing to do while testing that
+# the merged server answers. Change BIND_ADDR to 127.0.0.1:8090 to replace the
+# production instance rather than run next to it.
+Environment="BIND_ADDR=127.0.0.1:8096"
+Environment="UUCP_SPOOL=/mnt/data1/spool/uucp/pastebin"
+# Where `plugins/discover-plugins.sh` writes. Unset, the server looks here too;
+# naming it means the unit says what it hosts.
+Environment="ZOS_PLUGIN_REGISTRY=/home/mdupont/zos-server/plugins/zos-plugin-registry.json"
+Environment="RUST_LOG=info"
+ExecStart=/mnt/data2/pastebin-tile-pages/target/release/kant-pastebin
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

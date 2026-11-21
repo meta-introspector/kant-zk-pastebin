@@ -1,5 +1,28 @@
 # Systemd Service Setup
 
+## One service, not two
+
+This unit runs the whole system's server: the pastes, the tiles, and the ZOS
+plugins that `plugins/discover-plugins.sh` found. There is no separate
+`zos_server` process to start beside it — `src/zos.rs` reads the plugin registry
+at startup, `GET /zos` accounts for what loaded and what did not, and
+`POST /zos/{plugin}/{operation}` (or `kant-pastebin zos <operation>`) is what a
+`zos_server` command used to be. See section 9 of `TILE_PLUGINS.md`.
+
+`ZOS_PLUGIN_REGISTRY` names the registry; the default is
+`~/zos-server/plugins/zos-plugin-registry.json`. A host without it still starts:
+the server has the plugins compiled into it, and `/zos` says where it looked and
+found nothing. A registry entry whose shared object has not been built is logged
+(`🧩 ZOS plugin refused: …: … is not built`) and skipped — it never becomes a
+route that can only fail.
+
+To check a running service:
+
+```bash
+curl -s localhost:8090/zos | jq '.plugins[].name, .refused'
+curl -s -X POST localhost:8090/zos/portd/portd_health -d '{}'
+```
+
 ## Installation
 
 ```bash
@@ -19,6 +42,7 @@ systemctl --user start kant-pastebin.service
 ### Environment Variables
 
 - `BIND_ADDR` - Server bind address (default: `127.0.0.1:8090`)
+- `ZOS_PLUGIN_REGISTRY` - the ZOS plugin registry to host (default: `~/zos-server/plugins/zos-plugin-registry.json`)
 - `UUCP_SPOOL` - Paste storage directory (default: `/mnt/data1/spool/uucp/pastebin`)
 - `BASE_PATH` - URL base path for reverse proxy (default: `/pastebin`)
 - `RUST_LOG` - Log level (default: `info`)

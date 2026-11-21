@@ -269,9 +269,10 @@ system-manager repository: a dependency-free `cdylib` exporting the
 `portd_allocate`, `portd_release` and `portd_render` operations return portd's
 own JSON rather than a second spelling of it. It is registered in the ZOS
 plugin registry (`~/zos-server/plugins/portd` → that directory,
-`discover-plugins.sh` regenerating `zos-plugin-registry.json`), so zos-server,
-the tile here and the berth allocator are three faces of one registry instead
-of three copies of it.
+`discover-plugins.sh` regenerating `zos-plugin-registry.json`), and this server
+hosts that registry itself (section 9), so the tile here, the plugin there and
+the berth allocator are three faces of one registry instead of three copies of
+it.
 
 The zone is not portd's yet — it allocates sockets, not addresses — so
 `src/berths.rs` keeps it, persisted to `$KANT_BERTHS` (default
@@ -869,3 +870,79 @@ nix develop -c cargo build --release --manifest-path tiles/vaicu-task-tile/Cargo
 
 New dependencies in `Cargo.toml`: `nix` (fs, sched, signal, user, mount),
 `libc`, `toml`.
+
+## 9. ZOS plugins: this server is the ZOS server
+
+`zos_server` was a second binary whose whole job was to load the plugins
+`plugins/discover-plugins.sh` had already found, list their operations, and run
+one when asked. That is a pastebin concern — the same registry, the same
+`.so`-hosting, the same "one process serves the system" — so it is not a
+separate service any more: `src/zos.rs` loads the registry in the server that
+serves the pastes, and the plugin list is one list.
+
+### The ABI a plugin has to speak
+
+A ZOS plugin is a `cdylib` exporting `zos_plugin_name`, `zos_plugin_version`,
+`zos_plugin_description`, `zos_plugin_init(config_json)`,
+`zos_plugin_destroy(handle)`, `zos_plugin_free_string(string)` and
+`zos_plugin_invoke(handle, operation, json)`.
+
+Invoke is the only convention a host can drive without knowing the plugin: the
+argument is the plugin's own JSON, so `portd_allocate` takes
+`{"name": …, "addr": …}` and answers portd's JSON, and this server never has to
+have an opinion about either. A plugin that instead exports one symbol per
+operation with fixed C types — `zos_dedup_search(query, limit)` — cannot be
+called correctly by a host that does not know those types, so it is **refused**
+with the reason recorded rather than loaded and called through the wrong
+signature. `GET /zos` shows both lists: `plugins`, and `refused` with the reason
+each entry did not become one (usually "not built", or "exports no
+zos_plugin_invoke").
+
+Operation names come from the plugin's `manifest.json` — the `ffi_exports`
+arrays, minus `lifecycle` and the deallocator, with any signature after the
+first `(` stripped. The manifest's own `config` object is passed to
+`zos_plugin_init` verbatim, so a plugin is configured where it is described
+instead of by this server.
+
+### Three ways in, one host
+
+| way | what it is |
+|---|---|
+| `GET /zos` | the host's account: registry path, each plugin with its path and operations, each refusal with its reason |
+| `POST /zos/{plugin}/{operation}` | the operation's JSON in, the plugin's JSON out — forwarded, not reshaped |
+| `kant-pastebin zos <operation> [json]` | the command `zos_server <operation>` was; with no operation, lists what loaded |
+
+`GET /plugins` lists them beside the plugins compiled into the binary, with
+`"host": "zos"` and their operations — a caller looking for what this server can
+do should not have to know which of the two mechanisms produced a plugin.
+
+```console
+$ curl -s -X POST localhost:8096/zos/portd/portd_health -d '{}'
+{"ok":true,"portd":{"capture":"/var/log/portd/telemetry.jsonl","ok":true,
+ "registry":"/etc/services","source":"/etc/portd/ports.json","writes_require_token":false}}
+
+$ curl -s -X POST localhost:8096/zos/portd/portd_allocate \
+    -d '{"name":"kant-tile-zos-http","addr":"127.64.130.3"}'
+{"ok":true,"portd":{"allocation":{"addr":"127.64.130.3","name":"kant-tile-zos-http",
+ "owner":"zos-plugin:portd","port":8406,"proto":"tcp","scope":"loopback","written":true}}}
+
+$ kant-pastebin zos
+portd v0.1.0 — portd — the host's port registry: allocate, release, audit, …
+  portd_allocate  portd_audit  portd_health  portd_policy  portd_ports …
+  /mnt/data3/cargo-target-portd-zos/release/libzos_plugin_portd.so
+refused: dedup-search: exports no zos_plugin_invoke; the host can only drive that convention
+```
+
+### What it costs, and what it will not do
+
+A plugin is loaded once at startup, like the tiles; there is no reload, and an
+entry whose `.so` is missing costs a warning and nothing else — never a route
+that can only fail. Calls into one plugin are serialised (a `.so` is not
+promised to be re-entrant), and the `Library` is held by the host so the mapping
+cannot be unmapped under a function pointer taken from it. `zos_plugin_destroy`
+runs when the host drops.
+
+`ZOS_PLUGIN_REGISTRY` names the registry; the default is
+`~/zos-server/plugins/zos-plugin-registry.json`, which is where discovery
+writes. A server without that file still starts: `GET /zos` answers with a
+`note` saying where it looked and found nothing.

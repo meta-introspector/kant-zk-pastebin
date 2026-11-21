@@ -9,7 +9,7 @@ use crate::model::{
 use crate::plugins;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
-use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view};
+use crate::{ipfs, ipfs_daemon, ipfs_index, plugin, storage, tagging, task_attachments, view, zos};
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
 use ciborium;
@@ -4744,16 +4744,75 @@ async fn enrich_qid(_qid: &str) -> Result<HttpResponse> {
 }
 
 /// GET /plugins - List available plugins
+/// The ZOS host this server runs, or an empty one to stand in for it.
+///
+/// `list_plugins` is also served by tests that build an app without the server's
+/// startup, so the host is a default rather than a mandatory piece of state.
+type ZosHost = web::Data<Arc<zos::Zos>>;
+
+fn zos_of(host: Option<&ZosHost>) -> Option<&zos::Zos> {
+    host.map(|host| host.as_ref().as_ref())
+}
+
+/// GET /plugins — every plugin this server has, compiled in and hosted.
+///
+/// The list is one list on purpose: a plugin discovery found and a plugin
+/// compiled into the binary are the same kind of thing to a caller, and which
+/// of the two it is belongs in a field, not in a second endpoint.
 pub async fn list_plugins(
     registry: web::Data<plugin::PluginRegistry>,
+    zos_host: Option<ZosHost>,
 ) -> Result<HttpResponse> {
     let reg = registry.as_ref();
-    let plugins: Vec<_> = reg
+    let mut plugins: Vec<_> = reg
         .list()
         .iter()
-        .map(|(n, v, d)| serde_json::json!({"name": n, "version": v, "description": d}))
+        .map(|(n, v, d)| serde_json::json!({"name": n, "version": v, "description": d, "host": "native"}))
         .collect();
+    if let Some(host) = zos_of(zos_host.as_ref()) {
+        for (name, version, description, path, operations) in host.list() {
+            plugins.push(serde_json::json!({
+                "name": name,
+                "version": version,
+                "description": description,
+                "host": "zos",
+                "operations": operations,
+                "path": path.display().to_string(),
+            }));
+        }
+    }
+    plugins.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
     Ok(HttpResponse::Ok().json(serde_json::json!({"plugins": plugins})))
+}
+
+/// GET /zos — the host's own view: what loaded, where from, what was refused.
+pub async fn zos_host(host: ZosHost) -> Result<HttpResponse> {
+    Ok(HttpResponse::Ok().json(host.as_ref().as_ref().to_json()))
+}
+
+/// POST /zos/{plugin}/{operation} — the plugin's JSON in, its JSON out.
+///
+/// The answer goes back as the plugin wrote it. A world in which this reshaped
+/// portd's registry into the pastebin's spelling of it would be two registries
+/// that can disagree again.
+pub async fn zos_invoke(
+    path: web::Path<(String, String)>,
+    body: web::Bytes,
+    host: ZosHost,
+) -> Result<HttpResponse> {
+    let (plugin_name, operation) = path.into_inner();
+    let args = String::from_utf8_lossy(&body).into_owned();
+    match host.as_ref().as_ref().invoke(&plugin_name, &operation, &args) {
+        Ok(answer) => {
+            // A plugin that answers text rather than JSON is still an answer;
+            // wrapping it would be inventing a shape the caller did not ask for.
+            let value = serde_json::from_str(&answer)
+                .unwrap_or(serde_json::Value::String(answer));
+            Ok(HttpResponse::Ok().json(value))
+        }
+        Err(error) => Ok(HttpResponse::BadRequest()
+            .json(serde_json::json!({"ok": false, "error": error}))),
+    }
 }
 
 /// POST /plugin/{name}/{id} - Run plugin on a paste

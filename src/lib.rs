@@ -56,3 +56,6 @@ pub mod berths;
 pub mod portd;
 pub mod wasm_tile;
 pub mod view;
+// The ZOS plugin host: the plugins `plugins/discover-plugins.sh` found, loaded
+// in this process (see `src/zos.rs`).
+pub mod zos;
