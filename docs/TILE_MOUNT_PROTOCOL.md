@@ -620,8 +620,12 @@ tarball`). `--no-verify` would put a crate in the registry that does not
 compile; the missing file is the fix. (`tile-service` has a `page_html`
 *function* and builds fine — the two look alike only in a grep.)
 
-`~/projects/fast` is not a git repository, so those manifest edits are not in
-any commit: they exist in that directory and nowhere else.
+`~/projects/fast` had no version control, so those edits existed in that
+directory and nowhere else. It is a git repository now (`git init -b main`):
+import `c428d24` is the tree as found, and `e34f156` is the nine lines above and
+nothing else. The 5.6 GB of `target/` output, nora's own crate storage under
+`data/` and the pipelight run state are ignored, which leaves 172 tracked files
+in 523 KiB.
 
 The pipeline reading is `pipeline::model`, not a second parser: the same code
 that decides a run is `stale` when its pid is gone. Linking it meant the
