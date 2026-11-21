@@ -9,13 +9,18 @@
 //! harbourmaster are the destination, and when the pastebin talks to them this
 //! file goes away.
 //!
-//! Until then the pastebin is its own portd for the one thing it spawns
-//! itself. A tile that is isolated into namespaces gets a **berth**: a zone
-//! number and a port that belong to it alone, persisted so the same tile keeps
-//! the same socket across restarts, and handed to the child in its
-//! environment (`BERTH_ADDR`, `BERTH_URL`, ...). A process that wants to listen
-//! calls [`bind`], which takes the socket without needing root and without the
-//! address having been added to `lo` first.
+//! So the port is not chosen here: [`crate::portd`] asks the host's registry
+//! for `kant-tile-<name>` on the berth's address, and portd answers with the
+//! number it recorded, or with the number the name already holds. What is left
+//! for this module is the zone — portd allocates sockets, not addresses — and
+//! the persistence that keeps a tile's zone across restarts.
+//!
+//! A tile that is isolated into namespaces gets a **berth**: a zone number and
+//! the port portd gave it, persisted so the same tile keeps the same socket
+//! across restarts, and handed to the child in its environment (`BERTH_ADDR`,
+//! `BERTH_URL`, ...). A process that wants to listen calls [`bind`], which
+//! takes the socket without needing root and without the address having been
+//! added to `lo` first.
 //!
 //! The IPv6 address is the berth's name; the IPv4 zone address is how it is
 //! reachable today, because the whole of `127/8` is loopback and needs no
@@ -24,13 +29,13 @@
 //! job, and portd's once it owns berths.
 
 use std::io;
-use std::net::{Ipv4Addr, Ipv6Addr, SocketAddrV6, TcpListener};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddrV6, TcpListener};
 use std::os::unix::io::FromRawFd;
 use std::path::PathBuf;
-use std::sync::Mutex;
 
-use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
+
+use crate::portd;
 
 /// Where berths live until portd owns them. Overridable so a test, or a
 /// second instance, need not share a registry.
@@ -42,9 +47,14 @@ const DEFAULT_BERTHS: &str = "/mnt/data3/kant-pastebin/berths.json";
 const FIRST_ZONE: u16 = 128;
 const LAST_ZONE: u16 = 254;
 
-/// A berth's port is its own, so the range only has to be clear of berths.
+/// The range a berth falls back to when there is no portd to ask. portd hands
+/// out `8400..=8999`; this one is only for the hosts that have none, and stays
+/// clear of it so a fallback port can never shadow a registry port.
 const FIRST_PORT: u16 = 20000;
 const LAST_PORT: u16 = 39999;
+
+/// The prefix a berth's allocation carries in portd's registry.
+const ALLOC_PREFIX: &str = "kant-tile-";
 
 /// `IPV6_FREEBIND`: bind an address that is not assigned to this host.
 const IPV6_FREEBIND: libc::c_int = 78;
@@ -104,29 +114,46 @@ struct Berths {
 }
 
 impl Berths {
-    /// The berth of `name`, allocating one if this is the first time it is seen.
-    fn berth(&mut self, name: &str) -> Result<Berth, String> {
+    /// The zone of `name`, allocating one if this is the first time it is seen.
+    ///
+    /// The port is left at 0 here: it comes from portd, and a zone is all this
+    /// registry knows before that answer arrives.
+    fn zone_for(&mut self, name: &str) -> Result<u16, String> {
         if let Some(found) = self.berths.iter().find(|berth| berth.name == name) {
-            return Ok(found.clone());
+            return Ok(found.zone);
         }
         let zone = (FIRST_ZONE..=LAST_ZONE)
             .find(|zone| !self.berths.iter().any(|berth| berth.zone == *zone))
             .ok_or_else(|| format!("no zone left in {FIRST_ZONE}..={LAST_ZONE}"))?;
-        let port = (FIRST_PORT..=LAST_PORT)
-            .find(|port| !self.berths.iter().any(|berth| berth.port == *port))
-            .ok_or_else(|| format!("no port left in {FIRST_PORT}..={LAST_PORT}"))?;
+        self.berths.push(Berth { name: name.to_string(), zone, port: 0 });
+        Ok(zone)
+    }
 
-        let berth = Berth {
-            name: name.to_string(),
-            zone,
-            port,
-        };
-        self.berths.push(berth.clone());
-        Ok(berth)
+    /// The port this name held the last time it was seen, as a preference to
+    /// hand portd: a restarted process should get its own socket back.
+    fn stored_port(&self, name: &str) -> Option<u16> {
+        self.berths
+            .iter()
+            .find(|berth| berth.name == name)
+            .map(|berth| berth.port)
+            .filter(|port| *port != 0)
+    }
+
+    fn set_port(&mut self, name: &str, port: u16) {
+        if let Some(found) = self.berths.iter_mut().find(|berth| berth.name == name) {
+            found.port = port;
+        }
+    }
+
+    /// A port in this registry's own range that nothing here holds. The
+    /// fallback for a host without portd, and the reason the range is not
+    /// portd's.
+    fn local_port(&self) -> Result<u16, String> {
+        (FIRST_PORT..=LAST_PORT)
+            .find(|port| !self.berths.iter().any(|berth| berth.port == *port))
+            .ok_or_else(|| format!("no port left in {FIRST_PORT}..={LAST_PORT}"))
     }
 }
-
-static BERTHS: Lazy<Mutex<Option<Berths>>> = Lazy::new(|| Mutex::new(None));
 
 fn path() -> PathBuf {
     std::env::var("KANT_BERTHS")
@@ -156,20 +183,89 @@ fn save(path: &PathBuf, berths: &Berths) {
     }
 }
 
-/// The berth of a named process, allocating it the first time the name is seen.
-///
-/// The same name always gets the same zone and port, including after a restart,
-/// because the registry is the record and not the process's memory.
-pub fn for_process(name: &str) -> Result<Berth, String> {
-    let path = path();
-    let mut guard = BERTHS.lock().map_err(|e| format!("berths registry: {e}"))?;
-    let berths = guard.get_or_insert_with(|| load(&path));
-    let before = berths.berths.len();
-    let berth = berths.berth(name)?;
-    if berths.berths.len() != before {
-        save(&path, berths);
+/// The name a berth's port is registered under: `kant-tile-<name>`, in the
+/// alphabet portd accepts (`[A-Za-z0-9._-]`, 48 characters at most), because a
+/// tile's own name is not bound by that.
+pub fn alloc_name(name: &str) -> String {
+    let room = 48 - ALLOC_PREFIX.len();
+    let clean: String = name
+        .chars()
+        .map(|c| if c.is_ascii_alphanumeric() || "-._".contains(c) { c } else { '-' })
+        .take(room)
+        .collect();
+    format!("{ALLOC_PREFIX}{clean}")
+}
+
+/// The port for a berth, asked of portd. The refusals are read, not just
+/// reported: a name that is already registered comes back with the port it
+/// holds, and that port is the berth's.
+fn ask(
+    client: &portd::Client,
+    name: &str,
+    addr: IpAddr,
+    prefer: Option<u16>,
+) -> Result<u16, portd::Error> {
+    let note = format!("berth for {name}");
+    let write = std::env::var("KANT_PORTD_WRITE").map(|v| v != "0").unwrap_or(true);
+    match client.allocate(name, addr, prefer, Some(&note), write) {
+        Ok(allocation) => {
+            if !allocation.recorded {
+                log::warn!("{name} on {}:{} is not recorded in portd", addr, allocation.port);
+            }
+            Ok(allocation.port)
+        }
+        // The name is ours and already registered: that port is the berth's.
+        Err(portd::Error::Refused { taken: Some(port), message }) if message.contains(name) => {
+            if prefer != Some(port) {
+                log::info!("{name} is registered on port {port}; taking it back");
+            }
+            Ok(port)
+        }
+        // The preferred port went to somebody else. A berth can move; ask for
+        // any free port rather than going without one.
+        Err(portd::Error::Refused { message, .. }) if prefer.is_some() => {
+            log::warn!("{name}: {message}; asking portd for another port");
+            ask(client, name, addr, None)
+        }
+        Err(e) => Err(e),
     }
-    Ok(berth)
+}
+
+/// The berth of a named process. The same name always gets the same zone, and
+/// the port portd holds for it — including after a restart, because both the
+/// registry and portd are records rather than the process's memory.
+pub fn for_process(name: &str) -> Result<Berth, String> {
+    let client = portd::Client::from_env();
+    for_process_at(&path(), client.as_ref(), name)
+}
+
+/// [`for_process`], with the registry file and the host's portd named by the
+/// caller, so a test can run against a stub.
+pub fn for_process_at(
+    path: &PathBuf,
+    client: Option<&portd::Client>,
+    name: &str,
+) -> Result<Berth, String> {
+    let mut berths = load(path);
+    let zone = berths.zone_for(name)?;
+    let addr = IpAddr::V4(Ipv4Addr::new(127, 64, zone as u8, 1));
+    let alloc = alloc_name(name);
+
+    let port = match client.map(|client| ask(client, &alloc, addr, berths.stored_port(name))) {
+        Some(Ok(port)) => port,
+        Some(Err(portd::Error::Refused { message, .. })) => {
+            return Err(format!("{alloc}: {message}"));
+        }
+        Some(Err(e @ portd::Error::Unavailable(_))) => {
+            log::warn!("{alloc}: {e}; falling back to a local port");
+            berths.local_port()?
+        }
+        None => berths.local_port()?,
+    };
+
+    berths.set_port(name, port);
+    save(path, &berths);
+    Ok(Berth { name: name.to_string(), zone, port })
 }
 
 /// Listen on a berth's own socket: the IPv6 identity and the IPv4 zone.
@@ -247,24 +343,149 @@ mod tests {
     use super::*;
     use std::io::{Read, Write};
 
+    /// A portd that answers every request with the same reply, and hands back
+    /// the requests it saw.
+    fn stub_portd(reply: String) -> (String, std::sync::mpsc::Receiver<String>) {
+        let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || loop {
+            let Ok((mut stream, _)) = listener.accept() else { return };
+            let mut raw = Vec::new();
+            let mut buf = [0u8; 4096];
+            // Read the headers, then exactly the body: closing on a request
+            // that was only half consumed resets the connection, and the reply
+            // in flight with it.
+            loop {
+                let n = stream.read(&mut buf).unwrap();
+                raw.extend_from_slice(&buf[..n]);
+                let text = String::from_utf8_lossy(&raw).to_string();
+                let complete = match text.find("\r\n\r\n") {
+                    Some(split) => {
+                        let len = text[..split]
+                            .lines()
+                            .find_map(|l| {
+                                l.to_ascii_lowercase()
+                                    .strip_prefix("content-length:")
+                                    .map(|v| v.trim().parse::<usize>().unwrap_or(0))
+                            })
+                            .unwrap_or(0);
+                        raw.len() >= split + 4 + len
+                    }
+                    None => false,
+                };
+                if complete || n == 0 {
+                    break;
+                }
+            }
+            let _ = tx.send(String::from_utf8_lossy(&raw).to_string());
+            let _ = stream.write_all(reply.as_bytes());
+        });
+        (url, rx)
+    }
+
+    fn http_reply(status: &str, body: &str) -> String {
+        format!(
+            "HTTP/1.1 {status}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+    }
+
+    fn registry_file(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("berths-test-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join("berths.json")
+    }
+
     #[test]
     fn a_berth_is_a_zone_and_a_port_of_its_own() {
         let mut berths = Berths::default();
-        let a = berths.berth("a_tile").unwrap();
-        let b = berths.berth("b_tile").unwrap();
+        let a_zone = berths.zone_for("a_tile").unwrap();
+        let b_zone = berths.zone_for("b_tile").unwrap();
+        assert_ne!(a_zone, b_zone);
 
-        assert_ne!(a.zone, b.zone);
-        assert_ne!(a.port, b.port);
-
-        // The same name again is the same berth, not a second one.
-        assert_eq!(berths.berth("a_tile").unwrap(), a);
+        // The same name again is the same zone, not a second entry.
+        assert_eq!(berths.zone_for("a_tile").unwrap(), a_zone);
         assert_eq!(berths.berths.len(), 2);
 
+        // Without portd, the ports are this registry's own and unique too.
+        let a_port = berths.local_port().unwrap();
+        berths.set_port("a_tile", a_port);
+        let b_port = berths.local_port().unwrap();
+        berths.set_port("b_tile", b_port);
+        assert_ne!(a_port, b_port);
+        assert_eq!(berths.stored_port("a_tile"), Some(a_port));
+
         // Both forms of the address name the same zone.
+        let a = Berth { name: "a_tile".into(), zone: a_zone, port: a_port };
         assert_eq!(a.ipv4().to_string(), format!("127.64.{}.1", a.zone));
         assert_eq!(a.ipv6().to_string(), format!("fd00:64:{:x}::1", a.zone));
         assert_eq!(a.socket(), format!("[fd00:64:{:x}::1]:{}", a.zone, a.port));
         assert_eq!(a.url(), format!("http://127.64.{}.1:{}/", a.zone, a.port));
+    }
+
+    #[test]
+    fn a_berth_is_registered_in_portd_on_its_own_zone_address() {
+        let body = r#"{"allocation":{"name":"kant-tile-a_tile","port":8411,"proto":"tcp","addr":"127.64.128.1","owner":"systemd:kant-pastebin.service","scope":"loopback","aliases":[],"written":true}}"#;
+        let (url, seen) = stub_portd(http_reply("200 OK", body));
+        let client = portd::Client::new(&url, None, portd::DEFAULT_OWNER.into(), std::time::Duration::from_secs(3)).unwrap();
+        let path = registry_file("portd");
+
+        let berth = for_process_at(&path, Some(&client), "a_tile").unwrap();
+        assert_eq!(berth.zone, FIRST_ZONE);
+        assert_eq!(berth.port, 8411);
+        assert_eq!(berth.ipv4().to_string(), "127.64.128.1");
+
+        // portd was asked for the tile's own name, on the zone's address.
+        let request = seen.recv().unwrap();
+        assert!(request.contains(r#""name":"kant-tile-a_tile""#), "{request}");
+        assert!(request.contains(r#""addr":"127.64.128.1""#), "{request}");
+        assert!(request.contains(r#""owner":"systemd:kant-pastebin.service""#), "{request}");
+
+        // The registry remembers the port for the next start.
+        let saved: Berths = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        assert_eq!(saved.berths.len(), 1);
+        assert_eq!(saved.berths[0].port, 8411);
+    }
+
+    #[test]
+    fn a_restart_asks_for_its_own_port_and_keeps_it() {
+        let mut before = Berths::default();
+        before.zone_for("a_tile").unwrap();
+        before.set_port("a_tile", 8405);
+        let path = registry_file("restart");
+        save(&path, &before);
+
+        // portd knows the name already, and says which port holds it.
+        let body = r#"{"error":"name 'kant-tile-a_tile' is already registered on port 8405"}"#;
+        let (url, seen) = stub_portd(http_reply("409 Conflict", body));
+        let client = portd::Client::new(&url, None, portd::DEFAULT_OWNER.into(), std::time::Duration::from_secs(3)).unwrap();
+
+        let berth = for_process_at(&path, Some(&client), "a_tile").unwrap();
+        assert_eq!(berth.port, 8405);
+        assert_eq!(berth.zone, before.berths[0].zone);
+
+        // It asked for the port it remembered rather than for a new one.
+        assert!(seen.recv().unwrap().contains(r#""prefer":8405"#));
+    }
+
+    #[test]
+    fn a_host_without_portd_still_gives_the_process_a_socket() {
+        let path = registry_file("noportd");
+        let berth = for_process_at(&path, None, "a_tile").unwrap();
+        assert_eq!(berth.zone, FIRST_ZONE);
+        assert!((FIRST_PORT..=LAST_PORT).contains(&berth.port));
+
+        // And an unreachable portd is the same case, not a failure.
+        let port = {
+            let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+            listener.local_addr().unwrap().port()
+        };
+        let client = portd::Client::new(&format!("http://127.0.0.1:{port}"), None, portd::DEFAULT_OWNER.into(), std::time::Duration::from_millis(300)).unwrap();
+        let other = for_process_at(&path, Some(&client), "b_tile").unwrap();
+        assert!((FIRST_PORT..=LAST_PORT).contains(&other.port));
+        assert_ne!(other.port, berth.port);
     }
 
     #[test]
@@ -304,19 +525,29 @@ mod tests {
 
     #[test]
     fn a_registry_survives_being_written_and_read() {
-        let dir = std::env::temp_dir().join(format!("berths-test-{}", std::process::id()));
-        let path = dir.join("berths.json");
+        let path = registry_file("reread");
         let mut berths = Berths::default();
-        berths.berth("first").unwrap();
+        let zone = berths.zone_for("first").unwrap();
+        berths.set_port("first", FIRST_PORT);
         save(&path, &berths);
 
         let mut loaded = load(&path);
         assert_eq!(loaded.berths, berths.berths);
 
         // A second process asking after a restart gets the same berth.
-        assert_eq!(loaded.berth("first").unwrap(), berths.berths[0]);
+        assert_eq!(loaded.zone_for("first").unwrap(), zone);
+        assert_eq!(loaded.stored_port("first"), Some(FIRST_PORT));
         assert_eq!(loaded.berths.len(), 1);
-        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn an_allocation_name_is_one_portd_accepts() {
+        assert_eq!(alloc_name("org_tile"), "kant-tile-org_tile");
+        // A tile name is not bound by portd's alphabet; its allocation is.
+        let awkward = alloc_name("a tile/with spaces");
+        assert!(awkward.starts_with(ALLOC_PREFIX));
+        assert!(awkward.chars().all(|c| c.is_ascii_alphanumeric() || "-._".contains(c)), "{awkward}");
+        assert!(alloc_name(&"x".repeat(200)).len() <= 48);
     }
 
     #[test]
