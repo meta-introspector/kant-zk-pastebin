@@ -363,12 +363,17 @@ fn cache_dir() -> PathBuf {
 /// a clock that can repeat. `None` means no copy was possible and the caller
 /// should fall back to loading the original path.
 fn content_copy(path: &Path) -> Option<PathBuf> {
+    content_copy_in(&cache_dir(), path)
+}
+
+/// [`content_copy`] into an explicit directory. The tests use their own, so a
+/// copy they assert on cannot be pruned by a server sharing the default one.
+fn content_copy_in(dir: &Path, path: &Path) -> Option<PathBuf> {
     use sha2::{Digest, Sha256};
     let bytes = std::fs::read(path).ok()?;
     let digest = Sha256::digest(&bytes);
     let name = path.file_name()?.to_str()?;
-    let dir = cache_dir();
-    std::fs::create_dir_all(&dir).ok()?;
+    std::fs::create_dir_all(dir).ok()?;
     let copy = dir.join(format!(
         "{name}-{}.so",
         hex::encode(&digest[..8])
@@ -2900,7 +2905,7 @@ mod tests {
         let dir = scratch("in-place");
         let path = dir.join("libexample.so");
         std::fs::write(&path, b"first build").unwrap();
-        let first = content_copy(&path).expect("a copy of the first build");
+        let first = content_copy_in(&dir, &path).expect("a copy of the first build");
         let inode = {
             use std::os::unix::fs::MetadataExt;
             std::fs::metadata(&path).unwrap().ino()
@@ -2911,12 +2916,12 @@ mod tests {
             std::fs::metadata(&path).unwrap().ino()
         };
         assert_eq!(inode, inode_after, "the rewrite keeps the inode");
-        let second = content_copy(&path).expect("a copy of the second build");
+        let second = content_copy_in(&dir, &path).expect("a copy of the second build");
         assert_ne!(first, second, "a rebuild must not load through the old path");
         assert_eq!(std::fs::read(&first).unwrap(), b"first build");
         assert_eq!(std::fs::read(&second).unwrap(), b"second build");
         // The same bytes are one copy, not a new one per request.
-        assert_eq!(content_copy(&path).unwrap(), second);
+        assert_eq!(content_copy_in(&dir, &path).unwrap(), second);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
