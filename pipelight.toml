@@ -353,3 +353,55 @@ name = "goap-state-to-shmem"
 commands = [
   "bash /home/mdupont/dasl-planning/scripts/goap/readiness-to-shmem.sh",
 ]
+
+# ---------------------------------------------------------------------------
+# The pipelight → nora publish pipeline.
+#
+# Every zos plugin here is a crate, and nora is the registry it should come from.
+# This builds the tile crates, publishes any version nora does not already hold
+# (idempotent: a second run uploads nothing), and then verifies each crate by
+# reading the exact sparse-index document cargo would request. nora has no
+# listing API, so the verification is per crate and says which version it found.
+#
+# Run it here:  pipeline run publish-nora-tiles --wait
+# Or from the tile: /tile/pipeline/ (POST /tile/pipeline/run/publish-nora-tiles)
+
+[[pipelines]]
+name = "publish-nora-tiles"
+triggers = [{ actions = ["manual"] }]
+
+[[pipelines.steps]]
+name = "build-nora-tile"
+commands = [
+  "echo '=== building nora-tile (cdylib libnora.so) ==='",
+  "cd tiles/nora-tile && cargo build --release",
+  "ls -l tiles/nora-tile/target/release/libnora.so",
+]
+
+[[pipelines.steps]]
+name = "build-vendormod-tile"
+commands = [
+  "echo '=== building vendormod-tile (cdylib libvendormod.so) ==='",
+  "cd tiles/vendormod-tile && cargo build --release",
+  "ls -l tiles/vendormod-tile/target/release/libvendormod.so",
+]
+
+[[pipelines.steps]]
+name = "publish-nora-tile"
+commands = [
+  "bash scripts/publish-to-nora.sh tiles/nora-tile no/ra/nora-tile",
+]
+
+[[pipelines.steps]]
+name = "publish-vendormod-tile"
+commands = [
+  "bash scripts/publish-to-nora.sh tiles/vendormod-tile ve/nd/vendormod-tile",
+]
+
+[[pipelines.steps]]
+name = "verify-in-nora"
+commands = [
+  "echo '=== verifying the index, not cargo exit codes ==='",
+  "bash scripts/publish-to-nora.sh tiles/nora-tile no/ra/nora-tile --verify",
+  "bash scripts/publish-to-nora.sh tiles/vendormod-tile ve/nd/vendormod-tile --verify",
+]

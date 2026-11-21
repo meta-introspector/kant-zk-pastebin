@@ -1,0 +1,18 @@
+[package]
+name = "pipeline-tile"
+version = "0.1.0"
+edition = "2021"
+description = "pipelight pipelines as a zos plugin: a tile, a CLI and the only process that runs pipelines"
+publish = false
+
+[lib]
+name = "pipeline"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "pipeline"
+path = "src/bin/pipeline.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

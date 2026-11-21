@@ -554,6 +554,68 @@ document cargo would request, at the crates.io prefix path (`serde` →
 Crate names reach a URL path, so anything that is not `[A-Za-z0-9_-]{1,64}` is
 refused before any request is made.
 
+### pipeline: a tile that starts a build, and the one process allowed to
+
+`tiles/pipeline-tile/` is the first plugin that does something rather than only
+read, so it is the first that needs all three surfaces:
+
+| surface | what it is |
+|---|---|
+| tile | `/tile/pipeline/` — the nora publishers, their last run, and a Run button |
+| CLI | `pipeline ls\|status\|logs\|run <name>` — the same data, and a way to start without a browser |
+| service | `pipeline serve --allow <names>` — the only process that starts a pipeline |
+
+The split is not ceremony. The host's web tier must not spawn (a run takes
+minutes; an actix worker would be held for the whole build), and the tile cannot
+tell a loopback reader from a public one — `TileRequest` carries no client
+address. So the tile renders, the browser POSTs to
+`/tile/pipeline/run/<name>`, the tile forwards that one call to
+`127.0.0.1:8092`, and the service decides. Its allowlist is fixed at startup:
+a name that is not both declared in `pipelight.toml` **and** named to
+`--allow` cannot be started by any caller, whatever the URL says. The form's
+POST is public, exactly as the built-in pipelight tile's buttons already are;
+what is public is the trigger, not the choice of pipeline.
+
+`pipeline` is also a `.so` in `TILES_DIR`, so `POST /plugin/pipeline/<paste-id>`
+runs the index page as a plugin.
+
+#### The status is not pipelight's word
+
+pipelight leaves a run marked `running` when the process that owned it is gone —
+on this host 95 of 110 stored documents say `running`, and at most one can be.
+The tile reads `event.pid` from the run and checks `/proc/<pid>`: alive is
+`running`, gone is **`stale`**, and the page prints "marked running but pid N is
+gone". A run that is stale is finished as far as the tile is concerned, and it
+is never counted as work in progress.
+
+Within one run pipelight appends a document per state change, all sharing a
+start time, so the reader takes the **last** document in the newest file, not
+just the newest start time. The step's `duration` and `commands` are frequently
+`null` mid-run, which is why they are `Option`s: a required struct there made
+every in-progress run unreadable, and the tile showed "never run" for a build
+that was running.
+
+#### The pipeline it exists for: `publish-nora-tiles`
+
+`pipelight.toml` now declares it: build `nora-tile` and `vendormod-tile`,
+publish each to nora if that version is not already in the index, then verify by
+reading the sparse-index document cargo would request. Publishing is idempotent
+and staged from the commit:
+
+- `cargo publish` inside this repository fails with a bare `No such file or
+directory` because cargo asks git which files belong to the crate and the
+submodule `vendor/rust-ipfs` is not checked out here. `scripts/publish-to-nora.sh`
+extracts `HEAD:<crate>` with `git archive` into a scratch directory and publishes
+from there — the published bytes are the commit's, not the working tree's.
+- The last step reads the index (`/cargo/index/no/ra/nora-tile`), because an
+upload answering 200 is not the same as a crate cargo can resolve. nora has no
+listing API, so the check is per crate and names the version it found.
+
+Not built here: the wasm client. The service is CORS-open and speaks plain JSON,
+so a browser client is a fetch away, but no `wasm32` target is installed on this
+host and calling that surface done without compiling it would be a claim, not a
+measurement.
+
 ### Onboarding is five surfaces, not one
 
 "Onboarded" was the last claim still being made in prose, so the tile now

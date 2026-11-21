@@ -215,6 +215,14 @@ pub trait Plugin: Send + Sync {
   a tile reachable; `TILES_DIR` at startup makes the same `.so` a plugin that
   `/plugins` lists. Neither implies the other, and only the plugin one needs a
   restart — report which of the two you actually verified.
+- **A tile that starts work needs a service, and the tile must not spawn.**
+  `TileRequest` has no client address and the web tier must not hold a worker
+  for a build, so the tile forwards a POST to a loopback service whose
+  `--allow` list is fixed at startup. `tiles/pipeline-tile/` is the pattern:
+tile + CLI + `serve` from one crate, sharing one reader.
+- **pipelight's `running` is a claim, not a fact.** Check `event.pid` against
+  `/proc`: a run whose process is gone is `stale`, and printing it as running is
+  the failure the tile exists to avoid.
 - **A `.so` can shadow a built-in plugin, on purpose.** `PluginRegistry` is a
   `HashMap` and `register` is `insert`, so a `TILES_DIR` tile named like a
   built-in replaces it, last one wins and silently. That is a legitimate way to
