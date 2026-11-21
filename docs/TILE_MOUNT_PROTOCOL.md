@@ -355,10 +355,25 @@ after a restart; `PUT /api/tiles/<name>` still mounts it immediately, and the tw
 registrations cannot disagree, because the mount document names the same file.
 
 On this host the drop-in `zzzzzz-tiles-dir.conf` sets
-`TILES_DIR=/mnt/data3/kant/pastebin-cidrefs/tiles/vendormod`. After the restart
-`/plugins` listed `vendormod` beside the ten built-ins, `POST
-/plugin/vendormod/<paste-id>` answered 200, and the mount table was unchanged at
-171 mounts with no loader errors — the registry and the table are independent.
+`TILES_DIR=/mnt/data3/kant/pastebin-cidrefs/tiles/vendormod:/mnt/data3/kant/pastebin-cidrefs/tiles/nora`.
+After the restart the journal showed `TILE loaded: vendormod` and `TILE loaded:
+nora` (both `ping=1`), `/plugins` listed both, `POST /plugin/<name>/<paste-id>`
+answered 200 for each, and the mount table held 173 mounts with 0 errors.
+
+#### A `.so` can deliberately take a built-in's name
+
+`PluginRegistry` is a `HashMap` keyed by `plugin.name()`, and `register` is a
+plain `insert`, so a tile discovered from `TILES_DIR` **replaces** a built-in of
+the same name — last registration wins, silently. `tiles/nora-tile` uses that on
+purpose: the built-in `nora` plugin was four buttons whose every action answered
+`nora registry actions disabled: no shell-out allowed`, so `libnora.so` now
+occupies the name and `POST /plugin/nora/<paste-id>` returns the measured
+registry. After the restart the `/plugins` description for `nora` changed from
+`Nora crate registry — browse, search, and pin crates` to the generic
+`Dynamically loaded tile plugin from .so`, which is how the replacement is
+visible from outside. Nothing hangs off the old actions, but a name is a
+namespace, not a label: check `/plugins` before choosing one, and say in the
+drop-in comment which built-in you meant to shadow.
 
 ### Worked example: the harbormaster — a cdylib that answers bytes
 
@@ -505,6 +520,39 @@ members name, 0 of which resolve to a vendor path, ordered by how many members
 depend on them. "Continue vendorizing" is that list, not a status: the 2 modules
 already vendored are transitive patches that no member names, so "2 vendored"
 and "0 of the worklist vendored" are both true and must be said separately.
+
+### nora: the registry as a tile, and the purity it cannot prove
+
+`tiles/nora-tile/` is the second plugin promoted out of a host binary. The
+built-in `nora` plugin could not answer anything, and the only real reading of
+the registry lived inside gitmaster; this crate is both, as a `.so`. It is
+mounted at `/tile/nora` and registered as the plugin `nora`, taking that name
+from the built-in (see the `TILES_DIR` section above).
+
+| path | answer |
+|---|---|
+| `/tile/nora/` | health, all seven registries, cache counters, client config |
+| `/tile/nora/crate/<name>` | does the sparse index hold a document for this crate, and which versions |
+| `?format=json` | either page |
+
+The distinction the tile exists for: `/health` says the registry is answering,
+and it is — `status: healthy`, 7/7 registries `ok`, 267,408,812 bytes stored, no
+cache misses unserved (cargo hit 5,960 / miss 1,617 when this was written). But
+nora's own config still carries `[cargo] proxy = "https://crates.io"`, so a
+build is **cached, not offline-pure**. The status is therefore `warn`, and the
+directive line says `cached, not offline-pure: proxy = https://crates.io in
+/mnt/data1/nora/config/nora.toml`. `/cargo/index/config.json` cannot show this:
+it is what the proxy hands the client (`api` and `dl` pointing at
+`solana.solfunmeme.com/nora/cargo`). Purity is read from the file on disk, and
+`up` requires every claim at once — answering, healthy, all registries ok, no
+proxy. An unreadable config is `warn`, never `up`.
+
+`/crate/<name>` is the question a shell-out was standing in for: the index
+document cargo would request, at the crates.io prefix path (`serde` →
+`se/rd/serde`, `serde_json` → `se/rd/serde_json`, `abc` → `3/a/abc`). A 404 is
+`gone` and stated as "the index answered, the crate is absent" — not an outage.
+Crate names reach a URL path, so anything that is not `[A-Za-z0-9_-]{1,64}` is
+refused before any request is made.
 
 ### Onboarding is five surfaces, not one
 

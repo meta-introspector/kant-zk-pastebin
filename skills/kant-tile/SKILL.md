@@ -215,6 +215,12 @@ pub trait Plugin: Send + Sync {
   a tile reachable; `TILES_DIR` at startup makes the same `.so` a plugin that
   `/plugins` lists. Neither implies the other, and only the plugin one needs a
   restart — report which of the two you actually verified.
+- **A `.so` can shadow a built-in plugin, on purpose.** `PluginRegistry` is a
+  `HashMap` and `register` is `insert`, so a `TILES_DIR` tile named like a
+  built-in replaces it, last one wins and silently. That is a legitimate way to
+  retire a plugin that cannot answer — but verify the replacement from outside
+  (`/plugins` description changes, `POST /plugin/<name>/<id>` returns the new
+  shape), and write the shadowed name into the drop-in comment.
 - **"Onboarded" is a conjunction of surfaces.** Registry entry, crate index,
   flake, chroot visibility and a unit are five independent facts about one
   module; measure each with its own probe and print them as five rows. When the
