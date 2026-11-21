@@ -581,8 +581,9 @@ Three rules it follows, each of which changed an answer:
   is not a service.
 - **Absent ≠ unknown.** A crate the index does not name is `absent`; an index
   that does not answer is `unknown`, and the page says which. Nine workspace
-  crates, none of them in nora, is the onboarding finding — it is not an outage,
-  and printing it as one would hide the work.
+  crates, none of them in nora when this page was first written, is the
+  onboarding finding — it is not an outage, and printing it as one would hide the
+  work (the column now reads 8/9, see below).
 - **Declared ≠ installed.** `deploy/units/` declares six units; systemd has
   seven. The seventh (`fast-gui2proof-tile.service`) runs and cannot be
   redeployed from this repository, so it is named rather than counted away.
@@ -592,6 +593,35 @@ IPv6 is reported as it is: one global address, a ULA on `lo`
 the one service in the stack that already binds `::`. With no global v6 address
 and an A record that points at loopback, the stack is IPv6-capable, not
 IPv6-reachable, and the page says that instead of claiming dual-stack.
+
+#### The nora column went from 0/9 to 8/9, and why it was 0
+
+The first reading was not a registry problem. Eight of the nine manifests had no
+`version` in `[package]`, so cargo reported `version = 0.0.0, publish = []` and
+refused outright (`package.publish must be set to true…`). Two edits made them
+publishable, both restorations of what the workspace already said it wanted:
+
+- `version.workspace = true` in each of the eight — `crates/Cargo.toml` has
+  declared `[workspace.package] version = "0.1.0"` all along, and nobody
+  inherited it;
+- `blaze-cache = { path = "../blaze-cache", version = "0.1.0" }` in
+  `blaze-build`, because cargo will not publish a path dependency that carries no
+  version to fall back on.
+
+Publishing is then `cargo publish -p <crate> --registry nora` from
+`crates/`, in dependency order (`blaze-cache` before `blaze-build`), and the tile
+is the check: it asks the index for each crate and prints the versions it finds.
+Eight are now at `0.1.0`.
+
+The ninth is `findings-server`, and it cannot be published: its `main.rs` has
+`include_str!("page.html")` and no `src/page.html` exists anywhere in the
+workspace, so the package fails its own verify build (`failed to verify package
+tarball`). `--no-verify` would put a crate in the registry that does not
+compile; the missing file is the fix. (`tile-service` has a `page_html`
+*function* and builds fine — the two look alike only in a grep.)
+
+`~/projects/fast` is not a git repository, so those manifest edits are not in
+any commit: they exist in that directory and nowhere else.
 
 The pipeline reading is `pipeline::model`, not a second parser: the same code
 that decides a run is `stale` when its pid is gone. Linking it meant the
