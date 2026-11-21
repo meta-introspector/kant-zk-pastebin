@@ -183,7 +183,42 @@ impl Client {
         }
     }
 
+    /// `GET path`, parsed. Reads are open on the loopback API — the registry,
+    /// the health line, the audit — so a tile can show what portd knows
+    /// without any authority to change it.
+    pub fn get_json(&self, path: &str) -> Result<(u16, serde_json::Value), Error> {
+        let (status, raw) = self.request("GET", path, &[])?;
+        let json = serde_json::from_slice(&raw).unwrap_or(serde_json::Value::Null);
+        Ok((status, json))
+    }
+
+    /// Every port the daemon holds: the managed allocations, what `/etc/services`
+    /// renders, and whether the two disagree.
+    pub fn ports(&self) -> Result<serde_json::Value, Error> {
+        let (status, json) = self.get_json("/ports")?;
+        if status == 200 {
+            Ok(json)
+        } else {
+            Err(Error::Unavailable(format!("/ports answered {status}")))
+        }
+    }
+
+    /// The daemon's own account of itself: where its registry, source and
+    /// capture file are, and whether writes need a token.
+    pub fn health(&self) -> Result<serde_json::Value, Error> {
+        let (status, json) = self.get_json("/health")?;
+        if status == 200 {
+            Ok(json)
+        } else {
+            Err(Error::Unavailable(format!("/health answered {status}")))
+        }
+    }
+
     fn post(&self, path: &str, body: &[u8]) -> Result<(u16, Vec<u8>), Error> {
+        self.request("POST", path, body)
+    }
+
+    fn request(&self, method: &str, path: &str, body: &[u8]) -> Result<(u16, Vec<u8>), Error> {
         let addr = std::net::ToSocketAddrs::to_socket_addrs(&self.addr.as_str())
             .map_err(|e| Error::Unavailable(format!("{}: {e}", self.addr)))?
             .next()
@@ -197,11 +232,19 @@ impl Client {
             Some(token) => format!("Authorization: Bearer {token}\r\n"),
             None => String::new(),
         };
-        let head = format!(
-            "POST {path} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n{auth}Content-Length: {}\r\nConnection: close\r\n\r\n",
-            self.addr,
-            body.len()
-        );
+        let head = if body.is_empty() {
+            // A GET has nothing to declare: no Content-Type, no length.
+            format!(
+                "{method} {path} HTTP/1.1\r\nHost: {}\r\n{auth}Connection: close\r\n\r\n",
+                self.addr
+            )
+        } else {
+            format!(
+                "{method} {path} HTTP/1.1\r\nHost: {}\r\nContent-Type: application/json\r\n{auth}Content-Length: {}\r\nConnection: close\r\n\r\n",
+                self.addr,
+                body.len()
+            )
+        };
         stream
             .write_all(head.as_bytes())
             .and_then(|_| stream.write_all(body))

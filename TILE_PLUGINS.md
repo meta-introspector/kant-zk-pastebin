@@ -67,6 +67,7 @@ Locations are env-tunable so E2E can point the whole module at a sandbox.
 | `src/tile_isolation.rs` | `clone(CLONE_NEWUSER\|CLONE_NEWPID\|CLONE_NEWNS)` → chroot → `dlopen` → `tile_render`, JSON over pipes |
 | `src/portd.rs` | the client for portd's loopback API: a berth's port is allocated and recorded, not guessed |
 | `src/berths.rs` | a zone per isolated process, and the socket the zone and portd's number name |
+| `src/plugins/portd.rs` | the registry as a tile (`/tile/plugin/portd`) and an API (`/plugin/portd/<id>`), writes narrowed to `kant-tile-*` |
 
 `TILE_CHROOTS` format: `tile_name:chroot_path:lib_path,...`. A tile with no
 entry runs natively (the `.so` is loaded in the parent process).
@@ -238,6 +239,39 @@ portd writes the allocation into its source of truth; `portd render` is what
 puts the line in `/etc/services` (`portd` does it at unit start, so a deploy
 cannot leave the two disagreeing). After a render, `getent services
 kant-tile-org_tile` answers `8405/tcp`.
+
+### portd as a tile, and as an API
+
+A registry only half of every berth lives in is not a service to be asked
+about from a shell; it is part of the system. So portd is a tile like any
+other — `src/plugins/portd.rs`, registered in the same registry, listed by
+`/tiles`, served at `/tile/plugin/portd` — and an API on the route every plugin
+already answers: `POST /plugin/portd/<id>` with `{"action": …}`.
+
+| action | answer |
+|---|---|
+| `view` (default) | every managed allocation, whether `/etc/services` is in step, and the tile's HTML |
+| `health` | the daemon's own account: registry, source, capture file, whether writes need a token |
+| `allocate` | `{"name","addr"?, "port"?, …}` → the port portd chose |
+| `release` | `{"name"}` → gives it back (refused while something listens) |
+
+The tile reads with `src/portd.rs` — the same client the berths allocate with,
+so the page and the registration cannot disagree about what the registry says.
+Writes are narrowed to the names this server owns: `kant-tile-*`, and nothing
+else. portd holds `nginx-front`, `host-ssh` and eighty other rows, and a page
+reachable from a paste must not be able to unregister the host's web front, so
+`release` and `allocate` refuse any other name before portd is asked. The tile
+marks berth rows in cyan and gives only them a button.
+
+The same registry is a **ZOS plugin** too, in `portd/zos-plugin/` of the
+system-manager repository: a dependency-free `cdylib` exporting the
+`zos_plugin_*` ABI, whose `portd_ports`, `portd_health`, `portd_audit`,
+`portd_allocate`, `portd_release` and `portd_render` operations return portd's
+own JSON rather than a second spelling of it. It is registered in the ZOS
+plugin registry (`~/zos-server/plugins/portd` → that directory,
+`discover-plugins.sh` regenerating `zos-plugin-registry.json`), so zos-server,
+the tile here and the berth allocator are three faces of one registry instead
+of three copies of it.
 
 The zone is not portd's yet — it allocates sockets, not addresses — so
 `src/berths.rs` keeps it, persisted to `$KANT_BERTHS` (default
