@@ -144,9 +144,14 @@ fn page(addr: &str, fleet: &Value) -> String {
         for h in harbours {
             let ns = h.get("namespace").and_then(|n| n.as_str()).unwrap_or("?");
             let listed = h.get("agents").cloned().unwrap_or(Value::Null);
+            // kagenti-native answers a namespaced list as `{"items": [...]}`
+            // (k8s-shaped). Reading only `agents` or a bare array is why the
+            // table showed the namespace with an empty agent cell while
+            // fleet.json carried the agent.
             let list = listed
-                .get("agents")
+                .get("items")
                 .and_then(|a| a.as_array())
+                .or_else(|| listed.get("agents").and_then(|a| a.as_array()))
                 .or_else(|| listed.as_array());
             match list {
                 Some(agents) if !agents.is_empty() => {
@@ -208,9 +213,16 @@ fn answer(status: u16, content_type: &str, body: String) -> Value {
 }
 
 fn addr_from(request: &Value) -> String {
-    request
-        .get("addr")
-        .and_then(|a| a.as_str())
+    // Two callers, two shapes: the mount hands a URL's parameters in `query`
+    // (`?addr=…` therefore arrives as query.addr), while a plugin caller that
+    // already knows the address puts it at the top level. Reading only the top
+    // level is why `?addr=` silently rendered the host plane instead.
+    let top = request.get("addr").and_then(|a| a.as_str());
+    let query = request
+        .get("query")
+        .and_then(|q| q.get("addr"))
+        .and_then(|a| a.as_str());
+    top.or(query)
         .filter(|a| !a.is_empty())
         .unwrap_or(DEFAULT_ADDR)
         .to_string()
