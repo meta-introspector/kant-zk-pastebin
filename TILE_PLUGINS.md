@@ -103,6 +103,19 @@ frame returns.
 - `tiles/vaicu-task-tile/` — a `cdylib` crate exporting the tile C-ABI
   (`tile_ping`, `tile_render`, `tile_free_result`) and rendering the vaicu
   task list.
+- `tiles/kagenti-tile/` — the agent plane's read side. One `.so` exports both
+  ABIs, the way `harbormaster-tile` does: the tile face renders
+  `/tile/kagenti/` (namespaces, agents, status) and hands the same data back as
+  `fleet.json`; the plugin face answers `kagenti_health`, `kagenti_namespaces`,
+  `kagenti_agents`, `kagenti_fleet` through `zos_plugin_invoke`. It reads
+  kagenti-native's own loopback API — no client crate, so the tile still loads
+  and can say "the plane is down" when the daemon is not running. The default
+  control plane is `127.0.0.1:8480` (the host daemon); `?addr=127.64.2.1:8413`
+  or `{"addr": …}` reads a harbour's own instance instead, which is reachable
+  from here because the harbour jails share the host network namespace.
+  Publish it with the usual `PUT /api/tiles/kagenti` — `manifest.json` carries
+  the operations, the installed `.so` path and the terrars declaration it
+  belongs to.
 
 ## 5. Build & verify
 

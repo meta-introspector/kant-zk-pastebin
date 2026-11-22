@@ -1,0 +1,40 @@
+{
+  "name": "kagenti",
+  "version": "0.1.0",
+  "description": "kagenti — the agent plane's control plane, as a tile: namespaces, agents and their status read from kagenti-native",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/mnt/data3/kant/pastebin-cidrefs/tiles/kagenti/libkagenti_tile.so",
+  "source": "/mnt/data3/projects_real/pastebin/tiles/kagenti-tile/src/lib.rs",
+  "build": "cargo build --release --manifest-path tiles/kagenti-tile/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_description",
+      "zos_plugin_version",
+      "zos_plugin_free_string"
+    ],
+    "operations": ["kagenti_health", "kagenti_namespaces", "kagenti_agents", "kagenti_fleet"],
+    "tile": ["tile_ping", "tile_render", "tile_free_result"]
+  },
+  "config": {
+    "addr": "127.0.0.1:8480 (the host control plane); a request or init config may name another, e.g. 127.64.2.1:8413 for the ci harbour"
+  },
+  "integration": {
+    "kagenti": {
+      "api": "/apis/kagenti/v1/namespaces, /apis/kagenti/v1/namespaces/:ns/agents",
+      "units": ["kagenti-daemon", "kagenti-ci", "kagenti-mirror"],
+      "note": "the daemon is the control plane; this tile is a read side, it never deploys"
+    },
+    "pastebin": {
+      "tile": "kagenti",
+      "tile_route": "/tile/kagenti"
+    },
+    "terrars": {
+      "declaration": "system-manager/infra/stacks/harbour-<name>.json",
+      "note": "each harbour names kagenti-<name> as its workload and ci-kagenti / mirror-kagenti as its door"
+    }
+  }
+}
