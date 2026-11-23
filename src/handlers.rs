@@ -1409,6 +1409,16 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // A paste about lean-ctx gets its card. Until 2026-11-23 the plugin
+            // rendered this HTML and nothing inserted it, so the card was dead
+            // code behind a live endpoint; the buttons read the gateway's MCP
+            // server through /plugin/lean-ctx/, never a canned answer.
+            let lean_ctx_tile = if plugins::lean_ctx::is_lean_ctx(body) {
+                plugins::lean_ctx::render_lean_ctx_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
             // The zkperf tile: the recorded policy pipeline (record →
             // generate → lean → semodule → audit chain), polled through the
             // zone API with a verify action. Content-triggered; nothing
@@ -1442,6 +1452,7 @@ pub async fn get_paste(
                 ghzone_tile: String,
                 selinux_tile: String,
                 zkperf_tile: String,
+                lean_ctx_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1473,6 +1484,7 @@ pub async fn get_paste(
                 ghzone_tile: ghzone_tile.to_string(),
                 selinux_tile: selinux_tile.to_string(),
                 zkperf_tile: zkperf_tile.to_string(),
+                lean_ctx_tile: lean_ctx_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1532,6 +1544,8 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <div class="cmd" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</div>
 <div class="cmd" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</div>
 <div class="cmd" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</div>
+
+{lean_ctx_tile}
 
 <h3>Content:</h3>
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
@@ -1728,6 +1742,7 @@ function bundleSelected() {{
                 ghzone_tile = page.ghzone_tile,
                 selinux_tile = page.selinux_tile,
                 zkperf_tile = page.zkperf_tile,
+                lean_ctx_tile = page.lean_ctx_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
