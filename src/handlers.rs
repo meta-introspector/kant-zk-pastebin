@@ -359,7 +359,12 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <a href="{base_path}/cids">🔗 CID refs</a>
 <a href="{base_path}/priority">🚦 Priority</a>
 <a href="{base_path}/tasks">🗂 Task chain</a>
+<!-- The harbourmaster's office is docked here as a paste, not as a route:
+     the paste is the `kant-tile/1` document for the tile, so its view renders
+     the card and the mount that answers. Re-dock by pasting the document again
+     and changing this id. -->
 <a href="{base_path}/tiles">🧩 Tile mounts</a>
+<a href="{base_path}/paste/20261120_150626_harbourmaster_s_office_the_night_watch_dqwk7aomrq6f">⚓ Harbourmaster</a>
 <a href="{base_path}/hydration">💧 Hydration</a>
 <a href="{base_path}/threads">🧵 Threads</a>
 <a href="{base_path}/gallery">🖼️ Gallery</a>
@@ -5027,12 +5032,368 @@ pub async fn gallery_image(path: web::Path<String>) -> Result<HttpResponse> {
     }
 }
 
-/// Enrich a Wikidata QID — disabled, no shell-out allowed.
-async fn enrich_qid(_qid: &str) -> Result<HttpResponse> {
-    log::warn!("enrich_qid called but shell-out is disabled by requirements");
-    Ok(HttpResponse::ServiceUnavailable().json(serde_json::json!({
-        "error": "enrichment pipeline disabled: no shell-out allowed",
-    })))
+/// One enriched Wikidata record — the fields `metadata.rdfa` and the paste carry.
+struct QidRecord {
+    qid: String,
+    label: String,
+    description: String,
+    born: String,
+    died: String,
+    lat: Option<f64>,
+    lon: Option<f64>,
+    commons_category: String,
+    /// The Commons file name (P18), empty when the item has no image.
+    image: String,
+}
+
+/// The `datavalue.value` of the first statement for `property`.
+fn claim_value<'a>(
+    entity: &'a serde_json::Value,
+    property: &str,
+) -> Option<&'a serde_json::Value> {
+    entity
+        .get("claims")?
+        .get(property)?
+        .as_array()?
+        .first()?
+        .get("mainsnak")?
+        .get("datavalue")?
+        .get("value")
+}
+
+/// A label or description, preferring English, then the language-neutral
+/// (`mul`) value newer items carry, then whatever language the item does have.
+fn qid_text(entity: &serde_json::Value, property: &str) -> String {
+    let Some(map) = entity.get(property).and_then(|v| v.as_object()) else {
+        return String::new();
+    };
+    for language in ["en", "mul"] {
+        if let Some(value) = map
+            .get(language)
+            .and_then(|entry| entry.get("value"))
+            .and_then(|value| value.as_str())
+        {
+            return value.to_string();
+        }
+    }
+    map.values()
+        .find_map(|entry| entry.get("value").and_then(|value| value.as_str()))
+        .unwrap_or_default()
+        .to_string()
+}
+
+fn qid_string(entity: &serde_json::Value, property: &str) -> String {
+    claim_value(entity, property)
+        .and_then(|value| value.as_str())
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// A Wikidata time (`+1952-03-11T00:00:00Z`) as `1952-03-11`.
+fn qid_time(entity: &serde_json::Value, property: &str) -> String {
+    claim_value(entity, property)
+        .and_then(|value| value.get("time"))
+        .and_then(|time| time.as_str())
+        .map(|time| {
+            time.get(..11)
+                .unwrap_or(time)
+                .trim_start_matches('+')
+                .to_string()
+        })
+        .unwrap_or_default()
+}
+
+fn qid_coord(entity: &serde_json::Value) -> Option<(f64, f64)> {
+    let value = claim_value(entity, "P625")?;
+    Some((
+        value.get("latitude")?.as_f64()?,
+        value.get("longitude")?.as_f64()?,
+    ))
+}
+
+/// Read a record out of a `wbgetentities` entity object.
+fn qid_record_from_entity(entity: &serde_json::Value, qid: &str) -> QidRecord {
+    let (lat, lon) = match qid_coord(entity) {
+        Some((lat, lon)) => (Some(lat), Some(lon)),
+        None => (None, None),
+    };
+    QidRecord {
+        qid: qid.to_string(),
+        label: qid_text(entity, "labels"),
+        description: qid_text(entity, "descriptions"),
+        born: qid_time(entity, "P569"),
+        died: qid_time(entity, "P570"),
+        lat,
+        lon,
+        commons_category: qid_string(entity, "P373"),
+        image: qid_string(entity, "P18"),
+    }
+}
+
+/// Fetch one entity from Wikidata. One request carries the labels, the
+/// descriptions and every claim the record reads.
+async fn fetch_qid_record(
+    client: &reqwest::Client,
+    qid: &str,
+) -> Result<QidRecord, String> {
+    let body: serde_json::Value = client
+        .get("https://www.wikidata.org/w/api.php")
+        .query(&[
+            ("action", "wbgetentities"),
+            ("ids", qid),
+            ("props", "labels|descriptions|claims"),
+            ("languages", "en|mul"),
+            ("format", "json"),
+        ])
+        .send()
+        .await
+        .map_err(|error| format!("wikidata: {error}"))?
+        .error_for_status()
+        .map_err(|error| format!("wikidata: {error}"))?
+        .json()
+        .await
+        .map_err(|error| format!("wikidata json: {error}"))?;
+
+    let entity = body
+        .get("entities")
+        .and_then(|entities| entities.get(qid))
+        .ok_or_else(|| format!("wikidata: no entity for {qid}"))?;
+    if entity.get("missing").is_some() {
+        return Err(format!("wikidata: {qid} does not exist"));
+    }
+    Ok(qid_record_from_entity(entity, qid))
+}
+
+/// Download a Commons image, refusing anything that is not really an image
+/// (Special:FilePath answers HTML for a file it cannot find).
+async fn fetch_commons_image(
+    client: &reqwest::Client,
+    file: &str,
+) -> Option<(Vec<u8>, &'static str)> {
+    if file.trim().is_empty() {
+        return None;
+    }
+    let url = format!(
+        "https://commons.wikimedia.org/wiki/Special:FilePath/{}?width=640&download",
+        urlencoding::encode(file)
+    );
+    let bytes = client
+        .get(url)
+        .send()
+        .await
+        .ok()?
+        .error_for_status()
+        .ok()?
+        .bytes()
+        .await
+        .ok()?;
+    let mime = if bytes.starts_with(&[0xFF, 0xD8]) {
+        "image/jpeg"
+    } else if bytes.starts_with(&[0x89, b'P', b'N', b'G']) {
+        "image/png"
+    } else {
+        return None;
+    };
+    Some((bytes.to_vec(), mime))
+}
+
+/// The enriched page for one QID, written beside its metadata and handed to
+/// IPFS. The image is embedded so the page survives without the local file.
+fn qid_page(record: &QidRecord, witness: &str, image: Option<(&[u8], &str)>) -> String {
+    use base64::Engine as _;
+    let escape = view::html_escape;
+    let mut page = String::from(
+        "<!DOCTYPE html>\n<html lang=\"en\" prefix=\"schema: http://schema.org/\">\n\
+         <head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">",
+    );
+    page.push_str(&format!("<title>{}</title>", escape(&record.label)));
+    page.push_str(
+        "<style>*{margin:0;padding:0;box-sizing:border-box}\n\
+         body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:900px;margin:0 auto;padding:20px}\n\
+         img.hero{width:100%;max-height:500px;object-fit:contain;border-radius:8px;margin:10px 0}\n\
+         h1{color:#0ff;margin:10px 0}\n\
+         table{width:100%;border-collapse:collapse;margin:10px 0}\n\
+         td{padding:6px 10px;border-bottom:1px solid #333}\n\
+         td:first-child{color:#0f0;width:30%;font-weight:bold}\n\
+         .footer{text-align:center;color:#666;margin-top:20px;font-size:12px}\n\
+         a{color:#0ff}</style></head>\n\
+         <body typeof=\"schema:CreativeWork\">\n",
+    );
+    page.push_str(&format!(
+        "<h1 property=\"schema:name\">{}</h1>\n<p property=\"schema:description\">{}</p>\n",
+        escape(&record.label),
+        escape(&record.description)
+    ));
+    if let Some((bytes, mime)) = image {
+        page.push_str(&format!(
+            "<img class=\"hero\" src=\"data:{};base64,{}\" alt=\"{}\"/>\n",
+            mime,
+            base64::engine::general_purpose::STANDARD.encode(bytes),
+            escape(&record.label)
+        ));
+    }
+    if let (Some(lat), Some(lon)) = (record.lat, record.lon) {
+        page.push_str(&format!(
+            "<iframe width=\"100%\" height=\"300\" frameborder=\"0\" src=\"https://www.openstreetmap.org/export/embed.html?bbox={a},{b},{c},{d}&amp;layer=mapnik&amp;marker={lat}%2C{lon}\"></iframe>\n",
+            a = lon - 0.005,
+            b = lat - 0.005,
+            c = lon + 0.005,
+            d = lat + 0.005,
+            lat = lat,
+            lon = lon
+        ));
+    }
+    page.push_str("<table>");
+    page.push_str(&format!(
+        "<tr><td>Wikidata</td><td><a href=\"https://www.wikidata.org/wiki/{qid}\">{qid}</a></td></tr>",
+        qid = escape(&record.qid)
+    ));
+    page.push_str(&format!("<tr><td>Born</td><td>{}</td></tr>", escape(&record.born)));
+    page.push_str(&format!("<tr><td>Died</td><td>{}</td></tr>", escape(&record.died)));
+    page.push_str(&format!(
+        "<tr><td>Coordinates</td><td>{}, {}</td></tr>",
+        record.lat.map(|v| v.to_string()).unwrap_or_default(),
+        record.lon.map(|v| v.to_string()).unwrap_or_default()
+    ));
+    if !record.commons_category.is_empty() {
+        page.push_str(&format!(
+            "<tr><td>Commons</td><td><a href=\"https://commons.wikimedia.org/wiki/Category:{cat}\">{cat}</a></td></tr>",
+            cat = escape(&record.commons_category)
+        ));
+    }
+    page.push_str(&format!(
+        "<tr><td>Witness</td><td><code>{}</code></td></tr></table>\n",
+        escape(witness)
+    ));
+    page.push_str(
+        "<div class=\"footer\">NFT Data Layer &bull; zkTLS Witnessed</div>\n</body></html>\n",
+    );
+    page
+}
+
+/// Enrich a bare Wikidata QID into a stored record: fetch the entity, download
+/// its image, write `NFT_DIR/<QID>/` (metadata, page, image) and store the
+/// paste that links it.
+///
+/// This is the pipeline that used to shell out to `enrich-qid.sh`; it now runs
+/// in-process over HTTP, so it needs no subprocess, no Python and no `ipfs`
+/// binary. IPFS is optional: `ipfs::ipfs_add` writes the page into the local
+/// block store, and the record simply omits the CID when no repo is configured.
+async fn enrich_qid(qid: &str) -> Result<HttpResponse> {
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent("kant-pastebin/0.2 (enrichment)")
+        .build()
+    {
+        Ok(client) => client,
+        Err(error) => {
+            return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+                "error": format!("enrichment client: {error}"),
+            })))
+        }
+    };
+
+    let record = match fetch_qid_record(&client, qid).await {
+        Ok(record) => record,
+        Err(error) => {
+            warn!("enrich {qid}: {error}");
+            return Ok(HttpResponse::BadGateway().json(serde_json::json!({"error": error})));
+        }
+    };
+    let image = fetch_commons_image(&client, &record.image).await;
+
+    let nft_dir = env::var("NFT_DIR")
+        .unwrap_or_else(|_| "/mnt/data1/time-2026/03-march/13/nft_enriched".to_string());
+    let dir = Path::new(&nft_dir).join(qid);
+    if let Err(error) = fs::create_dir_all(&dir) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("enrichment dir {}: {error}", dir.display()),
+        })));
+    }
+    if let Some((bytes, _)) = &image {
+        let _ = fs::write(dir.join("source.jpg"), bytes);
+    }
+
+    let lat = record.lat.map(|v| v.to_string()).unwrap_or_default();
+    let lon = record.lon.map(|v| v.to_string()).unwrap_or_default();
+    let mut metadata = format!(
+        "name={}\ndescription={}\nwikidata={}\nborn={}\ndied={}\nlat={}\nlon={}\ncommons_category={}\nimage={}\n",
+        record.label,
+        record.description,
+        record.qid,
+        record.born,
+        record.died,
+        lat,
+        lon,
+        record.commons_category,
+        record.image,
+    );
+    // The witness is the digest of the data before the witness is added, so it
+    // covers exactly the fields a reader can re-hash from the record.
+    let mut hasher = Sha256::new();
+    hasher.update(metadata.as_bytes());
+    let witness = hex::encode(hasher.finalize());
+    metadata.push_str(&format!("witness={witness}\n"));
+
+    let page = qid_page(&record, &witness, image.as_ref().map(|(b, m)| (b.as_slice(), *m)));
+    if let Err(error) = fs::write(dir.join("index.html"), &page) {
+        warn!("enrich {qid}: index.html: {error}");
+    }
+    if let Some(cid) = ipfs::ipfs_add(&page) {
+        metadata.push_str(&format!("ipfs_html_cid={cid}\n"));
+    }
+    if let Err(error) = fs::write(dir.join("metadata.rdfa"), &metadata) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("enrichment metadata {}: {error}", dir.display()),
+        })));
+    }
+
+    let label = if record.label.is_empty() {
+        record.qid.clone()
+    } else {
+        record.label.clone()
+    };
+    let mut content = format!(
+        "# {label} ({qid})\n\n{}\n\n## Data\n{metadata}\n## Links\n- Wikidata: https://www.wikidata.org/wiki/{qid}\n",
+        record.description
+    );
+    if !record.commons_category.is_empty() {
+        content.push_str(&format!(
+            "- Commons: https://commons.wikimedia.org/wiki/Category:{}\n",
+            record.commons_category
+        ));
+    }
+    if let Some(cid) = metadata
+        .lines()
+        .find_map(|line| line.strip_prefix("ipfs_html_cid="))
+    {
+        content.push_str(&format!("- HTML (IPFS): https://ipfs.io/ipfs/{cid}\n"));
+    }
+    info_enriched(qid, &witness, &dir);
+
+    let paste = Paste {
+        content: Some(content),
+        cid: None,
+        title: Some(format!("{label} ({qid})")),
+        description: Some(record.description.clone()),
+        keywords: Some(vec![
+            "wikidata".to_string(),
+            qid.to_string(),
+            "enrichment".to_string(),
+        ]),
+        reply_to: None,
+    };
+    // Boxed: `create_paste_in` calls back into this function for a bare QID, so
+    // the future would otherwise contain itself and have no size.
+    Box::pin(create_paste_inner(paste)).await
+}
+
+fn info_enriched(qid: &str, witness: &str, dir: &Path) {
+    log::info!(
+        "enriched {qid}: witness {} dir {}",
+        &witness[..witness.len().min(16)],
+        dir.display()
+    );
 }
 
 /// GET /plugins - List available plugins
@@ -7325,6 +7686,41 @@ mod tests {
         let got = read_paste_content(path.to_str().unwrap()).unwrap();
         assert_eq!(got, "<div>user content here</div>");
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn qid_record_reads_mul_label_and_claims() {
+        // `languages=en` no longer returns a label for many items; the value
+        // lives under `mul`, so the record must fall through to it.
+        let entity = serde_json::json!({
+            "labels": {"mul": {"language": "mul", "value": "Douglas Adams"}},
+            "descriptions": {"en": {"language": "en", "value": "British writer"}},
+            "claims": {
+                "P18": [{"mainsnak": {"datavalue": {"value": "Douglas Adams.jpg", "type": "string"}}}],
+                "P373": [{"mainsnak": {"datavalue": {"value": "Douglas Adams", "type": "string"}}}],
+                "P569": [{"mainsnak": {"datavalue": {"value": {"time": "+1952-03-11T00:00:00Z"}, "type": "time"}}}],
+                "P570": [{"mainsnak": {"datavalue": {"value": {"time": "+2001-05-11T00:00:00Z"}, "type": "time"}}}],
+                "P625": [{"mainsnak": {"datavalue": {"value": {"latitude": 51.5, "longitude": -0.1}, "type": "globecoordinate"}}}]
+            }
+        });
+        let record = qid_record_from_entity(&entity, "Q42");
+        assert_eq!(record.label, "Douglas Adams");
+        assert_eq!(record.description, "British writer");
+        assert_eq!(record.born, "1952-03-11");
+        assert_eq!(record.died, "2001-05-11");
+        assert_eq!(record.commons_category, "Douglas Adams");
+        assert_eq!(record.image, "Douglas Adams.jpg");
+        assert_eq!(record.lat, Some(51.5));
+        assert_eq!(record.lon, Some(-0.1));
+    }
+
+    #[test]
+    fn qid_record_tolerates_an_item_with_no_claims() {
+        let entity = serde_json::json!({"labels": {}, "descriptions": {}, "claims": {}});
+        let record = qid_record_from_entity(&entity, "Q1");
+        assert_eq!(record.label, "");
+        assert_eq!(record.born, "");
+        assert_eq!(record.lat, None);
     }
 
     #[test]
