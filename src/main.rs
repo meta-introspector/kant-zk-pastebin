@@ -9,6 +9,7 @@ use utoipa_swagger_ui::SwaggerUi;
 mod api;
 mod cid_collection;
 mod dasl;
+mod paste_block;
 mod upload_handler;
 mod svg_anim;
 mod gallery;

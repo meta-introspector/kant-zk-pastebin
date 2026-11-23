@@ -770,6 +770,29 @@ pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpRespons
         return Ok(persist_failed());
     }
 
+    // Copy the paste into the shmem pool as a DAG-CBOR block, addressed by the
+    // paste's own CID (`pastebin/<cid>`). The spool file above remains the
+    // readable copy, so a pool that is down cannot cost us the paste: the
+    // failure is logged, and the paste is still created and returned.
+    let block = crate::paste_block::PasteBlock {
+        v: 1,
+        id: id.clone(),
+        cid: local_cid.clone(),
+        witness: witness.clone(),
+        ipfs: ipfs_cid.clone().unwrap_or_default(),
+        dasl: dasl_cid.clone(),
+        title: title.to_string(),
+        description: description.clone(),
+        keywords: keywords.clone(),
+        created: ts.clone(),
+        body: content.to_string(),
+        // Written here, so the body is the original — no rendering to keep.
+        spool: String::new(),
+    };
+    if let Err(e) = crate::paste_block::store(&block) {
+        warn!("[create_paste] {}: not copied to the shmem pool: {}", id, e);
+    }
+
     let ngrams = tagging::extract_ngrams(content, 3, 10);
 
     let index_entry = PasteIndex {

@@ -7,6 +7,7 @@ pub mod archive_store;
 pub mod archive_utils;
 pub mod dasl;
 pub mod db;
+pub mod paste_block;
 pub mod git_mount;
 pub mod github_ops;
 pub mod github_refs;
