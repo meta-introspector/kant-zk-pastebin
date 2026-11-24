@@ -340,7 +340,7 @@ async fn index() -> impl Responder {
             "POST /task": "{owner,repo,kind,number?,project?,title?} — task dir + projects.json",
             "POST /pull": "{owner,repo,number,branch?} — fetch refs/pull/N/head into a local branch",
             "POST /worktree": "{name,branch,owner?,repo?} — git worktree add under GH_WORKTREE_ROOT",
-            "POST /test": "{worktree,suite?} — quick | unit | e2e inside that worktree",
+            "POST /test": "{worktree,suite?} — auto | unit | e2e, or a script path; auto = whatever suite the worktree has (tests/run_*.sh, scripts/test.sh, npm test, cargo test, make test, pytest)",
             "POST /triage": "{repos?:[owner/repo],max_prs?} — every open PR: Actions verdict, security read, priority",
             "GET  /pr-queue": "the queue the last triage wrote",
             "POST /dispatch": "{owner,repo,branch,sha?,workflow?} — run a workflow on a PR branch",

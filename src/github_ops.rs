@@ -968,27 +968,34 @@ pub async fn run_tests(cfg: &GithubConfig, worktree: &str, suite: &str) -> Resul
         .await?;
 
     let timeout = Duration::from_secs(cfg.test_timeout_secs);
+    // A worktree is whatever branch it is: a repo that has never heard of the
+    // pastebin's tile tests still has tests. Look for the suite instead of
+    // demanding one path, and when a name is given that is not a suite, treat
+    // it as a script path inside the worktree if that is what it is.
     let (argv, label) = match suite {
-        "quick" => {
-            let script = ["tests/run_github_tile_tests.sh", "tests/run_tile_tests.sh"]
-                .iter()
-                .map(|s| canonical.join(s))
-                .find(|p| p.exists())
-                .ok_or_else(|| {
-                    "no quick suite in this worktree (expected tests/run_github_tile_tests.sh)"
-                        .to_string()
-                })?;
-            (vec!["bash".to_string(), script.to_string_lossy().into_owned()], "quick")
+        "quick" | "auto" => quick_suite(&canonical)?,
+        "unit" => {
+            if canonical.join("Cargo.toml").is_file() {
+                (vec!["cargo".into(), "test".into(), "--lib".into(), "github".into()], "unit".to_string())
+            } else {
+                quick_suite(&canonical)?
+            }
         }
-        "unit" => (vec!["cargo".into(), "test".into(), "--lib".into(), "github".into()], "unit"),
         "e2e" => {
             let script = canonical.join("tests/e2e_github_actions.sh");
             if !script.exists() {
                 return Err("no tests/e2e_github_actions.sh in this worktree".to_string());
             }
-            (vec!["bash".into(), script.to_string_lossy().into_owned()], "e2e")
+            (vec!["bash".into(), script.to_string_lossy().into_owned()], "e2e".to_string())
         }
-        other => return Err(format!("unknown suite {other:?} — quick | unit | e2e")),
+        other if is_relative_script(other) && canonical.join(other).is_file() => {
+            (vec!["bash".into(), canonical.join(other).to_string_lossy().into_owned()], other.to_string())
+        }
+        other => {
+            return Err(format!(
+                "unknown suite {other:?} — quick | auto | unit | e2e, or a script path in the worktree"
+            ))
+        }
     };
 
     let mut envs: Vec<(String, String)> = Vec::new();
@@ -1011,6 +1018,80 @@ pub async fn run_tests(cfg: &GithubConfig, worktree: &str, suite: &str) -> Resul
             "output": tail(&e, 20000),
         })),
     }
+}
+
+/// A suite name that is really a path: relative, no parent hops, and either a
+/// shell script or Markdown-free executable — the caller checks existence.
+fn is_relative_script(name: &str) -> bool {
+    !name.is_empty()
+        && !name.starts_with('/')
+        && !name.split('/').any(|part| part == ".." || part.is_empty())
+        && name.contains('.')
+}
+
+fn read_text(path: &std::path::Path) -> Option<String> {
+    std::fs::read_to_string(path).ok()
+}
+
+/// Which suite does this worktree actually have? Ordered cheapest and most
+/// specific first: an explicit script, then the package managers' own entry
+/// points, then a language's conventional test runner.
+fn quick_suite(base: &std::path::Path) -> Result<(Vec<String>, String), String> {
+    let scripts = [
+        "tests/run_github_tile_tests.sh",
+        "tests/run_tile_tests.sh",
+        "tests/quick.sh",
+        "tests/run.sh",
+        "scripts/test.sh",
+        "scripts/quick.sh",
+        "run-tests.sh",
+        "test.sh",
+    ];
+    for script in scripts {
+        let path = base.join(script);
+        if path.is_file() {
+            return Ok((vec!["bash".into(), path.to_string_lossy().into_owned()], script.to_string()));
+        }
+    }
+
+    if let Some(json) = read_text(&base.join("package.json")) {
+        if json.contains("\"scripts\"") && json.contains("\"test\"") {
+            return Ok((vec!["npm".into(), "test".into(), "--silent".into()], "npm test".to_string()));
+        }
+    }
+    if base.join("Cargo.toml").is_file() {
+        return Ok((vec!["cargo".into(), "test".into(), "--quiet".into()], "cargo test".to_string()));
+    }
+    if let Some(makefile) = read_text(&base.join("Makefile")) {
+        if makefile.lines().any(|line| {
+            let line = line.trim_end();
+            line == "test:" || line.starts_with("test: ") || line.starts_with("test:")
+        }) {
+            return Ok((vec!["make".into(), "test".into()], "make test".to_string()));
+        }
+    }
+    let pytest = base.join("pytest.ini").is_file()
+        || read_text(&base.join("pyproject.toml"))
+            .map(|text| text.contains("[tool.pytest"))
+            .unwrap_or(false)
+        || std::fs::read_dir(base.join("tests"))
+            .map(|entries| {
+                entries.flatten().any(|entry| {
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    name.ends_with("_test.py") || name.starts_with("test_") && name.ends_with(".py")
+                })
+            })
+            .unwrap_or(false);
+    if pytest {
+        return Ok((vec!["python3".into(), "-m".into(), "pytest".into(), "-q".into()], "pytest".to_string()));
+    }
+
+    Err(format!(
+        "no test suite found in {} — looked for tests/run_*.sh, scripts/test.sh, \
+         run-tests.sh, `npm test`, `cargo test`, `make test`, pytest; pass \
+         suite=unit|e2e or a script path (e.g. suite=ci/check.sh)",
+        base.display()
+    ))
 }
 
 fn tail(s: &str, max: usize) -> String {
@@ -1206,6 +1287,54 @@ mod tests {
         assert!(err.contains("git clone --mirror"));
         let _ = std::fs::remove_dir_all(cfg.state_file.parent().unwrap());
         let _ = std::fs::remove_dir_all(cfg2.state_file.parent().unwrap());
+    }
+
+    #[test]
+    fn quick_suite_finds_what_the_worktree_has() {
+        let base = std::env::temp_dir().join(format!("gh-suite-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+
+        // Nothing at all: an error that names the alternatives, not one path.
+        let err = quick_suite(&base).unwrap_err();
+        assert!(err.contains("suite=unit|e2e"), "{err}");
+
+        // A Cargo project runs its own tests rather than being refused.
+        std::fs::write(base.join("Cargo.toml"), "[package]\n").unwrap();
+        let (argv, label) = quick_suite(&base).unwrap();
+        assert_eq!(argv[..2], ["cargo".to_string(), "test".to_string()]);
+        assert_eq!(label, "cargo test");
+
+        // An explicit script wins over the language default.
+        std::fs::create_dir_all(base.join("tests")).unwrap();
+        std::fs::write(base.join("tests/run.sh"), "exit 0\n").unwrap();
+        let (argv, label) = quick_suite(&base).unwrap();
+        assert_eq!(label, "tests/run.sh");
+        assert!(argv[1].ends_with("tests/run.sh"));
+
+        // A package.json test script is a suite even without a shell script.
+        let other = std::env::temp_dir().join(format!("gh-suite-js-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&other);
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(
+            &other.join("package.json"),
+            r#"{"scripts":{"test":"vitest run"}}"#,
+        )
+        .unwrap();
+        let (argv, _) = quick_suite(&other).unwrap();
+        assert_eq!(argv[..2], ["npm".to_string(), "test".to_string()]);
+
+        let _ = std::fs::remove_dir_all(&base);
+        let _ = std::fs::remove_dir_all(&other);
+    }
+
+    #[test]
+    fn suite_names_that_are_paths_are_checked_before_running() {
+        assert!(is_relative_script("tests/run.sh"));
+        assert!(is_relative_script("ci/check.sh"));
+        assert!(!is_relative_script("/etc/passwd"));
+        assert!(!is_relative_script("../run.sh"));
+        assert!(!is_relative_script("quick"));
     }
 
     #[test]
