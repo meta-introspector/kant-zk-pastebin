@@ -609,8 +609,10 @@ fn carry(raw: &mut HashMap<String, HashMap<u32, f32>>, term: &str, at: u32, weig
     if term.len() < 2 {
         return;
     }
+    // Case is not part of a word's meaning: `Galois` and `galois` are one term,
+    // and a project that says both must not get two chances to match.
     let slot = raw
-        .entry(term.to_string())
+        .entry(term.to_lowercase())
         .or_default()
         .entry(at)
         .or_insert(0.0);
@@ -620,7 +622,7 @@ fn carry(raw: &mut HashMap<String, HashMap<u32, f32>>, term: &str, at: u32, weig
 }
 
 fn add_weight(vector: &mut HashMap<String, f32>, term: &str, weight: f32) {
-    let slot = vector.entry(term.to_string()).or_insert(0.0);
+    let slot = vector.entry(term.to_lowercase()).or_insert(0.0);
     if *slot < weight {
         *slot = weight;
     }
