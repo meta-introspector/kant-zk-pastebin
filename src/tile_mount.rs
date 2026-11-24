@@ -8,6 +8,9 @@
 //!     catalog entry, `/tile/<name>` redirects to its route.
 //!   - `cdylib`  — a `.so` with the tile C ABI the pastebin already loads:
 //!     `tile_ping`, `tile_render(request_json) -> json`, `tile_free_result`.
+//!     With `"op": "<name>"` the same provider speaks the zos plugin ABI
+//!     instead (`zos_plugin_init`, `zos_plugin_invoke(op, request)`), so a
+//!     plugin the registry already indexes mounts without a second binary.
 //!   - `exec`    — any program: request JSON on stdin, response on stdout.
 //!   - `http`    — an upstream base URL, reverse-proxied under `/tile/<name>/`.
 //!
@@ -83,8 +86,15 @@ pub struct MountDoc {
 pub enum Provider {
     /// Served by this binary at `route` (e.g. `/tile/ipfs`).
     Builtin { route: String },
-    /// A cdylib exporting the tile C ABI.
-    Cdylib { path: String },
+    /// A cdylib. Without `op` it exports the tile C ABI; with `op` it is a zos
+    /// plugin and the request goes to `zos_plugin_invoke(op, request)`.
+    Cdylib {
+        path: String,
+        /// The operation a plugin mount calls. An absent `op` is not written,
+        /// so every mount that existed before the plugin ABI keeps its CID.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        op: Option<String>,
+    },
     /// A program: request JSON on stdin, response JSON (or plain body) on stdout.
     Exec {
         command: Vec<String>,
@@ -120,7 +130,10 @@ impl Provider {
     pub fn detail(&self) -> String {
         match self {
             Provider::Builtin { route } => route.clone(),
-            Provider::Cdylib { path } => path.clone(),
+            Provider::Cdylib { path, op } => match op {
+                Some(op) => format!("{path} · op {op}"),
+                None => path.clone(),
+            },
             Provider::Exec { command, .. } => command.join(" "),
             Provider::Http { base, .. } => base.clone(),
             Provider::Static { dir, .. } => dir.clone(),
@@ -518,7 +531,9 @@ impl MountTable {
     pub async fn call(&self, mount: &Mount, request: TileRequest) -> Result<TileResponse, String> {
         match &mount.doc.provider {
             Provider::Builtin { route } => Err(format!("builtin:{route}")),
-            Provider::Cdylib { path } => self.call_cdylib(mount, path, request).await,
+            Provider::Cdylib { path, op } => {
+                self.call_cdylib(mount, path, op.clone(), request).await
+            }
             Provider::Exec {
                 command,
                 timeout_ms,
@@ -534,6 +549,7 @@ impl MountTable {
         &self,
         mount: &Mount,
         path: &str,
+        op: Option<String>,
         request: TileRequest,
     ) -> Result<TileResponse, String> {
         let library = {
@@ -560,7 +576,7 @@ impl MountTable {
         let payload = serde_json::to_string(&request).map_err(|error| format!("request: {error}"))?;
         // The tile ABI is synchronous and may do real work, so it runs on a
         // blocking thread rather than the actix worker.
-        web::block(move || render_cdylib(&library, &payload))
+        web::block(move || render_cdylib(&library, op.as_deref(), &payload))
             .await
             .map_err(|error| format!("tile task: {error}"))?
     }
@@ -694,13 +710,22 @@ fn load_mount(path: &Path) -> Result<Mount, String> {
                 None
             }
         }
-        Provider::Cdylib { path } => {
+        Provider::Cdylib { path, op } => {
             // Load now so a broken library is reported in the table, not on the
             // first request that happens to arrive.
+            let required: &[&str] = if op.is_some() {
+                // The plugin ABI. `zos_plugin_destroy` is not required: a mount
+                // leaks one handle per render without it, which is a reason to
+                // warn, not to refuse an otherwise working plugin.
+                &["zos_plugin_init", "zos_plugin_invoke", "zos_plugin_free_string"]
+            } else {
+                &["tile_ping", "tile_render", "tile_free_result"]
+            };
             match unsafe { libloading::Library::new(path) } {
                 Ok(library) => {
-                    let missing: Vec<&str> = ["tile_ping", "tile_render", "tile_free_result"]
-                        .into_iter()
+                    let missing: Vec<&str> = required
+                        .iter()
+                        .copied()
                         .filter(|symbol| unsafe {
                             library.get::<unsafe extern "C" fn()>(symbol.as_bytes()).is_err()
                         })
@@ -708,7 +733,11 @@ fn load_mount(path: &Path) -> Result<Mount, String> {
                     if missing.is_empty() {
                         None
                     } else {
-                        Some(format!("missing exports: {}", missing.join(", ")))
+                        Some(format!(
+                            "missing exports for the {} ABI: {}",
+                            if op.is_some() { "plugin" } else { "tile" },
+                            missing.join(", ")
+                        ))
                     }
                 }
                 Err(error) => Some(format!("load {path}: {error}")),
@@ -810,7 +839,85 @@ pub fn cid_of(bytes: Vec<u8>) -> String {
     multibase::encode(multibase::Base::Base32Lower, &cid)
 }
 
-fn render_cdylib(library: &libloading::Library, payload: &str) -> Result<TileResponse, String> {
+fn render_cdylib(
+    library: &libloading::Library,
+    op: Option<&str>,
+    payload: &str,
+) -> Result<TileResponse, String> {
+    match op {
+        Some(op) => render_plugin(library, op, payload),
+        None => render_tile(library, payload),
+    }
+}
+
+/// The plugin ABI: `zos_plugin_init(config)`, `zos_plugin_invoke(handle, op,
+/// json)`, `zos_plugin_free_string`, `zos_plugin_destroy`.
+///
+/// The handle is created and destroyed around one render. A mount is stateless
+/// between requests, and a handle kept across them would be a shared mutable
+/// object that no mount document declares.
+///
+/// A mount document carries no config, so the plugin gets `{}` and falls back to
+/// its own defaults. The config a plugin declares lives in its manifest, which
+/// is the registry driver's business, not the mount's.
+fn render_plugin(
+    library: &libloading::Library,
+    op: &str,
+    payload: &str,
+) -> Result<TileResponse, String> {
+    type InitFn = unsafe extern "C" fn(*const std::os::raw::c_char) -> *mut std::os::raw::c_void;
+    type InvokeFn = unsafe extern "C" fn(
+        *mut std::os::raw::c_void,
+        *const std::os::raw::c_char,
+        *const std::os::raw::c_char,
+    ) -> *mut std::os::raw::c_char;
+    type FreeFn = unsafe extern "C" fn(*mut std::os::raw::c_char);
+    type DestroyFn = unsafe extern "C" fn(*mut std::os::raw::c_void);
+
+    let operation =
+        std::ffi::CString::new(op).map_err(|error| format!("operation: {error}"))?;
+    let request = std::ffi::CString::new(payload).map_err(|error| format!("request: {error}"))?;
+    let config = std::ffi::CString::new("{}").map_err(|error| format!("config: {error}"))?;
+    unsafe {
+        let init: libloading::Symbol<InitFn> = library
+            .get(b"zos_plugin_init")
+            .map_err(|error| format!("zos_plugin_init: {error}"))?;
+        let invoke: libloading::Symbol<InvokeFn> = library
+            .get(b"zos_plugin_invoke")
+            .map_err(|error| format!("zos_plugin_invoke: {error}"))?;
+        // Resolved before the call: an answer nobody can free is a leak per
+        // render, and finding that out afterwards is finding it out late.
+        let free: libloading::Symbol<FreeFn> = library
+            .get(b"zos_plugin_free_string")
+            .map_err(|error| format!("zos_plugin_free_string: {error}"))?;
+
+        let handle = init(config.as_ptr());
+        if handle.is_null() {
+            return Err("zos_plugin_init returned null".to_string());
+        }
+        let answer = invoke(handle, operation.as_ptr(), request.as_ptr());
+        let text = if answer.is_null() {
+            None
+        } else {
+            let text = std::ffi::CStr::from_ptr(answer)
+                .to_str()
+                .map_err(|error| format!("plugin output: {error}"))?
+                .to_string();
+            free(answer);
+            Some(text)
+        };
+        if let Ok(destroy) = library.get::<DestroyFn>(b"zos_plugin_destroy") {
+            destroy(handle);
+        }
+        match text {
+            Some(text) => Ok(interpret_output(&text)),
+            None => Err(format!("zos_plugin_invoke({op}) returned null")),
+        }
+    }
+}
+
+/// The tile ABI: one string in, one JSON answer out.
+fn render_tile(library: &libloading::Library, payload: &str) -> Result<TileResponse, String> {
     let cstring = std::ffi::CString::new(payload).map_err(|error| format!("request: {error}"))?;
     unsafe {
         let ping: libloading::Symbol<unsafe extern "C" fn() -> i32> = library
@@ -1184,6 +1291,71 @@ fn directory_listing(dir: &Path, route: &str) -> String {
          <h1>{}</h1><ul>{items}</ul></body></html>",
         crate::priority::html_escape(route),
         crate::priority::html_escape(route)
+    )
+}
+
+// ── The zos plugin card ────────────────────────────────────────────────────
+
+/// The card a paste gets for `[[zos-plugins]]`: every `cdylib` mount.
+///
+/// That is the one provider kind that is a plugin rather than a proxy, and the
+/// only kind that can be mounted with an `op` — the `zos_plugin_invoke` ABI
+/// instead of the tile C ABI. The card is the catalogue, not a health check:
+/// each row links the endpoint the host actually answers on and names the ABI
+/// it was mounted for. Whether an endpoint answers is what `/tiles` reports,
+/// and asking every mount on every page view is a cost a view should not pay.
+pub fn render_zos_card(table: &MountTable) -> String {
+    let bp = crate::priority::html_escape(base_path().trim_end_matches('/'));
+    let mut rows = String::new();
+    let mut n = 0usize;
+    for mount in &table.mounts {
+        let Provider::Cdylib { path, op } = &mount.doc.provider else {
+            continue;
+        };
+        n += 1;
+        let name = crate::priority::html_escape(&mount.doc.name);
+        let title = if mount.doc.title.trim().is_empty() {
+            mount.doc.name.clone()
+        } else {
+            mount.doc.title.clone()
+        };
+        let title = crate::priority::html_escape(&title);
+        let abi = match op {
+            Some(op) => format!(
+                "zos_plugin_invoke(\"{}\")",
+                crate::priority::html_escape(op)
+            ),
+            None => "tile C ABI".to_string(),
+        };
+        let lib = path.rsplit('/').next().unwrap_or(path);
+        let lib = crate::priority::html_escape(lib);
+        let broken = match &mount.error {
+            Some(error) => format!(
+                "<div style=\"color:#f55;font-size:11px\">not loadable: {}</div>",
+                crate::priority::html_escape(error)
+            ),
+            None => String::new(),
+        };
+        rows.push_str(&format!(
+            r#"<tr><td style="padding:3px 8px;vertical-align:top"><a style="color:#0ff;text-decoration:none" href="{bp}/tile/{name}/">{name}</a>{broken}</td><td style="padding:3px 8px;color:#aaa;vertical-align:top">{title}</td><td style="padding:3px 8px;color:#ffcc00;vertical-align:top">{abi}</td><td style="padding:3px 8px;color:#666;vertical-align:top">{lib}</td></tr>"#,
+            bp = bp,
+            name = name,
+            title = title,
+            abi = abi,
+            lib = lib,
+            broken = broken,
+        ));
+    }
+    format!(
+        r#"<div class="zos-plugins-tile" style="background:#1a1a2e;border:1px solid #ffcc00;border-radius:8px;padding:15px;margin:15px 0;font-family:monospace">
+<h3 style="color:#ffcc00;margin:0 0 4px 0">🧩 ZOS plugins · {n} cdylib mounts</h3>
+<div style="color:#888;font-size:11px;margin-bottom:8px">provider.kind = cdylib, from the live mount table ({total} mounts in all). The link is the endpoint that answers; the whole catalogue is at <a style="color:#0ff" href="{bp}/tiles">{bp}/tiles</a>.</div>
+<table style="border-collapse:collapse;font-size:12px"><thead><tr style="color:#666;text-align:left"><th style="padding:0 8px">mount</th><th style="padding:0 8px">title</th><th style="padding:0 8px">ABI</th><th style="padding:0 8px">library</th></tr></thead><tbody>{rows}</tbody></table>
+</div>"#,
+        n = n,
+        total = table.mounts.len(),
+        bp = bp,
+        rows = rows,
     )
 }
 
@@ -2428,6 +2600,45 @@ mod tests {
         .unwrap();
         assert_eq!(http.protocol, PROTOCOL, "protocol defaults");
         assert_eq!(http.provider.kind(), "http");
+    }
+
+    #[test]
+    fn a_plugin_mount_names_its_operation() {
+        let json = r#"{"name":"portd","provider":{"kind":"cdylib","path":"/tmp/p.so","op":"portd_ports"}}"#;
+        let parsed: MountDoc = serde_json::from_str(json).unwrap();
+        match &parsed.provider {
+            Provider::Cdylib { op, .. } => assert_eq!(op.as_deref(), Some("portd_ports")),
+            _ => panic!("wrong provider"),
+        }
+        assert!(parsed.provider.detail().ends_with("op portd_ports"));
+
+        // The tile mount is unchanged, and an absent `op` is not written, so
+        // every mount that existed before the plugin ABI keeps its CID.
+        let tile: MountDoc = serde_json::from_str(
+            r#"{"name":"harbormaster","provider":{"kind":"cdylib","path":"/tmp/h.so"}}"#,
+        )
+        .unwrap();
+        let written = serde_json::to_value(&tile.provider).unwrap();
+        assert!(written.get("op").is_none());
+        assert_ne!(cid_of(doc_bytes(&parsed)), cid_of(doc_bytes(&tile)));
+    }
+
+    #[test]
+    fn a_plugin_mount_that_cannot_load_says_why_in_the_table() {
+        let dir = std::env::temp_dir().join("kant-plugin-mount-test");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("portd.json");
+        std::fs::write(
+            &path,
+            r#"{"protocol":"kant-tile/1","name":"portd","provider":{"kind":"cdylib","path":"/nonexistent/libzos_plugin_portd.so","op":"portd_ports"}}"#,
+        )
+        .unwrap();
+        let mount = load_mount(&path).expect("the document parses");
+        let error = mount.error.expect("the load failure is in the table");
+        assert!(
+            error.contains("load /nonexistent/libzos_plugin_portd.so"),
+            "{error}"
+        );
     }
 
     #[test]
