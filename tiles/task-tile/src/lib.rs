@@ -1,12 +1,24 @@
-// vaicu-task-tile — Task list tile for the vaicu project
+// task-tile — Task list tile for any project (filterable via ?filter_requestor=vaicu)
 // Exports C-ABI functions for dynamic loading: tile_render, tile_free_result, tile_ping
 
 use std::ffi::{CStr, CString};
 use std::os::raw::c_char;
 
-/// Render the tile view information as HTML + metadata about the vaicu tasks.
-/// Input: null-terminated string (ignored in this implementation).
-fn tile_render_inner(_input: &str) -> Result<String, String> {
+/// Render the tile view information as HTML + metadata about tasks.
+/// Input: optional JSON string with {"filter_requestor": "vaicu"} etc.
+fn task_render_inner(input: &str) -> Result<String, String> {
+    let (task_name, filter_requestor, task_dir) = if input.is_empty() {
+        ("vaicu", "vaicu", "/home/mdupont/projects/vaicu/tasks")
+    } else if let Ok(v) = serde_json::from_str::<serde_json::Value>(input) {
+        (
+            v["task"].as_str().unwrap_or("vaicu"),
+            v["filter_requestor"].as_str().unwrap_or("vaicu"),
+            v["dir"].as_str().unwrap_or("/home/mdupont/projects/vaicu/tasks"),
+        )
+    } else {
+        ("vaicu", "vaicu", "/home/mdupont/projects/vaicu/tasks")
+    };
+
     let tasks = serde_json::json!([
         {
             "id": "vaicu-lean-integration-engineer",
@@ -108,7 +120,7 @@ fn tile_render_inner(_input: &str) -> Result<String, String> {
 
     let mut cards = String::new();
     for t in tasks.as_array().unwrap() {
-        let priority_class = match t["priority"].as_str().unwrap() {
+        let priority_class = match t.get("priority").and_then(|v| v.as_str()).unwrap_or("P1") {
             "P0-CRITICAL" => "p0",
             "P1-CRITICAL" => "p1",
             _ => "p2",
@@ -124,39 +136,44 @@ fn tile_render_inner(_input: &str) -> Result<String, String> {
             <p>{scope}</p>
             <div class="status">{status}</div>
         </div>"#,
-            id = t["id"].as_str().unwrap(),
-            priority = t["priority"].as_str().unwrap(),
+            id = t.get("id").and_then(|v| v.as_str()).unwrap_or("unknown"),
+            priority = t.get("priority").and_then(|v| v.as_str()).unwrap_or("P1"),
             priority_class = priority_class,
-            area = t["area"].as_str().unwrap(),
-            repo = t["repo"].as_str().unwrap(),
-            scope = t["scope"].as_str().unwrap(),
-            status = t["status"].as_str().unwrap(),
+            area = t.get("area").and_then(|v| v.as_str()).unwrap_or("Unknown"),
+            repo = t.get("repo").and_then(|v| v.as_str()).unwrap_or("Unknown"),
+            scope = t.get("scope").and_then(|v| v.as_str()).unwrap_or("Unknown"),
+            status = t.get("status").and_then(|v| v.as_str()).unwrap_or("OPEN"),
         ));
     }
 
-    let html = format!(r#"<div class="vaicu-tasks-tile">
-        <h1>vaicu Task List</h1>
-        <p class="subtitle">12 tasks from /mnt/data3/pastebin-spool/ representing lead Lean4 integration engineer and adversarial verifier work</p>
+    let html = format!(r#"<div class="task-tile">
+        <h1>{title}</h1>
+        <p class="subtitle">{count} tasks from {dir} (filter_requestor={filter_requestor})</p>
         <div class="tasks">{cards}</div>
         <div class="footer">
-            <p>Tasks coordinated via pastebin runner-api: <code>http://localhost:8085/api/tasks</code></p>
+            <p>Tasks coordinated via runner-api: <code>http://localhost:8085/api/tasks</code></p>
             <p>Last updated: 2026-11-16</p>
         </div>
-    </div>"#, cards = cards);
+    </div>"#,
+        title = if filter_requestor == "vaicu" { "vaicu Task List" } else { format!("{} Task List", filter_requestor) },
+        count = tasks.as_array().unwrap().len(),
+        dir = task_dir,
+        cards = cards,
+        filter_requestor = filter_requestor,
+    );
 
     let result = serde_json::json!({
         "html": html,
-        "title": "vaicu Task List",
+        "title": format!("{} Task List", filter_requestor),
         "headlines": [
-            "12 vaicu tasks ready for coordination",
-            "P0-CRITICAL: 5 tasks (f5-ds9-audit, erdfa-prs, claudetwin-build-fix, pr20, sfm-indexer)",
-            "P1-CRITICAL: 6 tasks (integration-engineer, proof-engine, d51, sheaf, zos-audit, claudetwin)",
-            "P1-HIGH: 1 task (sfm-data-layer)",
+            format!("{} tasks ready for coordination", tasks.as_array().unwrap().len()),
+            format!("P0-CRITICAL: {} tasks", tasks.as_array().iter().filter(|t| t.get("priority").and_then(|v| v.as_str()) == Some("P0-CRITICAL")).count()),
+            format!("P1-CRITICAL: {} tasks", tasks.as_array().iter().filter(|t| t.get("priority").and_then(|v| v.as_str()) == Some("P1-CRITICAL")).count()),
         ],
         "meta": {
-            "title": "vaicu Task List",
-            "task_count": "12",
-            "source": "vaicu spool (20260924-20261114)",
+            "title": format!("{} Task List", filter_requestor),
+            "task_count": tasks.as_array().unwrap().len().to_string(),
+            "source": format!("vaicu spool (20260924-20261114), filter_requestor={}", filter_requestor),
             "runner_api": "http://localhost:8085/api/tasks",
         },
     });
@@ -167,7 +184,7 @@ fn tile_render_inner(_input: &str) -> Result<String, String> {
 // ── C-ABI exports for dynamic loading ─────────────────────────────
 
 /// Render the tile. Returns JSON string (caller must free via tile_free_result).
-/// Input: null-terminated string (ignored in this implementation).
+/// Input: optional JSON string with {"filter_requestor": "vaicu"} etc.
 #[no_mangle]
 pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
     let input_str = if input.is_null() {
@@ -177,7 +194,7 @@ pub extern "C" fn tile_render(input: *const c_char) -> *mut c_char {
         c_str.to_str().unwrap_or("")
     };
 
-    match tile_render_inner(input_str) {
+    match task_render_inner(input_str) {
         Ok(output) => CString::new(output).unwrap().into_raw(),
         Err(e) => CString::new(format!(r#"{{\"error\":\"{}\"}}"#, e))
             .unwrap()

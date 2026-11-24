@@ -1,5 +1,5 @@
 [package]
-name = "vaicu-task-tile"
+name = "task-tile"
 version = "0.1.0"
 edition = "2021"
 
