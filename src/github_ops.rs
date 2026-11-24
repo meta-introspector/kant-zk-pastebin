@@ -224,7 +224,7 @@ pub fn state_json(cfg: &GithubConfig) -> Result<Value, String> {
 // Fetch — read-only, api.github.com, token if we have one
 // ---------------------------------------------------------------------------
 
-async fn gh_get(cfg: &GithubConfig, client: &reqwest::Client, path: &str) -> Result<Value, String> {
+pub async fn gh_get(cfg: &GithubConfig, client: &reqwest::Client, path: &str) -> Result<Value, String> {
     let url = format!("https://api.github.com{path}");
     let mut req = client
         .get(&url)

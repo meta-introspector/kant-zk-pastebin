@@ -273,38 +273,107 @@ fn html_escape(s: &str) -> String {
 /// — same-origin `<base>/gh-api` first, the gh zone (127.64.4.1:8460, the
 /// chrooted API's own address) when there is no nginx in front, exactly like
 /// the pipelight tile resolves the pipeline API.
+/// A call that fails retries on a backoff (network error, 5xx, 429) and drops
+/// the cached base first, so a card that went red while the API was restarting
+/// turns green on its own instead of waiting for the next click.
 const TILE_SCRIPT: &str = r##"<script>
 if (!window.ghTile) {
+  // Four tries after the first: 0.4 + 0.9 + 1.8 + 3.6 s, comfortably more than
+  // a service restart takes, and short enough to stay in one click's patience.
+  var ghRetryDelays = [400, 900, 1800, 3600];
+  // A base is re-probed this often, so restoring nginx (or starting the zone
+  // API) is picked up without a reload.
+  var ghBaseTtl = 30000;
   var ghBases = {};
-  var ghResolve = function (bp, cb) {
-    if (ghBases[bp]) { cb(ghBases[bp]); return; }
+  var ghNow = function () { return new Date().getTime(); };
+  var ghResolve = function (bp, cb, force) {
+    var key = bp || '';
+    var hit = ghBases[key];
+    if (hit && !force && (ghNow() - hit.at) < ghBaseTtl) { cb(hit.base); return; }
     var local = (bp || '').replace(/\/$/, '') + '/gh-api';
     fetch(local + '/health')
       .then(function (r) { if (!r.ok) { throw new Error('HTTP ' + r.status); } return r.text(); })
-      .then(function () { ghBases[bp] = local; cb(local); })
-      .catch(function () { ghBases[bp] = 'http://127.64.4.1:8460'; cb('http://127.64.4.1:8460'); });
+      .then(function () { ghBases[key] = { base: local, at: ghNow() }; cb(local); })
+      .catch(function () {
+        // An https page cannot reach the http zone fallback at all (mixed
+        // content is blocked before the request leaves), and behind nginx the
+        // same-origin path is the only base that can work. Retrying a base the
+        // browser refuses to contact just hides which side is broken, so on
+        // https keep the same-origin path and let the retry watch it come back.
+        var fallback = location.protocol === 'https:' ? local : 'http://127.64.4.1:8460';
+        ghBases[key] = { base: fallback, at: ghNow() };
+        cb(fallback);
+      });
   };
-  var ghPost = function (pre, bp, op, payload) {
+  // Worth trying again only if the request never landed or the far side said
+  // "not now": a 400/404/409 is the API answering us, and retrying will not
+  // change the answer.
+  var ghRetryable = function (status) {
+    return !status || status === 408 || status === 425 || status === 429 || status >= 500;
+  };
+  var ghPost = function (pre, bp, op, payload, attempt, tried) {
+    attempt = attempt || 0;
+    tried = tried || [];
     pre.style.display = 'block';
-    pre.textContent = '⌛ ' + op + ' …';
+    if (attempt === 0) { pre.textContent = '⌛ ' + op + ' …'; }
     ghResolve(bp, function (base) {
+      // Every base an attempt actually used: the give-up text names all of
+      // them, because "asked 127.64.4.1" alone hides that the https proxy
+      // was tried first and is usually the one that should work.
+      if (tried.indexOf(base) === -1) { tried.push(base); }
+      var status = 0;
       fetch(base + '/' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' },
                               body: JSON.stringify(payload) })
         .then(function (r) {
+          status = r.status;
           return r.text().then(function (t) {
-            if (!r.ok) { throw new Error('HTTP ' + r.status + ' — ' + t.trim()); }
+            if (!r.ok) {
+              var body = t.trim();
+              // An error page is not a diagnostic: nginx's 502 body is a page
+              // of HTML, and printing it would bury the one fact that matters.
+              if (body.charAt(0) === '<') {
+                body = (r.status === 502 || r.status === 503 || r.status === 504)
+                  ? 'the proxy is up and the API behind it is not'
+                  : 'an HTML error page instead of JSON';
+              } else if (body.length > 300) {
+                body = body.slice(0, 300) + '…';
+              }
+              var err = new Error('HTTP ' + r.status + ' — ' + body);
+              err.status = r.status;
+              throw err;
+            }
             return t;
           });
         })
         .then(function (t) {
           var text = t;
           try { text = JSON.stringify(JSON.parse(t), null, 2); } catch (e) { }
-          pre.textContent = text;
+          pre.textContent = (attempt ? '✅ recovered after ' + attempt + ' retr'
+            + (attempt === 1 ? 'y' : 'ies') + '\n\n' : '') + text;
         })
         .catch(function (e) {
-          pre.textContent = '❌ ' + e.message + '\n\nAsked the gh-actions API at ' + base
-            + '.\nOn 127.0.0.1:8090 there is no nginx in front, so the fallback is the'
-            + ' loopback port; behind nginx, location /gh-api/ must proxy to it.';
+          var st = e.status || status;
+          if (attempt < ghRetryDelays.length && ghRetryable(st)) {
+            // The base may be the thing that died (nginx reload, zone API
+            // restart): forget it so the retry probes again from scratch.
+            if (!st) { delete ghBases[bp || '']; }
+            var wait = ghRetryDelays[attempt];
+            pre.textContent = '⌛ ' + op + ' … retry ' + (attempt + 1) + '/'
+              + ghRetryDelays.length + ' in ' + wait + ' ms · ' + e.message;
+            setTimeout(function () { ghPost(pre, bp, op, payload, attempt + 1, tried); }, wait);
+            return;
+          }
+          pre.textContent = '❌ ' + e.message + (attempt
+              ? '\n\nGave up after ' + attempt + ' retr' + (attempt === 1 ? 'y' : 'ies')
+                + ' (' + ghRetryDelays.slice(0, attempt).join(', ') + ' ms).'
+              : '')
+            + '\n\nAsked the gh-actions API at ' + base
+            + (tried.length > 1 ? ' (tried ' + tried.join(', then ') + ')' : '')
+            + (base.indexOf('http://127.64.4.1') === 0
+              ? '.\nOn 127.0.0.1:8090 there is no nginx in front, so the fallback is the'
+                + ' loopback port; behind nginx, location /gh-api/ must proxy to it.'
+              : '.\nThat is this page\'s own /gh-api path: nginx proxies it to the chrooted'
+                + ' API, so check both the proxy and the service behind it.');
         });
     });
   };
@@ -699,6 +768,31 @@ mod tests {
         assert!(!is_safe_branch("../escape"));
         assert!(!is_safe_branch("trailing/"));
         assert!(!is_safe_branch("has space"));
+    }
+
+    #[test]
+    fn tile_retries_a_transient_failure_and_reprobes_the_base() {
+        let refs = parse_refs("github.com/a/b/pull/3");
+        let html = render_tile_html("20261114_x", "/pastebin", &refs);
+        // A bounded backoff ladder, so one click survives a service restart.
+        assert!(html.contains("var ghRetryDelays = [400, 900, 1800, 3600]"));
+        assert!(html.contains("ghPost(pre, bp, op, payload, attempt + 1, tried)"));
+        // The give-up text names every base tried, not just the last.
+        assert!(html.contains("tried ' + tried.join(', then ')"));
+        // Transient answers retry; the API saying no (400/404) does not.
+        assert!(html.contains("status === 429") && html.contains("status >= 500"));
+        // A network failure means the base itself may be gone: forget it so the
+        // retry probes same-origin and the zone again instead of reusing a dead
+        // choice, and let a cached choice expire.
+        assert!(html.contains("delete ghBases[bp || '']"));
+        assert!(html.contains("ghBaseTtl"));
+        // On https a retry must not chase the http zone (mixed content blocks
+        // it before it is sent): the same-origin path is kept instead.
+        assert!(html.contains("location.protocol === 'https:' ? local"));
+        // And an HTML error body is summarised, not dumped into the card.
+        assert!(html.contains("'the proxy is up and the API behind it is not'"));
+        // Recovery is visible in the output, not silent.
+        assert!(html.contains("✅ recovered after "));
     }
 
     #[test]

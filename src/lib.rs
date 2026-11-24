@@ -36,6 +36,7 @@ pub mod nix_skill;
 pub mod plugin;
 pub mod plugins;
 pub mod priority;
+pub mod pr_triage;
 pub mod rename;
 // Search core is dependency-light on purpose: `pastebin-wasm` includes the
 // same file, so browser and server answers cannot drift apart.

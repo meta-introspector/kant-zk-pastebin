@@ -23,6 +23,7 @@ use actix_cors::Cors;
 use actix_web::{web, App, HttpResponse, HttpServer, Responder};
 use kant_pastebin::github_ops::{self, GithubConfig};
 use kant_pastebin::github_refs::RefKind;
+use kant_pastebin::pr_triage;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -41,6 +42,18 @@ struct Req {
     worktree: Option<String>,
     branch: Option<String>,
     suite: Option<String>,
+}
+
+/// The triage request. `repos` is `["owner/repo", …]`; with none, the repos
+/// something already attached to are used — that is what "active" can mean
+/// without inventing a second registry. `max_prs` bounds the per-repo read
+/// (two GitHub requests per PR), default 10.
+#[derive(Debug, Default, Deserialize)]
+struct TriageReq {
+    #[serde(default)]
+    repos: Vec<String>,
+    #[serde(default)]
+    max_prs: Option<usize>,
 }
 
 /// A number that may arrive as `35` or `"35"`. The tile parses before it
@@ -305,6 +318,8 @@ async fn index() -> impl Responder {
             "POST /pull": "{owner,repo,number,branch?} — fetch refs/pull/N/head into a local branch",
             "POST /worktree": "{name,branch,owner?,repo?} — git worktree add under GH_WORKTREE_ROOT",
             "POST /test": "{worktree,suite?} — quick | unit | e2e inside that worktree",
+            "POST /triage": "{repos?:[owner/repo],max_prs?} — every open PR: Actions verdict, security read, priority",
+            "GET  /pr-queue": "the queue the last triage wrote",
         },
     }))
 }
@@ -320,6 +335,85 @@ async fn get_projects(cfg: web::Data<GithubConfig>) -> impl Responder {
     match github_ops::list_projects(&cfg) {
         Ok(v) => ok(v),
         Err(e) => bad(&e),
+    }
+}
+
+/// The queue file lives beside the record store: same volume, same owner, and
+/// a `pr-queue.json` that can be read without the API running.
+fn queue_path(cfg: &GithubConfig) -> std::path::PathBuf {
+    cfg.state_file
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("pr-queue.json")
+}
+
+/// Which repos to read. Explicit when the caller said so, otherwise the ones
+/// the record store has actually touched, deduped in first-seen order.
+fn triage_repos(cfg: &GithubConfig, req: &TriageReq) -> Result<Vec<(String, String)>, String> {
+    let mut pairs: Vec<(String, String)> = Vec::new();
+    if req.repos.is_empty() {
+        let state = github_ops::load_state(cfg)?;
+        for r in &state.records {
+            let p = (r.owner.clone(), r.repo.clone());
+            if !pairs.contains(&p) {
+                pairs.push(p);
+            }
+        }
+        if pairs.is_empty() {
+            return Err("no repos to triage: send {\"repos\":[\"owner/repo\"]}".to_string());
+        }
+    } else {
+        for spec in &req.repos {
+            let mut it = spec.split('/');
+            match (it.next(), it.next(), it.next()) {
+                (Some(o), Some(r), None) if !o.is_empty() && !r.is_empty() => {
+                    pairs.push((o.to_string(), r.to_string()));
+                }
+                _ => return Err(format!("not owner/repo: {spec}")),
+            }
+        }
+    }
+    Ok(pairs)
+}
+
+/// Read every open PR of the given repos, read its Actions verdict and its
+/// diff, rank it, and remember the queue. Slow by nature (two GitHub reads per
+/// PR) — the tile polls for the answer instead of this holding an actix
+/// worker hostage any longer than the reads take.
+async fn post_triage(cfg: web::Data<GithubConfig>, body: web::Json<TriageReq>) -> impl Responder {
+    let pairs = match triage_repos(&cfg, &body) {
+        Ok(p) => p,
+        Err(e) => return bad(&e),
+    };
+    let max_prs = body.max_prs.unwrap_or(10).clamp(1, 50);
+    match pr_triage::inventory(&cfg, &pairs, max_prs).await {
+        Ok(v) => {
+            let path = queue_path(&cfg);
+            if let Some(parent) = path.parent() {
+                let _ = std::fs::create_dir_all(parent);
+            }
+            // A queue that could not be remembered is still an answer; say so
+            // in the body rather than failing the request.
+            let mut v = v;
+            if let Err(e) = std::fs::write(&path, serde_json::to_vec_pretty(&v).unwrap_or_default()) {
+                v["note"] = json!(format!("queue not saved to {}: {e}", path.display()));
+            }
+            ok(v)
+        }
+        Err(e) => failed(&e),
+    }
+}
+
+/// The last computed queue, so a tile can show priorities without re-reading
+/// every PR (and without spending the rate limit).
+async fn get_pr_queue(cfg: web::Data<GithubConfig>) -> impl Responder {
+    let path = queue_path(&cfg);
+    match std::fs::read_to_string(&path) {
+        Ok(raw) => match serde_json::from_str::<Value>(&raw) {
+            Ok(v) => ok(v),
+            Err(e) => ok(json!({ "available": false, "path": path, "error": e.to_string() })),
+        },
+        Err(e) => ok(json!({ "available": false, "path": path, "error": e.to_string() })),
     }
 }
 
@@ -497,6 +591,8 @@ async fn main() -> std::io::Result<()> {
             .route("/pull", web::post().to(post_pull))
             .route("/worktree", web::post().to(post_worktree))
             .route("/test", web::post().to(post_test))
+            .route("/triage", web::post().to(post_triage))
+            .route("/pr-queue", web::get().to(get_pr_queue))
             // status tiles (selinux + zkperf): data + the one action
             .route("/selinux/status", web::get().to(get_selinux_status))
             .route("/zkperf/status", web::get().to(get_zkperf_status))
