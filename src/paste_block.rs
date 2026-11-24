@@ -116,6 +116,14 @@ pub fn store(record: &PasteBlock) -> Result<String, String> {
     }
 }
 
+/// PUT one block into a pool without pasting anything there.
+///
+/// The corpus tools (`repo-blocks`) write their own pool and have no paste to
+/// describe, so they need the transport without the paste record on top of it.
+pub fn put_block(base: &str, path: &str, description: &str, body: &[u8]) -> Result<String, String> {
+    http_put(base, path, description, body)
+}
+
 /// `POST <base>/block/<path>?description=<title>` with the block as the body.
 ///
 /// Hand-rolled HTTP/1.0: one request per connection, `Connection: close`, and
