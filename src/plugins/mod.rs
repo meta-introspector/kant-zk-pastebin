@@ -13,6 +13,7 @@ pub mod nora;
 pub mod pipelight;
 pub mod restore;
 pub mod pipelite;
+pub mod pr_queue;
 pub mod planner;
 pub mod screenshot;
 pub mod selinux;

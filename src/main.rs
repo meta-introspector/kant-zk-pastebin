@@ -1215,6 +1215,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
     registry.register(Box::new(plugins::restore::RestorePlugin::new()));
     registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
+    registry.register(Box::new(plugins::pr_queue::PrQueuePlugin::new()));
     registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
     registry.register(Box::new(plugins::fs_dedup::FsDedupPlugin::new()));
 

@@ -56,6 +56,29 @@ struct TriageReq {
     max_prs: Option<usize>,
 }
 
+/// The dispatch request: `{owner, repo, branch, sha?, workflow?}`. The branch
+/// is the ref GitHub runs on, so it is required; `sha` is only used to find the
+/// workflow that already ran on the PR's head, and `workflow` overrides that
+/// lookup. Nothing here decides *what* runs beyond naming one workflow.
+#[derive(Debug, Default, Deserialize)]
+struct DispatchReq {
+    #[serde(default)]
+    owner: String,
+    #[serde(default)]
+    repo: String,
+    #[serde(default, alias = "ref")]
+    branch: String,
+    #[serde(default)]
+    sha: String,
+    #[serde(default)]
+    workflow: Option<String>,
+    /// The PR's head repo (`owner/repo`). When it is not the repo being
+    /// dispatched in, the branch is a fork's and a workflow_dispatch is
+    /// impossible; the run the PR already made is re-run instead.
+    #[serde(default)]
+    head_repo: Option<String>,
+}
+
 /// A number that may arrive as `35` or `"35"`. The tile parses before it
 /// sends, but any client (a curl one-liner, an older cached page) may not, and
 /// "invalid type: string" is a worse answer than the number itself.
@@ -320,6 +343,7 @@ async fn index() -> impl Responder {
             "POST /test": "{worktree,suite?} — quick | unit | e2e inside that worktree",
             "POST /triage": "{repos?:[owner/repo],max_prs?} — every open PR: Actions verdict, security read, priority",
             "GET  /pr-queue": "the queue the last triage wrote",
+            "POST /dispatch": "{owner,repo,branch,sha?,workflow?} — run a workflow on a PR branch",
         },
     }))
 }
@@ -401,6 +425,32 @@ async fn post_triage(cfg: web::Data<GithubConfig>, body: web::Json<TriageReq>) -
             ok(v)
         }
         Err(e) => failed(&e),
+    }
+}
+
+/// Queue a GitHub Actions run on a PR's branch. A write, so it says exactly what
+/// it dispatched and hands back the run it can see; a dispatch GitHub accepted
+/// whose run has not appeared yet is still `dispatched: true` with `run: null`.
+async fn post_dispatch(cfg: web::Data<GithubConfig>, body: web::Json<DispatchReq>) -> impl Responder {
+    if body.owner.is_empty() || body.repo.is_empty() {
+        return bad("send {\"owner\":\"…\",\"repo\":\"…\",\"branch\":\"…\"}");
+    }
+    match pr_triage::dispatch(
+        &cfg,
+        &body.owner,
+        &body.repo,
+        &body.branch,
+        &body.sha,
+        body.workflow.as_deref(),
+        body.head_repo.as_deref(),
+    )
+    .await
+    {
+        Ok(v) => ok(v),
+        // A refused dispatch is the caller's to fix (naming, scope, a workflow
+        // without workflow_dispatch on) or GitHub's (rate limit), and the text
+        // says which; 400 is right for the first and close enough for the rest.
+        Err(e) => bad(&e),
     }
 }
 
@@ -593,6 +643,7 @@ async fn main() -> std::io::Result<()> {
             .route("/test", web::post().to(post_test))
             .route("/triage", web::post().to(post_triage))
             .route("/pr-queue", web::get().to(get_pr_queue))
+            .route("/dispatch", web::post().to(post_dispatch))
             // status tiles (selinux + zkperf): data + the one action
             .route("/selinux/status", web::get().to(get_selinux_status))
             .route("/zkperf/status", web::get().to(get_zkperf_status))
