@@ -9166,7 +9166,9 @@ pub async fn api_priority(req: HttpRequest) -> Result<HttpResponse> {
 pub async fn api_priority_item(path: web::Path<String>) -> Result<HttpResponse> {
     let spool = priority_spool();
     let id = path.into_inner();
-    match priority::item(&spool, &id) {
+    // `item_fresh`: the queue is a cached scan, and reading one paste should
+    // not report a buildable paste as missing because nobody has rescanned.
+    match priority::item_fresh(&spool, &id) {
         Some(item) => Ok(HttpResponse::Ok().json(serde_json::json!({
             "id": item.id,
             "state": item.state,

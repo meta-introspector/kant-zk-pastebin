@@ -109,6 +109,10 @@ pub fn render_tiles(paste_id: &str, base_path: &str, links: &Links, state: Optio
         .collect::<Vec<_>>()
         .join("");
 
+    // A paste whose only references are raw blocks carries content, not a tree:
+    // the scanner never queues it, so approving it can only fail. Offer the
+    // gate where a build is possible, and say why when it is not.
+    let buildable = links.is_candidate();
     let (state_label, state_class, run_line) = match state {
         Some(item) => {
             let run = match &item.last_run {
@@ -127,7 +131,12 @@ pub fn render_tiles(paste_id: &str, base_path: &str, links: &Links, state: Optio
             };
             (item.state.clone(), item.state.clone(), run)
         }
-        None => ("not queued".to_string(), "pending".to_string(), String::new()),
+        None if buildable => ("not queued".to_string(), "pending".to_string(), String::new()),
+        None => (
+            "nothing to build".to_string(),
+            "pending".to_string(),
+            String::new(),
+        ),
     };
     let log = match state.and_then(|i| i.last_run.as_ref()).and_then(|r| r.log.clone()) {
         Some(log) => format!(
@@ -147,14 +156,11 @@ priority <b style="color:#ffcc00">{priority}</b> · state <span id="links-state-
 </div>
 {run_line}
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
-<button style="background:#0f0;color:#000;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','approve')">✅ Approve build</button>
-<button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','reject')">❌ Reject</button>
-<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','')">↻ State</button>
-<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkLog('{paste}')">📜 Log</button>
+{gates}<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkLog('{paste}')">📜 Log</button>
 <button id="links-copy-{paste}" style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkLogCopy('{paste}')">📋 Copy</button>
 </div>
 {log}
-<div style="color:#666;font-size:11px;margin-top:6px">approval is the trigger: the worker fetches the code and runs its build/test recipe in the chroot. approving again re-runs.</div>
+<div style="color:#666;font-size:11px;margin-top:6px">{hint}</div>
 <script>
 if (!window.linkTile) {{
   window.linkTile = function (paste, bp, decision) {{
@@ -170,7 +176,13 @@ if (!window.linkTile) {{
     fetch(url, init)
       .then(function (r) {{
         return r.text().then(function (t) {{
-          if (!r.ok) {{ throw new Error('HTTP ' + r.status + ' — ' + t.trim().slice(0, 300)); }}
+          if (!r.ok) {{
+            // The server's reason, not a JSON blob: "nothing to build" is an
+            // answer, `HTTP 400 — {{"error":…}}` reads like a bug.
+            var msg = t.trim().slice(0, 300);
+            try {{ var j = JSON.parse(t); if (j.error) {{ msg = j.error; }} }} catch (e) {{}}
+            throw new Error(msg);
+          }}
           return JSON.parse(t);
         }});
       }})
@@ -232,7 +244,24 @@ if (!window.linkTile) {{
 </script>
 </div>"##,
         paste = id,
-        bp = bp,
+        gates = if buildable {
+            format!(
+                r#"<button style="background:#0f0;color:#000;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','approve')">✅ Approve build</button>
+<button style="background:#c33;color:#fff;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','reject')">❌ Reject</button>
+<button style="background:#2b3138;color:#ddd;padding:5px 12px;border:none;border-radius:4px;cursor:pointer" onclick="linkTile('{paste}','{bp}','')">↻ State</button>"#,
+                paste = id,
+                bp = bp
+            )
+        } else {
+            // Nothing to approve, so nothing to press: a block CID is the body
+            // of another paste, and the worker has no tree to fetch from it.
+            String::new()
+        },
+        hint = if buildable {
+            "approval is the trigger: the worker fetches the code and runs its build/test recipe in the chroot. approving again re-runs."
+        } else {
+            "nothing to build here: the only references are IPFS blocks (paste bodies), not a repository or a tree. To build something, link the commit or tree it lives in — a block CID is content, not code."
+        },
         github_block = if github.is_empty() {
             String::new()
         } else {
@@ -274,8 +303,24 @@ mod tests {
         assert!(html.contains("github.com/a/b"));
         assert!(html.contains("deadbeef"));
         assert!(html.contains("/api/priority/"));
+        assert!(html.contains("Approve build"));
         // The page must not offer to run anything itself.
         assert!(!html.contains("/plugin/"));
+    }
+
+    #[test]
+    fn a_paste_whose_only_reference_is_a_block_offers_nothing_to_approve() {
+        let links = links_for(
+            b"Title: t\n\nsee also bafkreiailjursk7pxy6egbenhchv5aepdaiy777ql6huivib6i7gnbplhe\n",
+        );
+        assert!(!links.is_empty());
+        assert!(!links.is_candidate());
+        let html = render_tiles("p1", "/pastebin", &links, None);
+        // The card exists — the block is worth linking — but it promises no build.
+        assert!(!html.contains("Approve build"));
+        // No button wired to `linkTile`, so nothing can post a decision for it.
+        assert!(!html.contains("linkTile('p1'"));
+        assert!(html.contains("nothing to build"));
     }
 
     #[test]

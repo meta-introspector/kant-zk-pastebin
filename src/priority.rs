@@ -819,6 +819,23 @@ pub fn item(spool: &str, id: &str) -> Option<Item> {
     items(spool).into_iter().find(|item| item.id == id)
 }
 
+/// The queue's entry for one paste, rescanning once if the cache predates it.
+///
+/// The queue is `scan.jsonl`, a cached walk of the spool, so a paste written a
+/// minute ago is legitimately absent from it. One entry should not answer
+/// "does not exist" about a file that is sitting in the spool: look again
+/// after a scan, and only then say no.
+pub fn item_fresh(spool: &str, id: &str) -> Option<Item> {
+    if let Some(item) = item(spool, id) {
+        return Some(item);
+    }
+    if !index_of(spool).contains_key(id) {
+        return None;
+    }
+    scan(spool).ok()?;
+    item(spool, id)
+}
+
 /// Record a human's decision. Returns the item as it now stands.
 pub fn decide(
     spool: &str,
@@ -834,6 +851,23 @@ pub fn decide(
     };
     if id.is_empty() || id.contains('/') || id.contains("..") {
         return Err("not a paste id".to_string());
+    }
+    // Approval is the trigger for a build, so it cannot depend on somebody
+    // having opened /priority since the paste was written: the queue here is a
+    // cached scan. Rescan once if the paste is in the spool but not in the
+    // cache, and if it still is not a candidate, say why — a paste whose only
+    // reference is a raw block has nothing to fetch and nothing to run.
+    if item(spool, id).is_none() {
+        if !index_of(spool).contains_key(id) {
+            return Err(format!("{} is not in the spool", id));
+        }
+        scan(spool)?;
+        if item(spool, id).is_none() {
+            return Err(format!(
+                "{} has nothing to build: its only links are block content (a paste body), not a repository or a tree",
+                id
+            ));
+        }
     }
     let dir = state_dir(spool);
     fs::create_dir_all(&dir).map_err(|e| format!("cannot create {}: {}", dir.display(), e))?;
@@ -1362,6 +1396,42 @@ code: https://github.com/octocat/Hello-World\n";
 
         decide(&spool, "p1", "reject", "tester", "no").unwrap();
         assert_eq!(item(&spool, "p1").unwrap().state, "rejected");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn approving_a_paste_written_after_the_scan_still_works() {
+        let dir = std::env::temp_dir().join(format!("priority-fresh-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        let spool = dir.to_str().unwrap().to_string();
+        std::env::set_var("PRIORITY_DIR", &spool);
+        // Three records: buildable, block-only, and one not in the spool at all.
+        fs::write(
+            Path::new(&spool).join("index.jsonl"),
+            "{\"id\":\"new\",\"filename\":\"new.txt\",\"timestamp\":\"20261124_142211\"}\n\
+             {\"id\":\"blk\",\"filename\":\"blk.txt\",\"timestamp\":\"20261124_142212\"}\n",
+        )
+        .unwrap();
+        fs::write(
+            Path::new(&spool).join("new.txt"),
+            "Title: t\n\nhttps://github.com/a/b/tree/main\n",
+        )
+        .unwrap();
+        fs::write(
+            Path::new(&spool).join("blk.txt"),
+            "Title: t\n\nbody, referring to bafkreiailjursk7pxy6egbenhchv5aepdaiy777ql6huivib6i7gnbplhe\n",
+        )
+        .unwrap();
+        // Nothing has scanned this spool: approval has to look, not assume.
+        assert!(item(&spool, "new").is_none());
+        let approved = decide(&spool, "new", "approve", "tester", "go").unwrap();
+        assert_eq!(approved.state, "approved");
+
+        let err = decide(&spool, "blk", "approve", "tester", "").unwrap_err();
+        assert!(err.contains("nothing to build"), "{}", err);
+        let err = decide(&spool, "missing", "approve", "tester", "").unwrap_err();
+        assert!(err.contains("not in the spool"), "{}", err);
         let _ = fs::remove_dir_all(&dir);
     }
 
