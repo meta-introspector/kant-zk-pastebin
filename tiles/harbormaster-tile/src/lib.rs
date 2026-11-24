@@ -20,14 +20,26 @@
 //!   - `noc.png`     that image rasterised here, with its data inside it
 //!   - `fleet.json`  the ledger the drawing was made from
 //!
-//! The fleet is read from the request: `?ships=forgejo:3000,pastebin:8090`
+//! The fleet is portd's registry. Every allocation in `ports/ports.json` is a
+//! berth, drawn with the owner and scope it was granted under, so the page is
+//! the *assignment as configuration* and the lantern is the measurement of it:
+//! declared is not the same fact as answering, and the office shows both.
+//!
+//! A request may name its own fleet instead: `?ships=forgejo:3000,pastebin:8090`
 //! (host defaults to 127.0.0.1), or `{"ships":[...]}` in the request body.
-//! With neither, the harbour is this host's own quay.
 //!
 //! Nothing here writes, and nothing runs: a probe is a TCP connect with a
 //! deadline. A ship that answers is under way; the tile does not log in to it.
+//!
+//! The same library is a ZOS plugin: `zos_plugin_invoke` answers
+//! `harbormaster_office`, `harbormaster_fleet`, `harbormaster_berths` and
+//! `harbormaster_noc`, so a host that has never heard of tiles can read the
+//! harbour as one operation. See `manifest.json` beside this crate.
 
+use std::ffi::{CStr, CString};
 use std::net::{TcpStream, ToSocketAddrs};
+use std::os::raw::{c_char, c_void};
+use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use base64::Engine as _;
@@ -81,6 +93,169 @@ pub unsafe extern "C" fn tile_free_result(pointer: *mut std::os::raw::c_char) {
 }
 
 // ---------------------------------------------------------------------------
+// The ZOS plugin ABI
+// ---------------------------------------------------------------------------
+//
+// The same library answers the host's plugin ABI, so the harbour is one
+// operation to a server that has never heard of `kant-tile/1`. The shape is
+// portd's: lifecycle symbols plus one `zos_plugin_invoke` that dispatches on an
+// operation name, because a host that does not know an operation's arguments
+// cannot call a per-operation symbol correctly.
+
+const PLUGIN_NAME: &str = "harbormaster";
+const PLUGIN_VERSION: &str = "0.1.0";
+const PLUGIN_DESCRIPTION: &str =
+    "harbormaster — the harbour's night watch: every berth portd's registry declares, and whether it answers";
+
+/// What `zos_plugin_init` was given. `registry` overrides `PORTD_REGISTRY`;
+/// `ships` is the same `name:port,…` spec the tile takes in `?ships=`.
+#[derive(Default)]
+struct Harbormaster {
+    registry: Option<String>,
+    ships: Option<String>,
+}
+
+impl Harbormaster {
+    fn from_config(config: &str) -> Self {
+        let parsed: serde_json::Value = serde_json::from_str(config).unwrap_or_default();
+        Harbormaster {
+            registry: parsed["registry"].as_str().map(str::to_string),
+            ships: parsed["ships"].as_str().map(str::to_string),
+        }
+    }
+
+    /// One operation. The call's own JSON may override the handle's config, so a
+    /// host can ask about another harbour without re-initialising the plugin.
+    fn invoke(&self, operation: &str, input: &str) -> String {
+        let per_call: serde_json::Value = serde_json::from_str(input).unwrap_or_default();
+        let registry = per_call["registry"]
+            .as_str()
+            .map(str::to_string)
+            .or_else(|| self.registry.clone());
+        let ships = per_call["ships"]
+            .as_str()
+            .map(str::to_string)
+            .or_else(|| self.ships.clone());
+
+        let mut query = std::collections::BTreeMap::new();
+        if let Some(ships) = ships {
+            query.insert("ships".to_string(), ships);
+        }
+        let request = Request {
+            query,
+            ..Request::default()
+        };
+        let fleet = Fleet::from_request(&request, registry.as_deref());
+
+        let answer = match operation {
+            "harbormaster_office" => serde_json::json!({
+                "ok": true,
+                "harbormaster": {
+                    "content_type": "text/html; charset=utf-8",
+                    "body": office_html(&fleet),
+                    "fleet_from": fleet.source,
+                }
+            }),
+            "harbormaster_fleet" => serde_json::json!({
+                "ok": true,
+                "harbormaster": fleet.ledger(),
+            }),
+            "harbormaster_berths" => serde_json::json!({
+                "ok": true,
+                "harbormaster": fleet.berths(),
+            }),
+            "harbormaster_noc" => serde_json::json!({
+                "ok": true,
+                "harbormaster": {
+                    "content_type": "image/svg+xml",
+                    "svg": fleet.svg(false),
+                }
+            }),
+            other => serde_json::json!({
+                "ok": false,
+                "error": format!(
+                    "the office keeps no '{other}': try harbormaster_office, harbormaster_fleet, harbormaster_berths, harbormaster_noc"
+                ),
+            }),
+        };
+        answer.to_string()
+    }
+}
+
+fn static_c_str(value: &'static str) -> *const c_char {
+    // The literals carry no interior NUL, so this cannot fail.
+    match CString::new(value) {
+        Ok(text) => text.into_raw() as *const c_char,
+        Err(_) => std::ptr::null(),
+    }
+}
+
+unsafe fn read_c_str(pointer: *const c_char) -> String {
+    if pointer.is_null() {
+        return String::new();
+    }
+    CStr::from_ptr(pointer).to_string_lossy().to_string()
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_name() -> *const c_char {
+    static_c_str(PLUGIN_NAME)
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_version() -> *const c_char {
+    static_c_str(PLUGIN_VERSION)
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_description() -> *const c_char {
+    static_c_str(PLUGIN_DESCRIPTION)
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_init(config_json: *const c_char) -> *mut c_void {
+    let config = unsafe { read_c_str(config_json) };
+    Box::into_raw(Box::new(Harbormaster::from_config(&config))) as *mut c_void
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_destroy(handle: *mut c_void) {
+    if !handle.is_null() {
+        unsafe { drop(Box::from_raw(handle as *mut Harbormaster)) };
+    }
+}
+
+/// Run one operation. The returned string belongs to the caller and must be
+/// handed to `zos_plugin_free_string`.
+#[no_mangle]
+pub extern "C" fn zos_plugin_invoke(
+    handle: *mut c_void,
+    operation: *const c_char,
+    json_input: *const c_char,
+) -> *mut c_char {
+    let operation = unsafe { read_c_str(operation) };
+    let input = unsafe { read_c_str(json_input) };
+    let answer = if handle.is_null() {
+        serde_json::json!({ "ok": false, "error": "no handle: call zos_plugin_init first" })
+            .to_string()
+    } else {
+        let plugin = unsafe { &*(handle as *const Harbormaster) };
+        plugin.invoke(&operation, &input)
+    };
+    match CString::new(answer.replace('\0', "")) {
+        Ok(text) => text.into_raw(),
+        Err(_) => std::ptr::null_mut(),
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn zos_plugin_free_string(pointer: *mut c_char) {
+    if !pointer.is_null() {
+        unsafe { drop(CString::from_raw(pointer)) };
+    }
+}
+
+// ---------------------------------------------------------------------------
 // The request and the answer
 // ---------------------------------------------------------------------------
 
@@ -115,8 +290,15 @@ fn error_response(status: u16, message: &str) -> Response {
 }
 
 fn render(input: &str) -> Response {
+    render_with(input, None)
+}
+
+/// `registry` overrides `PORTD_REGISTRY`: the tile passes `None` and reads the
+/// host's file, the zos plugin passes whatever its `zos_plugin_init` config
+/// named. One renderer, so the tile and the plugin cannot disagree.
+fn render_with(input: &str, registry: Option<&str>) -> Response {
     let request: Request = serde_json::from_str(input).unwrap_or_default();
-    let fleet = Fleet::from_request(&request);
+    let fleet = Fleet::from_request(&request, registry);
 
     match request.path.trim_matches('/') {
         "" => Response {
@@ -157,14 +339,27 @@ fn render(input: &str) -> Response {
 // The fleet
 // ---------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, Default)]
 enum Watch {
     /// The lantern answers at once.
     UnderWay,
     /// It answers, but late: the watch notes the fog.
     InFog,
     /// Nothing answers at the other end of the rope.
+    #[default]
     Aground,
+}
+
+impl Watch {
+    /// Drawing order: what answers is moored first, so a quay with room for ten
+    /// ships shows the harbour that is working before the one that is not.
+    fn rank(self) -> u8 {
+        match self {
+            Watch::UnderWay => 0,
+            Watch::InFog => 1,
+            Watch::Aground => 2,
+        }
+    }
 }
 
 impl Watch {
@@ -185,7 +380,7 @@ impl Watch {
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
+#[derive(Debug, Clone, Default, serde::Serialize)]
 struct Ship {
     name: String,
     host: String,
@@ -196,16 +391,31 @@ struct Ship {
     watch: Watch,
     /// Why it is where it is — the socket error, or the deadline it missed.
     note: String,
+    /// Who the registry says holds this berth. `None` when the fleet came from
+    /// a query rather than from the configuration.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    owner: Option<String>,
+    /// The scope the berth was granted under (`loopback`, `lan`, `edge`…).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scope: Option<String>,
+    /// The registry's own note for the row, if it has one.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    declared: Option<String>,
 }
 
 struct Fleet {
     ships: Vec<Ship>,
-    /// Where the fleet came from: the query, the body, or this host's own quay.
+    /// Where the fleet came from: the query, the body, or portd's registry.
     source: String,
     at: String,
+    /// The registry file the berths were read from, when they came from one.
+    registry: Option<String>,
 }
 
-/// The ships this host sails by default: its own quay.
+/// One berth as the registry declares it: owner, scope, note.
+type Declared = (String, Option<String>, Option<String>);
+
+/// The ships this host sails by default, when no registry can be read.
 const DEFAULT_FLEET: &[(&str, u16)] = &[
     ("nginx", 80),
     ("forgejo", 3000),
@@ -215,42 +425,188 @@ const DEFAULT_FLEET: &[(&str, u16)] = &[
     ("postgres", 5432),
 ];
 
+/// How many ships the quay has room for. The ledger keeps every berth; the
+/// drawing says how many of them it is showing.
+const DRAWN: usize = 10;
+
+/// portd's source of truth, the same file the ports tile reads. Overridable so
+/// a chroot or a test can point at its own registry.
+const DEFAULT_REGISTRY: &str = "/mnt/data3/projects_real/system-manager/ports/ports.json";
+
+/// One registry row, as portd writes it. Unknown fields are ignored: portd
+/// adds columns faster than this crate should have to care.
+#[derive(Debug, Clone, Default, Deserialize)]
+struct Allocation {
+    name: String,
+    port: u16,
+    #[serde(default)]
+    addr: Option<String>,
+    #[serde(default)]
+    owner: String,
+    #[serde(default)]
+    scope: Option<String>,
+    #[serde(default)]
+    note: Option<String>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct Registry {
+    #[serde(default)]
+    allocations: Vec<Allocation>,
+}
+
+fn registry_path(override_path: Option<&str>) -> PathBuf {
+    if let Some(path) = override_path {
+        return PathBuf::from(path);
+    }
+    PathBuf::from(std::env::var("PORTD_REGISTRY").unwrap_or_else(|_| DEFAULT_REGISTRY.to_string()))
+}
+
+/// The declared berths, and the file they came from. An unreadable registry is
+/// an error the caller states, never a fleet it invents.
+fn load_registry(override_path: Option<&str>) -> Result<(PathBuf, Vec<Allocation>), String> {
+    let path = registry_path(override_path);
+    let text = std::fs::read_to_string(&path)
+        .map_err(|error| format!("cannot read {}: {error}", path.display()))?;
+    let registry: Registry = serde_json::from_str(&text)
+        .map_err(|error| format!("cannot parse {}: {error}", path.display()))?;
+    Ok((path, registry.allocations))
+}
+
+fn own_quay() -> Vec<(String, String, u16)> {
+    DEFAULT_FLEET
+        .iter()
+        .map(|(name, port)| (name.to_string(), loopback(), *port))
+        .collect()
+}
+
 impl Fleet {
-    fn from_request(request: &Request) -> Self {
-        let (spec, source) = if let Some(ships) = request.query.get("ships") {
-            (ships.clone(), format!("query: {}", request.query.get("ships").cloned().unwrap_or_default()))
+    fn from_request(request: &Request, registry: Option<&str>) -> Self {
+        let (targets, declared, source, from) = if let Some(spec) = request.query.get("ships") {
+            let targets = parse_targets(spec);
+            if targets.is_empty() {
+                Self::from_registry(registry)
+            } else {
+                let declared = vec![None; targets.len()];
+                (targets, declared, format!("query: {spec}"), None)
+            }
         } else if let Some(body) = request.body.as_deref().map(str::trim).filter(|b| !b.is_empty()) {
             match serde_json::from_str::<FleetDoc>(body) {
-                Ok(doc) if !doc.ships.is_empty() => (
-                    doc.ships
+                Ok(doc) if !doc.ships.is_empty() => {
+                    let targets: Vec<_> = doc
+                        .ships
                         .iter()
-                        .map(|ship| format!("{}:{}:{}", ship.name, ship.host, ship.port))
-                        .collect::<Vec<_>>()
-                        .join(","),
-                    "body: ships".to_string(),
-                ),
-                _ => (String::new(), "this host's own quay".to_string()),
+                        .map(|ship| (ship.name.clone(), ship.host.clone(), ship.port))
+                        .collect();
+                    let declared = vec![None; targets.len()];
+                    (targets, declared, "body: ships".to_string(), None)
+                }
+                _ => Self::from_registry(registry),
             }
         } else {
-            (String::new(), "this host's own quay".to_string())
+            Self::from_registry(registry)
         };
 
-        let targets = parse_targets(&spec);
-        let targets = if targets.is_empty() {
-            DEFAULT_FLEET
-                .iter()
-                .map(|(name, port)| (name.to_string(), "127.0.0.1".to_string(), *port))
-                .collect()
-        } else {
-            targets
-        };
+        let mut ships = probe_all(&targets);
+        for (ship, grant) in ships.iter_mut().zip(declared) {
+            if let Some((owner, scope, note)) = grant {
+                ship.owner = Some(owner);
+                ship.scope = scope;
+                ship.declared = note;
+            }
+        }
 
-        let ships = probe_all(&targets);
         Fleet {
             ships,
             source,
             at: utc_stamp(),
+            registry: from,
         }
+    }
+
+    /// The berths portd's registry declares. A registry that cannot be read is
+    /// said so in `source`; it is not silently replaced by a plausible fleet.
+    fn from_registry(
+        registry: Option<&str>,
+    ) -> (Vec<(String, String, u16)>, Vec<Option<Declared>>, String, Option<String>) {
+        match load_registry(registry) {
+            Ok((path, rows)) if !rows.is_empty() => {
+                let targets = rows
+                    .iter()
+                    .map(|row| {
+                        (
+                            row.name.clone(),
+                            row.addr.clone().unwrap_or_else(loopback),
+                            row.port,
+                        )
+                    })
+                    .collect();
+                let declared = rows
+                    .iter()
+                    .map(|row| Some((row.owner.clone(), row.scope.clone(), row.note.clone())))
+                    .collect();
+                let source = format!(
+                    "portd registry {} ({} berths)",
+                    path.display(),
+                    rows.len()
+                );
+                (targets, declared, source, Some(path.display().to_string()))
+            }
+            Ok((path, _)) => (
+                own_quay(),
+                vec![None; DEFAULT_FLEET.len()],
+                format!(
+                    "portd registry {} declares no berths; this host's own quay",
+                    path.display()
+                ),
+                Some(path.display().to_string()),
+            ),
+            Err(why) => (
+                own_quay(),
+                vec![None; DEFAULT_FLEET.len()],
+                format!("this host's own quay (registry unreadable: {why})"),
+                None,
+            ),
+        }
+    }
+
+    /// The ships the quay has room for: what answers first, then what does not,
+    /// each by name. The ledger keeps every berth — a drawing is a view of the
+    /// fleet, not the fleet.
+    fn drawn(&self) -> Vec<&Ship> {
+        let mut order: Vec<&Ship> = self.ships.iter().collect();
+        order.sort_by(|a, b| {
+            a.watch
+                .rank()
+                .cmp(&b.watch.rank())
+                .then_with(|| a.name.cmp(&b.name))
+        });
+        order.truncate(DRAWN);
+        order
+    }
+
+    /// The assignment alone: what the registry declared, with no probe. This is
+    /// the configuration a caller can compare against what answers.
+    fn berths(&self) -> serde_json::Value {
+        let rows: Vec<_> = self
+            .ships
+            .iter()
+            .map(|ship| {
+                serde_json::json!({
+                    "name": ship.name,
+                    "host": ship.host,
+                    "port": ship.port,
+                    "owner": ship.owner,
+                    "scope": ship.scope,
+                    "note": ship.declared,
+                })
+            })
+            .collect();
+        serde_json::json!({
+            "registry": self.registry,
+            "count": rows.len(),
+            "berths": rows,
+        })
     }
 
     fn counts(&self) -> (usize, usize, usize) {
@@ -366,11 +722,8 @@ fn probe_all(targets: &[(String, String, u16)]) -> Vec<Ship> {
             .map(|handle| {
                 handle.join().unwrap_or_else(|_| Ship {
                     name: "unknown".to_string(),
-                    host: loopback(),
-                    port: 0,
-                    ms: None,
-                    watch: Watch::Aground,
                     note: "the watch panicked".to_string(),
+                    ..Ship::default()
                 })
             })
             .collect()
@@ -388,9 +741,8 @@ fn probe(name: String, host: String, port: u16) -> Ship {
                 name,
                 host,
                 port,
-                ms: None,
-                watch: Watch::Aground,
                 note: format!("{address}: {error}"),
+                ..Ship::default()
             }
         }
     };
@@ -400,9 +752,8 @@ fn probe(name: String, host: String, port: u16) -> Ship {
             name,
             host,
             port,
-            ms: None,
-            watch: Watch::Aground,
             note: format!("{address}: resolves to nothing"),
+            ..Ship::default()
         };
     };
 
@@ -415,15 +766,14 @@ fn probe(name: String, host: String, port: u16) -> Ship {
             } else {
                 format!("{ms} ms")
             };
-            Ship { name, host, port, ms: Some(ms), watch, note }
+            Ship { name, host, port, ms: Some(ms), watch, note, ..Ship::default() }
         }
         Err(error) => Ship {
             name,
             host,
             port,
-            ms: None,
-            watch: Watch::Aground,
             note: format!("{address}: {}", short_io(&error)),
+            ..Ship::default()
         },
     }
 }
@@ -556,10 +906,13 @@ fn scene(fleet: &Fleet, animate: bool) -> String {
         esc(&fleet.at)
     ));
 
-    // The ships. Each is moored along the quay; the lantern is the watch.
-    let count = fleet.ships.len().max(1);
+    // The ships. Each is moored along the quay; the lantern is the watch. The
+    // quay has room for `DRAWN` of them, so the drawing is a view of the fleet:
+    // the ledger below the water is the fleet.
+    let drawn = fleet.drawn();
+    let count = drawn.len().max(1);
     let span = 880.0 / count as f64;
-    for (index, ship) in fleet.ships.iter().enumerate() {
+    for (index, ship) in drawn.iter().enumerate() {
         let x = 300.0 + span * index as f64 + span / 2.0;
         let mast = QUAY - 24.0;
         let delay = (index as f64 * 0.41) % 3.4;
@@ -608,7 +961,7 @@ fn scene(fleet: &Fleet, animate: bool) -> String {
     // The ledger at the top: what the office is counting, and where it looked.
     svg.push_str(&format!(
         r#"<text x="46" y="44" fill='#eaf1ff' font-size="22" letter-spacing="2.5">HARBOURMASTER'S OFFICE</text>
-<text x="46" y="66" fill='#8ea4cc' font-size="12" letter-spacing="1.2">night watch · tile kant-tile/1 · {n} ships · fleet from {src}</text>
+<text x="46" y="66" fill='#8ea4cc' font-size="12" letter-spacing="1.2">night watch · tile kant-tile/1 · {n} berths · {drawn_n} drawn · fleet from {src}</text>
 <g font-size="12">
   <circle cx="880" cy="38" r="5" fill="{green}"/><text x="894" y="42" fill='#cfe0ff'>{under} under way</text>
   <circle cx="880" cy="60" r="5" fill="{amber}"/><text x="894" y="64" fill='#cfe0ff'>{fog} in fog</text>
@@ -616,10 +969,12 @@ fn scene(fleet: &Fleet, animate: bool) -> String {
 </g>
 <rect x="0" y="{QUAY:.0}" width="1200" height="0.6" fill='#33425f'/>
 <text x="1154" y="{:.0}" fill='#5f729a' font-size="10" text-anchor="end">noc.png carries this ledger</text>
+{hidden}
 </svg>
 "#,
         QUAY + 60.0,
         n = fleet.ships.len(),
+        drawn_n = drawn.len(),
         src = esc(&fleet.source),
         under = under,
         fog = fog,
@@ -627,6 +982,7 @@ fn scene(fleet: &Fleet, animate: bool) -> String {
         green = Watch::UnderWay.colour(),
         amber = Watch::InFog.colour(),
         red = Watch::Aground.colour(),
+        hidden = hidden_note(fleet, drawn.len()),
         QUAY = QUAY,
     ));
 
@@ -642,9 +998,60 @@ harbourmaster · <a style="color:#57ff9a;text-decoration:none" href="noc.svg">no
 <a style="color:#57ff9a;text-decoration:none" href="fleet.json">fleet.json</a> · fleet from {source}
 </div>
 {svg}
+{manifest}
 </div>"#,
         source = esc(&fleet.source),
-        svg = fleet.svg(true)
+        svg = fleet.svg(true),
+        manifest = manifest_html(fleet)
+    )
+}
+
+/// The truncation line under the quay. A drawing that shows ten of seventy-seven
+/// berths has to say so, or it is a picture of a smaller harbour.
+fn hidden_note(fleet: &Fleet, shown: usize) -> String {
+    if fleet.ships.len() <= shown {
+        return String::new();
+    }
+    format!(
+        r#"<text x="46" y="{y:.0}" fill='#ffc247' font-size="10">showing {shown} of {total} berths — fleet.json has all of them</text>"#,
+        y = QUAY + 52.0,
+        shown = shown,
+        total = fleet.ships.len()
+    )
+}
+
+/// The assignment as configuration: every berth the registry declares, with the
+/// owner and scope it was granted under, beside what the watch measured. This is
+/// the table the drawing cannot be: the drawing has room for ten ships, the
+/// registry has room for every row.
+fn manifest_html(fleet: &Fleet) -> String {
+    if fleet.registry.is_none() {
+        return String::new();
+    }
+    let mut rows = String::new();
+    for ship in &fleet.ships {
+        rows.push_str(&format!(
+            "<tr><td>{name}</td><td class=\"mono\">{host}:{port}</td><td>{owner}</td><td>{scope}</td><td style=\"color:{colour}\">{watch}</td></tr>",
+            name = esc(&ship.name),
+            host = esc(&ship.host),
+            port = ship.port,
+            owner = esc(ship.owner.as_deref().unwrap_or("-")),
+            scope = esc(ship.scope.as_deref().unwrap_or("loopback")),
+            colour = ship.watch.colour(),
+            watch = ship.watch.word(),
+        ));
+    }
+    format!(
+        r#"<div style="padding:10px;border-top:1px solid #1d2740;font:11px/1.5 ui-monospace,monospace;color:#8ea4cc">
+<div style="margin-bottom:6px;color:#cfe0ff">the manifest — portd's assignment as configuration ({count} berths)</div>
+<table style="width:100%;border-collapse:collapse">
+<tr style="color:#5f729a;text-align:left"><th>berth</th><th>socket</th><th>owner</th><th>scope</th><th>watch</th></tr>
+{rows}
+</table>
+<div style="margin-top:6px;color:#5f729a">declared is the registry's word; the watch is a 200 ms TCP connect. A berth can be granted and aground at once.</div>
+</div>"#,
+        count = fleet.ships.len(),
+        rows = rows
     )
 }
 
@@ -809,13 +1216,86 @@ mod tests {
 
     #[test]
     fn the_fleet_comes_from_the_query_first() {
-        let fleet = Fleet::from_request(&Request {
-            query: [("ships".to_string(), "a:1".to_string())].into_iter().collect(),
-            ..Request::default()
-        });
+        let fleet = Fleet::from_request(
+            &Request {
+                query: [("ships".to_string(), "a:1".to_string())]
+                    .into_iter()
+                    .collect(),
+                ..Request::default()
+            },
+            None,
+        );
         assert_eq!(fleet.ships.len(), 1);
         assert_eq!(fleet.ships[0].name, "a");
         assert!(fleet.source.starts_with("query"));
+    }
+
+    /// A registry on disk, as portd writes it, and the fleet read back from it.
+    fn write_registry(name: &str, body: &str) -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(name);
+        std::fs::write(&path, body).unwrap();
+        path
+    }
+
+    #[test]
+    fn the_berths_are_the_registry() {
+        let path = write_registry(
+            "harbormaster-registry-test.json",
+            r#"{"chroots":["ci"],"allocations":[
+                {"name":"cf-api","port":3323,"owner":"systemd:twitterstorm-cloudflare-api","scope":"loopback","note":"declared, not answering"},
+                {"name":"fast-goap-tile","port":8842,"owner":"systemd:fast-goap-tile","addr":"127.0.0.1"}
+            ]}"#,
+        );
+        let fleet = Fleet::from_request(&Request::default(), Some(path.to_str().unwrap()));
+        assert_eq!(fleet.ships.len(), 2);
+        assert!(fleet.source.contains("portd registry"), "{}", fleet.source);
+        assert_eq!(fleet.ships[0].name, "cf-api");
+        assert_eq!(fleet.ships[0].owner.as_deref(), Some("systemd:twitterstorm-cloudflare-api"));
+        assert_eq!(fleet.ships[0].scope.as_deref(), Some("loopback"));
+        assert_eq!(fleet.ships[0].declared.as_deref(), Some("declared, not answering"));
+
+        let ledger = fleet.ledger();
+        assert_eq!(ledger["ships"][0]["port"], 3323);
+        assert_eq!(ledger["ships"][0]["owner"], "systemd:twitterstorm-cloudflare-api");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn a_missing_registry_is_said_not_invented() {
+        let fleet = Fleet::from_request(&Request::default(), Some("/nonexistent/ports.json"));
+        assert!(fleet.source.contains("registry unreadable"), "{}", fleet.source);
+        assert_eq!(fleet.ships.len(), DEFAULT_FLEET.len());
+    }
+
+    #[test]
+    fn the_plugin_answers_the_berths_it_holds() {
+        let path = write_registry(
+            "harbormaster-plugin-test.json",
+            r#"{"allocations":[{"name":"cf-api","port":3323,"owner":"systemd:twitterstorm"}]}"#,
+        );
+        let plugin = Harbormaster::from_config(&format!(
+            r#"{{"registry":"{}"}}"#,
+            path.display()
+        ));
+
+        let berths: serde_json::Value =
+            serde_json::from_str(&plugin.invoke("harbormaster_berths", "")).unwrap();
+        assert_eq!(berths["ok"], true);
+        assert_eq!(berths["harbormaster"]["berths"][0]["name"], "cf-api");
+        assert_eq!(berths["harbormaster"]["berths"][0]["owner"], "systemd:twitterstorm");
+
+        let office: serde_json::Value =
+            serde_json::from_str(&plugin.invoke("harbormaster_office", "")).unwrap();
+        assert_eq!(office["ok"], true);
+        assert!(office["harbormaster"]["body"]
+            .as_str()
+            .unwrap()
+            .contains("cf-api"));
+
+        let unknown: serde_json::Value =
+            serde_json::from_str(&plugin.invoke("harbormaster_something", "")).unwrap();
+        assert_eq!(unknown["ok"], false);
+        let _ = std::fs::remove_file(&path);
     }
 
     #[test]
@@ -835,9 +1315,11 @@ mod tests {
                 ms: Some(3),
                 watch: Watch::UnderWay,
                 note: "3 ms".into(),
+                ..Ship::default()
             }],
             source: "test".into(),
             at: "2026-11-20 15:04:22 UTC".into(),
+            registry: None,
         };
         let svg = fleet.svg(true);
         assert!(svg.starts_with("<svg"));
@@ -858,9 +1340,11 @@ mod tests {
                 ms: Some(1),
                 watch: Watch::UnderWay,
                 note: "1 ms".into(),
+                ..Ship::default()
             }],
             source: "test".into(),
             at: "2026-11-20 15:04:22 UTC".into(),
+            registry: None,
         };
         let png = fleet.png().expect("a harbour can be drawn");
         assert_eq!(&png[..8], &[0x89, b'P', b'N', b'G', 0x0d, 0x0a, 0x1a, 0x0a]);

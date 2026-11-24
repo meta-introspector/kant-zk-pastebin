@@ -1,0 +1,40 @@
+{
+  "name": "harbormaster",
+  "version": "0.1.0",
+  "description": "harbormaster — the harbour's night watch: every berth portd's registry declares, and whether it answers",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/mnt/data3/kant/pastebin-cidrefs/tiles/harbormaster/libharbormaster_tile.so",
+  "source": "/mnt/data3/projects_real/pastebin/tiles/harbormaster-tile/src/lib.rs",
+  "build": "cargo build --release --manifest-path tiles/harbormaster-tile/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_description",
+      "zos_plugin_version",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "harbormaster_office",
+      "harbormaster_fleet",
+      "harbormaster_berths",
+      "harbormaster_noc"
+    ],
+    "tile": ["tile_ping", "tile_render", "tile_free_result"]
+  },
+  "config": {
+    "registry": "/mnt/data3/projects_real/system-manager/ports/ports.json",
+    "ships": "unset — the fleet is portd's registry; a call may override either field"
+  },
+  "integration": {
+    "pastebin": {
+      "tile": "harbormaster",
+      "tile_route": "/tile/harbormaster",
+      "paste": "20261120_150626_harbourmaster_s_office_the_night_watch_dqwk7aomrq6f",
+      "menu": "the nav dock, beside Tile mounts"
+    }
+  },
+  "documentation": "/mnt/data3/projects_real/pastebin/docs/TILE_MOUNT_PROTOCOL.md"
+}
