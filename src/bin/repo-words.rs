@@ -861,6 +861,24 @@ const SKIP_DIRS: &[&str] = &[
 ];
 const MAX_WALK_FILES: usize = 4000;
 const MAX_SOURCE_BYTES: usize = 512 * 1024;
+/// The files that *declare* dependencies, as opposed to importing them. A
+/// declared dependency is a promise the code may not have spent yet; it is the
+/// exact set where the source is only the used subset.
+const MANIFEST_NAMES: &[&str] = &[
+    "Cargo.toml",
+    "package.json",
+    "pyproject.toml",
+    "go.mod",
+    "Gemfile",
+    "composer.json",
+    "DESCRIPTION",
+];
+
+fn is_manifest(path: &str) -> bool {
+    let base = path.rsplit('/').next().unwrap_or(path);
+    MANIFEST_NAMES.contains(&base)
+        || (base.starts_with("requirements") && base.ends_with(".txt"))
+}
 
 fn walk_tree(
     db: &Odb,
@@ -891,7 +909,7 @@ fn walk_tree(
             0o100000 => {
                 *files += 1;
                 let extension = path.rsplit('.').next().unwrap_or_default();
-                if IMPORT_EXTENSIONS.contains(&extension) {
+                if IMPORT_EXTENSIONS.contains(&extension) || is_manifest(&path) {
                     out.push((path, oid));
                 }
             }
@@ -949,9 +967,13 @@ fn imports_of(path: &str, text: &str) -> Vec<(String, bool)> {
                     .or_else(|| line.strip_prefix("use "))
                     .or_else(|| line.strip_prefix("extern crate "));
                 if let Some(body) = body {
+                    // `use {a, b}` names no crate at all; `use foo::{bar}` names
+                    // `foo`. Take the first identifier-shaped segment, not the
+                    // first run of non-space characters.
                     let first = body
                         .trim_start_matches("::")
                         .split(|c: char| c == ':' || c == ';' || c == ' ')
+                        .map(|segment| segment.trim_matches(|c: char| !c.is_alphanumeric() && c != '_'))
                         .find(|segment| !segment.is_empty())
                         .unwrap_or_default();
                     let relative = matches!(first, "crate" | "self" | "super" | "std" | "core" | "alloc")
@@ -972,7 +994,12 @@ fn imports_of(path: &str, text: &str) -> Vec<(String, bool)> {
                     None
                 };
                 if let Some(spec) = spec {
-                    if spec.starts_with('.') {
+                    // `@/lib` and `~/x` are path aliases into this project, not
+                    // packages: only `@scope/name` names something installable.
+                    let alias = (spec.starts_with('@') && !spec.contains('/'))
+                        || spec.starts_with("@/")
+                        || spec.starts_with("~/");
+                    if spec.starts_with('.') || alias {
                         out.push((spec.to_string(), true));
                     } else {
                         let root = if spec.starts_with('@') {
@@ -1063,6 +1090,11 @@ fn imports(
     let mut read = 0usize;
     let mut local_modules: HashSet<String> = HashSet::new();
     for (path, _) in &files {
+        // A manifest's stem is not a module: `Cargo` is not a package called
+        // cargo, it is the word "cargo" written on a form.
+        if is_manifest(path) {
+            continue;
+        }
         let stem = path.rsplit('/').next().unwrap_or(path).split('.').next().unwrap_or(path);
         local_modules.insert(stem.to_string());
         if let Some((dir, _)) = path.split_once('/') {
@@ -1140,6 +1172,779 @@ fn imports(
     }
 }
 
+// ── manifests: what a project declares ────────────────────────────────────
+
+/// The strings inside quotes on a line, in order (`"a" 'b'` → `a`, `b`).
+fn quoted_strings(line: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current: Option<char> = None;
+    let mut buffer = String::new();
+    for character in line.chars() {
+        match current {
+            Some(quote) => {
+                if character == quote {
+                    current = None;
+                    out.push(std::mem::take(&mut buffer));
+                } else {
+                    buffer.push(character);
+                }
+            }
+            None => {
+                if character == '"' || character == '\'' {
+                    current = Some(character);
+                }
+            }
+        }
+    }
+    out
+}
+
+/// A dependency specifier reduced to the name: `numpy>=1.2` → `numpy`,
+/// `requests[socks]==2` → `requests`.
+fn py_name(spec: &str) -> Option<String> {
+    let spec = spec.trim();
+    if spec.is_empty() || spec.starts_with('-') || spec.contains("://") || spec.starts_with('#') {
+        return None;
+    }
+    let name = spec
+        .split(|c: char| c == '[' || c == '<' || c == '>' || c == '=' || c == '!' || c == '~' || c == ';' || c == '(' || c == ' ')
+        .next()
+        .unwrap_or("")
+        .trim();
+    if name.is_empty() || name.eq_ignore_ascii_case("python") {
+        return None;
+    }
+    Some(name.replace('_', "-").to_ascii_lowercase())
+}
+
+/// The top-level keys of one JSON object, found by name. Nested objects are
+/// skipped, so `version` inside a dependency's `{ ... }` is not a package.
+fn json_keys(text: &str, object_key: &str) -> Vec<String> {
+    let needle = format!("\"{object_key}\"");
+    let Some(found) = text.find(&needle) else {
+        return Vec::new();
+    };
+    let rest = &text[found + needle.len()..];
+    let Some(open) = rest.find('{') else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut depth = 0usize;
+    let mut in_string = false;
+    let mut escaped = false;
+    let mut buffer = String::new();
+    let mut pending = false;
+    for character in rest[open..].chars() {
+        if in_string {
+            if escaped {
+                escaped = false;
+                buffer.push(character);
+            } else if character == '\\' {
+                escaped = true;
+            } else if character == '"' {
+                in_string = false;
+                if depth == 1 {
+                    pending = true;
+                }
+            } else if depth == 1 {
+                buffer.push(character);
+            }
+            continue;
+        }
+        match character {
+            '"' => {
+                in_string = true;
+                buffer.clear();
+                pending = false;
+            }
+            '{' => depth += 1,
+            '}' => {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    break;
+                }
+            }
+            ':' if depth == 1 && pending => {
+                out.push(std::mem::take(&mut buffer));
+                pending = false;
+            }
+            character if !character.is_whitespace() => pending = false,
+            _ => {}
+        }
+    }
+    out
+}
+
+fn cargo_deps(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut section = String::new();
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some(header) = line.strip_prefix('[') {
+            section = header
+                .split(']')
+                .next()
+                .unwrap_or(header)
+                .trim()
+                .to_lowercase();
+            if let Some(name) = section.strip_prefix("dependencies.") {
+                if !name.is_empty() {
+                    out.push(name.to_string());
+                }
+            }
+            continue;
+        }
+        if !section.contains("dependencies") {
+            continue;
+        }
+        if let Some((key, _)) = line.split_once('=') {
+            let name = key.trim().trim_matches('"').trim_matches('\'').trim();
+            if !name.is_empty() && !name.contains(' ') {
+                out.push(name.to_string());
+            }
+        }
+    }
+    out
+}
+
+fn pyproject_deps(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut section = String::new();
+    let mut collecting = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if collecting {
+            for spec in quoted_strings(line) {
+                if let Some(name) = py_name(&spec) {
+                    out.push(name);
+                }
+            }
+            collecting = !line.contains(']');
+            continue;
+        }
+        if let Some(header) = line.strip_prefix('[') {
+            section = header
+                .split(']')
+                .next()
+                .unwrap_or(header)
+                .trim()
+                .to_lowercase();
+            continue;
+        }
+        let table = section == "tool.poetry.dependencies"
+            || section == "tool.poetry.dev-dependencies"
+            || section == "dependency-groups"
+            || section.ends_with("optional-dependencies");
+        if table {
+            if line.contains('[') {
+                for spec in quoted_strings(line) {
+                    if let Some(name) = py_name(&spec) {
+                        out.push(name);
+                    }
+                }
+                collecting = !line.contains(']');
+            } else if let Some((key, _)) = line.split_once('=') {
+                let key = key.trim().trim_matches('"').trim_matches('\'');
+                if let Some(name) = py_name(key) {
+                    out.push(name);
+                }
+            }
+            continue;
+        }
+        if section == "project" && line.starts_with("dependencies") && line.contains('[') {
+            for spec in quoted_strings(line) {
+                if let Some(name) = py_name(&spec) {
+                    out.push(name);
+                }
+            }
+            collecting = !line.contains(']');
+        }
+    }
+    out
+}
+
+fn requirements_deps(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let line = line.split('#').next().unwrap_or("").trim();
+            let line = line.split(" --").next().unwrap_or(line);
+            py_name(line)
+        })
+        .collect()
+}
+
+fn go_deps(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut block = false;
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.starts_with("require (") {
+            block = true;
+            continue;
+        }
+        if block && line.starts_with(')') {
+            block = false;
+            continue;
+        }
+        let spec = if block {
+            line
+        } else if let Some(rest) = line.strip_prefix("require ") {
+            rest
+        } else {
+            continue;
+        };
+        let module = spec.split_whitespace().next().unwrap_or("");
+        if module.is_empty() || module.starts_with("//") {
+            continue;
+        }
+        let name = module.split('/').take(3).collect::<Vec<_>>().join("/");
+        if name.contains('.') {
+            out.push(name);
+        }
+    }
+    out
+}
+
+fn gemfile_deps(text: &str) -> Vec<String> {
+    text.lines()
+        .filter_map(|line| {
+            let line = line.trim();
+            if !line.starts_with("gem ") && !line.starts_with("gem(") {
+                return None;
+            }
+            quoted_strings(line).into_iter().next()
+        })
+        .collect()
+}
+
+/// R's DESCRIPTION lists packages on indented continuation lines after the
+/// field name: `Imports:` then `    pkg (>= 1.0), other`.
+fn description_deps(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut collecting = false;
+    for raw in text.lines() {
+        if raw.starts_with(' ') || raw.starts_with('\t') {
+            if collecting {
+                for spec in raw.split(',') {
+                    if let Some(name) = py_name(spec.split('(').next().unwrap_or(spec)) {
+                        out.push(name);
+                    }
+                }
+            }
+            continue;
+        }
+        collecting = raw.starts_with("Imports:") || raw.starts_with("Depends:");
+        if collecting {
+            let rest = raw.split_once(':').map(|(_, rest)| rest).unwrap_or("");
+            for spec in rest.split(',') {
+                if let Some(name) = py_name(spec.split('(').next().unwrap_or(spec)) {
+                    out.push(name);
+                }
+            }
+        }
+    }
+    out
+}
+
+fn manifest_deps(path: &str, text: &str) -> (Vec<(String, String)>, Option<&'static str>) {
+    let base = path.rsplit('/').next().unwrap_or(path);
+    let (names, kind, lang) = match base {
+        "Cargo.toml" => (cargo_deps(text), "rust", Some("rust")),
+        "package.json" => {
+            let mut names = json_keys(text, "dependencies");
+            for key in ["devDependencies", "peerDependencies", "optionalDependencies"] {
+                names.extend(json_keys(text, key));
+            }
+            (names, "npm", Some("javascript"))
+        }
+        "pyproject.toml" => (pyproject_deps(text), "python", Some("python")),
+        "go.mod" => (go_deps(text), "go", Some("go")),
+        "Gemfile" => (gemfile_deps(text), "ruby", Some("ruby")),
+        "composer.json" => {
+            let mut names = json_keys(text, "require");
+            names.extend(json_keys(text, "require-dev"));
+            (names, "php", Some("php"))
+        }
+        "DESCRIPTION" => (description_deps(text), "r", Some("r")),
+        _ if base.starts_with("requirements") => (requirements_deps(text), "python", Some("python")),
+        _ => (Vec::new(), "", None),
+    };
+    (
+        names
+            .into_iter()
+            .filter(|name| !name.is_empty())
+            .map(|name| (name, kind.to_string()))
+            .collect(),
+        lang,
+    )
+}
+
+/// What one repository declares and imports: the arrows out of it, measured at
+/// its head commit. Own modules are excluded from the imported set before it is
+/// recorded, so a package count is a package count.
+#[derive(Serialize, Deserialize, Default, Clone)]
+struct RepoDeps {
+    #[serde(default)]
+    lang: String,
+    /// `(package, manifest kind)` pairs, deduplicated by package.
+    #[serde(default)]
+    declared: Vec<(String, String)>,
+    /// External packages and how many import statements name them.
+    #[serde(default)]
+    imports: Vec<(String, u32)>,
+    /// Files walked at the head commit, source files read, statements seen.
+    #[serde(default)]
+    files: u32,
+    #[serde(default)]
+    source: u32,
+    #[serde(default)]
+    statements: u32,
+}
+
+impl RepoDeps {
+    fn external(&self) -> BTreeSet<&str> {
+        self.declared
+            .iter()
+            .map(|(name, _)| name.as_str())
+            .chain(self.imports.iter().map(|(name, _)| name.as_str()))
+            .collect()
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+struct DepsArtifact {
+    v: u32,
+    at: u64,
+    #[serde(default)]
+    repos: BTreeMap<String, RepoDeps>,
+}
+
+fn load_deps(path: &str) -> Option<DepsArtifact> {
+    let bytes = std::fs::read(path).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+fn write_deps(path: &str, artifact: &DepsArtifact) -> Result<(), String> {
+    let body = serde_json::to_vec(artifact).map_err(|error| format!("deps json: {error}"))?;
+    let tmp = format!("{path}.tmp");
+    std::fs::write(&tmp, &body).map_err(|error| format!("{tmp}: {error}"))?;
+    std::fs::rename(&tmp, path).map_err(|error| format!("{path}: {error}"))
+}
+
+fn repo_deps(form: &RepoForm) -> Option<RepoDeps> {
+    let (db, _where) = match form {
+        RepoForm::Worktree(dir) => (Odb::open(&dir.join(".git")), dir),
+        RepoForm::Bare(dir) => (Odb::open(dir), dir),
+    };
+    let db = db?;
+    let tree = db.head_tree()?;
+    let mut files = Vec::new();
+    let mut walked = 0usize;
+    walk_tree(&db, &tree, "", &mut files, &mut walked, 0);
+
+    let mut declared: BTreeMap<String, String> = BTreeMap::new();
+    let mut lang = String::new();
+    for (path, oid) in &files {
+        if !is_manifest(path) {
+            continue;
+        }
+        let Some((kind, bytes)) = db.object(oid) else {
+            continue;
+        };
+        if kind != 3 || bytes.len() > MAX_SOURCE_BYTES {
+            continue;
+        }
+        let text = String::from_utf8_lossy(&bytes);
+        let (names, manifest_lang) = manifest_deps(path, &text);
+        if lang.is_empty() {
+            if let Some(found) = manifest_lang {
+                lang = found.to_string();
+            }
+        }
+        for (name, kind) in names {
+            declared.entry(name).or_insert(kind);
+        }
+    }
+
+    let mut local: HashSet<String> = HashSet::new();
+    for (path, _) in &files {
+        if is_manifest(path) {
+            continue;
+        }
+        let stem = path.rsplit('/').next().unwrap_or(path).split('.').next().unwrap_or(path);
+        local.insert(stem.to_string());
+        if let Some((dir, _)) = path.split_once('/') {
+            local.insert(dir.to_string());
+        }
+    }
+
+    let mut counts: BTreeMap<String, u32> = BTreeMap::new();
+    let mut statements = 0u32;
+    let mut source = 0u32;
+    let mut extensions: BTreeMap<&str, u32> = BTreeMap::new();
+    for (path, oid) in &files {
+        if is_manifest(path) {
+            continue;
+        }
+        let Some((kind, bytes)) = db.object(oid) else {
+            continue;
+        };
+        if kind != 3 || bytes.len() > MAX_SOURCE_BYTES {
+            continue;
+        }
+        source += 1;
+        let extension = path.rsplit('.').next().unwrap_or_default();
+        *extensions.entry(extension).or_insert(0) += 1;
+        let text = String::from_utf8_lossy(&bytes);
+        for (package, relative) in imports_of(path, &text) {
+            if relative || local.contains(&package) {
+                continue;
+            }
+            *counts.entry(package).or_insert(0) += 1;
+            statements += 1;
+        }
+    }
+
+    if lang.is_empty() {
+        let language = match extensions
+            .iter()
+            .max_by_key(|(_, count)| **count)
+            .map(|(name, _)| *name)
+        {
+            Some("rs") => Some("rust"),
+            Some("py") => Some("python"),
+            Some("js") | Some("ts") | Some("tsx") | Some("jsx") => Some("javascript"),
+            Some("go") => Some("go"),
+            Some("java") => Some("java"),
+            Some("rb") => Some("ruby"),
+            Some("c") | Some("h") => Some("c"),
+            Some("cc") | Some("cpp") | Some("hpp") => Some("c++"),
+            Some("lua") => Some("lua"),
+            _ => None,
+        };
+        lang = language.unwrap_or("unknown").to_string();
+    }
+
+    let mut ranked: Vec<(String, u32)> = counts.into_iter().collect();
+    ranked.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
+    Some(RepoDeps {
+        lang,
+        declared: declared.into_iter().collect(),
+        imports: ranked,
+        files: walked as u32,
+        source,
+        statements,
+    })
+}
+
+/// The `deps/<rel>` block: the arrows out of one repository, named exactly as
+/// manifests and source name them, trimmed to the same 4096-byte budget as
+/// every other block. The totals stay in the block even when the list is cut,
+/// so a capped block cannot be mistaken for a small project.
+fn deps_block(rel: &str, deps: &RepoDeps) -> Vec<u8> {
+    #[derive(Serialize)]
+    struct Record<'a> {
+        v: u32,
+        rel: &'a str,
+        lang: &'a str,
+        declared: &'a [(String, String)],
+        imports: &'a [(String, u32)],
+        declared_total: usize,
+        imports_total: usize,
+        files: u32,
+        source: u32,
+        statements: u32,
+    }
+    let mut declared = deps.declared.len();
+    let mut imports = deps.imports.len();
+    loop {
+        let body = Record {
+            v: 1,
+            rel,
+            lang: &deps.lang,
+            declared: &deps.declared[..declared],
+            imports: &deps.imports[..imports],
+            declared_total: deps.declared.len(),
+            imports_total: deps.imports.len(),
+            files: deps.files,
+            source: deps.source,
+            statements: deps.statements,
+        };
+        let encoded = serde_ipld_dagcbor::to_vec(&body).unwrap_or_default();
+        if encoded.len() <= BUDGET || (declared == 0 && imports == 0) {
+            return encoded;
+        }
+        if imports > declared {
+            imports = imports.saturating_sub(imports / 8 + 1);
+        } else {
+            declared = declared.saturating_sub(declared / 8 + 1);
+        }
+    }
+}
+
+/// The corpus pass: locate every repository in the pool, walk its head tree,
+/// read its manifests and source, and record the arrows out of it. Resumable —
+/// the artifact is rewritten every few hundred repositories, and a rerun skips
+/// what it already has unless `--full` says otherwise.
+fn deps_batch(
+    pool: &str,
+    roots: &[PathBuf],
+    out: &str,
+    jobs: usize,
+    limit: usize,
+    full: bool,
+    write_blocks: bool,
+) {
+    let mut artifact = if full {
+        DepsArtifact { v: 1, at: now(), repos: BTreeMap::new() }
+    } else {
+        load_deps(out).unwrap_or(DepsArtifact { v: 1, at: now(), repos: BTreeMap::new() })
+    };
+    artifact.v = 1;
+    let known = artifact.repos.len();
+
+    let entries = match list_entries(pool) {
+        Ok(entries) => entries,
+        Err(error) => fail(&format!("cannot list blocks: {error}")),
+    };
+    let existing: HashSet<String> = entries.iter().map(|entry| entry.path.clone()).collect();
+    let mut pending: Vec<String> = entries
+        .into_iter()
+        .map(|entry| entry.path)
+        .filter_map(|path| path.strip_prefix("repo/").map(|rel| rel.to_string()))
+        .filter(|rel| !artifact.repos.contains_key(rel))
+        .collect();
+    pending.truncate(limit);
+    eprintln!(
+        "{} repositories in {pool}, {known} already measured, {} to read",
+        artifact.repos.len() + pending.len(),
+        pending.len()
+    );
+    if pending.is_empty() {
+        write_deps(out, &artifact).unwrap_or_else(|error| fail(&error));
+        return;
+    }
+
+    let started = std::time::Instant::now();
+    let pending = std::sync::Arc::new(pending);
+    let next = std::sync::Arc::new(AtomicUsize::new(0));
+    let existing = std::sync::Arc::new(existing);
+    let roots = std::sync::Arc::new(roots.to_vec());
+    let pool_owned = std::sync::Arc::new(pool.to_string());
+    let (sender, receiver) = std::sync::mpsc::channel::<(String, RepoDeps)>();
+
+    let mut handles = Vec::new();
+    for _ in 0..jobs.min(pending.len().max(1)) {
+        let pending = pending.clone();
+        let next = next.clone();
+        let existing = existing.clone();
+        let roots = roots.clone();
+        let pool_owned = pool_owned.clone();
+        let sender = sender.clone();
+        handles.push(std::thread::spawn(move || loop {
+            let at = next.fetch_add(1, Ordering::Relaxed);
+            if at >= pending.len() {
+                return;
+            }
+            let rel = &pending[at];
+            let Some(form) = roots.iter().find_map(|root| gitpack::locate(root, rel)) else {
+                continue;
+            };
+            let Some(deps) = repo_deps(&form) else {
+                continue;
+            };
+            if write_blocks || !existing.contains(&format!("deps/{rel}")) {
+                let body = deps_block(rel, &deps);
+                let _ = put_block(&pool_owned, &format!("deps/{rel}"), &format!("deps of {rel}"), &body);
+            }
+            if sender.send((rel.clone(), deps)).is_err() {
+                return;
+            }
+        }));
+    }
+    drop(sender);
+
+    let mut received = 0usize;
+    let mut blocks = 0usize;
+    for (rel, deps) in receiver {
+        blocks += deps.external().len();
+        artifact.repos.insert(rel, deps);
+        received += 1;
+        if received % 500 == 0 {
+            let elapsed = started.elapsed().as_secs_f64();
+            let rate = received as f64 / elapsed.max(0.001);
+            let left = (pending.len() - received) as f64 / rate.max(0.001);
+            eprintln!(
+                "{received} of {} read in {elapsed:.0} s ({rate:.1}/s, {left:.0} s left), {} packages",
+                pending.len(),
+                artifact
+                    .repos
+                    .values()
+                    .map(|deps| deps.external().len())
+                    .sum::<usize>()
+            );
+            artifact.at = now();
+            write_deps(out, &artifact).unwrap_or_else(|error| fail(&error));
+        }
+    }
+    for handle in handles {
+        let _ = handle.join();
+    }
+    artifact.at = now();
+    write_deps(out, &artifact).unwrap_or_else(|error| fail(&error));
+    println!(
+        "{} repositories measured, {blocks} package arrows, {} declared, {} imported, {} s → {out}",
+        artifact.repos.len(),
+        artifact.repos.values().map(|deps| deps.declared.len()).sum::<usize>(),
+        artifact.repos.values().map(|deps| deps.imports.len()).sum::<usize>(),
+        started.elapsed().as_secs()
+    );
+}
+
+/// Who is included by the most: a ranking of packages by the number of projects
+/// that name them, declared or imported. The standard library has to be learned,
+/// not listed — a package that no repository in the pool provides and that most
+/// of a language's projects use is the language's own runtime, so it is set
+/// aside and counted separately rather than deleted.
+fn consumers(artifact: &DepsArtifact, top: usize) {
+    let mut declared_by: HashMap<String, usize> = HashMap::new();
+    let mut imported_by: HashMap<String, usize> = HashMap::new();
+    let mut users: HashMap<String, usize> = HashMap::new();
+    let mut statements: HashMap<String, u64> = HashMap::new();
+    let mut kinds: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for deps in artifact.repos.values() {
+        // A project that both declares and imports `serde` is still one user.
+        for name in deps.external() {
+            *users.entry(name.to_string()).or_insert(0) += 1;
+        }
+        for (name, kind) in &deps.declared {
+            *declared_by.entry(name.clone()).or_insert(0) += 1;
+            kinds.entry(name.clone()).or_default().insert(kind.clone());
+        }
+        for (name, count) in &deps.imports {
+            *imported_by.entry(name.clone()).or_insert(0) += 1;
+            *statements.entry(name.clone()).or_insert(0) += *count as u64;
+        }
+    }
+    // Providers: repositories named like the package. `serde` has a provider in
+    // the pool; `std` and `os` do not, whatever the vendored copies say.
+    let mut provider_count: HashMap<String, usize> = HashMap::new();
+    for rel in artifact.repos.keys() {
+        let tail = rel.rsplit('/').next().unwrap_or(rel);
+        provider_count
+            .entry(normalize_name(tail))
+            .and_modify(|count| *count += 1)
+            .or_insert(1);
+    }
+    let corpus = artifact.repos.len().max(1);
+    let mut ranked: Vec<(usize, String, usize, usize, u64)> = declared_by
+        .keys()
+        .chain(imported_by.keys())
+        .cloned()
+        .collect::<BTreeSet<String>>()
+        .into_iter()
+        .map(|name| {
+            let declared = declared_by.get(&name).copied().unwrap_or(0);
+            let imported = imported_by.get(&name).copied().unwrap_or(0);
+            let count = users.get(&name).copied().unwrap_or(0);
+            let count_statements = statements.get(&name).copied().unwrap_or(0);
+            (count, name, declared, imported, count_statements)
+        })
+        .collect();
+    ranked.sort_by(|left, right| right.0.cmp(&left.0).then_with(|| left.1.cmp(&right.1)));
+    let providers = |name: &str| {
+        let tail = normalize_name(name.rsplit('/').next().unwrap_or(name));
+        provider_count.get(&tail).copied().unwrap_or(0)
+    };
+    println!(
+        "{} repositories, {} distinct package names; ranking by how many include them:\n",
+        corpus,
+        ranked.len()
+    );
+    println!("{:>6}  {:<34} {:>8} {:>8} {:>7}  {}", "repos", "package", "declared", "imported", "stmts", "declared in / provider");
+    let mut shown = 0;
+    let mut stdlib_candidates = 0;
+    for (users, name, declared, imported, count) in &ranked {
+        let provider = providers(name);
+        // Two ways a name reads as language furniture: nobody declares it but
+        // everybody imports it (the manifest is where a real dependency shows
+        // up), or it has no provider repo and sits in a quarter of the corpus.
+        // Advisory only — a name can be a real crate *and* a builtin elsewhere,
+        // which is exactly why nothing is deleted on this signal.
+        let rarely_declared = *imported >= 100 && *declared * 8 < *imported;
+        let no_provider = provider == 0 && *users * 4 >= corpus;
+        let stdlib = rarely_declared || no_provider;
+        let kind = kinds
+            .get(name)
+            .map(|kinds| kinds.iter().cloned().collect::<Vec<_>>().join(","))
+            .unwrap_or_else(|| "-".to_string());
+        if stdlib {
+            stdlib_candidates += 1;
+            if shown < top {
+                let why = if rarely_declared { "never declared" } else { "no provider" };
+                println!("{users:>6}  {name:<34} {declared:>8} {imported:>8} {count:>7}  {kind} / {provider} provider(s), stdlib? ({why})");
+                shown += 1;
+            }
+            continue;
+        }
+        if shown >= top {
+            break;
+        }
+        println!("{users:>6}  {name:<34} {declared:>8} {imported:>8} {count:>7}  {kind} / {provider} provider(s)");
+        shown += 1;
+    }
+    println!(
+        "\n{stdlib_candidates} package names look like language furniture \
+         (imported ≥100×, declared <12.5% of that, or no provider and used by ≥25% of the corpus); 
+         candidates, not deletions"
+    );
+}
+
+/// The consumer of the most packages: out-degree rank. A metaproject has forty
+/// external packages; a library has two.
+fn integrators(artifact: &DepsArtifact, top: usize) {
+    let mut ranked: Vec<(usize, &str, &RepoDeps)> = artifact
+        .repos
+        .iter()
+        .map(|(rel, deps)| (deps.external().len(), rel.as_str(), deps))
+        .filter(|(degree, _, _)| *degree > 0)
+        .collect();
+    ranked.sort_by(|left, right| {
+        right
+            .0
+            .cmp(&left.0)
+            .then_with(|| left.1.cmp(right.1))
+    });
+    println!(
+        "{} repositories with at least one package; ranking by distinct packages consumed:\n",
+        ranked.len()
+    );
+    for (degree, rel, deps) in ranked.iter().take(top) {
+        let sample: Vec<String> = deps
+            .imports
+            .iter()
+            .take(6)
+            .map(|(name, count)| format!("{name}×{count}"))
+            .collect();
+        println!(
+            "{degree:>4}  {rel}  [{}] declared {} imported {} stmts {}",
+            deps.lang,
+            deps.declared.len(),
+            deps.imports.len(),
+            deps.statements
+        );
+        if !sample.is_empty() {
+            println!("      {}", sample.join(", "));
+        }
+    }
+}
+
 fn main() {
     let mut pool = "http://127.0.0.1:8155".to_string();
     let mut out = "/mnt/data3/kant/repo-index/words.json".to_string();
@@ -1160,6 +1965,11 @@ fn main() {
     let mut search_query: Option<String> = None;
     let mut similar_to: Option<String> = None;
     let mut imports_of: Option<String> = None;
+    let mut deps_out = "/mnt/data3/kant/repo-index/deps.json".to_string();
+    let mut run_deps = false;
+    let mut write_deps_blocks = false;
+    let mut show_consumers = false;
+    let mut show_integrators = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -1224,6 +2034,13 @@ fn main() {
             "--imports" => {
                 imports_of = Some(args.next().unwrap_or_else(|| fail("--imports needs a repository")))
             }
+            "--deps" => run_deps = true,
+            "--deps-out" => {
+                deps_out = args.next().unwrap_or_else(|| fail("--deps-out needs a path"))
+            }
+            "--write-deps-blocks" => write_deps_blocks = true,
+            "--consumers" => show_consumers = true,
+            "--integrators" => show_integrators = true,
             "-h" | "--help" => {
                 println!(
                     "repo-words — name parts, WordNet synonyms and README addresses\n\
@@ -1247,7 +2064,14 @@ fn main() {
                      --search <words>\t which projects answer these words\n\
                      --similar <rel>\t which projects look like this one (cosine)\n\
                      --imports <rel>\t what this project's code imports, and who provides it\n\
-                     --top <n>\t\t results to show (default 20)"
+                     --top <n>\t\t results to show (default 20)\n\
+                     \n\
+                     The package graph, over the whole pool:\n\
+                     --deps\t\t\t read every head tree: manifests and imports, resumable\n\
+                     --deps-out <file>\t artifact to write and to read back (default {deps_out})\n\
+                     --write-deps-blocks\t store each project as a deps/<rel> block\n\
+                     --consumers\t\t which packages are included by the most projects\n\
+                     --integrators\t\t which projects consume the most packages"
                 );
                 return;
             }
@@ -1285,6 +2109,21 @@ fn main() {
     if let Some(rel) = imports_of {
         let artifact = load_service(&words_path);
         imports(&root_list, &rel, artifact.as_ref().map(|artifact| &artifact.repos), top);
+        return;
+    }
+    if show_consumers || show_integrators {
+        let artifact = load_deps(&deps_out)
+            .unwrap_or_else(|| fail(&format!("no package graph at {deps_out}; run --deps first")));
+        if show_consumers {
+            consumers(&artifact, top);
+        }
+        if show_integrators {
+            integrators(&artifact, top);
+        }
+        return;
+    }
+    if run_deps {
+        deps_batch(&pool, &root_list, &deps_out, jobs, limit, full, write_deps_blocks);
         return;
     }
 

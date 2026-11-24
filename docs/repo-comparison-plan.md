@@ -321,9 +321,11 @@ extensions even when they sit in the same repository. Names and READMEs are
   approximate; the root set is exact, which is why it should score, not block.
 - **Standard library has to be learned, not listed.** Python's `os` and Rust's
   `std` are imported by most of the corpus and provided by none of it; a curated
-  list rots. The measurable rule: a package name that no repository provides, and
-  that appears in a large fraction of the projects whose language matches, is
-  stdlib. Everything else is a real arrow.
+  list rots. The measurable rule, as implemented: a name imported ≥100 times and
+  declared in under an eighth of those projects is furniture (a manifest is where
+  a real dependency shows up), or a name that no repository provides and that sits
+  in a quarter of the corpus. Either way the edge stays in the graph and carries a
+  `stdlib?` marker — the rule ranks, it does not delete.
 
 What that needs, in order:
 
@@ -352,6 +354,90 @@ What that needs, in order:
    so the import layer should be spent on similarity, not on finding duplicates
    the refs already found.
 
+### Measured: manifests and imports across the pool
+
+Steps 1–3 above are done for the cheap half of the edge: manifests are parsed and
+source imports are counted per repository, written to `deps.json` and mirrored
+into `deps/<rel>` blocks. The function table is still the open half.
+
+| measured | value |
+| --- | --- |
+| repositories read | 22,768 of 22,964 |
+| package arrows | 3,710,097 |
+| declared (manifest) | 492,486 |
+| imported (source) | 3,381,042 |
+| distinct package names | 2,179,901 |
+| wall time, 64 jobs | 6,139 s (3.7 repos/s) |
+
+The pass is resumable (`deps.json` is rewritten every 500 repositories via
+tmp-and-rename) and a rerun without `--full` only reads what moved, so the
+number to maintain is the incremental one, not the 6,139 s.
+
+In-degree — who is included by the most projects (`--consumers --top 30`):
+
+| repos | package | declared | imported | statements |
+| ---: | --- | ---: | ---: | ---: |
+| 7,189 | `os` | 8 | 7,188 | 161,620 |
+| 6,364 | `sys` | 0 | 6,364 | 152,450 |
+| 5,206 | `json` | 147 | 5,139 | 124,544 |
+| 4,769 | `time` | 331 | 4,622 | 87,627 |
+| 4,757 | `re` | 0 | 4,757 | 60,994 |
+| 3,964 | `tempfile` | 1,244 | 3,666 | 35,363 |
+| 3,680 | `pathlib` | 6 | 3,680 | 116,010 |
+| 3,622 | `argparse` | 36 | 3,622 | 50,039 |
+| 3,099 | `serde` | 3,074 | 2,584 | 89,364 |
+| 3,035 | `collections` | 8 | 3,029 | 49,868 |
+| 2,835 | `serde_json` | 2,822 | 1,747 | 35,472 |
+| 2,606 | `typescript` | 2,598 | 122 | 1,614 |
+
+The split between the two columns is the useful part. `os`, `sys`, `re`,
+`collections`, `pathlib`, `__future__` are imported by thousands and declared by
+none — that is what language furniture looks like from the outside, and it is
+why the rule is measured: 20 names cleared it (imported ≥100 and declared
+<12.5% of that, or no provider and used by ≥25% of the corpus) and are printed
+with a `stdlib?` marker that never deletes an edge. `serde` and `typescript` sit
+at the other end: declared by almost every user and imported by fewer, because a
+manifest outlives the code that used it. `tempfile` (1,244 declared, 3,666
+imported) is the boundary case that shows the threshold is doing work rather
+than just finding the obvious ones.
+
+Out-degree — the integrators, the projects that consume the most distinct
+packages (`--integrators --top 20`):
+
+| packages | project | lang | declared | imported | statements |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 36,873 | `github.com/projectcalico/calico` | go | 394 | 36,537 | 99,951 |
+| 34,694 | `github.com/oracle/terraform-provider-oci` | go | 64 | 34,631 | 201,778 |
+| 31,884 | `github.com/rossoctl/cortex` | go | 146 | 31,749 | 72,222 |
+| 26,718 | `github.com/ethereum-optimism/optimism` | go | 270 | 26,452 | 61,794 |
+| 26,629 | `github.com/lox/tailscale` | javascript | 439 | 26,227 | 62,618 |
+| 26,475 | `github.com/vllm-project/semantic-router` | javascript | 228 | 26,306 | 68,536 |
+| 26,277 | `github.com/influxdata/telegraf` | go | 523 | 25,769 | 94,505 |
+| 25,921 | `github.com/go-gitea/gitea` | go | 370 | 25,590 | 68,751 |
+| 25,641 | `github.com/hashicorp/terraform` | go | 233 | 25,419 | 101,448 |
+| 24,812 | `github.com/onflow/flow-go` | go | 359 | 24,466 | 70,417 |
+
+High out-degree is the signature the design predicted: these are metaprojects —
+providers, orchestrators, harnesses — not libraries. The counts are inflated by
+Go's fully-qualified import paths (`github.com/projectcalico×6,624` and
+`github.com/onsi×1,221` are one path each in the source, split at the second
+slash), so compare within a language, not across.
+
+What the numbers do not support yet, stated plainly:
+
+- **No function column.** These are file-level arrows. The edge really lands in
+  a function that calls the package, and that table is not built; until it is,
+  `statements` is a proxy for how much code a project carries, not evidence that
+  any particular function uses a package.
+- **Names are one flat namespace.** `os` is Python's module, a Ruby `require`, and
+  a Node builtin, and the corpus merges all three. The `declared in` column shows
+  which manifests used a name, not which language the import came from.
+- **Go and Java-style paths lose their tail.** Prefixes like `github.com/onsi` are
+  counted as packages, so Go out-degree over-counts and Go in-degree under-counts
+  relative to crates and npm names.
+- **Still unparsed.** Java/.NET manifests (no in-tree manifest convention in the
+  pool), plus README-fenced code sampled as prose.
+
 ## Order of work
 
 1. tier 3: emit the ref inverted index beside the content index, capped per
@@ -365,8 +451,9 @@ What that needs, in order:
 5. surface the result as a section of the `shmem-repos` tile, next to the
    existing exact-copy clusters, reading `words-service.json` and the
    `service/repo-words` heartbeat for freshness;
-6. the import layer above, starting with manifests, then `deps/<rel>` blocks,
-   then the corpus pass that gives the leaderboards.
+6. ~~the import layer: manifests, `deps/<rel>` blocks, the corpus pass~~ — done
+   for file-level arrows (measured above); next is the function table, where an
+   edge is a function calling a package rather than a file importing it.
 
 Done: the bare-mirror backfill (21,250 READMEs, tier 2), the service that keeps
 it current, and the query layer (`--search`, `--similar`, `--imports`).
@@ -396,6 +483,13 @@ repo-words --watch 300 --jobs 64 \
 repo-words --search diagonalize --top 10
 repo-words --similar github.com/meta-introspector/ipld-car-ipc-shmem-linux-tasks/diagonalize
 repo-words --imports github.com/meta-introspector/ipld-car-ipc-shmem-linux-tasks/diagonalize
+
+# the package graph: the full pass writes deps.json, and the blocks mirror it
+repo-words --deps --jobs 64 --roots /mnt/data1/git,/mnt/data3/git \
+           --deps-out /mnt/data3/kant/repo-index/deps.json --write-deps-blocks
+
+repo-words --consumers --top 30     # in-degree: who is included the most
+repo-words --integrators --top 20   # out-degree: who consumes the most
 ```
 
 Bare mirrors are not all named `X.git`: `…/ipld-car-ipc-shmem-linux-tasks/diagonalize`
