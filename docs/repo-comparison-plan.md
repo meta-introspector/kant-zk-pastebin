@@ -43,7 +43,7 @@ and 2 are already implemented; 3 is the next piece.
 |---|---|---|---|
 | 0 | same block bytes? | sha256 at write time, free | 0 (every block carries its own path) |
 | 1 | same record address? | hash join, O(N) | 522 copies |
-| 2 | same README bytes? | hash join over `readme/<rel>` blocks | 181 pairs, 4 copies |
+| 2 | same README bytes? | hash join over `readme/<rel>` blocks | 2,333 pairs, 347 copies, 209 near |
 | 3 | same ref at the same oid? | inverted index, 0.1 s in python | 1,359 pairs |
 | 4 | how similar, in numbers? | Jaccard over ref signatures: 0.0 s for 1,359 pairs | 766 pairs ≥ 0.5 |
 | 5 | same repository, proven? | full ref map + pack stems + object counts, pairwise | the answer |
@@ -75,13 +75,33 @@ held by more than `df` repositories skipped:
 | shared name part | 16 | 46,533 | 344/413 | 599/766 |
 | shared name part | 64 | 176,864 | 401/413 | 706/766 |
 | shared part **or synonym** | 16 | 57,304 | 342/413 | 594/766 |
-| shared README bytes | — | 181 | 4/413 | 9/766 |
+| shared README bytes | — | 2,333 | 347/413 | 484/766 |
 
 Read down the parts column: to find even 401 of 413 copies, token blocking
 proposes 176,864 pairs — 39× what identical name costs for *worse* recall, at
 0.2% precision against name's 7.8%. Any shared token is not evidence of a
 shared project: one common word is enough, and `test`/`api`/`docs` are in half
 the corpus.
+
+README bytes, now that they are read out of the bare mirrors, are the strongest
+of the three cheap signals: 2,333 pairs for 347 of 413 copies — 14.9% precision,
+twice the name index's, at half its size.
+
+And they compose. The three candidate sets together:
+
+| ladder | pairs | copies found | near-dups found |
+|---|---|---|---|
+| identical name | 4,519 | 354/413 | 650/766 |
+| ref postings (df ≤ 16) | 1,359 | **413/413** | **766/766** |
+| identical README | 2,333 | 347/413 | 484/766 |
+| **union of the three** | **6,460** | **413/413** | **766/766** |
+
+6,460 pairs out of 264 million, and **no copy and no near-duplicate is missed
+by any of the three**. The ref ladder alone is enough — it is exact by
+construction — which is the useful part: the other two are what remains legible
+when the refs are not, or when the repository is not. Name equality reaches 650
+of the 766 near-duplicates for 4,519 pairs; README bytes reach 484 for 2,333.
+Neither is redundant with the refs, and neither is a copy detector on its own.
 
 WordNet makes it strictly worse: +23% pairs (46,533 → 57,304) and two *fewer*
 copies, because a synonym joins two posting lists into one wider bucket that
@@ -100,33 +120,108 @@ Scoring by part overlap is where they earn their place; proposing pairs is not.
 
 ## README: the one content signal that survives a dead repository
 
-Of 22,964 repository blocks, **2,144 still exist on disk** and only **926** have
-a README this tool can read: 1,072 survivors are bare mirrors whose README is
-inside the pack, and 10,748 paths are gone entirely. That ratio is the argument
-for tier 2 — a README left on disk is a README that will be gone, while a block
-in the pool outlives the clone.
+The first version of this tool read only worktrees and found **926** READMEs in
+22,964 repositories. That number was an artefact of where it looked: **21,050 of
+the 22,114 repositories still on disk are bare mirrors**, and a bare mirror keeps
+its README inside a packfile. `src/gitpack.rs` now reads them in-process — loose
+objects, pack index v2, both delta encodings, no `git` subprocess — and checks
+every object it returns against the id its tree named (`sha1("blob <len>\0" +
+bytes)`), so a mis-parsed delta is a miss instead of a wrong block.
 
-`repo-words --write-readme-blocks` now writes `readme/<rel>` for every README
-it reads: 926 blocks, each within the same 4,096-byte budget, carrying the
-address of the exact bytes, the address of the normalized text (so CRLF or a
-trailing space cannot hide a copy), the byte count, the forty most frequent
-content words, and the text head — 2,584 characters for the largest README in
-the pool (155,741 bytes), marked `truncated: true`.
+With that, **20,518 of 22,964 repositories have a README**: 19,593 out of packs,
+925 from worktree files, in 843 s cold and 540 s warm with 64 workers. Every one
+of those 19,593 packed blobs hashed to the oid its tree named, so they are the
+objects git would hand back, not a plausible approximation. The remaining 2,446
+are repositories with no README at the head commit or paths that are gone.
+20,518 READMEs have 19,713 distinct addresses; **626 addresses are shared**, 69
+of them by more than two repositories, covering 2,333 pairs.
 
-926 READMEs have 869 distinct addresses; 26 addresses are shared. The shared
-ones say something the name index cannot:
+`--write-readme-blocks` stores each as `readme/<rel>`, within the same
+4,096-byte budget — the address of the exact bytes, the address of the
+normalized text (so CRLF or a trailing space cannot hide a copy), the byte
+count, the forty most frequent content words, and the text head (2,584
+characters, `truncated: true` when the README is longer; the largest here is
+155,741 bytes). A README left on disk is a README that will be gone, while a
+block in the pool outlives the clone — and 91% of the pool's paths already went
+that way once.
 
-- 12 repositories share one scaffolding README (`bakobiibizo`); 11 share a
-  `solana.solfunmeme` README; 7 are `twilwa` templates — same author, same
-  template, *different* repositories, which is why a shared README finds only
-  4 of 413 true copies and must never be read as proof of a copy;
+The shared addresses say something the name index cannot:
+
+- 51 repositories share one scaffolding README (`Module-Registrar`,
+  `itseasyjustsignup`, `Desktop-RTX3070` …) — one template, many projects;
+- 14 share a `bakobiibizo` README, 11 a `solana.solfunmeme` one, 8 an LLVM-ish
+  one (`llvm-project-bolt`, `hush-llvm`, `Giselle`), 7 the `twilwa` template:
+  same author or same generator, *different* repositories — 1,986 of the 2,333
+  README pairs are this, which is why a shared README must never be read as
+  proof of a copy on its own;
 - 3 are `monoio` — `bytedance/monoio`, `DorianNiemiecSVRJS/monoio`,
   `meta-introspector/monoio` — a real fork chain, found by hashing rather than
   by comparing anything.
 
 That is the honest split: **identical README is evidence of shared authorship,
-not of a shared repository.** It is cheap enough to keep as its own signal, and
-it is the only signal here that still works after the repository is deleted.
+not of a shared repository** — 347 of its 2,333 pairs are exact copies and the
+other 1,986 are one template used many times. Both facts are useful, and only
+one of them is a duplicate. It is the only signal here that still works after
+the repository is deleted.
+
+## The service
+
+The tool had one job as a batch: describe the corpus. It now has a second — keep
+that description true while the github sync pulls — and that changes the design,
+because a filesystem scan is the wrong trigger on this machine: `stat` costs
+about 14 ms here, so 22,000 directories is minutes of waiting for news the pool
+already has.
+
+**The pool's block list is the change feed.** Every `repo/…` entry in
+`GET /blocks` carries the CID of its current content, so a tick is:
+
+1. list the pool — 0.1 s for 38,000 blocks;
+2. diff `repo/…` path → CID against the previous tick;
+3. for each new or changed repository: read its block, rebuild its words, read
+   its README (worktree file or bare packfile), store `readme/<rel>` — only if
+   the address is new; an unchanged README keeps the block it already has, so a
+   repository that merely gained a branch costs no write;
+4. save the index (`words-service.json`, written to a temporary and renamed) and
+   stamp `service/repo-words`.
+
+A quiet tick is one listing, one heartbeat, and no reads.
+
+Measured: the first pass over 22,964 repositories took **643 s** with 64 workers
+and wrote **20,518** `readme/<rel>` blocks; 0 failures. The index entry for each
+repository is the same record the batch emits (`parts`, `terms`, `readme` with
+both addresses, words, and the block address), so the two artifacts are
+interchangeable for a reader.
+
+The heartbeat is the freshness signal, at the same URL shape as any block:
+
+```text
+curl -s localhost:8155/block/service/repo-words
+  at, ticks, interval, repos, readmes, from_pack,
+  refreshed_last, refreshed_total, failures, seconds
+```
+
+`repo-words.service` in this repository's root runs it:
+
+```text
+cp repo-words.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now repo-words
+```
+
+Until that is installed it can run as a transient unit:
+
+```text
+systemd-run --user --unit=repo-words --collect --property=Restart=always \
+  --property=WorkingDirectory=/mnt/data3/projects_real/pastebin \
+  target/release/repo-words --watch 300 --jobs 64 \
+  --roots /mnt/data1/git,/mnt/data3/git \
+  --out /mnt/data3/kant/repo-index/words-service.json \
+  --heartbeat service/repo-words
+```
+
+The service does not write `repo/` blocks — `repo-blocks` owns those. It follows
+them: a repository the sync adds appears in the index within one interval (300
+s by default), and a wasted tick costs nothing.
 
 ## What the comparison must not pretend
 
@@ -140,12 +235,12 @@ it is the only signal here that still works after the repository is deleted.
 - **Names still matter for a different question.** Name blocking is the right
   index for "is this project already in the pool under another host", which is
   how `atproto` appears 35 times. Keep it, but do not expect it to find copies.
-- **A shared README is not a copy.** 12 template repositories share one README
-  and 11 share another; neither set is a duplicate. Only 4 of the 181
-  README-sharing pairs are exact copies.
-- **Only 4% of the pool has a README at all.** Any README-based verdict is a
-  verdict about 926 repositories, not 22,964; the other 22,038 must be reported
-  as "no README readable", never as "no match".
+- **A shared README is not a copy.** 51 template repositories share one README
+  and 14 share another; neither set is a duplicate. Only 347 of the 2,333
+  README-sharing pairs are exact copies — say "same template" for the rest.
+- **Not every repository has a README.** Any README-based verdict is a verdict
+  about 20,518 repositories, not 22,964; the other 2,446 must be reported as "no
+  README at the head commit", never as "no match".
 
 ## Refresh cost
 
@@ -171,12 +266,12 @@ That keeps a hourly refresh at the cost of the new blocks rather than the pool.
    with the counts behind it;
 4. score part and synonym overlap *inside* that candidate set — the one use of
    `words.json` that the measurements support;
-5. read the 1,072 bare repositories' READMEs out of their packs (zlib plus
-   delta resolution, or a `git cat-file --batch` pass) and backfill
-   `readme/<rel>` — this doubles README coverage without touching a single
-   comparison;
-6. surface the result as a section of the `shmem-repos` tile, next to the
-   existing exact-copy clusters.
+5. surface the result as a section of the `shmem-repos` tile, next to the
+   existing exact-copy clusters, reading `words-service.json` and the
+   `service/repo-words` heartbeat for freshness.
+
+Done: the bare-mirror backfill (20,518 READMEs, tier 2) and the service that
+keeps it current.
 
 MinHash/LSH is not needed at this size and should wait until a single posting
 list exceeds a few hundred repositories. WordNet can wait forever: the
@@ -190,7 +285,12 @@ curl -sL https://wordnetcode.princeton.edu/3.0/WNdb-3.0.tar.gz | tar xz -C /mnt/
 
 repo-words --pool http://127.0.0.1:8155 \
            --out /mnt/data3/kant/repo-index/words.json \
-           --write-readme-blocks
+           --jobs 64
 
-# 22,964 blocks in 48 s → 3.1 MB artifact, 926 readme blocks
+# 22,964 blocks, 20,518 readmes, 540 s → words.json (14.3 MB)
+
+# the service (see below); first pass is the backfill, later ticks are diffs
+repo-words --watch 300 --jobs 64 \
+           --out /mnt/data3/kant/repo-index/words-service.json \
+           --heartbeat service/repo-words
 ```

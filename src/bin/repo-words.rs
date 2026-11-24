@@ -25,6 +25,7 @@
 //! pack, and reading it would mean inflating objects and resolving deltas —
 //! not a job for a tool whose subject is words.
 
+use kant_pastebin::gitpack::{self, Odb, RepoForm};
 use kant_pastebin::paste_block::{get_block, put_block};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -49,6 +50,10 @@ const SENSES: usize = 2;
 #[derive(Deserialize)]
 struct BlockEntry {
     path: String,
+    /// The pool's address for the block's current content: the change feed the
+    /// service diffs against.
+    #[serde(default)]
+    cid: String,
 }
 
 #[derive(Deserialize, Default, Clone)]
@@ -164,7 +169,7 @@ impl WordNet {
     }
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 struct RepoWords {
     /// The words the name is built from, in order.
     parts: Vec<String>,
@@ -175,7 +180,7 @@ struct RepoWords {
     readme: Option<Readme>,
 }
 
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 struct Readme {
     /// Address of the README's exact bytes — the same file in two mirrors has
     /// one address.
@@ -185,6 +190,9 @@ struct Readme {
     text: String,
     bytes: usize,
     name: String,
+    /// `file` when it was a file in the worktree, `pack` when it came out of the
+    /// mirror's packfile.
+    source: String,
     /// Most frequent content words, for blocking when addresses differ.
     words: Vec<String>,
     /// The address the pool assigned to the `readme/<rel>` block. Path-salted,
@@ -238,19 +246,325 @@ struct BlockingVariant {
 
 #[derive(Serialize)]
 struct ReadmeReport {
+    /// Repositories whose directory is still on disk.
     on_disk: usize,
+    bare_on_disk: usize,
+    /// Repositories whose README was read, and from where.
     read: usize,
-    bare_or_gone: usize,
+    from_file: usize,
+    from_pack: usize,
+    /// Paths in the pool with nothing behind them any more.
+    gone: usize,
+    /// On disk, but no README at the head commit.
+    no_readme: usize,
     distinct_addresses: usize,
     /// Addresses shared by more than one repository, largest first.
     shared: Vec<SharedReadme>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 struct SharedReadme {
     address: String,
     count: usize,
     paths: Vec<String>,
+}
+
+// ── the service ─────────────────────────────────────────────────────────────
+//
+// The github sync keeps pulling repositories into `/mnt/data1/git` and writing
+// their `repo/` blocks, so the index cannot be a one-off run. A filesystem scan
+// is the wrong trigger here: `stat` on this mount costs ~14 ms, and 22,964
+// directories is five minutes of waiting for news that the pool already has.
+// The pool's own block list is the change feed — each `repo/` path carries the
+// CID of its current content — so a tick diffs that list against the last one,
+// refreshes only what moved, and reports its freshness in a block of its own.
+
+/// What the service persists between ticks: the index, and the block CID each
+/// entry was built from.
+#[derive(Serialize, Deserialize)]
+struct ServiceArtifact {
+    v: u32,
+    mode: String,
+    at: u64,
+    pool: String,
+    interval: u64,
+    ticks: u64,
+    /// `repo/…` block path → the CID of the bytes it was built from.
+    cids: BTreeMap<String, String>,
+    readmes: ServiceReadmes,
+    repos: BTreeMap<String, RepoWords>,
+}
+
+#[derive(Serialize, Deserialize, Default)]
+struct ServiceReadmes {
+    read: usize,
+    from_file: usize,
+    from_pack: usize,
+    distinct_addresses: usize,
+    shared: Vec<SharedReadme>,
+}
+
+/// Written every tick, so the tile can show that the index is alive and how far
+/// behind the pool it is.
+#[derive(Serialize)]
+struct Heartbeat {
+    v: u32,
+    service: String,
+    at: u64,
+    interval: u64,
+    ticks: u64,
+    repos: usize,
+    readmes: usize,
+    from_pack: usize,
+    refreshed_last: usize,
+    refreshed_total: usize,
+    failures: usize,
+    seconds: f64,
+}
+
+fn service_readmes(repos: &BTreeMap<String, RepoWords>) -> ServiceReadmes {
+    let mut summary = ServiceReadmes::default();
+    let mut by_address: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for (rel, entry) in repos {
+        let Some(readme) = entry.readme.as_ref() else {
+            continue;
+        };
+        summary.read += 1;
+        if readme.source == "pack" {
+            summary.from_pack += 1;
+        } else {
+            summary.from_file += 1;
+        }
+        by_address
+            .entry(readme.address.clone())
+            .or_default()
+            .push(rel.clone());
+    }
+    summary.distinct_addresses = by_address.len();
+    summary.shared = by_address
+        .into_iter()
+        .filter(|(_, paths)| paths.len() > 1)
+        .map(|(address, paths)| SharedReadme {
+            address,
+            count: paths.len(),
+            paths,
+        })
+        .collect();
+    summary
+        .shared
+        .sort_by(|left, right| right.count.cmp(&left.count).then_with(|| left.address.cmp(&right.address)));
+    summary
+}
+
+fn load_service(path: &str) -> Option<ServiceArtifact> {
+    let body = std::fs::read(path).ok()?;
+    let artifact: ServiceArtifact = serde_json::from_slice(&body).ok()?;
+    if artifact.v != 1 {
+        return None;
+    }
+    Some(artifact)
+}
+
+fn write_service(path: &str, artifact: &ServiceArtifact) -> Result<(), String> {
+    let body = serde_json::to_vec(artifact).map_err(|error| format!("json: {error}"))?;
+    let path = Path::new(path);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
+    }
+    // Written beside the target and renamed, so a reader never sees half an
+    // index while a tick is saving one.
+    let temporary = path.with_extension("tmp");
+    std::fs::write(&temporary, &body).map_err(|error| format!("{}: {error}", temporary.display()))?;
+    std::fs::rename(&temporary, path).map_err(|error| format!("{}: {error}", path.display()))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn service(
+    pool: &str,
+    out: &str,
+    heartbeat_path: &str,
+    roots: &[PathBuf],
+    dictionary: &WordNet,
+    interval: u64,
+    once: bool,
+    full: bool,
+    jobs: usize,
+    limit: usize,
+) {
+    let mut artifact = if full { None } else { load_service(out) };
+    let resumed = artifact.is_some();
+    let mut artifact = artifact.unwrap_or_else(|| ServiceArtifact {
+        v: 1,
+        mode: "service".to_string(),
+        at: now(),
+        pool: pool.to_string(),
+        interval,
+        ticks: 0,
+        cids: BTreeMap::new(),
+        readmes: ServiceReadmes::default(),
+        repos: BTreeMap::new(),
+    });
+    eprintln!(
+        "service: {} repositories known{}, pool {pool}, every {interval} s → {out}",
+        artifact.repos.len(),
+        if resumed { " (resumed)" } else { " (first pass)" }
+    );
+    let mut refreshed_total = 0usize;
+    let mut failures_total = 0usize;
+    loop {
+        let started = std::time::Instant::now();
+        artifact.ticks += 1;
+        let mut refreshed = 0usize;
+        let mut failed = 0usize;
+        match list_entries(pool) {
+            Err(error) => {
+                failed += 1;
+                eprintln!("list: {error}");
+            }
+            Ok(entries) => {
+                let changed: Vec<BlockEntry> = entries
+                    .into_iter()
+                    .filter(|entry| entry.path.starts_with("repo/"))
+                    .filter(|entry| artifact.cids.get(&entry.path) != Some(&entry.cid))
+                    .take(limit)
+                    .collect();
+                let next = AtomicUsize::new(0);
+                let done: Mutex<Vec<(String, String, String, RepoWords)>> = Mutex::new(Vec::new());
+                let before = artifact.repos.clone();
+                std::thread::scope(|scope| {
+                    for _ in 0..jobs.min(changed.len().max(1)) {
+                        scope.spawn(|| loop {
+                            let at = next.fetch_add(1, Ordering::Relaxed);
+                            if at >= changed.len() {
+                                return;
+                            }
+                            let entry = &changed[at];
+                            let facts: Facts = match get_block(pool, &entry.path)
+                                .and_then(|bytes| {
+                                    serde_ipld_dagcbor::from_slice(&bytes)
+                                        .map_err(|error| format!("{}: {error}", entry.path))
+                                }) {
+                                Ok(facts) => facts,
+                                Err(error) => {
+                                    eprintln!("{error}");
+                                    continue;
+                                }
+                            };
+                            let (mut words, _) = words_for(&facts, dictionary);
+                            if let Some(form) = roots.iter().find_map(|root| gitpack::locate(root, &facts.rel)) {
+                                if let Some((name, bytes, packed)) = read_readme(&form) {
+                                    let mut readme =
+                                        readme_of(name, &bytes, if packed { "pack" } else { "file" });
+                                    // A README that has not changed keeps the block it
+                                    // was stored in; only new bytes cost a write.
+                                    let previous = before.get(&facts.rel).and_then(|repo| {
+                                        repo.readme.as_ref().map(|old| (old.address.clone(), old.block.clone()))
+                                    });
+                                    match previous {
+                                        Some((address, Some(block))) if address == readme.address => {
+                                            readme.block = Some(block)
+                                        }
+                                        _ => {
+                                            let path = format!("readme/{}", facts.rel);
+                                            match readme_block(&facts.rel, &readme, &bytes) {
+                                                Ok(body) => match put_block(
+                                                    pool,
+                                                    &path,
+                                                    &format!("README of {}", facts.rel),
+                                                    &body,
+                                                ) {
+                                                    Ok(reply) => {
+                                                        readme.block = Some(stored_cid(&reply))
+                                                    }
+                                                    Err(error) => eprintln!("{path}: {error}"),
+                                                },
+                                                Err(error) => eprintln!("{path}: {error}"),
+                                            }
+                                        }
+                                    }
+                                    words.readme = Some(readme);
+                                }
+                            }
+                            done.lock().unwrap().push((
+                                facts.rel.clone(),
+                                entry.path.clone(),
+                                entry.cid.clone(),
+                                words,
+                            ));
+                        });
+                    }
+                });
+                for (rel, path, cid, words) in done.into_inner().unwrap() {
+                    artifact.repos.insert(rel, words);
+                    artifact.cids.insert(path, cid);
+                    refreshed += 1;
+                    // A first pass over 20,000 mirrors is minutes of reading; the
+                    // index is saved as it grows, so a restart resumes instead of
+                    // starting over.
+                    if refreshed % 500 == 0 {
+                        artifact.readmes = service_readmes(&artifact.repos);
+                        artifact.at = now();
+                        if let Err(error) = write_service(out, &artifact) {
+                            eprintln!("{out}: {error}");
+                        }
+                        eprintln!(
+                            "  {refreshed} refreshed ({} known) in {:.1} s",
+                            artifact.cids.len(),
+                            started.elapsed().as_secs_f64()
+                        );
+                    }
+                }
+            }
+        }
+        artifact.readmes = service_readmes(&artifact.repos);
+        artifact.at = now();
+        artifact.interval = interval;
+        refreshed_total += refreshed;
+        failures_total += failed;
+        if refreshed > 0 || artifact.ticks == 1 {
+            if let Err(error) = write_service(out, &artifact) {
+                eprintln!("{out}: {error}");
+            }
+        }
+        let heartbeat = Heartbeat {
+            v: 1,
+            service: "repo-words".to_string(),
+            at: artifact.at,
+            interval,
+            ticks: artifact.ticks,
+            repos: artifact.repos.len(),
+            readmes: artifact.readmes.read,
+            from_pack: artifact.readmes.from_pack,
+            refreshed_last: refreshed,
+            refreshed_total,
+            failures: failures_total,
+            seconds: started.elapsed().as_secs_f64(),
+        };
+        match serde_ipld_dagcbor::to_vec(&heartbeat) {
+            Ok(body) => {
+                if let Err(error) =
+                    put_block(pool, heartbeat_path, "repo-words service heartbeat", &body)
+                {
+                    eprintln!("{heartbeat_path}: {error}");
+                }
+            }
+            Err(error) => eprintln!("heartbeat: {error}"),
+        }
+        eprintln!(
+            "tick {}: {} of {} repositories refreshed, {} readmes ({} from packs), \
+             {failed} failed in {:.1} s",
+            artifact.ticks,
+            refreshed,
+            artifact.cids.len(),
+            heartbeat.readmes,
+            heartbeat.from_pack,
+            started.elapsed().as_secs_f64()
+        );
+        if once {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_secs(interval));
+    }
 }
 
 fn main() {
@@ -263,12 +577,32 @@ fn main() {
     let mut df_cap = PART_DF_CAP;
     let mut write_readme_blocks = false;
     let mut limit = usize::MAX;
+    let mut watch = 0u64;
+    let mut once = false;
+    let mut full = false;
+    let mut heartbeat = "service/repo-words".to_string();
+    let mut out_given = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--pool" => pool = args.next().unwrap_or_else(|| fail("--pool needs a url")),
-            "--out" => out = args.next().unwrap_or_else(|| fail("--out needs a path")),
+            "--out" => {
+                out = args.next().unwrap_or_else(|| fail("--out needs a path"));
+                out_given = true;
+            }
+            "--watch" => {
+                watch = args
+                    .next()
+                    .and_then(|value| value.parse::<u64>().ok())
+                    .unwrap_or_else(|| fail("--watch needs seconds"))
+                    .max(1)
+            }
+            "--once" => once = true,
+            "--full" => full = true,
+            "--heartbeat" => {
+                heartbeat = args.next().unwrap_or_else(|| fail("--heartbeat needs a path"))
+            }
             "--wordnet" => wordnet = args.next().unwrap_or_else(|| fail("--wordnet needs a dir")),
             "--index" => index = args.next().unwrap_or_else(|| fail("--index needs a path")),
             "--roots" => roots = args.next().unwrap_or_else(|| fail("--roots needs paths")),
@@ -305,6 +639,10 @@ fn main() {
                      --jobs <n>\t\t blocks in flight (default 16)\n\
                      --limit <n>\t\t stop after n blocks, for a trial run\n\
                      --df-cap <n>\t\t widest key used for blocking (default {df_cap})\n\
+                     --watch <secs>\t run as a service: refresh changed blocks every secs\n\
+                     --once\t\t\t one service pass, then exit\n\
+                     --full\t\t\t service pass ignoring what it has already done\n\
+                     --heartbeat <path>\t block the service writes its status to\n\
                      --write-readme-blocks\t store each README as a readme/<rel> block"
                 );
                 return;
@@ -319,19 +657,54 @@ fn main() {
     };
     eprintln!("wordnet: {} lemmas from {wordnet}", dictionary.lemmas);
 
-    let mut paths = match list_blocks(&pool) {
-        Ok(paths) => paths,
-        Err(error) => fail(&format!("cannot list blocks: {error}")),
-    };
-    paths.retain(|path| path.starts_with("repo/"));
-    paths.truncate(limit);
-    eprintln!("{} repository blocks in {pool}", paths.len());
 
     let root_list: Vec<PathBuf> = roots
         .split(',')
         .filter(|root| !root.trim().is_empty())
         .map(PathBuf::from)
         .collect();
+
+    if once || watch > 0 {
+        // A service keeps its own index: it is a snapshot of the pool, updated in
+        // place, not the measured report a batch run writes.
+        let out = if out_given {
+            out
+        } else {
+            "/mnt/data3/kant/repo-index/words-service.json".to_string()
+        };
+        service(
+            &pool,
+            &out,
+            &heartbeat,
+            &root_list,
+            &dictionary,
+            watch,
+            once,
+            full,
+            jobs,
+            limit,
+        );
+        return;
+    }
+
+    let entries = match list_entries(&pool) {
+        Ok(entries) => entries,
+        Err(error) => fail(&format!("cannot list blocks: {error}")),
+    };
+    // What the pool already holds, by path: a README whose block is already
+    // there needs no second write, and its address is the one to record.
+    let existing: HashMap<String, String> = entries
+        .iter()
+        .map(|entry| (entry.path.clone(), entry.cid.clone()))
+        .collect();
+    let mut paths: Vec<String> = entries
+        .into_iter()
+        .map(|entry| entry.path)
+        .filter(|path| path.starts_with("repo/"))
+        .collect();
+    paths.truncate(limit);
+    eprintln!("{} repository blocks in {pool}", paths.len());
+    let started = std::time::Instant::now();
 
     let next = AtomicUsize::new(0);
     let failures = AtomicUsize::new(0);
@@ -361,6 +734,7 @@ fn main() {
     let mut facts = fetched.into_inner().unwrap();
     facts.sort_by(|left, right| left.0.cmp(&right.0));
     let blocks = facts.len();
+    let fetched_at = started.elapsed();
 
     // ── name parts and synonyms ─────────────────────────────────────────────
     let mut repos: BTreeMap<String, RepoWords> = BTreeMap::new();
@@ -373,81 +747,65 @@ fn main() {
     let mut identical_name: HashSet<String> = HashSet::new();
 
     for (at, (_, facts)) in facts.iter().enumerate() {
-        let parts = name_parts(&facts.name);
-        let mut terms: BTreeSet<String> = parts.iter().cloned().collect();
-        let mut expanded = false;
-        for part in &parts {
-            for word in dictionary.synonyms(part) {
-                if terms.insert(word.clone()) {
-                    synonym_terms += 1;
-                    expanded = true;
-                }
-            }
-        }
+        let (entry, expanded) = words_for(facts, &dictionary);
+        synonym_terms += entry.terms.len().saturating_sub(entry.parts.len());
         if expanded {
             repos_with_synonyms += 1;
-            if examples.len() < 12 && !parts.is_empty() {
-                let extra: Vec<String> = terms
+            if examples.len() < 12 && !entry.parts.is_empty() {
+                let extra: Vec<String> = entry
+                    .terms
                     .iter()
-                    .filter(|term| !parts.contains(term))
+                    .filter(|term| !entry.parts.contains(term))
                     .cloned()
                     .collect();
-                examples.push((parts.join(" "), extra));
+                examples.push((entry.parts.join(" "), extra));
             }
         }
-        for part in &parts {
+        for part in &entry.parts {
             distinct_parts.insert(part.clone());
             part_postings.entry(part.clone()).or_default().push(at);
         }
-        for term in &terms {
+        for term in &entry.terms {
             term_postings.entry(term.clone()).or_default().push(at);
         }
         if !facts.name.is_empty() {
             identical_name.insert(normalize_name(&facts.name));
         }
-        repos.insert(
-            facts.rel.clone(),
-            RepoWords {
-                parts,
-                terms: terms.into_iter().collect(),
-                readme: None,
-            },
-        );
+        repos.insert(facts.rel.clone(), entry);
     }
 
     // ── READMEs ─────────────────────────────────────────────────────────────
-    let candidates: Vec<(usize, String, PathBuf)> = facts
-        .iter()
-        .enumerate()
-        .filter_map(|(at, (_, facts))| {
-            let rel = &facts.rel;
-            for root in &root_list {
-                let dir = root.join(rel);
-                if !dir.is_dir() {
-                    continue;
-                }
-                // A bare repository has HEAD but no .git; its README is inside
-                // the pack, which this tool deliberately does not open.
-                if dir.join("HEAD").is_file() && !dir.join(".git").exists() {
-                    continue;
-                }
-                return readme_file(&dir).map(|file| (at, rel.clone(), file));
+    // Two kinds of repository keep their README in two different places: a
+    // worktree as a file, a bare mirror inside a packfile. Both are read here,
+    // in this process — a service that rescans every few minutes cannot start
+    // a `git` per repository, and 90% of the pool is bare.
+    let mut candidates: Vec<(usize, String, RepoForm)> = Vec::new();
+    let mut on_disk = 0usize;
+    let mut bare_on_disk = 0usize;
+    for (at, (_, facts)) in facts.iter().enumerate() {
+        for root in &root_list {
+            let Some(form) = gitpack::locate(root, &facts.rel) else {
+                continue;
+            };
+            on_disk += 1;
+            if matches!(form, RepoForm::Bare(_)) {
+                bare_on_disk += 1;
             }
-            None
-        })
-        .collect();
-    let on_disk = facts
-        .iter()
-        .filter(|(_, facts)| root_list.iter().any(|root| root.join(&facts.rel).is_dir()))
-        .count();
+            candidates.push((at, facts.rel.clone(), form));
+            break;
+        }
+    }
+    let located_at = started.elapsed();
     eprintln!(
-        "{} repositories on disk, {} with a readable README",
-        on_disk,
-        candidates.len()
+        "{on_disk} repositories on disk ({bare_on_disk} bare), reading READMEs \
+         (blocks {:.1} s, located {:.1} s)",
+        fetched_at.as_secs_f64(),
+        located_at.as_secs_f64()
     );
 
     let next = AtomicUsize::new(0);
     let read: Mutex<Vec<(String, Readme, Vec<u8>)>> = Mutex::new(Vec::new());
+    let from_pack = AtomicUsize::new(0);
     std::thread::scope(|scope| {
         for _ in 0..jobs.min(candidates.len().max(1)) {
             scope.spawn(|| loop {
@@ -455,23 +813,24 @@ fn main() {
                 if at >= candidates.len() {
                     return;
                 }
-                let (_, rel, file) = &candidates[at];
-                let Ok(bytes) = std::fs::read(file) else { return };
-                let readme = Readme {
-                    address: cid_v1_dag_cbor(&bytes),
-                    text: cid_v1_dag_cbor(normalize_text(&bytes).as_bytes()),
-                    bytes: bytes.len(),
-                    name: file
-                        .file_name()
-                        .map(|name| name.to_string_lossy().to_string())
-                        .unwrap_or_default(),
-                    words: top_words(&bytes, README_WORDS),
-                    block: None,
+                let (_, rel, form) = &candidates[at];
+                let Some((name, bytes, packed)) = read_readme(form) else {
+                    continue;
                 };
+                if packed {
+                    from_pack.fetch_add(1, Ordering::Relaxed);
+                }
+                let readme = readme_of(name, &bytes, if packed { "pack" } else { "file" });
                 read.lock().unwrap().push((rel.clone(), readme, bytes));
             });
         }
     });
+    let from_pack = from_pack.load(Ordering::Relaxed);
+    eprintln!(
+        "{} readmes in {:.1} s ({from_pack} from packs)",
+        read.lock().map(|list| list.len()).unwrap_or(0),
+        started.elapsed().as_secs_f64()
+    );
     let mut readme_list = read.into_inner().unwrap();
     readme_list.sort_by(|left, right| left.0.cmp(&right.0));
 
@@ -484,27 +843,36 @@ fn main() {
         if let Some(entry) = repos.get_mut(rel) {
             entry.readme = Some(readme.clone());
         }
-        if write_readme_blocks {
+        // The block for these bytes may already be in the pool from an earlier
+        // run or from the service; writing it again costs 20,000 round trips for
+        // no change.
+        // A README whose block is already in the pool needs no second write: the
+        // pool's own listing says where it is. `--write-readme-blocks` asks for
+        // the write anyway, which is what a first run wants.
+        let stored = existing.get(&format!("readme/{rel}")).cloned();
+        let block = if write_readme_blocks || stored.is_none() {
             match readme_block(rel, readme, bytes) {
                 Ok(body) => {
                     let path = format!("readme/{rel}");
-                    match put_block(
-                        &pool,
-                        &path,
-                        &format!("README of {rel}"),
-                        &body,
-                    ) {
-                        Ok(cid) => {
-                            if let Some(entry) = repos.get_mut(rel) {
-                                if let Some(readme) = entry.readme.as_mut() {
-                                    readme.block = Some(cid);
-                                }
-                            }
+                    match put_block(&pool, &path, &format!("README of {rel}"), &body) {
+                        Ok(reply) => Some(stored_cid(&reply)),
+                        Err(error) => {
+                            eprintln!("{path}: {error}");
+                            stored
                         }
-                        Err(error) => eprintln!("{path}: {error}"),
                     }
                 }
-                Err(error) => eprintln!("readme/{rel}: {error}"),
+                Err(error) => {
+                    eprintln!("readme/{rel}: {error}");
+                    stored
+                }
+            }
+        } else {
+            stored
+        };
+        if let Some(entry) = repos.get_mut(rel) {
+            if let Some(readme) = entry.readme.as_mut() {
+                readme.block = block;
             }
         }
     }
@@ -620,8 +988,12 @@ fn main() {
         blocking,
         readmes: ReadmeReport {
             on_disk,
+            bare_on_disk,
             read: readme_list.len(),
-            bare_or_gone: blocks - candidates.len(),
+            from_file: readme_list.len() - from_pack,
+            from_pack,
+            gone: blocks - on_disk,
+            no_readme: on_disk - readme_list.len(),
             distinct_addresses: repos
                 .values()
                 .filter_map(|repo| repo.readme.as_ref())
@@ -839,6 +1211,67 @@ const README_NAMES: &[&str] = &[
     "README.org",
 ];
 
+/// One repository's words: the parts of its name, in order, plus the WordNet
+/// terms for them. The flag says whether the name gained any term at all.
+fn words_for(facts: &Facts, dictionary: &WordNet) -> (RepoWords, bool) {
+    let parts = name_parts(&facts.name);
+    let mut terms: BTreeSet<String> = parts.iter().cloned().collect();
+    let mut expanded = false;
+    for part in &parts {
+        for word in dictionary.synonyms(part) {
+            if terms.insert(word) {
+                expanded = true;
+            }
+        }
+    }
+    (
+        RepoWords {
+            parts,
+            terms: terms.into_iter().collect(),
+            readme: None,
+        },
+        expanded,
+    )
+}
+
+fn readme_of(name: String, bytes: &[u8], source: &str) -> Readme {
+    Readme {
+        address: cid_v1_dag_cbor(bytes),
+        text: cid_v1_dag_cbor(normalize_text(bytes).as_bytes()),
+        bytes: bytes.len(),
+        name,
+        source: source.to_string(),
+        words: top_words(bytes, README_WORDS),
+        block: None,
+    }
+}
+
+/// The README of a repository, whichever place it is stored in, with the name
+/// it is stored under. The `bool` says whether it came out of a packfile.
+///
+/// A pack read is accepted only when its bytes hash to the object id the tree
+/// named; `gitpack` checks that, so a mis-parsed delta becomes a miss here
+/// rather than a wrong block in the pool.
+fn read_readme(form: &RepoForm) -> Option<(String, Vec<u8>, bool)> {
+    match form {
+        RepoForm::Worktree(dir) => {
+            let file = readme_file(dir)?;
+            let name = file
+                .file_name()
+                .map(|name| name.to_string_lossy().to_string())
+                .unwrap_or_default();
+            Some((name, std::fs::read(file).ok()?, false))
+        }
+        RepoForm::Bare(dir) => {
+            let readme = Odb::open(dir)?.readme()?;
+            if !readme.verified {
+                return None;
+            }
+            Some((readme.name, readme.bytes, true))
+        }
+    }
+}
+
 fn readme_file(dir: &Path) -> Option<PathBuf> {
     for name in README_NAMES {
         let path = dir.join(name);
@@ -919,6 +1352,19 @@ fn top_words(bytes: &[u8], keep: usize) -> Vec<String> {
 /// A README block: the text head, the words, and the addresses. Trimmed to
 /// the same 4096-byte budget as every other block rather than split, because a
 /// README's first page is what identifies it.
+/// `put_block` answers with the pool's JSON reply. The address is the `cid`
+/// field; storing the whole reply in every entry would be noise that reads like
+/// an address.
+fn stored_cid(reply: &str) -> String {
+    #[derive(Deserialize)]
+    struct Reply {
+        cid: String,
+    }
+    serde_json::from_str::<Reply>(reply)
+        .map(|reply| reply.cid)
+        .unwrap_or_else(|_| reply.trim().to_string())
+}
+
 fn readme_block(rel: &str, readme: &Readme, bytes: &[u8]) -> Result<Vec<u8>, String> {
     let text = String::from_utf8_lossy(bytes).to_string();
     let mut keep = text
@@ -973,14 +1419,19 @@ fn now() -> u64 {
         .unwrap_or(0)
 }
 
-fn list_blocks(pool: &str) -> Result<Vec<String>, String> {
+fn list_entries(pool: &str) -> Result<Vec<BlockEntry>, String> {
     let body = http_get(&format!(
         "{}/blocks?limit=1000000",
         pool.trim_end_matches('/')
     ))?;
-    let entries: Vec<BlockEntry> =
-        serde_json::from_slice(&body).map_err(|error| format!("blocks json: {error}"))?;
-    Ok(entries.into_iter().map(|entry| entry.path).collect())
+    serde_json::from_slice(&body).map_err(|error| format!("blocks json: {error}"))
+}
+
+fn list_blocks(pool: &str) -> Result<Vec<String>, String> {
+    Ok(list_entries(pool)?
+        .into_iter()
+        .map(|entry| entry.path)
+        .collect())
 }
 
 fn http_get(url: &str) -> Result<Vec<u8>, String> {

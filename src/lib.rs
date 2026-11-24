@@ -11,6 +11,7 @@ pub mod paste_block;
 pub mod git_mount;
 pub mod github_ops;
 pub mod github_refs;
+pub mod gitpack;
 pub mod handlers;
 pub mod ipfs;
 pub mod ipfs_api;
