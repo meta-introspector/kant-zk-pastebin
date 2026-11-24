@@ -1,0 +1,60 @@
+{
+  "name": "lean-ctx",
+  "version": "0.1.2",
+  "description": "lean-ctx as a tile \u2014 the context gateway's identity and tool surface read from its own MCP server, with each measurement stored as a CAR block in the IPLD CAR sessions pool",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/mnt/data3/kant/pastebin-cidrefs/tiles/lean-ctx/liblean_ctx_tile.so",
+  "source": "~/projects/pastebin/tiles/lean-ctx-tile/src/lib.rs",
+  "build": "CARGO_HOME=/mnt/data3/cargo-home-fresh cargo build --release --offline --manifest-path tiles/lean-ctx-tile/Cargo.toml",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_description",
+      "zos_plugin_version",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "lean_ctx_status",
+      "lean_ctx_tools",
+      "lean_ctx_pool",
+      "lean_ctx_blocks",
+      "lean_ctx_snapshot",
+      "lean_ctx_get"
+    ],
+    "tile": [
+      "tile_ping",
+      "tile_render",
+      "tile_free_result"
+    ]
+  },
+  "config": {
+    "mcp": "127.0.0.1:8871 \u2014 systemd unit lean-ctx-mcp, token file /etc/lean-ctx/http-token (0640 mdupont:kant)",
+    "shmem_pool": "data3_sessions \u2014 @ipld_car_shmem_data3_sessions, REST 127.0.0.1:8151, client /mnt/data3/dasl/ipld-car-ipc-shmem-linux/target/release/letta-ipld-memory",
+    "overrides": "LEAN_CTX_TOKEN_FILE, LEAN_CTX_SHMEM_CLIENT"
+  },
+  "integration": {
+    "lean-ctx": {
+      "transport": "stateless Streamable HTTP MCP at /mcp",
+      "calls": [
+        "initialize",
+        "tools/list"
+      ],
+      "why_http": "~/.local/share/lean-ctx is 0700 and daemon.sock is 0600, so the pastebin's user cannot read the daemon directly; the HTTP listener is lean-ctx's own transport"
+    },
+    "shmem": {
+      "paths": [
+        "lean-ctx/status/latest",
+        "lean-ctx/status/<measured_at>"
+      ],
+      "why_client": "the pool's REST API is read-only (/health, /stats, /blocks); writes go through its own client on the socket"
+    },
+    "pastebin": {
+      "tile": "lean-ctx",
+      "tile_route": "/tile/lean-ctx",
+      "note": "the built-in plugin src/plugins/lean_ctx.rs still answers simulated strings and is not this tile"
+    }
+  }
+}
