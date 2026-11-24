@@ -256,6 +256,102 @@ hashing. So refresh incrementally instead:
 
 That keeps a hourly refresh at the cost of the new blocks rather than the pool.
 
+## Queries: search, similarity, and the arrows out of a project
+
+The index answers three questions now, all off `words-service.json`, all under a
+second:
+
+```text
+repo-words --search diagonalize              # which projects answer these words
+repo-words --similar github.com/.../diagonalize   # which projects look like this one
+repo-words --imports github.com/.../diagonalize   # what its code imports, and who provides it
+```
+
+**Search** expands the query through WordNet the way `terms` expands a name, then
+scores each project by the sum of `idf × weight` over the terms it carries, with
+a name-substring bonus. Weights are the reason a project carries a word: a name
+part 3, a synonym 1.5, a README word 1. `idf` is what keeps `test` from meaning
+anything: a term in 10,000 of 22,964 projects contributes a twentieth of what a
+term in 12 does. Measured: `--search diagonalize` answers *2* of 22,964 in 0.49 s
+— `meta-introspector/…/diagonalize` at 41.6, `mdupont/tiles` at 9.4, the second
+through a README word.
+
+**Similarity** is a cosine over the same weighted, idf-scaled vectors, computed
+only along the postings the target actually has, and it prints the terms that
+carried each neighbour. This is where the index shows its edge honestly: the
+diagonalize project has no README and a one-word name, so its whole vector is
+`diagonalize` and `diagonalise`, and it has exactly one neighbour (0.208,
+`mdupont/tiles`). A similarity that can only read names cannot answer "what else
+diagonalizes".
+
+**Imports** reads the head tree out of the object database — same reader, no git
+subprocess — walks it skipping `node_modules`/`vendor`/`target`/`__pycache__`,
+and extracts import statements per language (Python and Rust `use`, JS/TS
+`from`/`require`, Go, Java, Ruby, C/C++ `#include`). It separates a project's own
+modules from what it imports by checking each package against the file and
+directory names in the same tree, then matches external package names against
+repository names in the pool. Measured on diagonalize: 55 files, 26 source, 184
+import statements, 19 of 43 packages external, its own `tasks`/`plan`/`jobs`/
+`blueprint` correctly held out. On `mdupont/tiles`: 21 files at head, none of them
+source — the honest answer is that a repository of nginx configs imports nothing.
+
+## The import graph: who includes whom
+
+The arrows are the semantics. A repository's name says what someone called it; a
+README says what someone claimed; `import` says what the code cannot run
+without, and that is a fact about the program, not the marketing.
+
+- **Nodes are packages, not repositories.** Two hundred repositories can provide
+  `serde`; the edge `mycrate → serde` is one arrow regardless. A repository is a
+  position in that graph — its outgoing set is what it consumes, its incoming
+  count is who depends on it.
+- **"Consumer of the most packages"** is out-degree, and it is a kind of
+  identity. A project with 40 external packages is a metaproject: a tile server,
+  an orchestrator, a harness. A project with two is a library. Ranked corpus-
+  wide, out-degree becomes a tool for finding the *integrators*, and in-degree
+  finds the *substrate*.
+- **The edge lands in a function, not a file.** A file that imports `numpy` and
+  never calls it has no edge. The honest unit is the function: its coordinates
+  are the packages it actually calls. Write the function's import set as its
+  factorization — packages as primes — and two functions are similar when their
+  factorizations overlap. That is the Galois-field reading the design wants: a
+  field element is a function, its irreducible factors are its roots, similar
+  functions share roots, and functions that share *no* root live in different
+extensions even when they sit in the same repository. Names and READMEs are
+  approximate; the root set is exact, which is why it should score, not block.
+- **Standard library has to be learned, not listed.** Python's `os` and Rust's
+  `std` are imported by most of the corpus and provided by none of it; a curated
+  list rots. The measurable rule: a package name that no repository provides, and
+  that appears in a large fraction of the projects whose language matches, is
+  stdlib. Everything else is a real arrow.
+
+What that needs, in order:
+
+1. **Manifests before source.** `Cargo.toml`, `requirements.txt`, `pyproject.toml`,
+   `package.json`, `go.mod` at the head commit name the declared dependency set
+   exactly, including the ones the code has not imported yet. Parse those first;
+   they are small, stable, and they classify the language for free.
+2. **A `deps/<rel>` block per project.** Out-edges as `(package, count, kind)`
+   and the function table as `(function, packages)`, kept under the 4 KiB budget
+   by capping functions per project and packages per function. Two blocks now
+   describe one repository — the words block for prose, this one for structure —
+   and the pool can already tell when either changes, because a block's CID is
+   its content.
+3. **The corpus pass.** Reading every head tree and every source blob is the
+   expensive step (2,000 files per project is not typical but it happens). Run it
+   behind the same watch loop, oldest-first, and let the service keep both
+   artifacts current.
+4. **Then the questions get answers.** Which projects diagonalize: those whose
+   functions share roots with diagonalize's functions, not those whose names
+   contain the word. Who includes whom: the in-degree of `serde`, `ipld`, `nix`,
+   `actix`. Who is the consumer of the most packages: out-degree rank, with
+   stdlib excluded by the measured rule above.
+5. **Score, do not block.** The roots are exact where they exist, so the import
+   graph is the right *candidate generator* as well — but the measurements here
+   say the cheap ladders already cover every copy (6,460 pairs, 413/413 copies),
+   so the import layer should be spent on similarity, not on finding duplicates
+   the refs already found.
+
 ## Order of work
 
 1. tier 3: emit the ref inverted index beside the content index, capped per
@@ -268,10 +364,12 @@ That keeps a hourly refresh at the cost of the new blocks rather than the pool.
    `words.json` that the measurements support;
 5. surface the result as a section of the `shmem-repos` tile, next to the
    existing exact-copy clusters, reading `words-service.json` and the
-   `service/repo-words` heartbeat for freshness.
+   `service/repo-words` heartbeat for freshness;
+6. the import layer above, starting with manifests, then `deps/<rel>` blocks,
+   then the corpus pass that gives the leaderboards.
 
-Done: the bare-mirror backfill (20,518 READMEs, tier 2) and the service that
-keeps it current.
+Done: the bare-mirror backfill (20,518 READMEs, tier 2), the service that keeps
+it current, and the query layer (`--search`, `--similar`, `--imports`).
 
 MinHash/LSH is not needed at this size and should wait until a single posting
 list exceeds a few hundred repositories. WordNet can wait forever: the
@@ -293,4 +391,13 @@ repo-words --pool http://127.0.0.1:8155 \
 repo-words --watch 300 --jobs 64 \
            --out /mnt/data3/kant/repo-index/words-service.json \
            --heartbeat service/repo-words
+
+# queries, off the service's own index
+repo-words --search diagonalize --top 10
+repo-words --similar github.com/meta-introspector/ipld-car-ipc-shmem-linux-tasks/diagonalize
+repo-words --imports github.com/meta-introspector/ipld-car-ipc-shmem-linux-tasks/diagonalize
 ```
+
+Bare mirrors are not all named `X.git`: `…/ipld-car-ipc-shmem-linux-tasks/diagonalize`
+is a bare repository with no suffix at all, which is why `gitpack::locate` decides
+by `objects/` and `HEAD` rather than by the directory's name.

@@ -567,6 +567,577 @@ fn service(
     }
 }
 
+// ---- queries -------------------------------------------------------------
+//
+// A project is a bag of weighted words: the name, the words the name is built
+// from, the synonyms of those words, and the words of its README. Search and
+// similarity are that one structure read two ways — search asks which projects
+// answer a query, similarity asks which projects answer it the way one the
+// caller already holds does.
+
+const W_PART: f32 = 3.0;
+const W_TERM: f32 = 1.5;
+const W_README: f32 = 1.0;
+
+struct Postings {
+    df: usize,
+    /// Repository index, and the strongest weight it carries the term with.
+    repos: Vec<(u32, f32)>,
+}
+
+struct Features {
+    index: HashMap<String, Postings>,
+    rels: Vec<String>,
+    /// Squared norm of each project's idf-weighted vector.
+    norms: Vec<f32>,
+}
+
+/// A term carried by `df` projects out of `n` says something in proportion to
+/// how few of them it is: `test` is free, `diagonalize` is not.
+fn idf(n: usize, df: usize) -> f32 {
+    (1.0 + n as f32 / df.max(1) as f32).ln()
+}
+
+fn tokens_of(text: &str) -> Vec<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|word| word.len() > 1)
+        .map(|word| word.to_lowercase())
+        .collect()
+}
+
+fn carry(raw: &mut HashMap<String, HashMap<u32, f32>>, term: &str, at: u32, weight: f32) {
+    if term.len() < 2 {
+        return;
+    }
+    let slot = raw
+        .entry(term.to_string())
+        .or_default()
+        .entry(at)
+        .or_insert(0.0);
+    if *slot < weight {
+        *slot = weight;
+    }
+}
+
+fn add_weight(vector: &mut HashMap<String, f32>, term: &str, weight: f32) {
+    let slot = vector.entry(term.to_string()).or_insert(0.0);
+    if *slot < weight {
+        *slot = weight;
+    }
+}
+
+fn features(repos: &BTreeMap<String, RepoWords>) -> Features {
+    let rels: Vec<String> = repos.keys().cloned().collect();
+    let mut raw: HashMap<String, HashMap<u32, f32>> = HashMap::new();
+    for (at, entry) in repos.values().enumerate() {
+        let at = at as u32;
+        for part in &entry.parts {
+            carry(&mut raw, part, at, W_PART);
+        }
+        for term in &entry.terms {
+            carry(&mut raw, term, at, W_TERM);
+        }
+        if let Some(readme) = &entry.readme {
+            for word in &readme.words {
+                carry(&mut raw, word, at, W_README);
+            }
+        }
+    }
+    let n = rels.len();
+    let mut norms = vec![0f32; n];
+    let mut index: HashMap<String, Postings> = HashMap::with_capacity(raw.len());
+    for (term, carriers) in raw {
+        let df = carriers.len();
+        let scale = idf(n, df);
+        let mut postings: Vec<(u32, f32)> = carriers.into_iter().collect();
+        postings.sort_unstable_by_key(|(at, _)| *at);
+        for (at, weight) in &postings {
+            let weighted = weight * scale;
+            norms[*at as usize] += weighted * weighted;
+        }
+        index.insert(
+            term,
+            Postings {
+                df,
+                repos: postings,
+            },
+        );
+    }
+    Features { index, rels, norms }
+}
+
+fn project_vector(entry: &RepoWords) -> HashMap<String, f32> {
+    let mut vector = HashMap::new();
+    for part in &entry.parts {
+        add_weight(&mut vector, part, W_PART);
+    }
+    for term in &entry.terms {
+        add_weight(&mut vector, term, W_TERM);
+    }
+    if let Some(readme) = &entry.readme {
+        for word in &readme.words {
+            add_weight(&mut vector, word, W_README);
+        }
+    }
+    vector
+}
+
+fn search(repos: &BTreeMap<String, RepoWords>, query: &str, dictionary: &WordNet, top: usize) {
+    let features = features(repos);
+    let n = features.rels.len();
+    let mut wanted: Vec<(String, f32)> = Vec::new();
+    for token in tokens_of(query) {
+        if !wanted.iter().any(|(term, _)| *term == token) {
+            wanted.push((token.clone(), 1.0));
+        }
+        // A query is expanded with WordNet the same way a name is: "similar
+        // projects" for diagonalize has to reach diagonalise too.
+        for synonym in dictionary.synonyms(&token) {
+            if !wanted.iter().any(|(term, _)| *term == synonym) {
+                wanted.push((synonym, 0.5));
+            }
+        }
+    }
+    if wanted.is_empty() {
+        fail("--search needs a word of at least two characters");
+    }
+    let needle = normalize_name(query);
+    let mut hits: HashMap<u32, (f32, BTreeSet<String>)> = HashMap::new();
+    for (term, query_weight) in &wanted {
+        let Some(postings) = features.index.get(term) else {
+            continue;
+        };
+        let scale = idf(n, postings.df) * query_weight;
+        for (at, weight) in &postings.repos {
+            let entry = hits.entry(*at).or_default();
+            entry.0 += scale * weight;
+            entry.1.insert(term.clone());
+        }
+    }
+    if needle.len() >= 3 {
+        for (at, rel) in features.rels.iter().enumerate() {
+            let tail = rel.rsplit('/').next().unwrap_or(rel);
+            if normalize_name(tail).contains(&needle) {
+                let entry = hits.entry(at as u32).or_default();
+                entry.0 += 6.0;
+                entry.1.insert(format!("name:{tail}"));
+            }
+        }
+    }
+    let mut ranked: Vec<(f32, &str, BTreeSet<String>)> = hits
+        .into_iter()
+        .map(|(at, (score, terms))| (score, features.rels[at as usize].as_str(), terms))
+        .collect();
+    ranked.sort_by(|left, right| {
+        right
+            .0
+            .partial_cmp(&left.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| left.1.cmp(right.1))
+    });
+    println!(
+        "{} of {} repositories answer \"{query}\"; top {}:",
+        ranked.len(),
+        n,
+        ranked.len().min(top)
+    );
+    for (score, rel, terms) in ranked.iter().take(top) {
+        let shown: Vec<&str> = terms.iter().take(6).map(String::as_str).collect();
+        println!("{score:7.2}  {rel}");
+        println!("         {}", shown.join(" "));
+    }
+}
+
+fn similar(repos: &BTreeMap<String, RepoWords>, target: &str, top: usize) {
+    let features = features(repos);
+    let n = features.rels.len();
+    let at = match features.rels.iter().position(|rel| rel == target) {
+        Some(at) => at,
+        None => {
+            let matches: Vec<usize> = features
+                .rels
+                .iter()
+                .enumerate()
+                .filter(|(_, rel)| rel.ends_with(&format!("/{target}")) || rel.contains(target))
+                .map(|(at, _)| at)
+                .collect();
+            match matches.len() {
+                1 => matches[0],
+                0 => fail(&format!("--similar: no repository matches {target}")),
+                _ => fail(&format!(
+                    "--similar: {target} matches {} repositories: {}",
+                    matches.len(),
+                    matches
+                        .iter()
+                        .take(6)
+                        .map(|at| features.rels[*at].as_str())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                )),
+            }
+        }
+    };
+    let vector = project_vector(&repos[&features.rels[at]]);
+    if vector.is_empty() {
+        fail(&format!(
+            "--similar: {} carries no words, terms or README — nothing to be similar to",
+            features.rels[at]
+        ));
+    }
+    let mut dots: HashMap<u32, f32> = HashMap::new();
+    let mut reasons: HashMap<(u32, String), f32> = HashMap::new();
+    for (term, weight) in &vector {
+        let Some(postings) = features.index.get(term) else {
+            continue;
+        };
+        let scale = idf(n, postings.df);
+        for (other, other_weight) in &postings.repos {
+            if *other as usize == at {
+                continue;
+            }
+            let contribution = weight * other_weight * scale * scale;
+            *dots.entry(*other).or_insert(0.0) += contribution;
+            *reasons
+                .entry((*other, term.clone()))
+                .or_insert(0.0) += contribution;
+        }
+    }
+    let own_norm = features.norms[at].sqrt();
+    let mut ranked: Vec<(f32, &str)> = dots
+        .into_iter()
+        .map(|(other, dot)| {
+            let other_norm = features.norms[other as usize].sqrt();
+            let cosine = if own_norm > 0.0 && other_norm > 0.0 {
+                dot / (own_norm * other_norm)
+            } else {
+                0.0
+            };
+            (cosine, features.rels[other as usize].as_str())
+        })
+        .collect();
+    ranked.sort_by(|left, right| {
+        right
+            .0
+            .partial_cmp(&left.0)
+            .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| left.1.cmp(right.1))
+    });
+    println!("projects nearest {} (cosine over name parts, terms, README words):", features.rels[at]);
+    for (cosine, rel) in ranked.iter().take(top) {
+        let other = features.rels.iter().position(|candidate| candidate == rel).unwrap() as u32;
+        let mut shared: Vec<(f32, String)> = reasons
+            .iter()
+            .filter(|((candidate, _), _)| *candidate == other)
+            .map(|((_, term), contribution)| (*contribution, term.clone()))
+            .collect();
+        shared.sort_by(|left, right| {
+            right
+                .0
+                .partial_cmp(&left.0)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| left.1.cmp(&right.1))
+        });
+        let terms: Vec<String> = shared.iter().take(6).map(|(_, term)| term.clone()).collect();
+        println!("{cosine:6.3}  {rel}");
+        println!("         {}", terms.join(" "));
+    }
+}
+
+const IMPORT_EXTENSIONS: &[&str] = &[
+    "rs", "py", "js", "ts", "tsx", "jsx", "go", "java", "rb", "c", "h", "cc", "cpp", "hpp",
+    "lua",
+];
+const SKIP_DIRS: &[&str] = &[
+    "node_modules",
+    "vendor",
+    "target",
+    "dist",
+    "build",
+    "__pycache__",                ".venv",
+    "venv",
+    "site-packages",
+];
+const MAX_WALK_FILES: usize = 4000;
+const MAX_SOURCE_BYTES: usize = 512 * 1024;
+
+fn walk_tree(
+    db: &Odb,
+    tree: &gitpack::Oid,
+    prefix: &str,
+    out: &mut Vec<(String, gitpack::Oid)>,
+    files: &mut usize,
+    depth: usize,
+) {
+    if depth > 12 || *files >= MAX_WALK_FILES {
+        return;
+    }
+    let Some(entries) = db.tree(tree) else {
+        return;
+    };
+    for (mode, name, oid) in entries {
+        let path = if prefix.is_empty() {
+            name.clone()
+        } else {
+            format!("{prefix}/{name}")
+        };
+        match mode & 0o170000 {
+            0o040000 => {
+                if !SKIP_DIRS.contains(&name.as_str()) {
+                    walk_tree(db, &oid, &path, out, files, depth + 1);
+                }
+            }
+            0o100000 => {
+                *files += 1;
+                let extension = path.rsplit('.').next().unwrap_or_default();
+                if IMPORT_EXTENSIONS.contains(&extension) {
+                    out.push((path, oid));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn split_quoted(line: &str) -> Option<&str> {
+    for quote in ['"', '\''] {
+        if let Some(start) = line.find(quote) {
+            let rest = &line[start + 1..];
+            if let Some(end) = rest.find(quote) {
+                return Some(&rest[..end]);
+            }
+        }
+    }
+    None
+}
+
+/// The packages a file says it uses: `(package, is_relative)`.
+fn imports_of(path: &str, text: &str) -> Vec<(String, bool)> {
+    let extension = path.rsplit('.').next().unwrap_or_default();
+    let mut out = Vec::new();
+    for raw in text.lines() {
+        let line = raw.trim();
+        if line.starts_with("//") || line.starts_with('#') && extension != "c" && extension != "cpp"
+            && extension != "h" && extension != "hpp"
+        {
+            continue;
+        }
+        match extension {
+            "py" => {
+                if let Some(rest) = line.strip_prefix("from ") {
+                    let module = rest.split_whitespace().next().unwrap_or_default();
+                    let relative = module.starts_with('.');
+                    let root = module.trim_start_matches('.').split('.').next().unwrap_or("");
+                    if !root.is_empty() {
+                        out.push((root.to_string(), relative));
+                    } else if relative {
+                        out.push((".".to_string(), true));
+                    }
+                } else if let Some(rest) = line.strip_prefix("import ") {
+                    for part in rest.split(',') {
+                        let module = part.split_whitespace().next().unwrap_or_default();
+                        if let Some(root) = module.split('.').next().filter(|root| !root.is_empty()) {
+                            out.push((root.to_string(), false));
+                        }
+                    }
+                }
+            }
+            "rs" => {
+                let body = line
+                    .strip_prefix("pub use ")
+                    .or_else(|| line.strip_prefix("use "))
+                    .or_else(|| line.strip_prefix("extern crate "));
+                if let Some(body) = body {
+                    let first = body
+                        .trim_start_matches("::")
+                        .split(|c: char| c == ':' || c == ';' || c == ' ')
+                        .find(|segment| !segment.is_empty())
+                        .unwrap_or_default();
+                    let relative = matches!(first, "crate" | "self" | "super" | "std" | "core" | "alloc")
+                        || line.starts_with("use crate");
+                    if !first.is_empty() {
+                        out.push((first.to_string(), relative));
+                    }
+                }
+            }
+            "js" | "ts" | "tsx" | "jsx" => {
+                let spec = if line.contains("from ") {
+                    line.split("from ").nth(1).and_then(split_quoted)
+                } else if line.contains("require(") {
+                    line.split("require(").nth(1).and_then(split_quoted)
+                } else if let Some(rest) = line.strip_prefix("import ") {
+                    split_quoted(rest)
+                } else {
+                    None
+                };
+                if let Some(spec) = spec {
+                    if spec.starts_with('.') {
+                        out.push((spec.to_string(), true));
+                    } else {
+                        let root = if spec.starts_with('@') {
+                            spec.split('/').take(2).collect::<Vec<_>>().join("/")
+                        } else {
+                            spec.split('/').next().unwrap_or(spec).to_string()
+                        };
+                        out.push((root, false));
+                    }
+                }
+            }
+            "go" => {
+                if let Some(spec) = split_quoted(line) {
+                    if line.starts_with("import") || line.contains('"') {
+                        let root = spec.split('/').take(2).collect::<Vec<_>>().join("/");
+                        out.push((root, false));
+                    }
+                }
+            }
+            "java" => {
+                if let Some(rest) = line.strip_prefix("import ") {
+                    let rest = rest.strip_prefix("static ").unwrap_or(rest);
+                    let path = rest.split(';').next().unwrap_or(rest).trim();
+                    let root = path.split('.').take(2).collect::<Vec<_>>().join(".");
+                    if !root.is_empty() {
+                        out.push((root, false));
+                    }
+                }
+            }
+            "rb" => {
+                if let Some(rest) = line
+                    .strip_prefix("require ")
+                    .or_else(|| line.strip_prefix("require_relative "))
+                {
+                    if let Some(spec) = split_quoted(rest) {
+                        let relative = line.starts_with("require_relative") || spec.starts_with('.');
+                        out.push((spec.to_string(), relative));
+                    }
+                }
+            }
+            "c" | "h" | "cc" | "cpp" | "hpp" => {
+                if let Some(rest) = line.strip_prefix("#include") {
+                    let rest = rest.trim();
+                    if let Some(spec) = rest
+                        .strip_prefix('<')
+                        .and_then(|inner| inner.split('>').next())
+                    {
+                        out.push((spec.split('/').next().unwrap_or(spec).to_string(), false));
+                    } else if let Some(spec) = rest
+                        .strip_prefix('"')
+                        .and_then(|inner| inner.split('"').next())
+                    {
+                        out.push((spec.to_string(), true));
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+/// The arrows out of one project: what its code imports, which of those are its
+/// own modules, and which pool repositories provide the rest. This is the first
+/// half of "who includes who" — the other half is running it over the corpus.
+fn imports(
+    roots: &[PathBuf],
+    rel: &str,
+    repos: Option<&BTreeMap<String, RepoWords>>,
+    top: usize,
+) {
+    let form = roots
+        .iter()
+        .find_map(|root| gitpack::locate(root, rel))
+        .unwrap_or_else(|| fail(&format!("--imports: no repository at {rel} under {roots:?}")));
+    let (db, where_) = match &form {
+        RepoForm::Worktree(dir) => (Odb::open(&dir.join(".git")), dir.clone()),
+        RepoForm::Bare(dir) => (Odb::open(dir), dir.clone()),
+    };
+    let db = db.unwrap_or_else(|| fail(&format!("--imports: cannot open the object database of {where_:?}")));
+    let Some(tree) = db.head_tree() else {
+        fail(&format!("--imports: {rel} has no head commit this reader understands"));
+    };
+    let mut files = Vec::new();
+    let mut walked = 0usize;
+    walk_tree(&db, &tree, "", &mut files, &mut walked, 0);
+    let mut counts: BTreeMap<String, (usize, bool)> = BTreeMap::new();
+    let mut read = 0usize;
+    let mut local_modules: HashSet<String> = HashSet::new();
+    for (path, _) in &files {
+        let stem = path.rsplit('/').next().unwrap_or(path).split('.').next().unwrap_or(path);
+        local_modules.insert(stem.to_string());
+        if let Some((dir, _)) = path.split_once('/') {
+            local_modules.insert(dir.to_string());
+        }
+    }
+    for (path, oid) in &files {
+        let Some((kind, bytes)) = db.object(oid) else {
+            continue;
+        };
+        if kind != 3 || bytes.len() > MAX_SOURCE_BYTES {
+            continue;
+        }
+        read += 1;
+        let text = String::from_utf8_lossy(&bytes);
+        for (package, relative) in imports_of(path, &text) {
+            let own = relative || local_modules.contains(&package);
+            let entry = counts.entry(package).or_insert((0, own));
+            entry.0 += 1;
+        }
+    }
+    let mut ranked: Vec<(usize, String, bool)> = counts
+        .into_iter()
+        .map(|(package, (count, own))| (count, package, own))
+        .collect();
+    ranked.sort_by(|left, right| right.0.cmp(&left.0).then_with(|| left.1.cmp(&right.1)));
+    let external = ranked.iter().filter(|(_, _, own)| !own).count();
+    println!(
+        "{rel}\n{walked} files at the head commit, {read} of them source; {} import \
+         statements, {external} of {} packages external",
+        ranked.iter().map(|(count, _, _)| count).sum::<usize>(),
+        ranked.len()
+    );
+    if ranked.is_empty() {
+        println!("nothing in this project's code imports anything");
+        return;
+    }
+    for (count, package, own) in ranked.iter().take(top.max(20)) {
+        let arrow = if *own { "← own module" } else { "" };
+        println!("{count:5}  {package:<28}{arrow}");
+    }
+    if let Some(repos) = repos {
+        // A provider is a repository *named* like the package, not one that
+        // merely has the word in its name: `json` is imported by half the
+        // corpus and `json-schema-lean` is not the json library.
+        println!("\nproviders in the pool:");
+        let mut printed = 0;
+        for (_, package, _) in ranked.iter().filter(|(_, _, own)| !own) {
+            let needle = normalize_name(package.rsplit('/').next().unwrap_or(package));
+            let mut providers: Vec<&str> = repos
+                .iter()
+                .filter(|(path, _)| {
+                    let tail = path.rsplit('/').next().unwrap_or(path);
+                    normalize_name(tail) == needle && path.as_str() != rel
+                })
+                .map(|(path, _)| path.as_str())
+                .collect();
+            if providers.is_empty() {
+                continue;
+            }
+            providers.sort();
+            println!(
+                "  {package} → {} {}",
+                providers.len(),
+                providers.iter().take(3).cloned().collect::<Vec<_>>().join(", ")
+            );
+            printed += 1;
+            if printed >= top {
+                break;
+            }
+        }
+        if printed == 0 {
+            println!("  none of these packages is also a repository name in the pool");
+        }
+    }
+}
+
 fn main() {
     let mut pool = "http://127.0.0.1:8155".to_string();
     let mut out = "/mnt/data3/kant/repo-index/words.json".to_string();
@@ -582,6 +1153,11 @@ fn main() {
     let mut full = false;
     let mut heartbeat = "service/repo-words".to_string();
     let mut out_given = false;
+    let mut words_path = "/mnt/data3/kant/repo-index/words-service.json".to_string();
+    let mut top = 20usize;
+    let mut search_query: Option<String> = None;
+    let mut similar_to: Option<String> = None;
+    let mut imports_of: Option<String> = None;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -627,6 +1203,25 @@ fn main() {
                     .max(1)
             }
             "--write-readme-blocks" => write_readme_blocks = true,
+            "--words" => {
+                words_path = args.next().unwrap_or_else(|| fail("--words needs a path"))
+            }
+            "--top" => {
+                top = args
+                    .next()
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .unwrap_or_else(|| fail("--top needs a number"))
+                    .max(1)
+            }
+            "--search" => {
+                search_query = Some(args.next().unwrap_or_else(|| fail("--search needs a query")))
+            }
+            "--similar" => {
+                similar_to = Some(args.next().unwrap_or_else(|| fail("--similar needs a repository")))
+            }
+            "--imports" => {
+                imports_of = Some(args.next().unwrap_or_else(|| fail("--imports needs a repository")))
+            }
             "-h" | "--help" => {
                 println!(
                     "repo-words — name parts, WordNet synonyms and README addresses\n\
@@ -643,7 +1238,14 @@ fn main() {
                      --once\t\t\t one service pass, then exit\n\
                      --full\t\t\t service pass ignoring what it has already done\n\
                      --heartbeat <path>\t block the service writes its status to\n\
-                     --write-readme-blocks\t store each README as a readme/<rel> block"
+                     --write-readme-blocks\t store each README as a readme/<rel> block\n\
+                     \n\
+                     Queries, over the index the service writes:\n\
+                     --words <file>\t index to query (default {words_path})\n\
+                     --search <words>\t which projects answer these words\n\
+                     --similar <rel>\t which projects look like this one (cosine)\n\
+                     --imports <rel>\t what this project's code imports, and who provides it\n\
+                     --top <n>\t\t results to show (default 20)"
                 );
                 return;
             }
@@ -663,6 +1265,26 @@ fn main() {
         .filter(|root| !root.trim().is_empty())
         .map(PathBuf::from)
         .collect();
+
+    if let Some(query) = search_query {
+        let artifact = load_service(&words_path).unwrap_or_else(|| {
+            fail(&format!("--search: no index at {words_path}; run the service once first"))
+        });
+        search(&artifact.repos, &query, &dictionary, top);
+        return;
+    }
+    if let Some(target) = similar_to {
+        let artifact = load_service(&words_path).unwrap_or_else(|| {
+            fail(&format!("--similar: no index at {words_path}; run the service once first"))
+        });
+        similar(&artifact.repos, &target, top);
+        return;
+    }
+    if let Some(rel) = imports_of {
+        let artifact = load_service(&words_path);
+        imports(&root_list, &rel, artifact.as_ref().map(|artifact| &artifact.repos), top);
+        return;
+    }
 
     if once || watch > 0 {
         // A service keeps its own index: it is a snapshot of the pool, updated in

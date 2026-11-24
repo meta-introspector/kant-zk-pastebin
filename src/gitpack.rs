@@ -322,6 +322,46 @@ impl Odb {
         None
     }
 
+    /// The tree of the head commit.
+    pub fn head_tree(&self) -> Option<Oid> {
+        let head = self.head_oid()?;
+        let (kind, commit) = self.object(&head)?;
+        if kind != OBJ_COMMIT {
+            return None;
+        }
+        let line = commit
+            .split(|byte| *byte == b'\n')
+            .next()
+            .filter(|line| line.starts_with(b"tree "))?;
+        oid_from_hex(std::str::from_utf8(&line[5..]).ok()?)
+    }
+
+    /// Every entry of a tree object: mode, name, oid, in tree order.
+    pub fn tree(&self, tree: &Oid) -> Option<Vec<(u32, String, Oid)>> {
+        let (kind, body) = self.object(tree)?;
+        if kind != OBJ_TREE {
+            return None;
+        }
+        let mut entries = Vec::new();
+        let mut at = 0;
+        while at < body.len() {
+            let space = body[at..].iter().position(|byte| *byte == b' ')? + at;
+            let mode = std::str::from_utf8(&body[at..space]).ok()?;
+            let mode = u32::from_str_radix(mode, 8).ok()?;
+            let nul = body[space + 1..].iter().position(|byte| *byte == 0)? + space + 1;
+            let name = String::from_utf8_lossy(&body[space + 1..nul]).into_owned();
+            let oid_at = nul + 1;
+            if oid_at + 20 > body.len() {
+                return None;
+            }
+            let mut oid = [0u8; 20];
+            oid.copy_from_slice(&body[oid_at..oid_at + 20]);
+            entries.push((mode, name, oid));
+            at = oid_at + 20;
+        }
+        Some(entries)
+    }
+
     /// Every top-level name in the head commit's tree.
     pub fn root_names(&self) -> Vec<String> {
         let Some(head) = self.head_oid() else {
@@ -502,19 +542,28 @@ pub enum RepoForm {
     Bare(PathBuf),
 }
 
-/// Locate `rel` under `root`, as a worktree (`root/rel`) or a bare mirror
-/// (`root/rel.git`). The pool stores both under the same block path, because a
-/// block's `rel` has no `.git` suffix.
+/// Locate `rel` under `root`: a worktree (`root/rel` with a `.git`), or a bare
+/// mirror, which is called `root/rel.git` in most of the pool but also exists
+/// unsuffixed — `diagonalize` is one — so `objects/` and `HEAD` decide, not the
+/// name. The pool stores all of them under one block path, because a block's
+/// `rel` has no `.git` suffix.
 pub fn locate(root: &Path, rel: &str) -> Option<RepoForm> {
     let worktree = root.join(rel);
     if worktree.join(".git").exists() {
         return Some(RepoForm::Worktree(worktree));
     }
+    if is_bare(&worktree) {
+        return Some(RepoForm::Bare(worktree));
+    }
     let bare = root.join(format!("{rel}.git"));
-    if bare.join("objects").is_dir() {
+    if is_bare(&bare) {
         return Some(RepoForm::Bare(bare));
     }
     None
+}
+
+fn is_bare(dir: &Path) -> bool {
+    dir.join("objects").is_dir() && dir.join("HEAD").is_file()
 }
 
 #[cfg(test)]
