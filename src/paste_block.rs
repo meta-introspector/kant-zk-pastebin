@@ -116,6 +116,51 @@ pub fn store(record: &PasteBlock) -> Result<String, String> {
     }
 }
 
+/// GET one block out of a pool: `GET <base>/block/<path>`.
+///
+/// The read side of `put_block`, same hand-rolled HTTP, same short timeouts —
+/// used by the corpus tools that audit what they wrote.
+pub fn get_block(base: &str, path: &str) -> Result<Vec<u8>, String> {
+    let authority = base
+        .strip_prefix("http://")
+        .ok_or_else(|| format!("pool url must be http://…: {base}"))?;
+    let authority = authority.split('/').next().unwrap_or(authority);
+    let address = if authority.contains(':') {
+        authority.to_string()
+    } else {
+        format!("{authority}:80")
+    };
+    let request_head = format!(
+        "GET /block/{path} HTTP/1.0\r\nHost: {authority}\r\nConnection: close\r\n\r\n"
+    );
+    let mut stream = TcpStream::connect(&address).map_err(|e| format!("connect {address}: {e}"))?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(3)))
+        .and_then(|()| stream.set_read_timeout(Some(Duration::from_secs(10))))
+        .map_err(|e| format!("timeouts: {e}"))?;
+    stream
+        .write_all(request_head.as_bytes())
+        .map_err(|e| format!("send to {address}: {e}"))?;
+    let mut response = Vec::new();
+    stream
+        .read_to_end(&mut response)
+        .map_err(|e| format!("read from {address}: {e}"))?;
+    let split = response
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .ok_or_else(|| format!("no header terminator from {address}"))?;
+    let head = String::from_utf8_lossy(&response[..split]).to_string();
+    let status = head
+        .split_whitespace()
+        .nth(1)
+        .and_then(|code| code.parse::<u16>().ok())
+        .unwrap_or(0);
+    if status != 200 {
+        return Err(format!("pool answered {status} for {path}"));
+    }
+    Ok(response[split + 4..].to_vec())
+}
+
 /// PUT one block into a pool without pasting anything there.
 ///
 /// The corpus tools (`repo-blocks`) write their own pool and have no paste to
