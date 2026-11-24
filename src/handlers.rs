@@ -1155,6 +1155,7 @@ pub async fn get_paste(
     path: web::Path<String>,
     req: actix_web::HttpRequest,
     host: web::Data<crate::tile_host::TileHost>,
+    registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
 ) -> Result<HttpResponse> {
     let id = path.into_inner();
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
@@ -1442,6 +1443,15 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // The PR queue tile: the ranked PRs the triage API holds, with a
+            // dispatch button per row. Content-triggered by its marker, because
+            // a card on every paste would offer a write nobody asked for.
+            let pr_queue_tile = if plugins::pr_queue::is_pr_queue(body) {
+                plugins::pr_queue::render_pr_queue_tile_html(&base_path)
+            } else {
+                String::new()
+            };
+
             // The zkperf tile: the recorded policy pipeline (record →
             // generate → lean → semodule → audit chain), polled through the
             // zone API with a verify action. Content-triggered; nothing
@@ -1451,6 +1461,121 @@ pub async fn get_paste(
             } else {
                 String::new()
             };
+
+            // A paste carrying [[tile-plugins]] asks every registered plugin for
+            // its own card: each one is run with this paste and its `detect`, and
+            // whatever tile_html comes back is shown. Nine renderers — git,
+            // forgejo, sops, task, shmem, tantivy, planner, pipelite, lean-worker
+            // — had a render function and no slot on any page before 2026-11-24,
+            // so this is the only page that reaches them. A plugin whose card
+            // this page has already drawn in its own slot is skipped, so a
+            // showcase shows each card once. Gated on the marker because it runs
+            // the whole registry for one view (measured: 27 asked, 511 ms).
+            let plugin_index_tile = if body.contains("[[tile-plugins]]") {
+                let started = std::time::Instant::now();
+                let own: [(&str, bool); 12] = [
+                    ("lean-ctx", !lean_ctx_tile.is_empty()),
+                    ("selinux", !selinux_tile.is_empty()),
+                    ("zkperf", !zkperf_tile.is_empty()),
+                    ("ghzone", !ghzone_tile.is_empty()),
+                    ("goap", !goap_tile.is_empty()),
+                    ("pipelight", !pipelight_tile.is_empty()),
+                    ("approval", !approval_tile.is_empty()),
+                    ("restore", !restore_tile.is_empty()),
+                    ("links", !links_tile.is_empty()),
+                    ("github", !github_tile.is_empty()),
+                    ("pr-queue", !pr_queue_tile.is_empty()),
+                    ("git2nora", !git2nora_tile.is_empty()),
+                ];
+                let skipped: Vec<&str> = own
+                    .iter()
+                    .filter(|(_, drawn)| *drawn)
+                    .map(|(name, _)| *name)
+                    .collect();
+                let reg = match registry.lock() {
+                    Ok(reg) => reg,
+                    Err(poisoned) => poisoned.into_inner(),
+                };
+                let mut names: Vec<String> =
+                    reg.list().iter().map(|(n, _, _)| n.to_string()).collect();
+                names.sort();
+                let total = names.len();
+                let mut executed = 0usize;
+                let mut returned = 0usize;
+                let mut cards = String::new();
+                let mut quiet: Vec<String> = Vec::new();
+                for name in &names {
+                    if skipped.contains(&name.as_str()) {
+                        continue;
+                    }
+                    executed += 1;
+                    let mut extra = std::collections::HashMap::new();
+                    extra.insert("action".to_string(), "detect".to_string());
+                    extra.insert("base_path".to_string(), base_path.clone());
+                    let input = plugin::PluginInput {
+                        id: id.clone(),
+                        content: body.as_bytes().to_vec(),
+                        mime: "text/plain".into(),
+                        url: format!("{}/paste/{}", base_url, id),
+                        extra,
+                    };
+                    match reg.execute(name, &input) {
+                        Ok(result) => match result.get("tile_html") {
+                            Some(html) if !html.trim().is_empty() => {
+                                returned += 1;
+                                cards.push_str(html);
+                            }
+                            _ => quiet.push(name.clone()),
+                        },
+                        Err(_) => quiet.push(name.clone()),
+                    }
+                }
+                let ms = started.elapsed().as_millis();
+                let quiet_line = if quiet.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        "<div style=\"color:#666;font-size:11px;margin-top:8px\">no card from: {}</div>",
+                        quiet.join(", ")
+                    )
+                };
+                let skipped_line = if skipped.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        "<div style=\"color:#666;font-size:11px\">already drawn in their own slot: {}</div>",
+                        skipped.join(", ")
+                    )
+                };
+                format!(
+                    r#"<div class="plugin-index-tile" style="background:#101820;border:1px solid #4cc9f0;border-radius:8px;padding:12px;margin:15px 0;font-family:monospace">
+<h3 style="color:#4cc9f0;margin:0 0 4px 0">🗂 tile plugins · {returned} of {executed} run returned a card</h3>
+<div style="color:#888;font-size:11px">{total} registered; each was handed this paste and its detect, {ms} ms in all. The cards below are the plugins' own.</div>
+{skipped_line}
+{quiet_line}
+</div>{cards}"#,
+                    returned = returned,
+                    executed = executed,
+                    total = total,
+                    ms = ms,
+                    skipped_line = skipped_line,
+                    quiet_line = quiet_line,
+                    cards = cards,
+                )
+            } else {
+                String::new()
+            };
+
+            // A paste carrying [[zos-plugins]] gets the cdylib mounts — the
+            // provider kind that is a plugin (and can carry an `op`, the
+            // zos_plugin_invoke ABI) rather than a proxy. Read from the live
+            // mount table the page already holds; nothing is fetched.
+            let zos_tile = if body.contains("[[zos-plugins]]") {
+                crate::tile_mount::render_zos_card(&host.get())
+            } else {
+                String::new()
+            };
+
 
             struct Page {
                 bp: String,
@@ -1476,6 +1601,9 @@ pub async fn get_paste(
                 selinux_tile: String,
                 zkperf_tile: String,
                 lean_ctx_tile: String,
+                pr_queue_tile: String,
+                plugin_index_tile: String,
+                zos_tile: String,
                 related_html: String,
                 cid_refs_html: String,
                 ipfs_cid: String,
@@ -1508,6 +1636,9 @@ pub async fn get_paste(
                 selinux_tile: selinux_tile.to_string(),
                 zkperf_tile: zkperf_tile.to_string(),
                 lean_ctx_tile: lean_ctx_tile.to_string(),
+                pr_queue_tile: pr_queue_tile.to_string(),
+                plugin_index_tile: plugin_index_tile.to_string(),
+                zos_tile: zos_tile.to_string(),
                 related_html: related_html.to_string(),
                 cid_refs_html: cid_refs_html.clone(),
                 ipfs_cid: ipfs_cid.map(|s| s.to_string()).unwrap_or_default(),
@@ -1568,6 +1699,8 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <div class="cmd" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</div>
 <div class="cmd" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</div>
 
+{plugin_index_tile}
+{zos_tile}
 {lean_ctx_tile}
 
 <h3>Content:</h3>
@@ -1582,6 +1715,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {git2nora_tile}
 {goap_tile}
 {github_tile}
+{pr_queue_tile}
 {ghzone_tile}
 {selinux_tile}
 {zkperf_tile}
@@ -1766,6 +1900,9 @@ function bundleSelected() {{
                 selinux_tile = page.selinux_tile,
                 zkperf_tile = page.zkperf_tile,
                 lean_ctx_tile = page.lean_ctx_tile,
+                pr_queue_tile = page.pr_queue_tile,
+                plugin_index_tile = page.plugin_index_tile,
+                zos_tile = page.zos_tile,
                 related_html = page.related_html,
                 ipfs_cid_js = view::js_string(&page.ipfs_cid),
                 ipfs_link = page.ipfs_link,
