@@ -23,8 +23,12 @@ RootDirectory=/mnt/data3/chroot-gh
 BindPaths=/home/mdupont/git
 # tasks in ~/dotagents (RW: 📋 Task writes SYSTEM.md, attach edits projects.json)
 BindPaths=/home/mdupont/dotagents
-# toolchain: cargo + git from the nix profile (RO), their store via /nix (RO)
-BindPaths=/home/mdupont/.nix-profile
+# toolchain. The nix profile used to be bound here, but on 11-24 it was gone:
+# ~/.nix-profile -> .nix-profile-19-link -> .nix-profile-19-link-108-link, all
+# three dangling, and no *-profile with git left in the store, so the bind
+# failed ENOENT and the unit died at status=226/NAMESPACE before ExecStart — the
+# tile's API had been dead and every gh card in the UI said "Failed to fetch".
+# git and bash now come from /usr/bin, which is already bound read-only below.
 BindPaths=/home/mdupont/.cargo
 BindPaths=/nix
 # host toolchain for the binary's loader chain + git/bash/coreutils:
@@ -69,7 +73,7 @@ Environment="GH_ZKPERF_ROOT=/mnt/data1/time-2026/04-april/01/zkperf-clean/data"
 # GITHUB_TOKEN via a 0600 file (5000 req/h instead of 60) — no secret in the unit
 EnvironmentFile=-/home/mdupont/.config/github-actions-api.env
 Environment="RUST_LOG=info"
-Environment="PATH=/home/mdupont/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
 WorkingDirectory=/mnt/data3/kant/pastebin-github-tile
 ExecStart=/usr/local/bin/github-actions-api
 Restart=always
