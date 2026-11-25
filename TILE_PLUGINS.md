@@ -36,6 +36,7 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 | `gui2proof` | `src/plugins/gui2proof.rs` | GoLive launch-dialog proof — Health / Proof / Checks / Dashboard → `:8843` |
 | `p2p` | `src/plugins/p2p.rs` | ZOS-compatible peer-to-peer frames — encode/decode with witness, index, total |
 | `fs-dedup` | `src/plugins/fs_dedup.rs` | content-addressed tree inventory — run summary, duplicate groups, ELF build-ids, Nix store paths; reads `runs/fs-dedup/*` and `fsmeta/<sha256>` through `letta-ipld-memory` |
+| `composition` | `src/plugins/composition.rs` | `composition/1` view tile — a paste that says what to build is shown as its compile plan, compiled by the tile service |
 
 > **`github` lives at `src/github_refs.rs`, not `src/plugins/github.rs`.**
 > The two existed in parallel after the 2026-11-18 merge — same plugin name
@@ -46,6 +47,43 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 Every plugin follows the same shape: `detect` on paste content (returns
 `is_*` plus a `tile_html` fragment), then one action per button. They are
 reachable at `POST /plugin/<name>/<paste-id>` like the older ones.
+
+### The `composition` view tile
+
+A `composition/1` paste is a build recipe: tiles to compose, Nix expressions,
+Rust crates to augment, modules to vendor. The compiler is **not** in this
+crate — it is the tile service (`POST /tiles/composition`, `/api/compose`,
+`GET /api/compiler`), and the paste view is the view half of the same tile:
+`src/plugins/composition.rs` recognises the protocol, posts the paste's own
+bytes, and splices the fragment the service returns. Nothing in the web tier
+parses TOML or Nix a second time, so the page and `POST /api/compose` cannot
+disagree about the same paste.
+
+The card is server-rendered, no `<script>`: it appears inline in the paste view
+right below the content, with a provenance line naming the endpoint and the
+compile time. `GET /paste/<id>` was 37,226 B with an 8,135 B card — two composed
+parts, one `parse-nix` plan row and the pipelight run button — rendered in
+0.06 s.
+
+Three answers, all honest:
+
+| what happened | what the card says |
+|---|---|
+| the service compiled it | `compile plan ready`, then diagnostics, parts, plan, artifacts |
+| the service declined it (422) | `declined by the compiler`, with its own message and status |
+| the service is not listening | `compiler unreachable`, the connect error and the endpoint; never a stale plan |
+
+`TILE_SERVICE_URL` moves the compiler (default `http://127.0.0.1:8870`).
+Actions: `{"action":"compile"}` returns `/api/compose`'s report as JSON,
+`{"action":"backends"}` returns `/api/compiler?probe=1` — the measured table of
+which delegates answer now, not one baked into the page.
+
+Two wire details worth knowing: the spool file carries the `--- id ---` header
+and the sheaf's RDFa footer, while `/raw` cuts both; `paste_body` applies the
+same two cuts so the view, the tile page and the API all compile identical
+bytes. And the request is `HTTP/1.0` + `Connection: close` with 800 ms connect
+and 1.5 s read timeouts, because this call runs inside a paste view and a dead
+service must not hold the page.
 
 Module wiring:
 

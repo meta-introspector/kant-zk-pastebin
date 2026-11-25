@@ -1195,6 +1195,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::screenshot::ScreenshotPlugin::new()));
     registry.register(Box::new(plugins::pipelight::PipelightPlugin::new()));
     registry.register(Box::new(plugins::goap::GoapPlugin::new()));
+    registry.register(Box::new(plugins::composition::CompositionPlugin::new()));
     registry.register(Box::new(plugins::gui2proof::Gui2ProofPlugin::new()));
     registry.register(Box::new(plugins::git2nora::Git2NoraPlugin::new()));
     registry.register(Box::new(plugins::nora::NoraPlugin::new()));

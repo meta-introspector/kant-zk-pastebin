@@ -1344,6 +1344,17 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // A `composition/1` paste is a build recipe. The compiler is the tile
+            // service: it parses the TOML, parses the Nix with rnix, generates the
+            // Rust tree and returns the fragment this page splices. The view slot
+            // posts the paste's own bytes and renders the answer; when the service
+            // is down the card says so rather than showing a stale plan.
+            let composition_tile = if plugins::composition::is_composition(body) {
+                plugins::composition::render_inline(&id, &base_path, body)
+            } else {
+                String::new()
+            };
+
             // An approval paste is the question; the answer lives in the pipeline
             // API, which is also what a run consults. Rendering here keeps the
             // web tier a data server: these buttons call out, nothing runs here.
@@ -1473,7 +1484,8 @@ pub async fn get_paste(
             // the whole registry for one view (measured: 27 asked, 511 ms).
             let plugin_index_tile = if body.contains("[[tile-plugins]]") {
                 let started = std::time::Instant::now();
-                let own: [(&str, bool); 12] = [
+                let own: [(&str, bool); 13] = [
+                    ("composition", !composition_tile.is_empty()),
                     ("lean-ctx", !lean_ctx_tile.is_empty()),
                     ("selinux", !selinux_tile.is_empty()),
                     ("zkperf", !zkperf_tile.is_empty()),
@@ -1588,6 +1600,7 @@ pub async fn get_paste(
                 curl_cmd: String,
                 reply_cmd: String,
                 body: String,
+                composition_tile: String,
                 pipelight_tile: String,
                 approval_tile: String,
                 restore_tile: String,
@@ -1623,6 +1636,7 @@ pub async fn get_paste(
                 curl_cmd: curl_cmd.to_string(),
                 reply_cmd: reply_cmd.to_string(),
                 body: body.to_string(),
+                composition_tile: composition_tile.to_string(),
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
                 restore_tile: restore_tile.to_string(),
@@ -1706,6 +1720,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 <h3>Content:</h3>
 <pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
+{composition_tile}
 {approval_tile}
 {restore_tile}
 {tile_mount_tile}
@@ -1888,6 +1903,7 @@ function bundleSelected() {{
                 reply_cmd = html_escape(&page.reply_cmd),
                 reply_cmd_attr = js_attr(&page.reply_cmd),
                 body = html_escape(&page.body),
+                composition_tile = page.composition_tile,
                 pipelight_tile = page.pipelight_tile,
                 approval_tile = page.approval_tile,
                 links_tile = page.links_tile,

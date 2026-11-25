@@ -1,4 +1,5 @@
 pub mod approval;
+pub mod composition;
 pub mod ghzone;
 pub mod goap;
 pub mod gui2proof;
