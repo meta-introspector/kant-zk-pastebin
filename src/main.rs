@@ -17,6 +17,7 @@ mod handlers;
 mod ipfs;
 mod ipfs_api;
 mod ipfs_daemon;
+mod ipfs_get;
 mod ipfs_index;
 mod ipfs_node;
 mod ipfs_refs;
@@ -24,6 +25,7 @@ mod task_attachments;
 mod ipfs_tile;
 mod mesh;
 mod model;
+mod mutation_guard;
 mod plugin;
 mod plugins;
 mod priority;
@@ -1211,11 +1213,13 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::sops::SopsPlugin::new()));
     registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
     registry.register(Box::new(plugins::links::LinksPlugin::new()));
+    registry.register(Box::new(plugins::ipfs::IpfsPlugin::new()));
     registry.register(Box::new(github_refs::GitHubPlugin::new()));
     registry.register(Box::new(plugins::ghzone::GhZonePlugin::new()));
     registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
     registry.register(Box::new(plugins::restore::RestorePlugin::new()));
     registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
+    registry.register(Box::new(plugins::repo_onboard::RepoOnboardPlugin::new()));
     registry.register(Box::new(plugins::pr_queue::PrQueuePlugin::new()));
     registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
     registry.register(Box::new(plugins::fs_dedup::FsDedupPlugin::new()));
@@ -1340,6 +1344,10 @@ async fn main() -> std::io::Result<()> {
             .max_age(3600);
 
         App::new()
+            // One login (`POST /api/tiles/login`) is what lets the routes that
+            // run a program or rewrite host state answer; everything else —
+            // including creating a paste — stays open. See the module.
+            .wrap(mutation_guard::Guard)
             .wrap(cors)
             .app_data(registry.clone())
             .app_data(tile_host.clone())
@@ -1406,6 +1414,9 @@ async fn main() -> std::io::Result<()> {
             .route("/xref/plan", web::get().to(handlers::xref_plan))
             .route("/surface/file", web::get().to(handlers::surface_file))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
+            // A path inside the DAG `cid` names, so a directory listing's links
+            // are followed rather than resolved by hand.
+            .route("/ipfs/{cid}/{tail:.*}", web::get().to(handlers::ipfs_proxy_path))
             // The node's block API: this node is the store, so CI and peers
             // push blocks here instead of to a kubo daemon.
             .route("/api/ipfs/stats", web::get().to(ipfs_api::stats))
@@ -1595,6 +1606,11 @@ async fn main() -> std::io::Result<()> {
             .route("/api/tiles", web::get().to(tile_mount::api_list))
             // Rebuild now, for a change the directory fingerprint cannot see.
             .route("/api/tiles/reload", web::post().to(tile_mount::api_reload))
+            // One login per browser: the token becomes a cookie, and that
+            // cookie is what lets a tile's buttons run a mount that executes
+            // code. `POST /api/tiles/logout` takes it back.
+            .route("/api/tiles/login", web::post().to(tile_mount::api_login))
+            .route("/api/tiles/logout", web::post().to(tile_mount::api_logout))
             .service(
                 web::resource("/api/tiles/{name}")
                     .route(web::get().to(tile_mount::api_one))

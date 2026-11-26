@@ -11,7 +11,7 @@ use crate::plugins::goap;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
 use crate::{
-    github_refs, ipfs, ipfs_daemon, ipfs_index, plugin, priority, storage, tagging,
+    github_refs, ipfs, ipfs_daemon, ipfs_get, ipfs_index, plugin, priority, storage, tagging,
     task_attachments, view,
 };
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
@@ -1390,7 +1390,11 @@ pub async fn get_paste(
             // The mount answering at its root is the same test the live slot
             // uses, so the card can report "live" exactly when something is
             // actually being served above it.
-            let live_tile = crate::tile_mount::render_paste_live_tile(body, host.get()).await;
+            // A paste naming a mount that runs code renders live only for a
+            // viewer with a tile session, so the paste is not a way around it.
+            let tile_session = crate::tile_host::session_allowed(&req).is_ok();
+            let live_tile =
+                crate::tile_mount::render_paste_live_tile(body, host.get(), tile_session).await;
             let tile_mount_tile = crate::tile_mount::render_paste_tile(
                 body,
                 &base_path,
@@ -1473,6 +1477,16 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // The repo-onboard tile: the ZOS plugin's status document rendered
+            // from the paste (identity, ops, checks, live results, next steps).
+            // Its run buttons post to the session-gated `repo-onboard` mount,
+            // so it gets the prefix this page is served under.
+            let repo_onboard_tile = if plugins::repo_onboard::is_repo_onboard(body) {
+                plugins::repo_onboard::render_tile_html(body, &base_path)
+            } else {
+                String::new()
+            };
+
             // A paste carrying [[tile-plugins]] asks every registered plugin for
             // its own card: each one is run with this paste and its `detect`, and
             // whatever tile_html comes back is shown. Nine renderers — git,
@@ -1484,11 +1498,12 @@ pub async fn get_paste(
             // the whole registry for one view (measured: 27 asked, 511 ms).
             let plugin_index_tile = if body.contains("[[tile-plugins]]") {
                 let started = std::time::Instant::now();
-                let own: [(&str, bool); 13] = [
+                let own: [(&str, bool); 14] = [
                     ("composition", !composition_tile.is_empty()),
                     ("lean-ctx", !lean_ctx_tile.is_empty()),
                     ("selinux", !selinux_tile.is_empty()),
                     ("zkperf", !zkperf_tile.is_empty()),
+                    ("repo-onboard", !repo_onboard_tile.is_empty()),
                     ("ghzone", !ghzone_tile.is_empty()),
                     ("goap", !goap_tile.is_empty()),
                     ("pipelight", !pipelight_tile.is_empty()),
@@ -1613,6 +1628,7 @@ pub async fn get_paste(
                 ghzone_tile: String,
                 selinux_tile: String,
                 zkperf_tile: String,
+                repo_onboard_tile: String,
                 lean_ctx_tile: String,
                 pr_queue_tile: String,
                 plugin_index_tile: String,
@@ -1649,6 +1665,7 @@ pub async fn get_paste(
                 ghzone_tile: ghzone_tile.to_string(),
                 selinux_tile: selinux_tile.to_string(),
                 zkperf_tile: zkperf_tile.to_string(),
+                repo_onboard_tile: repo_onboard_tile.to_string(),
                 lean_ctx_tile: lean_ctx_tile.to_string(),
                 pr_queue_tile: pr_queue_tile.to_string(),
                 plugin_index_tile: plugin_index_tile.to_string(),
@@ -1734,6 +1751,7 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {ghzone_tile}
 {selinux_tile}
 {zkperf_tile}
+{repo_onboard_tile}
 {related_html}
 <div id="sidebar" class="sidebar">
   <h3>🔍 Similar Posts</h3>
@@ -1915,6 +1933,7 @@ function bundleSelected() {{
                 ghzone_tile = page.ghzone_tile,
                 selinux_tile = page.selinux_tile,
                 zkperf_tile = page.zkperf_tile,
+                repo_onboard_tile = page.repo_onboard_tile,
                 lean_ctx_tile = page.lean_ctx_tile,
                 pr_queue_tile = page.pr_queue_tile,
                 plugin_index_tile = page.plugin_index_tile,
@@ -2601,6 +2620,7 @@ pub async fn threads(
     let uucp_dir = env::var("UUCP_SPOOL")
         .unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
     let mut entries = read_index_entries(&uucp_dir);
+    let total = entries.len();
 
     // ── FILTER ──
     if !q.is_empty() {
@@ -2652,13 +2672,34 @@ pub async fn threads(
         .map(|e| render_paste_entry(e, &base_path))
         .collect();
 
-    let note = format!(
-        "<p style=\"color:#666\">{} pastes — filter:{} sort:{} q:{}</p>",
-        entries.len(),
-        if filter.is_empty() { "none" } else { filter },
-        if sort.is_empty() { "none" } else { sort },
-        if q.is_empty() { "none" } else { q }
-    );
+    // Plain text, not markup: render_browse_page owns the <p> and escapes it,
+    // so a note that carries HTML is printed as HTML source. The counts are
+    // what a reader wants; unset parameters are simply left unsaid.
+    let mut note = if entries.len() == total {
+        format!(
+            "{} {}",
+            total,
+            if total == 1 { "paste" } else { "pastes" }
+        )
+    } else {
+        format!("{} of {} pastes", entries.len(), total)
+    };
+    let mut narrowed_by: Vec<String> = Vec::new();
+    if !q.is_empty() {
+        narrowed_by.push(format!("q \"{}\"", q));
+    }
+    if !filter.is_empty() {
+        narrowed_by.push(format!("filter {}", filter));
+    }
+    if !sort.is_empty() {
+        narrowed_by.push(format!("sort {}", sort));
+    }
+    if !narrowed_by.is_empty() {
+        note.push_str(&format!(" — {}", narrowed_by.join(" · ")));
+    }
+    if entries.len() > 200 {
+        note.push_str(&format!(" (first 200 shown)"));
+    }
 
     Ok(HttpResponse::Ok()
         .content_type("text/html; charset=utf-8")
@@ -3471,16 +3512,21 @@ button{{background:#0f0;color:#000;border:none;padding:6px 14px;cursor:pointer;f
 button.secondary{{background:#6c757d;color:#fff}}
 button.sparql{{background:#4cc9f0;color:#000}}
 button.ipld{{background:#ff6b6b;color:#fff}}
+details.panel{{background:#111;border:1px solid #0f0;border-radius:8px;padding:6px 15px;margin-bottom:10px}}
+details.panel>summary{{cursor:pointer;color:#0ff;font-weight:bold;padding:6px 0}}
+details.panel[open]>summary{{border-bottom:1px solid #333;margin-bottom:10px}}
+details.panel>form{{margin:0}}
 </style>
 </head><body>
 <div><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
 <a href="{base_path}/tile/nginx-fronts">🌐 Fronts</a></div>
 <h1>Browse Pastes</h1>
+<details class="panel" id="searchPanel"><summary>🔍 Search</summary>
 {search_box}
-{}
-{}
+</details>
+{note}
 
-<div class="filter-bar">
+<details class="panel" id="filterPanel"><summary>⚙ Filter &amp; sort</summary>
 <div class="filter-row">
 <div class="filter-label">FILTER:</div>
 <button type="button" onclick="setFilter('date:')">date:YYYYMMDD</button>
@@ -3496,7 +3542,7 @@ button.ipld{{background:#ff6b6b;color:#fff}}
 <button type="button" onclick="setSort('tags')">tags</button>
 <button type="button" onclick="setSort('kw')">keyword</button>
 </div>
-</div>
+</details>
 
 <div class="filter-bar">
 <h3>🔍 SPARQL CID Search</h3>
@@ -3516,9 +3562,17 @@ button.ipld{{background:#ff6b6b;color:#fff}}
 </div>
 
 <div id="exportStatus" style="color:#0f0;margin:10px 0"></div>
-<div id="results" style="margin-top:20px">{}</div>
+<div id="results" style="margin-top:20px">{items}</div>
 <script>
 const basePath = '{base_path}';
+
+// A panel starts closed, and reopens itself when the URL carries the state it
+// sets: a filtered or searched page should show what is doing the filtering.
+const panelParams = new URLSearchParams(window.location.search);
+if (panelParams.has('q')) document.getElementById('searchPanel').open = true;
+if (panelParams.has('filter') || panelParams.has('sort')) {{
+    document.getElementById('filterPanel').open = true;
+}}
 
 function setFilter(field) {{
     const val = prompt('Enter {{field}} filter value:');
@@ -3600,10 +3654,7 @@ document.getElementById('ipld-cid').addEventListener('keypress', function(e) {{
     if (e.key === 'Enter') queryIPLD();
 }});
 </script>
-</body></html>"#,
-        search_box,
-        note,
-        items
+</body></html>"#
     )
 }
 
@@ -5171,37 +5222,97 @@ fn cid_scan_query(req: &HttpRequest) -> String {
 }
 
 pub async fn ipfs_proxy(path: web::Path<String>) -> Result<HttpResponse> {
-    let cid = path.into_inner();
+    serve_ipfs(path.into_inner(), Vec::new()).await
+}
 
-    if let Some(block) = ipfs::ipfs_cat(&cid) {
-        let ct = match &block[..4.min(block.len())] {
-            [0x89, 0x50, 0x4E, 0x47] => "image/png",
-            [0xFF, 0xD8, ..] => "image/jpeg",
-            [0x3C, ..] => "text/html; charset=utf-8",
-            [0x7B, ..] => "application/json",
-            _ if block.starts_with(b"<!") || block.starts_with(b"<html") => {
-                "text/html; charset=utf-8"
-            }
-            _ => "application/octet-stream",
-        };
+/// `GET /ipfs/{cid}/{path}` — a file inside the directory `cid` names.
+///
+/// The path is walked one segment at a time through the DAG, so a link from a
+/// directory listing keeps working for the child without the reader having to
+/// know the child's own CID.
+pub async fn ipfs_proxy_path(path: web::Path<(String, String)>) -> Result<HttpResponse> {
+    let (cid, tail) = path.into_inner();
+    let segments: Vec<String> = tail
+        .split('/')
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .collect();
+    serve_ipfs(cid, segments).await
+}
+
+/// One answer for both `/ipfs/{cid}` and `/ipfs/{cid}/{path}`.
+///
+/// A block this node does not hold is fetched before any 404 is printed
+/// ([`ipfs_get`]): the internal kubo node on loopback first, the configured
+/// gateways last. A verified block is cached, so the second request for a CID
+/// never leaves the host.
+async fn serve_ipfs(cid: String, segments: Vec<String>) -> Result<HttpResponse> {
+    let (resolved, bytes, source) = if segments.is_empty() {
+        match ipfs_get::block(&cid).await {
+            Ok(block) => (block.cid.clone(), block.bytes, block.source),
+            Err(e) => return Ok(ipfs_missing(&cid, &e)),
+        }
+    } else {
+        match ipfs_get::resolve_path(&cid, &segments).await {
+            Ok((resolved, bytes)) => (resolved, bytes, ipfs_get::Source::Store),
+            Err(e) => return Ok(ipfs_missing(&cid, &e)),
+        }
+    };
+
+    // A directory is listed, not dumped: its dag-pb bytes are structure, and
+    // serving them as octet-stream is an answer nobody can read.
+    let entries = ipfs_get::entries(&bytes);
+    let is_dir = !entries.is_empty()
+        || matches!(
+            ipfs_get::describe_block(&bytes),
+            rust_unixfs::dir::NodeDescription::Directory { .. }
+                | rust_unixfs::dir::NodeDescription::HamtShard { .. }
+        );
+    if is_dir {
+        let html = ipfs_get::render_listing(&resolved, &segments, &entries, source);
+        // This HTML is ours, not a block's: no sandbox, so a reader can open
+        // the entries it links.
+        return Ok(HttpResponse::Ok()
+            .content_type("text/html; charset=utf-8")
+            .insert_header(("X-Content-Type-Options", "nosniff"))
+            .body(html));
+    }
+
+    let (body, source) = match ipfs_get::file_bytes(&resolved).await {
+        Ok((bytes, source)) => (bytes, source),
+        Err(e) => return Ok(ipfs_missing(&cid, &e)),
+    };
+
+    {
+        let ct = ipfs_get::content_type(&segments, &body);
         let mut response = HttpResponse::Ok();
         response.content_type(ct);
         // Block bytes are attacker-controlled paste content. Served from this
         // origin, an HTML block would otherwise run with the pastebin's
         // cookies and fetch API; the CSP sandbox gives it an opaque origin.
         response.insert_header(("X-Content-Type-Options", "nosniff"));
+        response.insert_header(("X-Ipfs-Source", source.as_str()));
         if ct.starts_with("text/html") {
             response.insert_header((
                 "Content-Security-Policy",
                 "sandbox; default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'",
             ));
         }
-        return Ok(response.body(block));
+        return Ok(response.body(body));
     }
+}
 
-    Ok(HttpResponse::NotFound()
+/// The 404, with the reason it is a 404 — "not in the store" is a different
+/// fact from "the node and every gateway were asked and none had it".
+fn ipfs_missing(cid: &str, detail: &str) -> HttpResponse {
+    HttpResponse::NotFound()
         .content_type("text/plain; charset=utf-8")
-        .body(format!("IPFS CID not found: {}", view::html_escape(&cid))))
+        .insert_header(("X-Content-Type-Options", "nosniff"))
+        .body(format!(
+            "IPFS CID not found: {}\n{}\n",
+            view::html_escape(cid),
+            view::html_escape(detail)
+        ))
 }
 
 /// GET /gallery - NFT gallery from enriched directory
