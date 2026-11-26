@@ -165,7 +165,15 @@ fn cache(cid: &str, bytes: Vec<u8>, source: Source) -> Result<Block, String> {
             MAX_BLOCK_BYTES
         ));
     }
-    ipfs::put_verified(cid, &bytes)?;
+    // The hash check is the gate; the write is the cache. A reader that may
+    // not write the store (this binary run as an ordinary user, a CI runner
+    // with a read-only mount) still gets correctly-addressed bytes, and a
+    // full disk no longer turns a verified block into a 404. A block that
+    // does not hash to its CID is refused either way.
+    ipfs::verify_block(cid, &bytes)?;
+    if let Err(e) = ipfs::put_verified(cid, &bytes) {
+        log::warn!("ipfs: verified {} but could not cache it: {}", cid, e);
+    }
     crate::ipfs_node::invalidate_stats();
     Ok(Block {
         cid: cid.to_string(),
@@ -175,8 +183,18 @@ fn cache(cid: &str, bytes: Vec<u8>, source: Source) -> Result<Block, String> {
 }
 
 /// `block/get` against the internal node.
+///
+/// `offline=true` is load-bearing: without it kubo treats a block it does not
+/// hold as something to go and fetch over bitswap, and the request sits for
+/// the full client timeout instead of answering "not here". Measured 2026-11-26:
+/// a tile block held only in this service's store made `block/get` hang until
+/// curl's 8 s limit, and a series of five items did not finish in 180 s.
 async fn from_node(cid: &str) -> Result<Vec<u8>, String> {
-    let url = format!("{}/api/v0/block/get?arg={}", node_api(), cid);
+    let url = format!(
+        "{}/api/v0/block/get?arg={}&offline=true",
+        node_api(),
+        cid
+    );
     let response = CLIENT
         .post(&url)
         .send()

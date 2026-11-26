@@ -5,6 +5,13 @@ Written 2026-11-26, after a link to
 answered `404 IPFS CID not found` while that CID sat in the host's own IPFS
 node on the same machine (807 bytes, a 14-entry directory).
 
+> Follow-up the same day, from the tile series: a block the node does **not**
+> hold made `block/get` hang, because kubo without `offline=true` treats a miss
+> as a bitswap fetch. The node request now says `offline=true`, and a verified
+> block whose cache write is refused (an ordinary user, a read-only mount) is
+> served rather than turned into a 404. The hash gate is unchanged:
+> `verify_block` runs before either. See [`TILE_SERIES.md`](TILE_SERIES.md).
+
 ## What was wrong
 
 `ipfs_proxy` read the flatfs store at `/mnt/data3/kant/ipfs` and nothing else.

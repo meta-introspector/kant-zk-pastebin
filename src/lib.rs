@@ -17,6 +17,9 @@ pub mod ipfs;
 pub mod ipfs_api;
 pub mod ipfs_daemon;
 pub mod ipfs_get;
+// Tiles as an encrypted numbered series: sealed items on Cloudflare, CIDs on
+// IPFS, one DAG-CBOR root per data layer. src/bin/tile-series.rs is the CLI.
+pub mod series;
 pub mod ipfs_index;
 pub mod ipfs_node;
 pub mod ipfs_refs;
