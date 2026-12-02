@@ -3,6 +3,7 @@
 #
 #   scripts/sops-set.sh CLOUDFLARE_API_TOKEN 'the-token-value'
 #   scripts/sops-set.sh CLOUDFLARE_API_TOKEN            # prompt, value hidden
+#   scripts/sops-set.sh --stdin IPFS_WRITE_TOKEN < file  # value from stdin
 #   scripts/sops-set.sh --delete OPS_CONTROL_TOKEN
 #   scripts/sops-set.sh --list
 #
@@ -65,16 +66,34 @@ PY
     exit 0 ;;
 esac
 
+# --stdin: take the value from a pipe. This is the mode to use for a value
+# that already exists somewhere on disk or in a unit file: an argument is
+# visible in `ps` to every user on the box, stdin is not.
+STDIN_MODE=0
+if [ "${1:-}" = "--stdin" ]; then STDIN_MODE=1; shift; fi
+
 NAME="${1:-}"; VALUE="${2:-}"
-[ -n "$NAME" ] || die "usage: sops-set.sh NAME [VALUE] | --delete NAME | --list"
+if [ "$STDIN_MODE" = 1 ]; then
+  [ -n "$NAME" ] || die "usage: sops-set.sh --stdin NAME"
+  [ -z "$VALUE" ] || die "--stdin takes the value from stdin, not as an argument"
+fi
+[ -n "$NAME" ] || die "usage: sops-set.sh NAME [VALUE] | --stdin NAME | --delete NAME | --list"
 [[ "$NAME" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || die "'$NAME' is not a valid key name (letters, digits, underscore)"
 
-# No value given → prompt without echo.
-if [ -z "$VALUE" ] && [ ! -t 0 ]; then
-  die "no value given and stdin is not a terminal; pass the value as an argument"
-fi
-if [ -z "$VALUE" ]; then
-  read -r -s -p "value for $NAME: " VALUE; echo
+if [ "$STDIN_MODE" = 1 ]; then
+  VALUE="$(cat)"
+  # A file's trailing newline is not part of the secret; an embedded newline is
+  # a mistake, because the registry stores one-line values.
+  if [ -z "$VALUE" ]; then die "stdin was empty — nothing stored"; fi
+  case "$VALUE" in *$'\n'*) die "stdin held more than one line — refusing";; esac
+else
+  # No value given → prompt without echo.
+  if [ -z "$VALUE" ] && [ ! -t 0 ]; then
+    die "no value given and stdin is not a terminal; pass the value as an argument, or use --stdin NAME"
+  fi
+  if [ -z "$VALUE" ]; then
+    read -r -s -p "value for $NAME: " VALUE; echo
+  fi
 fi
 
 command -v sops >/dev/null 2>&1 || die "sops not found"

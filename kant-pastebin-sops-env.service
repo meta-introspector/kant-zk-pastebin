@@ -1,0 +1,18 @@
+[Unit]
+Description=Materialize kant-pastebin secrets from the sops registry
+Documentation=file:///mnt/data1/kant/pastebin/scripts/pastebin.env.spec
+RequiresMountsFor=/mnt/data1/kant/pastebin /mnt/data3/kant
+Before=kant-pastebin.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# Writes /run/kant-pastebin.env (0600, tmpfs) and refreshes
+# /mnt/data3/kant/tile-publish-token from the same registry value. Fails, and
+# therefore blocks kant-pastebin, if the registry cannot be decrypted: a unit
+# that decrypts nothing and still comes up green is the failure this box has
+# already had once.
+ExecStart=/mnt/data1/kant/pastebin/scripts/sops-env.sh
+
+[Install]
+WantedBy=multi-user.target

@@ -6,6 +6,7 @@ Three scripts. `init` once, `set` to store, `run` to consume.
 scripts/sops-init.sh                              # once
 scripts/sops-set.sh CLOUDFLARE_API_TOKEN          # prompts, value hidden
 scripts/sops-run.sh npx wrangler deploy           # runs with secrets loaded
+scripts/sops-env.sh                               # registry -> /run env file (services)
 ```
 
 ## Why two recipients
@@ -58,8 +59,18 @@ That warning is the expected state, not a problem to fix.
 ```bash
 scripts/sops-set.sh NAME 'value'      # value in argv (visible in ps)
 scripts/sops-set.sh NAME              # prompts with echo off — prefer this
+scripts/sops-set.sh --stdin NAME      # value from a pipe: no argv, no prompt
 scripts/sops-set.sh --list            # names only, never values
 scripts/sops-set.sh --delete NAME
+```
+
+`--stdin` is the mode for a value that already exists on disk — a unit drop-in,
+an old env file. Moving it in is then a pipe, and the value never appears in
+`ps`, in a shell history, or in a report:
+
+```bash
+sudo sed -n 's/^Environment="NAME=\(.*\)"$/\1/p' old.conf \
+  | scripts/sops-set.sh --stdin NAME
 ```
 
 Secrets are top-level keys in one file, `.sops/registry.sops.yaml`. One file is
@@ -107,17 +118,43 @@ plaintext.
 ## Using it from a service
 
 The `aristotle-secrets` pattern is the good one — decrypt as root into tmpfs,
-hand consumers an `EnvironmentFile`, never put a secret on a command line:
+hand consumers an `EnvironmentFile`, never put a secret in a unit's
+`Environment=` (those are readable with `systemctl show -p Environment`).
 
-```nix
-export SOPS_AGE_KEY_FILE=/home/mdupont/.config/sops/age/keys.txt;
-${pkgs.sops}/bin/sops -d /path/.sops/registry.sops.yaml \
-  | grep '^CLOUDFLARE_API_TOKEN=' > /run/app.env
-chmod 0600 /run/app.env
+`sops-env.sh` does the decrypt-and-write part, driven by a spec file, so the
+consumer side stays declarative:
+
+```
+# scripts/pastebin.env.spec
+out /run/kant-pastebin.env 0600 root:root
+key IPFS_WRITE_TOKEN
+key KANT_TILE_PUBLISH_TOKEN
+raw KANT_TILE_PUBLISH_TOKEN /mnt/data3/kant/tile-publish-token 0640 root:kant
 ```
 
-Then the consumer just does `EnvironmentFile=/run/app.env`. `/run` is tmpfs, so
-it is never on disk. Set `after = [ "your-secrets.service" ]`.
+```bash
+scripts/sops-env.sh                  # applies that spec
+```
+
+It refuses to write anything if the registry cannot be decrypted or a named key
+is missing or not a single-line token, and it says nothing about the values —
+only `wrote /run/kant-pastebin.env (2 keys: …)`.
+
+Two systemd details matter, both learned the hard way here:
+
+1. **`EnvironmentFile=` is read before `ExecStartPre=` runs.** Generating the
+   env file from the service's own `ExecStartPre` is too late: systemd reads
+   the file first and fails the unit. The generator must be its own unit that
+   runs earlier — `kant-pastebin-sops-env.service`, pulled in with
+   `Requires=` + `After=` from `kant-pastebin-sops-env.conf`.
+2. **`Requires=` propagates stop.** Restarting the secrets unit restarts the
+   consumer (a `restart` is stop+start). Expect a few seconds of downtime, and
+   do not be surprised by a health check failing mid-restart.
+
+The age identity lives in `/home/mdupont/.config/sops/age/keys.txt`. A unit
+running as root has `HOME=/root`, where a *different* age key exists that
+matches no recipient, so `sops-env.sh` resolves the key by trying candidates
+from the registry owner's home and keeps the one that actually decrypts.
 
 ## Two traps, both hit while building this
 
@@ -158,17 +195,43 @@ creation_rules:
 `.*` cannot fail this way. It looks lazy; it is the only form that works when
 the tool encrypts via a temp file.
 
+## What the registry holds now (measured 2026-12-02)
+
+Names only, never values:
+
+```
+$ scripts/sops-set.sh --list
+  IPFS_WRITE_TOKEN
+  KANT_TILE_PUBLISH_TOKEN
+  cloudflare
+```
+
+`cloudflare` is **nested** (`account_id`, `api_token`), not the two top-level
+scalars every older note assumes. That has one consequence worth knowing:
+`sops-run.sh --only CLOUDFLARE_API_TOKEN` can never match, because the wrapper
+exports scalar top-level values only. A consumer that wants the Cloudflare
+token either reads it from the nested path itself
+(`crates/gui2proof-tile/src/engine.rs` does exactly that) or the registry gains
+flat aliases next to the nested object.
+
+Both pastebin tokens used to sit in unit `Environment=` lines. They are now:
+
+| Where | What |
+|---|---|
+| `.sops/registry.sops.yaml` | the only encrypted store |
+| `/run/kant-pastebin.env` | 0600 root, regenerated at boot, tmpfs |
+| `/mnt/data3/kant/tile-publish-token` | 0640 root:kant, derived copy for agents |
+
 ## Not done, and worth knowing
 
-- **The Cloudflare API token is still not stored.** Nothing here supplies it;
-  the scripts only manage what you give them. A populated token exists in
-  `tracker/secrets/credentials.enc.json` under `cloudflare.api_token` — whether
-  it has Workers Scripts write scope is unverified.
 - `SOPS_CONFIG` still points at the placeholder
-  `~/projects/system-manager/.sops.yaml`, which has no `creation_rules` key.
-  Any unit using it will not decrypt. Not touched in this pass.
-- Access is **mdupont only**. `mdupont2` and `agent` cannot decrypt — their age
-  key file is `0600 mdupont`.
-- `sops-run.sh` exports only scalar values; nested JSON objects are skipped.
+  `~/projects/system-manager/.sops.yaml`, which **no longer exists**. Any unit
+  relying on it cannot decrypt; `sops-env.sh` and `sops-set.sh` therefore pass
+  recipients explicitly instead of relying on creation rules.
+- Access is **mdupont only**. Verified 2026-12-02: the age key is `0600` with no
+  ACLs, and `sudo -u www-data head -c 1` on it fails. Before that it carried an
+  ACL granting `www-data` read — nothing needed it, so it was removed.
+- `sops-run.sh` exports only scalar top-level values; nested objects are
+  skipped.
 - Rotation is not handled. Re-run `sops-set.sh` with a new value to rotate, but
-  nothing revokes the old ciphertext.
+  nothing revokes the old ciphertext or a copy that leaked into a log.
