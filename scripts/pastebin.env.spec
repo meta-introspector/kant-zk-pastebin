@@ -17,3 +17,9 @@ key KANT_TILE_PUBLISH_TOKEN
 # (docs/TILE_MOUNT_PROTOCOL.md, skills/kant-tile/SKILL.md). It is written from
 # the registry, not hand-maintained, so it can no longer drift from the unit.
 raw KANT_TILE_PUBLISH_TOKEN /mnt/data3/kant/tile-publish-token 0640 root:kant
+
+# pipelight-api's own file, so one secret feeds both without a second copy in
+# the registry or a second value to rotate. Nothing else goes in this file:
+# pipelines inherit the runner's environment, so the write token must not.
+out /run/pipelight-api.env 0600 root:root
+key PIPELIGHT_API_TOKEN=KANT_TILE_PUBLISH_TOKEN

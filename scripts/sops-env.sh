@@ -11,8 +11,11 @@
 # printed, and no value reaches argv.
 #
 # Spec syntax (one directive per line, # comments):
-#   out PATH MODE OWNER    systemd EnvironmentFile: NAME=value lines
-#   key NAME               registry key to publish into that file
+#   out PATH MODE OWNER    systemd EnvironmentFile: NAME=value lines; a spec
+#                          may name more than one, each followed by its keys
+#   key NAME               registry key to publish into the open out file
+#   key NAME=REGISTRY_KEY  publish under another name, so one secret can feed
+#                          two services without a second copy in the registry
 #   raw NAME PATH MODE OWNER   also write the bare value to PATH (for
 #                              readers that expect a token file, not env)
 set -euo pipefail
@@ -65,7 +68,7 @@ spec_path, work = sys.argv[1], sys.argv[2]
 doc = json.load(open(work))
 
 SAFE = re.compile(r'^[A-Za-z0-9_+=/:.,@%^~-]+$')
-out = None          # (path, mode, owner, [keys])
+outs = []          # (path, mode, owner, [(emitted name, registry key)])
 raws = []           # (name, path, mode, owner)
 
 for lineno, line in enumerate(open(spec_path), 1):
@@ -75,19 +78,18 @@ for lineno, line in enumerate(open(spec_path), 1):
     parts = line.split()
     kind = parts[0]
     if kind == 'out' and len(parts) == 4:
-        if out is not None:
-            sys.exit(f'sops-env: {spec_path}:{lineno}: duplicate out')
-        out = (parts[1], int(parts[2], 8), parts[3], [])
+        outs.append((parts[1], int(parts[2], 8), parts[3], []))
     elif kind == 'key' and len(parts) == 2:
-        if out is None:
+        if not outs:
             sys.exit(f'sops-env: {spec_path}:{lineno}: key before out')
-        out[3].append(parts[1])
+        emitted, _, source = parts[1].partition('=')
+        outs[-1][3].append((emitted, source or emitted))
     elif kind == 'raw' and len(parts) == 5:
         raws.append((parts[1], parts[2], int(parts[3], 8), parts[4]))
     else:
         sys.exit(f'sops-env: {spec_path}:{lineno}: cannot parse {line!r}')
 
-if out is None or not out[3]:
+if not outs or not any(o[3] for o in outs):
     sys.exit(f'sops-env: {spec_path}: no out/keys')
 
 def value(name):
@@ -111,10 +113,10 @@ def write_atomic(path, text, mode, owner):
              __import__('grp').getgrnam(group or user).gr_gid)
     os.chmod(path, mode)  # chown can clear setuid bits; mode stays explicit
 
-path, mode, owner, keys = out
-body = ''.join(f'{k}={value(k)}\n' for k in keys)
-write_atomic(path, body, mode, owner)
-print(f'sops-env: wrote {path} ({len(keys)} keys: {", ".join(keys)}, mode {mode:o}, {owner})')
+for path, mode, owner, keys in outs:
+    body = ''.join(f'{k}={value(src)}\n' for k, src in keys)
+    write_atomic(path, body, mode, owner)
+    print(f'sops-env: wrote {path} ({len(keys)} keys: {", ".join(k for k, _ in keys)}, mode {mode:o}, {owner})')
 
 for name, rpath, rmode, rowner in raws:
     write_atomic(rpath, value(name), rmode, rowner)
