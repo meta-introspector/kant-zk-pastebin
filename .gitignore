@@ -67,3 +67,4 @@ ssl/
 
 # lake build output and fetched Lean packages
 /kant-p2p-lean/.lake/
+result*
