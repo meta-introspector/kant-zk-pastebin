@@ -51,7 +51,7 @@ regex-lite = "0.1"
 
 # Doors: a page laid out into a fixed ASCII frame. The same crate the
 # `obscura_door` tile plugin links against, so /door and the plugin agree.
-door-core = { path = "tiles/door-core" }
+door-core = { path = "tiles/door-core", version = "0.1.0" }
 
 # Tile isolation: namespace management, chroot execution, dlmopen
 nix = { version = "0.29", features = ["fs", "sched", "signal", "user", "mount"] }
