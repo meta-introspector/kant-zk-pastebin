@@ -2,6 +2,20 @@
 name = "kant-pastebin"
 version = "0.2.0"
 edition = "2021"
+# The repo tree carries bulk that is not the crate (node_modules, notebooklm
+# shards, build outputs): without this, `cargo publish` packs 6.1M files /
+# 5.3 GiB and the verification unpack fills the disk. The published crate is
+# the server source; data trees stay in git, not in the tarball.
+exclude = [
+    "node_modules",
+    "notebooklm",
+    "target",
+    "data",
+    "category",
+    "test-results",
+    ".pipelight",
+    "vendor",
+]
 
 [dependencies]
 actix-web = "4"
