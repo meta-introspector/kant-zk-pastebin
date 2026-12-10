@@ -16,4 +16,5 @@ pub mod screenshot;
 pub mod shmem;
 pub mod sops;
 pub mod task;
+pub mod enrichment;
 pub mod tantivy;

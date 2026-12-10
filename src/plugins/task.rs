@@ -22,6 +22,9 @@ impl Plugin for TaskPlugin {
     fn description(&self) -> &str {
         "Task management — track assignments, status, and progress"
     }
+    fn is_tile(&self) -> bool {
+        true
+    }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let content = String::from_utf8_lossy(&input.content);

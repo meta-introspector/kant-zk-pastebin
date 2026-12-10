@@ -776,10 +776,10 @@ async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
     let reply_to_str = paste.reply_to.as_deref().unwrap_or("");
     let section =
         crate::sheaf::Section::new(content.as_bytes(), crate::sheaf::Encoding::Raw);
-    let paste_content = format!("--- {} ---\nTitle: {}\nDescription: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: {}\n{}\n\n{}\n\n{}\n",
+    let paste_content = format!("--- {} ---\nTitle: {}\nDescription: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: {}\n{}\n\n{}\n",
         id, title, description, keywords.join(", "), local_cid, witness, ipfs_cid.as_deref().unwrap_or(""), dasl_cid, reply_to_str,
         crate::sheaf::sheaf_header(&section),
-        content, section.to_rdfa());
+        content);
     // Persist the paste first. `create_new` refuses to overwrite another
     // paste with the same filename (same-second collision).
     if let Err(e) = write_new_file(&uucp, paste_content.as_bytes()) {
@@ -4295,7 +4295,7 @@ async fn create_chunked_paste(
     let section =
         crate::sheaf::Section::new(content.as_bytes(), crate::sheaf::Encoding::Raw);
     let paste_content = format!(
-        "--- {} ---\nTitle: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: \n{}\n\n{}\n\n{}\n",
+        "--- {} ---\nTitle: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: \n{}\n\n{}\n",
         id,
         title_owned,
         keywords.join(", "),
@@ -4304,8 +4304,7 @@ async fn create_chunked_paste(
         "",
         dasl_cid,
         crate::sheaf::sheaf_header(&section),
-        content,
-        section.to_rdfa()
+        content
     );
     if let Err(e) = store_spool_file(&uucp, paste_content.as_bytes()) {
         error!(
@@ -4911,13 +4910,15 @@ fn render_tile(
     input: &plugin::PluginInput,
 ) -> std::result::Result<TileRender, String> {
     let map = registry.execute(name, input)?;
+    // Tiles answer in one of two spellings: `html` (portd) or `tile_html`
+    // (task, git, nora, …) — both are the tile's body; the rest is meta.
     let mut meta: Vec<String> = map
         .iter()
-        .filter(|(k, _)| k.as_str() != "html")
+        .filter(|(k, _)| k.as_str() != "html" && k.as_str() != "tile_html")
         .map(|(k, v)| format!("{}: {}", k, v))
         .collect();
     meta.sort();
-    match map.get("html") {
+    match map.get("html").or_else(|| map.get("tile_html")) {
         Some(html) => Ok(TileRender {
             body: html.clone(),
             details: if meta.is_empty() {

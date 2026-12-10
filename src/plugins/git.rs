@@ -22,6 +22,9 @@ impl Plugin for GitPlugin {
     fn description(&self) -> &str {
         "Git repository — browse commits, branches, diffs"
     }
+    fn is_tile(&self) -> bool {
+        true
+    }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let content = String::from_utf8_lossy(&input.content);

@@ -746,6 +746,7 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::resolve::ResolvePlugin::new()));
     registry.register(Box::new(plugins::shmem::ShmemPlugin::new()));
     registry.register(Box::new(plugins::sops::SopsPlugin::new()));
+    registry.register(Box::new(plugins::enrichment::EnrichmentPlugin::new()));
     registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
