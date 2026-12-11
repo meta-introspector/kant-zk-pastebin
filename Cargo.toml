@@ -15,6 +15,8 @@ exclude = [
     "test-results",
     ".pipelight",
     "vendor",
+    "DOCS.md",
+    "erdfa-publish",
 ]
 
 [dependencies]
