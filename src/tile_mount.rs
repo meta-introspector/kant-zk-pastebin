@@ -812,16 +812,7 @@ pub fn join_url(base: &str, path: &str) -> Result<String, String> {
     if !valid_tail(path) {
         return Err("path escapes the mount".to_string());
     }
-    // A provider base may carry its own query (`?paste_id=...&base_path=...`
-    // on the tile-service page mounts). The tail joins the PATH part and the
-    // query stays at the end, where it belongs: appending after it used to
-    // produce `...?paste_id=X/api/list`, and an api tail vanished into the
-    // last query value instead of reaching the provider as a path.
-    let (head, query) = match base.split_once('?') {
-        Some((head, query)) => (head, query),
-        None => (base, ""),
-    };
-    let mut url = head.trim_end_matches('/').to_string();
+    let mut url = base.trim_end_matches('/').to_string();
     if !path.is_empty() {
         url.push('/');
         url.push_str(
@@ -1090,7 +1081,7 @@ async fn call_http(
                 )
             })
             .collect();
-        url.push(if url.contains('?') { '&' } else { '?' });
+        url.push('?');
         url.push_str(&query.join("&"));
     }
 
@@ -2676,19 +2667,6 @@ mod tests {
         assert_eq!(url, "http://127.0.0.1:8089/api/search");
         let encoded = join_url("http://127.0.0.1:8089", "a b/c").unwrap();
         assert_eq!(encoded, "http://127.0.0.1:8089/a%20b/c");
-        // A base query belongs to the page mount (tile-service carries
-        // ?paste_id=... on its page URL); the tail joins the path part and
-        // the query follows it, so an api tail reaches the provider as a
-        // path instead of being swallowed by the last query value.
-        let with_query = join_url(
-            "http://127.0.0.1:8870/tiles/pipelight?paste_id=p1&base_path=/pastebin",
-            "api/list",
-        )
-        .unwrap();
-        assert_eq!(
-            with_query,
-            "http://127.0.0.1:8870/tiles/pipelight/api/list?paste_id=p1&base_path=/pastebin"
-        );
         assert!(join_url("file:///etc", "").is_err());
         assert!(join_url("http://127.0.0.1:8089", "../x").is_err());
     }

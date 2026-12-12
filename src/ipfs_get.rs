@@ -13,12 +13,18 @@
 //! ## Order of attempts
 //!
 //! 1. **store** — `/mnt/data3/kant/ipfs/blocks`, the node this service owns.
-//! 2. **node** — the internal kubo RPC on loopback (`block/get`). No shell, no
-//!    CLI, no public gateway: an HTTP call to a process on this machine.
-//! 3. **gateways** — `IPFS_GATEWAYS` (the same list `mirror` uses), only for a
-//!    CID this host has never seen.
+//! 2. **node store** — the internal kubo RPC on loopback, asked `offline=true`:
+//!    a fast "do we already hold this block?".
+//! 2b. **nft node store** — the chrooted fast-nft node (`$ZOS_NFT_IPFS_API`,
+//!     default loopback `:5101`), also asked offline: sealed carrier
+//!     collections are published there and nowhere else.
+//! 3. **node network** — the same kubo node, asked to *resolve* the CID: DHT
+//!    for providers, bitswap for the block. This is the service resolving a
+//!    CID itself rather than handing the job to someone else's HTTP gateway.
+//! 4. **gateways** — `IPFS_GATEWAYS` (the same list `mirror` uses), only as a
+//!    cross-check for a CID our own node could not retrieve.
 //!
-//! Every byte that comes back from 2 or 3 is written through
+//! Every byte that comes back from the node or a gateway is written through
 //! [`ipfs::put_verified`], so the flatfs store can never hold a block that
 //! does not hash to its CID: a gateway that lies is refused, not cached.
 //!
@@ -107,6 +113,20 @@ pub fn node_api() -> String {
         .to_string()
 }
 
+/// Base URL of the chrooted NFT node's RPC (`$ZOS_NFT_IPFS_API` or the
+/// fast-nft default): the sealed carrier collections live there, not in
+/// the host node's repo, and this host resolves them over loopback
+/// instead of asking the public internet for a block already on disk
+/// inside a chroot on the same machine.
+pub fn chroot_api() -> String {
+    std::env::var("ZOS_NFT_IPFS_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "http://127.0.0.1:5101".to_string())
+        .trim_end_matches('/')
+        .to_string()
+}
+
 /// Is this a CID at all?
 ///
 /// A string that does not parse is answered without asking the node or a
@@ -135,7 +155,23 @@ pub async fn block(cid: &str) -> Result<Block, String> {
             let block = cache(cid, bytes, Source::Node)?;
             return Ok(block);
         }
-        Err(e) => errors.push(format!("node {}: {}", node_api(), e)),
+        Err(e) => errors.push(format!("node store {}: {}", node_api(), e)),
+    }
+
+    // The sealed NFT collections live on the chrooted node, not in the
+    // host repo: same offline ask, second loopback store.
+    match from_node_at(&chroot_api(), cid).await {
+        Ok(bytes) => {
+            let block = cache(cid, bytes, Source::Node)?;
+            return Ok(block);
+        }
+        Err(e) => errors.push(format!("nft node store {}: {}", chroot_api(), e)),
+    }
+
+    // Not held locally: let our own node go and get it.
+    match from_node_fetch(cid).await {
+        Ok(bytes) => return cache(cid, bytes, Source::Node),
+        Err(e) => errors.push(format!("node network {}: {}", node_api(), e)),
     }
 
     for gateway in crate::ipfs_node::gateways() {
@@ -145,15 +181,14 @@ pub async fn block(cid: &str) -> Result<Block, String> {
         }
     }
 
-    Err(format!(
-        "no source had {} ({})",
-        cid,
-        if errors.is_empty() {
-            "no node or gateway configured".to_string()
-        } else {
-            errors.join("; ")
-        }
-    ))
+    Err(if errors.is_empty() {
+        format!("no node or gateway had {cid}")
+    } else {
+        // One attempt per line: the caller renders these as a list, and a
+        // gateway's HTML error page has already been flattened by
+        // `read_block_response`.
+        format!("{cid}\n{}", errors.join("\n"))
+    })
 }
 
 /// Verify a fetched block and write it to the store.
@@ -182,21 +217,64 @@ fn cache(cid: &str, bytes: Vec<u8>, source: Source) -> Result<Block, String> {
     })
 }
 
-/// `block/get` against the internal node.
+/// How long kubo may spend resolving a block through the network.
 ///
-/// `offline=true` is load-bearing: without it kubo treats a block it does not
-/// hold as something to go and fetch over bitswap, and the request sits for
+/// `$IPFS_NODE_FETCH_TIMEOUT_SECS`, default 30. This is kubo's own deadline:
+/// it stops the DHT lookup and bitswap collection, so a CID nobody provides
+/// answers instead of holding the request open.
+fn node_fetch_timeout() -> Duration {
+    std::env::var("IPFS_NODE_FETCH_TIMEOUT_SECS")
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .filter(|secs| *secs > 0)
+        .map(Duration::from_secs)
+        .unwrap_or(Duration::from_secs(30))
+}
+
+/// `block/get` against the internal node's store only.
+///
+/// `offline=true` is load-bearing here: without it kubo treats a block it does
+/// not hold as something to go and fetch over bitswap, and the request sits for
 /// the full client timeout instead of answering "not here". Measured 2026-11-26:
 /// a tile block held only in this service's store made `block/get` hang until
 /// curl's 8 s limit, and a series of five items did not finish in 180 s.
 async fn from_node(cid: &str) -> Result<Vec<u8>, String> {
+    from_node_at(&node_api(), cid).await
+}
+
+async fn from_node_at(api: &str, cid: &str) -> Result<Vec<u8>, String> {
     let url = format!(
         "{}/api/v0/block/get?arg={}&offline=true",
-        node_api(),
+        api,
         cid
     );
     let response = CLIENT
         .post(&url)
+        .send()
+        .await
+        .map_err(|e| format!("unreachable: {}", e))?;
+    read_block_response(response).await
+}
+
+/// `block/get` against the internal node with retrieval enabled.
+///
+/// This is how the service resolves a CID on its own: kubo is a full IPFS node
+/// on this host, so it looks the CID up in the DHT and pulls the block from
+/// whichever peer has it. No public gateway is involved, and the answer is
+/// verified and cached by [`cache`] like any other fetched block.
+async fn from_node_fetch(cid: &str) -> Result<Vec<u8>, String> {
+    let limit = node_fetch_timeout();
+    let url = format!(
+        "{}/api/v0/block/get?arg={}&timeout={}s",
+        node_api(),
+        cid,
+        limit.as_secs()
+    );
+    let response = CLIENT
+        .post(&url)
+        // kubo answers at its own deadline; this is the backstop if it does
+        // not honour it.
+        .timeout(limit + Duration::from_secs(5))
         .send()
         .await
         .map_err(|e| format!("unreachable: {}", e))?;
@@ -215,11 +293,55 @@ async fn from_gateway(gateway: &str, cid: &str) -> Result<Vec<u8>, String> {
     read_block_response(response).await
 }
 
+/// A failed gateway answers with an HTML error page (Cloudflare's, usually).
+/// Its title is the one useful word in it; the markup is noise in a report a
+/// person is meant to paste into a chat. Returns `None` for a plain body.
+fn html_summary(detail: &str) -> Option<String> {
+    let lower = detail.to_ascii_lowercase();
+    if !lower.trim_start().starts_with('<') {
+        return None;
+    }
+    let title = lower.find("<title").and_then(|start| {
+        let open = detail[start..].find('>')? + start + 1;
+        let close = lower[open..].find("</title>")? + open;
+        let title = brief(detail[open..close].trim());
+        (!title.is_empty()).then_some(title)
+    });
+    Some(match title {
+        Some(title) => format!("HTML error page: {}", title),
+        None => "HTML error page".to_string(),
+    })
+}
+
+/// One line, bounded: whitespace collapsed and the tail elided.
+fn brief(detail: &str) -> String {
+    let flat = detail.split_whitespace().collect::<Vec<_>>().join(" ");
+    if flat.chars().count() <= 200 {
+        return flat;
+    }
+    let mut out: String = flat.chars().take(200).collect();
+    out.push('…');
+    out
+}
+
+/// `404 Not Found` names the code; a code this build's http crate has no name
+/// for becomes plain `521`, not its `<unknown status code>`, which reads like
+/// our bug rather than the gateway's.
+fn status_text(status: reqwest::StatusCode) -> String {
+    match status.canonical_reason() {
+        Some(reason) => format!("{} {}", status.as_u16(), reason),
+        None => status.as_u16().to_string(),
+    }
+}
+
 async fn read_block_response(response: reqwest::Response) -> Result<Vec<u8>, String> {
     if !response.status().is_success() {
-        let status = response.status();
+        let status = status_text(response.status());
         let detail = response.text().await.unwrap_or_default();
-        let detail = detail.trim();
+        // A failed gateway answers with an HTML error page (up to megabytes of
+        // it). This service's 404 is read by a person, so keep one bounded
+        // line of it rather than copying the page into our body.
+        let detail = html_summary(&detail).unwrap_or_else(|| brief(&detail));
         return Err(if detail.is_empty() {
             format!("HTTP {}", status)
         } else {
@@ -242,15 +364,31 @@ async fn read_block_response(response: reqwest::Response) -> Result<Vec<u8>, Str
     Ok(bytes)
 }
 
-/// Stream a whole file from the internal node's `cat`.
+/// Stream a whole file from a local node's `cat` — the chrooted NFT node
+/// first (its misses are fast offline errors), then the host node, whose
+/// miss goes to the network and takes the full timeout.
 ///
 /// Used only when a CID's bytes are spread over a merkle tree: `cat` walks the
 /// tree in kubo, which is cheaper than this service doing it block by block,
 /// and the answer is never written to the store (it is not a block).
 pub async fn cat_from_node(cid: &str) -> Result<Vec<u8>, String> {
-    let url = format!("{}/api/v0/cat?arg={}", node_api(), cid);
+    let mut errors = Vec::new();
+    for api in [chroot_api(), node_api()] {
+        match cat_at(&api, cid).await {
+            Ok(bytes) => return Ok(bytes),
+            Err(e) => errors.push(format!("{}: {}", api, e)),
+        }
+    }
+    Err(errors.join("; "))
+}
+
+async fn cat_at(api: &str, cid: &str) -> Result<Vec<u8>, String> {
+    let url = format!("{}/api/v0/cat?arg={}", api, cid);
     let response = CLIENT
         .post(&url)
+        // `cat` walks a merkle tree and may pull leaves from peers, so it gets
+        // the same bounded network budget as a block fetch.
+        .timeout(node_fetch_timeout() + Duration::from_secs(5))
         .send()
         .await
         .map_err(|e| format!("node unreachable: {}", e))?;
@@ -293,6 +431,17 @@ pub async fn file_bytes(cid: &str) -> Result<(Vec<u8>, Source), String> {
                 ));
             }
             if block.source == Source::Store {
+                // A chunked dag-pb file cached block-by-block is only its
+                // root wrapper in the store; the content lives on whichever
+                // node holds the leaves. Ask them before serving framing
+                // bytes as if they were the file.
+                if (block.bytes.len() as u64) != size {
+                    if let Ok(bytes) = cat_from_node(cid).await {
+                        if bytes.len() as u64 <= MAX_FILE_BYTES {
+                            return Ok((bytes, Source::Node));
+                        }
+                    }
+                }
                 return Ok((block.bytes, block.source));
             }
             match cat_from_node(cid).await {
@@ -304,6 +453,10 @@ pub async fn file_bytes(cid: &str) -> Result<(Vec<u8>, Source), String> {
                 // The node answered the block but not the file (a chunked
                 // file whose leaves it does not hold): serve what was stored
                 // and let the caller see the source.
+                Err(_) if (block.bytes.len() as u64) < size => Err(format!(
+                    "{} is a {}-byte file spread over blocks no local node holds",
+                    cid, size
+                )),
                 Err(_) => Ok((block.bytes, block.source)),
             }
         }
@@ -537,6 +690,32 @@ mod tests {
             content_type(&[], &[0u8, 1, 2, 3]),
             "application/octet-stream"
         );
+    }
+
+    #[test]
+    fn a_gateway_error_page_becomes_one_short_line() {
+        let long = format!("<!DOCTYPE html>\n<html>\n<body>{}</body>", "x".repeat(5000));
+        let out = brief(&long);
+        assert!(!out.contains('\n'));
+        assert!(out.chars().count() <= 201, "{} chars", out.chars().count());
+        assert!(out.starts_with("<!DOCTYPE html> <html> <body>"));
+        assert!(out.ends_with('…'));
+
+        // The page Cloudflare actually returns names the failure in its title.
+        let page = "<!DOCTYPE html>\n<html class=\"no-js ie6\">\n<head>\n\
+                    <title>ipfs.io | 526: Invalid SSL certificate</title>\n\
+                    </head>\n<body><h1>Error 526</h1></body></html>";
+        assert_eq!(
+            html_summary(page).as_deref(),
+            Some("HTML error page: ipfs.io | 526: Invalid SSL certificate")
+        );
+        // A JSON body from kubo is not HTML and must survive untouched.
+        assert!(html_summary("{\"Message\":\"context deadline exceeded\"}").is_none());
+        assert_eq!(html_summary("<html>no title</html>").as_deref(), Some("HTML error page"));
+
+        // Cloudflare's non-standard codes must not read as an unknown status.
+        assert_eq!(status_text(reqwest::StatusCode::from_u16(521).unwrap()), "521");
+        assert_eq!(status_text(reqwest::StatusCode::NOT_FOUND), "404 Not Found");
     }
 
     #[test]

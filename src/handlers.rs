@@ -1711,44 +1711,34 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .preview-modal iframe{{width:100%;height:100%;border:none}}
 .pipelight-tile{{background:#1a1a2e;border:1px solid #0f0;border-radius:8px;padding:15px;margin:15px 0}}
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
-:focus-visible{{outline:2px solid #0ff;outline-offset:2px}}
-.sr-only{{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 </style>
 </head><body>
-<a class="sr-only" href="#content">Skip to content</a>
-<nav class="nav" aria-label="Site navigation"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</nav>
+<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
 <h1>{title}</h1>
-<h2 class="sr-only">Content for paste: {title}</h2>
-<main id="content-area">
-{byline_html}
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
-<button type="button" class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
+<button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
 {share_menu}
-<button type="button" class="reply-btn" onclick="showQR()" aria-haspopup="dialog">QR Code</button>
-<button type="button" class="reply-btn" onclick="shareRDFa()">RDFa URL</button>
-<button type="button" class="reply-btn" onclick="showPreview()">Preview</button>
+<button class="reply-btn" onclick="showQR()">QR Code</button>
+<button class="reply-btn" onclick="shareRDFa()">RDFa URL</button>
+<button class="reply-btn" onclick="showPreview()">Preview</button>
 {ipfs_link}
 <a class="reply-btn" href="{bp}/paste/{id}/split">Split</a>
 
 <h3>Access Commands:</h3>
-<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({ipfs_cmd_attr});this.style.borderColor='#0f0'">$ {ipfs_cmd}</button>
-<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</button>
-<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</button>
-<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</button>
+<div class="cmd" onclick="navigator.clipboard.writeText({ipfs_cmd_attr});this.style.borderColor='#0f0'">$ {ipfs_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</div>
+<div class="cmd" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</div>
 
 {plugin_index_tile}
 {zos_tile}
 {lean_ctx_tile}
-{actions_tile}
 
-<h2 id="content-heading">Content</h2>
-{mode_switcher}
-{mode_view}
-<pre id="content" tabindex="0" aria-label="Paste content. Press Enter to copy." onkeydown="if(event.key==='Enter'){{this.click()}}" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
+<h3>Content:</h3>
+<pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
 {composition_tile}
 {approval_tile}
-{plan_tile}
 {restore_tile}
 {tile_mount_tile}
 {live_tile}
