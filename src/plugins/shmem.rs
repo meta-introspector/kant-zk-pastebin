@@ -19,6 +19,9 @@ impl Plugin for ShmemPlugin {
     fn description(&self) -> &str {
         "IPLD CAR shmem storage — query DASL CID blocks via leta-ipld-memory CLI"
     }
+    fn is_tile(&self) -> bool {
+        true
+    }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let content = String::from_utf8_lossy(&input.content);

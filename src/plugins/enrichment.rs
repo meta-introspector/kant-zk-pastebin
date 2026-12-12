@@ -22,6 +22,9 @@ impl Plugin for EnrichmentPlugin {
     fn description(&self) -> &str {
         "Enrichment — show which chat produced this post via logs and reply-to chain"
     }
+    fn is_tile(&self) -> bool {
+        true
+    }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
         let mut result = HashMap::new();
@@ -36,6 +39,16 @@ impl Plugin for EnrichmentPlugin {
         if reply_to.is_empty() {
             result.insert("error".into(), "No Reply-To field found".into());
             result.insert("status".into(), "error".into());
+            result.insert(
+                "tile_html".into(),
+                concat!(
+                    "<p><strong>Chat provenance:</strong> this post has no ",
+                    "Reply-To yet \u{2014} it is the head of its chain. Reply to it (or ",
+                    "post the next round <code>reply_to</code> it) and this tile ",
+                    "traces which chat produced the chain.</p>"
+                )
+                .into(),
+            );
             return Ok(result);
         }
 
@@ -51,6 +64,31 @@ impl Plugin for EnrichmentPlugin {
         let reply_to_str = reply_to;
         let keywords_json = serde_json::to_string(&keywords).unwrap_or_default();
 
+        let esc = |s: &str| {
+            s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+        };
+        let kw_display = if keywords.is_empty() {
+            "(none declared)".to_string()
+        } else {
+            keywords.iter().map(|k| esc(k)).collect::<Vec<_>>().join(", ")
+        };
+        result.insert(
+            "tile_html".into(),
+            format!(
+                concat!(
+                    "<p><strong>Chat provenance</strong></p><ul>",
+                    "<li>Reply-To (parent post): <code>{}</code></li>",
+                    "<li>Keywords searched in agent logs: {}</li>",
+                    "<li>Status: {}</li></ul>",
+                    "<p>Open the parent post to walk the chain toward the ",
+                    "chat that produced this post; the task-enricher log ",
+                    "analyser scores matching agent logs by these keywords.</p>"
+                ),
+                esc(&reply_to_str),
+                kw_display,
+                "ok"
+            ),
+        );
         result.insert("reply_to".into(), reply_to_str);
         result.insert("keywords".into(), keywords_json);
         result.insert("status".into(), "ok".into());
