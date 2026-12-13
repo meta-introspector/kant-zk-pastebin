@@ -1492,6 +1492,9 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .tile-card:first-of-type{{border-top:none;padding-top:0}}
 .tile-head{{font-size:12px;color:#888;margin-bottom:8px}}
 .tile-head a{{color:#0ff}}
+.tile-actions{{float:right}}
+.tile-action{{background:#123;color:#0ff;border:1px solid #2a3a5e;border-radius:3px;padding:1px 7px;margin-left:6px;cursor:pointer;font-size:11px}}
+.tile-action:hover{{background:#1a2a4a}}
 .tile-note{{font-size:12px;color:#888;font-weight:normal}}
 .tile-err{{color:#f55;background:#1a0000;border-left:3px solid #f55;padding:8px}}
 .tile-nested{{border-left:3px solid #2a3a5e;padding-left:14px;background:#0b1220}}
@@ -4897,6 +4900,30 @@ fn targets_cell(
 }
 
 /// What a tile rendered: its HTML, plus every other key it returned as a
+/// Escape a value for a single-quoted JS string inside a double-quoted
+/// HTML attribute (the tile-action buttons' inline handlers).
+fn js_escape(s: &str) -> String {
+    s.replace('\\', "\\\\")
+        .replace('\'', "\\'")
+        .replace('"', "&quot;")
+        .replace('\n', "\\n")
+        .replace('\r', "")
+}
+
+/// The per-tile actions every tile card carries: **Copy log** puts the
+/// card's rendered output (body + meta panel) on the clipboard, and
+/// **Report bug** quotes the element as a paste — description prompt, the
+/// tile's text, host paste id, URL, timestamp and UA — reply-linked to
+/// the host paste, so the report lands in the same chain as the post it
+/// describes. Pure inline JS: works on paste pages, circuit cards and
+/// standalone tile pages with no shared script block to load.
+fn tile_actions(base_path: &str, tile: &str, paste_id: &str) -> String {
+    const TPL: &str = r#"<span class="tile-actions"><button type="button" class="tile-action" onclick="var c=this.closest('.tile-card');if(!c)return;var t=c.cloneNode(true);var a=t.querySelector('.tile-actions');if(a)a.remove();var tx=t.innerText||t.textContent;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tx).then(()=>{this.textContent='Copied \u2713'},()=>prompt('Copy tile log:',tx));}else{prompt('Copy tile log:',tx);}">📋 Copy log</button><button type="button" class="tile-action" onclick="var d=prompt('Describe the bug (empty = quote the tile as-is):','');if(d===null)return;var c=this.closest('.tile-card');var t=c?c.cloneNode(true):document.body;var a=t.querySelector('.tile-actions');if(a)a.remove();var tx=t.innerText||t.textContent;var body='# Bug report: tile __TILE__\n\n## What happened\n'+(d||'(no description: quote-as-paste)')+'\n\n## Quoted tile\n> tile: __TILE__\n> paste: __PASTE__\n> url: '+location.href+'\n> when: '+new Date().toISOString()+'\n> user-agent: '+navigator.userAgent+'\n\n```\n'+tx+'\n```\n';var btn=this;btn.textContent='Posting\u2026';fetch('__BASE__/paste',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:'Bug report: tile __TILE__ on __PASTE__',description:d||'quote-as-paste bug report',content:body,reply_to:'__PASTE__'||undefined})}).then(r=>r.json()).then(j=>{btn.textContent='Reported \u2713';if(j.url)window.open('__BASE__'+j.url,'_blank');}).catch(e=>{btn.textContent='Report failed';prompt('Report failed: '+e.message,'');});">🐞 Report bug</button></span>"#;
+    TPL.replace("__BASE__", &js_escape(base_path))
+        .replace("__TILE__", &js_escape(tile))
+        .replace("__PASTE__", &js_escape(paste_id))
+}
+
 /// `<details>` block (empty when it returned nothing but html).
 struct TileRender {
     body: String,
@@ -5570,11 +5597,18 @@ fn tile_composition_inner(
                 ),
                 (None, None) => format!("<code>{}</code>", html_escape(&r.url)),
             };
+            let tile_label = match (&r.paste, &r.name) {
+                (Some(pid), _) => format!("paste:{pid}"),
+                (None, Some(name)) => name.clone(),
+                (None, None) => r.url.clone(),
+            };
+            let actions = tile_actions(base_path, &tile_label, paste_id);
             format!(
-                "<div class=\"tile-card{}\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+                "<div class=\"tile-card{}\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}{actions}</div>{body}</div>",
                 if r.paste.is_some() { " tile-nested" } else { "" },
                 res = html_escape(&r.url),
                 head = head,
+                actions = actions,
                 body = body
             )
         })
@@ -5844,10 +5878,12 @@ fn tile_circuit(
             output = output,
             address = address
         );
+        let actions = tile_actions(base_path, &node.tile, paste_id);
         cards.push_str(&format!(
-            "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}</div>{body}</div>",
+            "<div class=\"tile-card\" rel=\"owl:imports\" resource=\"{res}\"><div class=\"tile-head\">{head}{actions}</div>{body}</div>",
             res = html_escape(&res),
             head = head,
+            actions = actions,
             body = card_body
         ));
     }
@@ -6118,6 +6154,7 @@ fn tile_page(
         format!("value=\"{}\"", html_escape(paste_id))
     };
 
+    let actions = tile_actions(&base_path, name, paste_id);
     let html = format!(
         r#"<!DOCTYPE html>
 <html lang="en">
@@ -6139,6 +6176,10 @@ fn tile_page(
   .tile-target {{ color: #e84b3d; font-weight: 700; }}
   pre {{ white-space: pre-wrap; word-wrap: break-word; }}
   details {{ margin-top: 16px; color: #9aa4b2; }}
+  .tile-head {{ font-size: 12px; color: #888; margin-bottom: 8px; }}
+  .tile-actions {{ float: right; }}
+  .tile-action {{ background: #123; color: #0ff; border: 1px solid #2a3a5e; border-radius: 3px; padding: 1px 7px; margin-left: 6px; cursor: pointer; font-size: 11px; }}
+  .tile-action:hover {{ background: #1a2a4a; }}
 </style>
 </head>
 <body>
@@ -6148,10 +6189,10 @@ fn tile_page(
   <input name="pid" placeholder="paste id" {value_attr}>
   <button type="submit">Open paste</button>
 </form>
-<main>
+<main><div class="tile-card" id="tile-root"><div class="tile-head">{actions}</div>
 {body}
+{details}</div>
 </main>
-{details}
 </body>
 </html>"#,
         base_path = base_path,
@@ -6162,7 +6203,8 @@ fn tile_page(
         paste_link = paste_link,
         value_attr = value_attr,
         body = body,
-        details = details
+        details = details,
+        actions = actions
     );
 
     HttpResponse::Ok()
