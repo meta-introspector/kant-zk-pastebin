@@ -54,6 +54,10 @@ enum Command {
         /// only when the listen addresses are the public ones.
         #[arg(long = "external")]
         external: Vec<String>,
+        /// Outer relay to chain behind; this relay reserves a slot there so
+        /// it is reachable through the outer relay as well.
+        #[arg(long, env = "KANT_P2P_RELAY")]
+        relay: Option<String>,
         /// Clear the per-IP reservation/circuit rate limiters. For a LAN
         /// relay or a test where every client shares one address.
         #[arg(long)]
@@ -83,6 +87,11 @@ enum Command {
         identity: PathBuf,
         #[arg(long, env = "KANT_P2P_RELAY")]
         relay: Option<String>,
+        /// Relay to reach through the previous hop first, repeatable: each
+        /// value ends in that relay's peer id and is dialled before the next
+        /// hop, so a chain of relays nests one inside the other.
+        #[arg(long = "via")]
+        via: Vec<String>,
         /// Direct address to dial instead of going through the relay.
         #[arg(long, conflicts_with = "relay")]
         addr: Option<String>,
@@ -210,13 +219,17 @@ async fn main() -> Result<()> {
             );
             Ok(())
         }
-        Command::Relay { identity, listen, external, relaxed_limits, log } => {
+        Command::Relay { identity, listen, relay, external, relaxed_limits, log } => {
             init_log(&log);
+            let relay = relay.map(|r| parse_addr(&r)).transpose()?;
+            if let Some(relay) = &relay {
+                require_peer(relay)?;
+            }
             run_relay(
                 NodeConfig {
                     identity,
                     listen: parse_addrs(&listen)?,
-                    relay: None,
+                    relay,
                     external: parse_addrs(&external)?,
                 },
                 relaxed_limits,
@@ -293,7 +306,7 @@ async fn main() -> Result<()> {
             println!("{}", serde_json::json!({ "pushed": name, "bytes": bytes }));
             Ok(())
         }
-        Command::Fetch { identity, relay, addr, peer, cids, store, timeout, log } => {
+        Command::Fetch { identity, relay, via, addr, peer, cids, store, timeout, log } => {
             init_log(&log);
             let store = Flatfs::open(store.unwrap_or_else(kant_p2p::store::repo_root))?;
             let handle = start_node(
@@ -310,6 +323,18 @@ async fn main() -> Result<()> {
                 // The reservation is made in the background; a circuit dial
                 // before it lands fails inside the relay transport.
                 handle.wait_for_circuit(Duration::from_secs(20)).await.map_err(anyhow::Error::msg)?;
+            }
+            for via in via {
+                let via_addr = parse_addr(&via)?;
+                let via_peer = peer_of(&via_addr)
+                    .context("--via multiaddr must end in /p2p/<inner relay peer id>")?;
+                tokio::time::timeout(
+                    Duration::from_secs(20),
+                    handle.connect(via_peer, via_addr),
+                )
+                .await
+                .map_err(|_| anyhow::anyhow!("dial --via timed out after 20s"))?
+                .map_err(anyhow::Error::msg)?;
             }
 
             let (target, dial) = target_of(addr, relay, peer)?;

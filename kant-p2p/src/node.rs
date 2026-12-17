@@ -95,6 +95,14 @@ pub enum Command {
         request: RoomRequest,
         reply: oneshot::Sender<Result<RoomResponse, String>>,
     },
+    /// Establish a connection to `peer` at `addr` and reply once it is up.
+    /// Used before a second-hop circuit dial, where the relay must already be
+    /// connected (through the outer relay) before the inner hop can start.
+    Connect {
+        peer: PeerId,
+        addr: Multiaddr,
+        reply: oneshot::Sender<Result<(), String>>,
+    },
     Status {
         reply: oneshot::Sender<Status>,
     },
@@ -228,6 +236,16 @@ impl NodeHandle {
             .map_err(|e| e.to_string())?;
         rx.await.map_err(|e| e.to_string())?
     }
+
+    /// Dial `addr` and wait until `peer` is connected.
+    pub async fn connect(&self, peer: PeerId, addr: Multiaddr) -> Result<(), String> {
+        let (tx, rx) = oneshot::channel();
+        self.tx
+            .clone()
+            .try_send(Command::Connect { peer, addr, reply: tx })
+            .map_err(|e| e.to_string())?;
+        rx.await.map_err(|e| e.to_string())?
+    }
 }
 
 struct Pending {
@@ -269,6 +287,8 @@ pub async fn run(
     // cannot carry a large request through a circuit, so a push never uses it.
     let mut queued_puts: Vec<(PeerId, Cid, Vec<u8>, PushReply)> = Vec::new();
     let mut dialing_puts: HashMap<PeerId, Vec<(Cid, Vec<u8>, PushReply)>> = HashMap::new();
+    let mut pending_connects: HashMap<PeerId, Vec<oneshot::Sender<Result<(), String>>>> =
+        HashMap::new();
 
     let mut put_control = swarm.behaviour_mut().put.new_control();
     // `fuse()` because `select!` needs a `FusedFuture`, and `Next` is only one
@@ -360,6 +380,9 @@ pub async fn run(
                 }
                 SwarmEvent::ConnectionEstablished { peer_id, num_established, .. } => {
                     status.connections = num_established.get();
+                    for reply in pending_connects.remove(&peer_id).unwrap_or_default() {
+                        let _ = reply.send(Ok(()));
+                    }
                     if let Some((cid, reply)) = dialing.remove(&peer_id) {
                         let request = BlockRequest::get(&cid);
                         let id = swarm.behaviour_mut().blocks.send_request(&peer_id, request);
@@ -386,6 +409,9 @@ pub async fn run(
                 SwarmEvent::OutgoingConnectionError { peer_id, error, .. } => {
                     status.last_error = Some(error.to_string());
                     if let Some(peer) = peer_id {
+                        for reply in pending_connects.remove(&peer).unwrap_or_default() {
+                            let _ = reply.send(Err(format!("dial {peer}: {error}")));
+                        }
                         if let Some((_, reply)) = dialing.remove(&peer) {
                             status.fetched_fail += 1;
                             let _ = reply.send(Err(format!("dial {peer}: {error}")));
@@ -456,6 +482,18 @@ pub async fn run(
                         dialing_puts.entry(peer).or_default().push((cid, data, reply));
                         if let Err(e) = swarm.dial(DialOpts::from(addr)) {
                             for (_, _, reply) in dialing_puts.remove(&peer).unwrap_or_default() {
+                                let _ = reply.send(Err(format!("dial {peer}: {e}")));
+                            }
+                        }
+                    }
+                }
+                Command::Connect { peer, addr, reply } => {
+                    if swarm.is_connected(&peer) {
+                        let _ = reply.send(Ok(()));
+                    } else {
+                        pending_connects.entry(peer).or_default().push(reply);
+                        if let Err(e) = swarm.dial(DialOpts::from(addr)) {
+                            for reply in pending_connects.remove(&peer).unwrap_or_default() {
                                 let _ = reply.send(Err(format!("dial {peer}: {e}")));
                             }
                         }

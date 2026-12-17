@@ -96,6 +96,15 @@ kant-p2p lines --relay <relay multiaddr> --peer <peer id> --room demo --since 0
 # merge a feed of CIDs (idempotent: a block already held is not refetched)
 kant-p2p sync  --relay <relay multiaddr> --peer <peer id> --cid <cid> --cid <cid>
 
+# nested relays: a relay behind a public relay, and a client reaching it
+kant-p2p relay --identity relay.key --listen /ip4/127.0.0.1/tcp/4111 \
+  --relay <outer relay multiaddr>
+kant-p2p fetch --relay <inner relay multiaddr> --peer <node id> --cid <cid> \
+  --via <outer>/p2p/<outer id>/p2p-circuit/p2p/<inner id> \
+  --store /mnt/data3/kant/ipfs
+# repeat --via for more hops: each value ends in that relay's peer id and is
+# dialled before the next hop.
+
 # one-shot fetch (CI, cron, a repair job)
 kant-p2p fetch --relay <relay multiaddr> --peer <peer id> --cid <cid> \
   --store /mnt/data3/kant/ipfs

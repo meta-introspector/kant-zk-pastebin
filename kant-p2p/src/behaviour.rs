@@ -36,6 +36,7 @@ pub struct NodeBehaviour {
 #[derive(NetworkBehaviour)]
 pub struct RelayBehaviour {
     pub relay: relay::Behaviour,
+    pub relay_client: relay::client::Behaviour,
     pub identify: identify::Behaviour,
     pub ping: ping::Behaviour,
 }

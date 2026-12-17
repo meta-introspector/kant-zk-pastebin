@@ -105,8 +105,10 @@ pub async fn build_relay(key: Keypair, relaxed_limits: bool) -> Result<Swarm<Rel
         .with_tcp(tcp::Config::default(), noise::Config::new, yamux::Config::default)?
         .with_websocket(noise::Config::new, yamux::Config::default)
         .await?
-        .with_behaviour(|key| RelayBehaviour {
+        .with_relay_client(noise::Config::new, yamux::Config::default)?
+        .with_behaviour(|key, relay_client| RelayBehaviour {
             relay: relay::Behaviour::new(peer_id, relay_config),
+            relay_client,
             identify: behaviour::identify_for(key),
             ping: behaviour::ping_behaviour(),
         })?
@@ -165,6 +167,14 @@ pub async fn run_relay(cfg: NodeConfig, relaxed_limits: bool) -> Result<()> {
     for addr in &external {
         log::info!("relay external address {addr}");
         swarm.add_external_address(addr.clone());
+    }
+    // A relay can itself be a client of an outer relay. Reserving a slot
+    // there puts this relay behind the outer one, so a peer can reach it as
+    // <outer>/p2p/<outer>/p2p-circuit/p2p/<this relay>.
+    if let Some(outer) = &cfg.relay {
+        swarm
+            .listen_on(node::circuit_listen_addr(outer))
+            .with_context(|| format!("reserve a slot on outer relay {outer}"))?;
     }
     // The line a deploy script reads: the peer id and the addresses it may put
     // after it. Without this the id exists only in a log line, and every client

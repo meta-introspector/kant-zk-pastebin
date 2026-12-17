@@ -14,6 +14,9 @@ e2e-out-file/
 *.swo
 *~
 vendor/
+# The patched libp2p-relay for nested relay chains is source, not a download
+# (CRQ-2026-12-17-001), so keep this one vendored crate tracked.
+!kant-p2p/vendor/
 node_modules/
 test-results/
 data/browser-check/
