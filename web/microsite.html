@@ -1,0 +1,279 @@
+<!doctype html>
+<!-- Kant public microsite: one page carrying the content, its IPFS
+     provenance, and a small chat client for the room the content lives in.
+     `scripts/build-microsite.mjs` replaces the config placeholder below and
+     copies the import closure next to this page, so the built directory can
+     be served by the Rust server, GitHub Pages, or the Cloudflare Worker. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="kant-logo.svg" type="image/svg+xml">
+<title>Kant microsite</title>
+<style>
+  :root { color-scheme: dark; --bg:#070b0d; --panel:#0d1417; --line:#1f3438; --ink:#d9f7e6; --dim:#7fa59a; --hi:#6fffe0; --ok:#5dff9a; --warn:#ffd166; --bad:#ff6b7a; }
+  * { box-sizing: border-box; }
+  body { margin:0 auto; max-width: 58rem; padding: 1rem 1rem 4rem; background: var(--bg); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; line-height: 1.45; }
+  header { display:flex; align-items:baseline; gap:.75rem; flex-wrap:wrap; padding:.4rem 0 1rem; border-bottom:1px solid var(--line); }
+  h1 { margin:0; font-size:1.35rem; color:var(--hi); }
+  h2 { font-size:1rem; margin:0 0 .55rem; color:var(--hi); }
+  a { color:var(--hi); }
+  code { overflow-wrap:anywhere; }
+  .meta { color:var(--dim); font-size:.8rem; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:1rem; margin:1rem 0; }
+  .content { white-space:pre-wrap; overflow-wrap:anywhere; font-size:1.05rem; margin:.5rem 0 0; }
+  .row { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  .row > input { flex:1 1 14rem; }
+  input, button { font:inherit; color:var(--ink); background:#101b20; border:1px solid var(--line); border-radius:7px; padding:.5rem .65rem; }
+  button { cursor:pointer; background:#123a35; border-color:#1d6a60; }
+  button:hover { border-color:var(--hi); }
+  button:disabled { opacity:.55; cursor:default; }
+  .status { margin-top:.5rem; color:var(--dim); font-size:.82rem; white-space:pre-wrap; }
+  .ok { color:var(--ok); } .warn { color:var(--warn); } .bad { color:var(--bad); }
+  #messages { min-height:9rem; max-height:52vh; overflow-y:auto; border:1px solid var(--line); border-radius:8px; background:#060a0c; padding:.5rem; white-space:pre-wrap; }
+  #messages .empty { color:var(--dim); }
+  .msg { padding:.2rem 0; overflow-wrap:anywhere; }
+  .msg .who { color:var(--hi); }
+  .msg.own .who { color:var(--ok); }
+  .msg .seq { color:var(--dim); font-size:.75rem; }
+  .kv { display:grid; grid-template-columns:max-content 1fr; gap:.25rem .75rem; font-size:.82rem; }
+  .kv dt { color:var(--dim); } .kv dd { margin:0; overflow-wrap:anywhere; }
+  label { font-size:.82rem; color:var(--dim); }
+  footer { color:var(--dim); font-size:.78rem; margin-top:2rem; border-top:1px solid var(--line); padding-top:.75rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Kant microsite</h1>
+  <span class="meta" id="subtitle"></span>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Content</h2>
+    <p class="meta" id="summary"></p>
+    <pre class="content" id="content"></pre>
+  </section>
+
+  <section class="card">
+    <h2>IPFS provenance</h2>
+    <dl class="kv">
+      <dt>encrypted CID</dt><dd><a id="cipher-link" rel="noopener"></a></dd>
+      <dt>content CID</dt><dd><code id="content-cid">…</code></dd>
+      <dt>Rust WASM</dt><dd id="wasm-status">loading…</dd>
+      <dt>source paste</dt><dd><a id="source-link" rel="noopener"></a></dd>
+      <dt>room post</dt><dd><code id="room-post"></code></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Chat about this</h2>
+    <p class="meta" id="chat-status">starting the chat client…</p>
+    <div id="messages" aria-live="polite"><div class="empty">(nothing said yet)</div></div>
+    <form id="say-form" class="row" style="margin-top:.65rem">
+      <input id="say" maxlength="2000" placeholder="say something about this content" autocomplete="off">
+      <button type="submit" id="send">Send</button>
+    </form>
+    <div class="row" style="margin-top:.65rem">
+      <label for="your-name">name (optional)</label>
+      <input id="your-name" maxlength="64" placeholder="shown beside your messages" autocomplete="off">
+    </div>
+    <div class="row" style="margin-top:.8rem">
+      <button type="button" id="copy-invite">Copy room invite link</button>
+      <a id="full-client" rel="noopener" hidden>Open in the full Kant client</a>
+    </div>
+    <div class="meta" style="margin-top:.5rem">invite link (contains the room key):</div>
+    <code id="invite-link" class="meta"></code>
+  </section>
+</main>
+
+<footer>
+  Public microsite generated from the Kant pastebin repository. The content is
+  public; the encrypted IPFS block and the chat room invite are shown together
+  so readers can verify and discuss it.
+</footer>
+
+<script id="kant-microsite-config" type="application/json">__KANT_MICROSITE_CONFIG__</script>
+<script type="module">
+import { KantNode, RelayClient, copyInvite, parseInviteUrl, msgText } from "./kant-net.mjs";
+import { cidOf, wasmOnce } from "./kant-ipfs.mjs";
+
+const $ = (id) => document.getElementById(id);
+const cfg = JSON.parse($("kant-microsite-config").textContent || "{}");
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : "");
+const setHref = (el, url, text) => {
+  const u = safeUrl(url);
+  if (!u) { el.textContent = text || ""; return; }
+  el.href = u;
+  el.textContent = text || u;
+};
+
+let node = null;
+let profileSet = false;
+
+// ------------------------------------------------------------- content view
+document.title = `${cfg.title || "Kant microsite"} · Kant microsite`;
+$("title").textContent = cfg.title || "Kant microsite";
+$("subtitle").textContent = cfg.slug ? `/microsite/${cfg.slug}/` : "";
+$("summary").textContent = cfg.summary || "";
+$("content").textContent = cfg.content ?? "";
+$("content-cid").textContent = cfg.contentCid || "(computed in browser)";
+$("room-post").textContent = cfg.roomPost || "—";
+setHref($("cipher-link"), cfg.ipfsUrl, cfg.cipherCid || cfg.ipfsUrl);
+setHref($("source-link"), cfg.sourcePaste, cfg.sourcePaste || "—");
+
+// --------------------------------------------------- Rust WASM verification
+(async () => {
+  const status = $("wasm-status");
+  try {
+    const core = await wasmOnce();
+    const bytes = new TextEncoder().encode(cfg.content ?? "");
+    const cid = await cidOf(bytes);
+    if (cfg.contentCid && cid !== cfg.contentCid) {
+      status.textContent = `content CID ${cid} does not match manifest ${cfg.contentCid}`;
+      status.className = "bad";
+      return;
+    }
+    status.textContent = core
+      ? `core loaded — content CID ${cid}${cfg.contentCid ? " ✓ matches manifest" : ""}`
+      : `JS fallback — content CID ${cid}`;
+    status.className = core ? "ok" : "warn";
+  } catch (e) {
+    status.textContent = `could not verify content: ${e?.message ?? e}`;
+    status.className = "warn";
+  }
+})();
+
+// -------------------------------------------------------------- chat client
+function setChatStatus(text, cls = "") {
+  const el = $("chat-status");
+  el.textContent = text;
+  el.className = `meta ${cls}`.trim();
+}
+
+function renderMessages() {
+  const box = $("messages");
+  const msgs = node ? node.view() : [];
+  const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  box.replaceChildren();
+  if (!msgs.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "(nothing said yet)";
+    box.appendChild(empty);
+    return;
+  }
+  for (const m of msgs) {
+    const row = document.createElement("div");
+    row.className = "msg" + (node && m.sender === node.self ? " own" : "");
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = (node ? node.displayName(m.sender) : m.sender) + ": ";
+    const seq = document.createElement("span");
+    seq.className = "seq";
+    seq.textContent = `#${m.seq} `;
+    const body = document.createElement("span");
+    body.textContent = msgText(m);
+    row.append(seq, who, body);
+    box.appendChild(row);
+  }
+  if (atBottom) box.scrollTop = box.scrollHeight;
+}
+
+function renderInvite() {
+  if (!node) return;
+  const code = node.inviteText();
+  if (!code) return;
+  const base = location.href.split("#")[0];
+  const link = `${base}#${code}`;
+  $("invite-link").textContent = link;
+  const full = $("full-client");
+  if (safeUrl(cfg.fullClient)) {
+    full.href = `${cfg.fullClient.replace(/#.*$/, "")}#${code}`;
+    full.hidden = false;
+  }
+}
+
+function startChat() {
+  // A link opened with an invite fragment wins over the page's built-in
+  // invite; otherwise the page's own invite joins the room it belongs to.
+  const urlInvite = parseInviteUrl(location.href);
+  const inviteCode = urlInvite ? copyInvite(urlInvite) : cfg.invite;
+  if (!inviteCode) {
+    setChatStatus("this microsite has no room invite configured", "warn");
+    return;
+  }
+  node = new KantNode({ relay: cfg.relay || "", onChange: renderMessages });
+  const joined = node.joinInvite(inviteCode);
+  if (!joined) {
+    setChatStatus("the configured room invite is not valid", "bad");
+    return;
+  }
+  // The invite may name an older relay. A microsite is served by whoever
+  // generated it, so its configured relay is the one visitors should use.
+  if (safeUrl(cfg.relay) && node.relayBase !== cfg.relay) {
+    node.relayBase = cfg.relay;
+    node.client = new RelayClient(cfg.relay, { fetchImpl: globalThis.fetch?.bind(globalThis), log: node.log });
+  }
+  renderInvite();
+  renderMessages();
+  setChatStatus(
+    `joined room ${node.room.slice(0, 12)}… via ${node.relayBase || "(no relay)"} — messages are self-certifying`,
+  );
+  node.startPolling({ wait: 20, interval: 400, idleMs: 4000, maxIdleMs: 30000 })
+    .catch((e) => setChatStatus(`chat polling stopped: ${e?.message ?? e}`, "bad"));
+}
+
+$("copy-invite").onclick = async () => {
+  const text = $("invite-link").textContent;
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    $("copy-invite").textContent = "Copied";
+    setTimeout(() => { $("copy-invite").textContent = "Copy room invite link"; }, 1200);
+  } catch {
+    const r = document.createRange();
+    r.selectNodeContents($("invite-link"));
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(r);
+    $("copy-invite").textContent = "Selected — copy it";
+  }
+};
+
+$("say-form").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!node) return;
+  const input = $("say");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  $("send").disabled = true;
+  try {
+    const name = $("your-name").value.trim();
+    if (name && !profileSet) {
+      await node.setProfile(name);
+      profileSet = true;
+    }
+    await node.say(text);
+    renderMessages();
+    setChatStatus(`sent to room ${node.room.slice(0, 12)}… via ${node.relayBase || "(no relay)"}`);
+  } catch (err) {
+    setChatStatus(`could not send: ${err?.message ?? err}`, "bad");
+  } finally {
+    $("send").disabled = false;
+    input.focus();
+  }
+};
+
+$("say").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    $("say-form").requestSubmit();
+  }
+});
+
+startChat();
+</script>
+</body>
+</html>

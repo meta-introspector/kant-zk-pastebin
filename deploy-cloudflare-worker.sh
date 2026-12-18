@@ -231,6 +231,11 @@ deploy_lean_wasm_relay() {
   # the JS CID reference and p2p.html cannot drift apart.
   cp -r "${PASTEBIN_DIR}/web" "$worker_dir/web"
 
+  # Public microsites ride the same Worker origin as the relay and web/,
+  # under /microsite/<slug>/. They are built from microsites/*.json rather
+  # than committed, so the Worker serves exactly the checkout being deployed.
+  (cd "${PASTEBIN_DIR}" && node scripts/build-microsite.mjs --all --out "$worker_dir/web/microsite")
+
   cat > "$worker_dir/wrangler.toml" <<EOF
 name = "kant-zk-relay-wasm"
 main = "worker.js"
