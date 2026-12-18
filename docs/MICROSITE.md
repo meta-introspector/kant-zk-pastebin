@@ -132,6 +132,58 @@ Steps:
 The room secret and invite link are only written to the spec file, never
 printed. `--dry-run` prints the spec and writes nothing.
 
+## ZOS CLI plugin (every step)
+
+`~/zos-server/plugins/microsite` is a ZOS `ffi` plugin with one operation per
+step of this system. It never shells out: HTTP goes through `ureq`, SHA-256
+through `sha2`, and `build` is a pure Rust port of
+`scripts/build-microsite.mjs` (content CID, room witness, kzinvite invite,
+config injection, import closure, manifest).
+
+```
+zos invoke microsite publish    paste or content -> room seal -> invite -> public IPFS check -> spec + bundle
+zos invoke microsite build      spec -> bundle
+zos invoke microsite verify     content CID, room, relay, public copy, manifest, page
+zos invoke microsite rebuild    room + post (kzr_...) -> spec + bundle, no local spec
+zos invoke microsite bootstrap  rebuilt spec -> next version (<slug>-vN) spec + bundle
+```
+
+Example end to end (live, 2026-12-18):
+
+```bash
+# 1. publish the system content as a paste, then seal and build
+zos paste post --title "microsite system v1" --file /tmp/ms-content.txt
+zos invoke microsite publish '{"slug":"microsite-system","paste":"<id>","room":"__new__","encrypt":true,"inviteMaxUses":20,"inviteExpires":"2030-01-01T00:00:00Z","out":"microsites/microsite-system.json","outDir":"dist/microsite","build":true}'
+# 2. serve it
+./microsite-server/target/release/kant-microsite --dir dist/microsite --bind 127.0.0.1:18097
+# 3. rebuild from the published room post alone
+zos invoke microsite rebuild '{"room":"<room>","post":"kzr_<room12>_000012","slug":"microsite-system-rebuilt","out":"microsites/microsite-system-rebuilt.json","outDir":"/tmp/ms-rebuild-dist"}'
+# 4. bootstrap the next version from the rebuilt spec
+zos invoke microsite bootstrap '{"spec":"microsites/microsite-system-rebuilt.json","slug":"microsite-system-v2","out":"microsites/microsite-system-v2.json","outDir":"dist/microsite"}'
+```
+
+Measured on 2026-12-18 against `http://127.0.0.1:8090`:
+
+- posted content paste `20261218_190847_microsite_system_v1_hii7rdtyo5uw`
+  (paste CID `bafkreihii7rdtyo5uwjxaepdqqm7gdyjj5upitorkwo7grzf4qxrkdszka`; the
+  pastebin trims the trailing newline, so `/raw` gives the 728 bytes whose
+  content CID is `bafkreihspmtzgdvlpypws7m5zpwrbliolrcrag25k2bfjx7bx52oi5zwi4`);
+- `publish`: room `c3594cc2864e3bec6b40e31342538807eac279b70082be06cabb53ad1f09ce49`,
+  post `kzr_c3594cc2864e_000012`, ciphertext
+  `bafkreidzg45kaedaovon6fvqmrfy33obsdu2ygcswszscpyyhua7bxrwge` (760 bytes,
+  sha256 `79373aa01060755cdf16b0644b8dedc190e9ac1852b4b3213f183d01f0de3631`),
+  public IPFS copy 200 and matching, bundle `dist/microsite/microsite-system/`;
+- Rust server: `/microsite-system/` 200, manifest 200; `verify` all checks ok;
+- `rebuild` from `kzr_c3594cc2864e_000012` into `/tmp/ms-rebuild-dist`: same
+  content CID and ciphertext, bundle verified ok;
+- `bootstrap` from the rebuilt spec: `microsite-system-v2` (version 2,
+  previous `microsite-system-rebuilt`), bundle verified ok, served 200.
+
+Plugin builder vs JS builder on the same spec: manifest and page config are
+equal (only JSON key order differs; the Rust builder sorts keys). `version` and
+`previous` are optional spec fields carried into the config and manifest by
+both builders.
+
 ## Tests
 
 ```bash

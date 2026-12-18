@@ -1,0 +1,26 @@
+{
+  "attachments": [
+    {
+      "kind": "",
+      "label": "post",
+      "url": "https://solana.solfunmeme.com/pastebin/paste/20261218_190847_microsite_system_v1_hii7rdtyo5uw"
+    }
+  ],
+  "bytes": 0,
+  "cipherCid": "bafkreidzg45kaedaovon6fvqmrfy33obsdu2ygcswszscpyyhua7bxrwge",
+  "content": "Kant public microsite system, published end to end through ZOS CLI plugins.\n\nSteps:\n1. publish: take a paste, seal it into a room (redaction, privacy scan, KZR1 on IPFS), mint the room invite, check the public IPFS copy, write the spec, build the bundle.\n2. build: page + config + manifest + WASM closure, pure Rust.\n3. verify: content CID, room derivation, public IPFS bytes, manifest and page.\n4. rebuild: one room post gives content, ciphertext CID, sha256 and invite again; rebuild the spec and bundle from the post alone.\n5. bootstrap: rebuild from the post, then make the next version (new slug, version number) and build it.\n\nDocs: ~/projects/pastebin-microsite-wt/docs/MICROSITE.md\nPlugin: ~/zos-server/plugins/microsite",
+  "fullClient": "https://solana.solfunmeme.com/pastebin/",
+  "inviteExpires": "2030-01-01T00:00:00.000Z",
+  "inviteMaxUses": 7,
+  "ipfsBase": "https://solana.solfunmeme.com/ipfs",
+  "peer": "agent-ccb75aef",
+  "relay": "https://solana.solfunmeme.com/relay",
+  "room": "c3594cc2864e3bec6b40e31342538807eac279b70082be06cabb53ad1f09ce49",
+  "roomPost": "kzr_c3594cc2864e_000012",
+  "secret": "9e7671c73131ed1d3331e4f4601a8a75255bd2004298ad2db1b4f9297f288ae4",
+  "sha256Cipher": "79373aa01060755cdf16b0644b8dedc190e9ac1852b4b3213f183d01f0de3631",
+  "slug": "microsite-system-rebuilt",
+  "sourcePaste": "https://solana.solfunmeme.com/pastebin/paste/20261218_190847_microsite_system_v1_hii7rdtyo5uw",
+  "summary": "Rebuilt from room post kzr_c3594cc2864e_000012 alone.",
+  "title": "microsite system rebuilt from post"
+}

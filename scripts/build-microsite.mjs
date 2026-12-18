@@ -156,7 +156,7 @@ function buildConfig(spec, contentCid) {
   const tilesBase = String(spec.tilesBase ?? "").trim();
   if (tilesBase && !/^https?:\/\//i.test(tilesBase)) throw new Error(`${slug}: tilesBase must be http(s)`);
 
-  return {
+  const cfg = {
     slug,
     title,
     summary: String(spec.summary ?? "").trim(),
@@ -176,6 +176,10 @@ function buildConfig(spec, contentCid) {
     attachments,
     tilesBase,
   };
+  // A bootstrapped version names its number and the version it came from.
+  if (Number.isInteger(spec.version)) cfg.version = spec.version;
+  if (typeof spec.previous === "string" && spec.previous.trim()) cfg.previous = spec.previous.trim();
+  return cfg;
 }
 
 async function buildOne(specPath) {
@@ -228,6 +232,8 @@ async function buildOne(specPath) {
     inviteExpiresUnix: cfg.inviteExpiresUnix,
     attachments: cfg.attachments,
     tilesBase: cfg.tilesBase,
+    ...(cfg.version !== undefined ? { version: cfg.version } : {}),
+    ...(cfg.previous !== undefined ? { previous: cfg.previous } : {}),
     generatedBy: "scripts/build-microsite.mjs",
     files: ["index.html", "manifest.json", ...emitted],
   };
