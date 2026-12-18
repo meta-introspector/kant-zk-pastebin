@@ -6,6 +6,7 @@ use std::{env, fs, io, io::Read};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;
 
+mod accounts;
 mod api;
 mod cid_collection;
 mod dasl;
@@ -13,9 +14,20 @@ mod paste_block;
 mod upload_handler;
 mod svg_anim;
 mod gallery;
+// The gallery's cards and marker, shared with the `@gallery` tile and with
+// `tiles/gallery-tile` (which compiles the same file as its cdylib).
+mod gallery_cards;
 mod handlers;
+// The vaicu desk: one page for search, tag, relate, enrich, fetch and build.
+mod modes;
+mod ooda;
+mod vaicu;
 mod ipfs;
 mod ipfs_api;
+mod ipfs_archive;
+mod spool_integrity;
+mod qr_forge;
+mod qr_telemetry;
 mod ipfs_daemon;
 mod ipfs_get;
 mod ipfs_index;
@@ -27,9 +39,16 @@ mod mesh;
 mod model;
 mod mutation_guard;
 mod plugin;
+mod plugin_fragment;
 mod plugins;
 mod priority;
+mod pipeline_proxy;
+mod redact;
+mod privacy_scan;
 mod rename;
+mod room_control;
+mod package_routes;
+mod rooms;
 mod search;
 mod search_core;
 mod share;
@@ -311,7 +330,13 @@ enum CliSplitMode {
 
 #[derive(OpenApi)]
 #[openapi(
-    paths(handlers::create_paste, handlers::get_paste, handlers::browse),
+    paths(
+        handlers::create_paste,
+        handlers::get_paste,
+        handlers::browse,
+        ooda::api,
+        ooda::pastes
+    ),
     components(schemas(model::Paste, model::Response))
 )]
 struct ApiDoc;
@@ -1175,6 +1200,40 @@ async fn main() -> std::io::Result<()> {
     let uucp_dir =
         env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
 
+    // Room control uses the pastebin's own IPFS block store by default, so
+    // publishing a post to a room needs no separate daemon or write token.
+    let room_state = env::var("ROOM_CONTROL_STATE")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from(&uucp_dir).join(".rooms/state.json"));
+    let room_ipfs_api = env::var("ROOM_CONTROL_IPFS_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "local".to_string());
+    let room_control = web::Data::new(std::sync::Arc::new(
+        room_control::Control::open(
+            room_state,
+            Some(room_ipfs_api),
+            env::var("IPFS_WRITE_TOKEN").ok(),
+        )
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?,
+    ));
+    // Nora package tags and workflow routes; state beside the room state.
+    let package_state = env::var("PACKAGE_ROUTES_STATE")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from(&uucp_dir).join(".package-routes/state.json"));
+    let package_routes = web::Data::new(std::sync::Arc::new(
+        package_routes::PackageRoutes::open(
+            package_state,
+            env::var("NORA_URL").ok(),
+            env::var("PACKAGE_WORKFLOWS_TOML").ok().map(std::path::PathBuf::from),
+        )
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))?,
+    ));
+
     let git_commit = option_env!("GIT_COMMIT").unwrap_or("unknown");
     let build_time = option_env!("BUILD_TIME").unwrap_or("unknown");
     log::info!("🚀 Starting kant-pastebin microservice on {}", bind);
@@ -1201,10 +1260,13 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::gui2proof::Gui2ProofPlugin::new()));
     registry.register(Box::new(plugins::git2nora::Git2NoraPlugin::new()));
     registry.register(Box::new(plugins::nora::NoraPlugin::new()));
+    registry.register(Box::new(plugins::repocache::RepocachePlugin::new()));
+    registry.register(Box::new(plugins::stegno::StegnoPlugin::new()));
     registry.register(Box::new(plugins::git::GitPlugin::new()));
     registry.register(Box::new(plugins::forgejo::ForgejoPlugin::new()));
     registry.register(Box::new(plugins::pipelite::PipelitePlugin::new()));
     registry.register(Box::new(plugins::task::TaskPlugin::new()));
+    registry.register(Box::new(plugins::task_enricher::TaskEnricherPlugin::new()));
     // Plugin names are registry keys (a HashMap), so each is registered once.
     registry.register(Box::new(plugins::lean_ctx::LeanCtxPlugin::new()));
     registry.register(Box::new(plugins::lean_worker::LeanWorkerPlugin::new()));
@@ -1214,6 +1276,10 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
     registry.register(Box::new(plugins::links::LinksPlugin::new()));
     registry.register(Box::new(plugins::ipfs::IpfsPlugin::new()));
+    // The gallery is a view of this host's spool, not a tool: its tile renders
+    // in place and needs no button. Registered so `/plugin/gallery` and the
+    // registry list agree with what a paste can summon.
+    registry.register(Box::new(plugins::gallery::GalleryPlugin::new()));
     registry.register(Box::new(github_refs::GitHubPlugin::new()));
     registry.register(Box::new(plugins::ghzone::GhZonePlugin::new()));
     registry.register(Box::new(plugins::selinux::SelinuxPlugin::new()));
@@ -1221,8 +1287,14 @@ async fn main() -> std::io::Result<()> {
     registry.register(Box::new(plugins::zkperf::ZkperfPlugin::new()));
     registry.register(Box::new(plugins::repo_onboard::RepoOnboardPlugin::new()));
     registry.register(Box::new(plugins::pr_queue::PrQueuePlugin::new()));
+    registry.register(Box::new(plugins::ops::OpsPlugin::new()));
+    registry.register(Box::new(plugins::qr::QrPlugin::new()));
     registry.register(Box::new(plugins::p2p::P2pPlugin::new()));
     registry.register(Box::new(plugins::fs_dedup::FsDedupPlugin::new()));
+    registry.register(Box::new(plugins::fast::FastPlugin::new()));
+    registry.register(Box::new(plugins::pipeline::PipelinePlugin::new()));
+    registry.register(Box::new(plugins::vendormod::VendormodPlugin::new()));
+    registry.register(Box::new(plugins::deck::DeckPlugin::new()));
 
     // Discover and register tile plugins from TILES_DIR
     let tiles_dir = env::var("TILES_DIR").unwrap_or_default();
@@ -1335,8 +1407,14 @@ async fn main() -> std::io::Result<()> {
     }
 
     let openapi = ApiDoc::openapi();
+    // Created outside the factory: one session table for every worker.
+    let sessions = accounts::Sessions::new();
+    // The tile guard needs the same table: a browser cookie minted by `/login`
+    // is an agent identity, and only the map that issued it can verify it.
+    tile_host::install_agents(sessions.clone());
 
     HttpServer::new(move || {
+        let sessions = sessions.clone();
         let cors = Cors::default()
             .allow_any_origin()
             .allow_any_method()
@@ -1344,23 +1422,70 @@ async fn main() -> std::io::Result<()> {
             .max_age(3600);
 
         App::new()
-            // One login (`POST /api/tiles/login`) is what lets the routes that
-            // run a program or rewrite host state answer; everything else —
-            // including creating a paste — stays open. See the module.
+            // Two login gates, deliberately separate: `POST /api/tiles/login`
+            // unlocks the routes that run a program or rewrite host state, and
+            // an agent account (`/login`, `/api/login`) is what a paste needs so
+            // it can record an author. See mutation_guard and accounts.
             .wrap(mutation_guard::Guard)
             .wrap(cors)
             .app_data(registry.clone())
             .app_data(tile_host.clone())
             .app_data(mesh_state.clone())
+            .app_data(room_control.clone())
+            .app_data(package_routes.clone())
             .app_data(pg_pool.clone())
             .app_data(web::PayloadConfig::new(256 * 1024 * 1024)) // 256MB max upload
+            // Login state. Browsers carry a cookie; agents a bearer token.
+            .app_data(web::Data::new(sessions))
             .service(SwaggerUi::new("/swagger-ui/{_:.*}").url("/openapi.json", openapi.clone()))
             .route("/", web::get().to(handlers::index))
             .route("/browse", web::get().to(handlers::browse))
+            .route("/rooms", web::get().to(rooms::page))
+            .route("/packages", web::get().to(rooms::packages_page))
+            .route("/api/packages", web::get().to(rooms::api_list_packages))
+            .route("/api/packages/tag", web::post().to(rooms::api_tag_package))
+            .route("/api/packages/route", web::post().to(rooms::api_route_package))
+            .route("/api/workflows", web::get().to(rooms::api_workflows))
+            .route("/channel/{room}", web::get().to(rooms::channel_page))
+            .route("/api/channel/{room}", web::get().to(rooms::api_channel))
+            .route("/api/rooms", web::get().to(rooms::api_list_rooms))
+            .route("/api/rooms", web::post().to(rooms::api_create_room))
+            .route("/api/rooms/join", web::post().to(rooms::api_join_room))
+            .route("/api/rooms/{room}/link", web::post().to(rooms::api_room_link))
+            .route("/api/rooms/{room}/tags", web::post().to(rooms::api_room_tags))
+            .route("/api/rooms/{room}/channel", web::post().to(rooms::api_share_channel))
+            .route("/api/rooms/scan", web::post().to(rooms::api_scan))
+            .route("/api/rooms/posts", web::get().to(rooms::api_list_posts))
+            .route("/api/rooms/{room}/publish", web::post().to(rooms::api_publish))
+            .route("/api/microsite/publish", web::post().to(rooms::api_publish_microsite))
+            .route("/api/rooms/{room}/pastes", web::get().to(rooms::api_list_pastes))
+            .route("/api/rooms/{room}/packages", web::post().to(rooms::api_publish_package))
+            .route("/api/rooms/{room}/pastes/{id}", web::get().to(rooms::api_open_paste))
+            .route("/api/notebook/run", web::post().to(modes::notebook_run))
+            .route("/api/chat", web::post().to(modes::chat_send))
+            .route("/vaicu", web::get().to(vaicu::page))
+            .route("/api/vaicu", web::get().to(vaicu::api))
+            .route("/api/ooda", web::get().to(ooda::api))
+            .route("/ooda", web::get().to(ooda::page))
+            .route("/api/pastes", web::get().to(ooda::pastes))
+            .route("/api/vaicu/tag", web::post().to(vaicu::tag))
+            .route("/api/vaicu/relate", web::post().to(vaicu::relate_handler))
+            .route("/api/vaicu/enrich", web::post().to(vaicu::enrich))
+            .route("/api/vaicu/fetch", web::post().to(vaicu::fetch_handler))
+            .route("/api/vaicu/build", web::post().to(vaicu::build))
             .route("/tiles/goap", web::get().to(handlers::goap_tiles_page))
             .route("/tiles/gui2proof", web::get().to(handlers::gui2proof_tiles_page))
             .route("/runner", web::get().to(handlers::runner_page))
             .route("/threads", web::get().to(handlers::threads))
+            .route("/account", web::get().to(handlers::account_page))
+            .route("/account", web::post().to(handlers::account_create))
+            .route("/login", web::get().to(handlers::login_page))
+            .route("/login", web::post().to(handlers::login_submit))
+            .route("/logout", web::post().to(handlers::logout))
+            .route("/agents", web::get().to(handlers::agents_page))
+            .route("/api/account", web::post().to(handlers::api_account))
+            .route("/api/login", web::post().to(handlers::api_login))
+            .route("/api/whoami", web::get().to(handlers::whoami))
             .route("/paste", web::post().to(handlers::create_paste))
             .route("/paste-form", web::post().to(handlers::create_paste_form))
             .route("/paste-multipart", web::post().to(handlers::create_paste_multipart))
@@ -1419,6 +1544,14 @@ async fn main() -> std::io::Result<()> {
             .route("/ipfs/{cid}/{tail:.*}", web::get().to(handlers::ipfs_proxy_path))
             // The node's block API: this node is the store, so CI and peers
             // push blocks here instead of to a kubo daemon.
+            // The whole IPFS tree `cid` names, as one tar: a directory link a
+            // build can actually use, instead of a listing read one file at a
+            // time. `?manifest=1` describes the root without walking it.
+            .route(
+                "/api/ipfs/archive/{cid}",
+                web::get().to(handlers::api_ipfs_archive),
+            )
+            .route("/api/ipfs/add", web::post().to(ipfs_api::add))
             .route("/api/ipfs/stats", web::get().to(ipfs_api::stats))
             .route("/api/ipfs/pins", web::get().to(ipfs_api::pins))
             .route("/api/ipfs/pin/{cid}", web::post().to(ipfs_api::pin))
@@ -1518,6 +1651,8 @@ async fn main() -> std::io::Result<()> {
             .route("/api/similar/{id}", web::get().to(handlers::api_similar))
             .route("/api/bundle", web::post().to(handlers::api_bundle))
             .route("/plugin/{name}/{id}", web::post().to(handlers::run_plugin))
+            .route("/plugin", web::get().to(handlers::plugin_catalog))
+            .route("/plugin/{name}/{id}", web::get().to(handlers::plugin_fragment))
             .route("/plugins", web::get().to(handlers::list_plugins))
             .route(
                 "/api/nix-skill/analyze",
@@ -1532,6 +1667,18 @@ async fn main() -> std::io::Result<()> {
             .route("/approvals", web::get().to(|| async { actix_web::HttpResponse::Found().append_header(("Location", "/static/approvals.html")).finish() }))
             .route("/api/version", web::get().to(handlers::api_version))
             .route("/api/diagnostics", web::get().to(handlers::api_diagnostics))
+            // Multi-symbol QR transfer: the config the tile starts from, the
+            // split, the reassembly check, and the log the model reads.
+            .route("/api/qr/config", web::get().to(handlers::qr_config_get))
+            .route("/api/qr/config", web::post().to(handlers::qr_config_post))
+            .route("/api/qr/split", web::post().to(handlers::qr_split))
+            .route("/api/qr/join", web::post().to(handlers::qr_join))
+            .route("/api/qr/telemetry", web::get().to(handlers::qr_telemetry_get))
+            .route("/api/qr/telemetry", web::post().to(handlers::qr_telemetry_post))
+            .route(
+                "/api/spool-integrity",
+                web::get().to(handlers::api_spool_integrity),
+            )
             .route("/report-bug", web::get().to(handlers::report_bug_page))
             .route("/api/report-bug", web::post().to(handlers::report_bug))
             .route("/api/batch-import-ipfs", web::post().to(handlers::batch_import_ipfs))
@@ -1610,7 +1757,28 @@ async fn main() -> std::io::Result<()> {
             // cookie is what lets a tile's buttons run a mount that executes
             // code. `POST /api/tiles/logout` takes it back.
             .route("/api/tiles/login", web::post().to(tile_mount::api_login))
+            // The pipeline runner, behind that same session: nginx sends
+            // `/pastebin/pipeline-api/` here instead of to :8091, so a Run
+            // button starts nothing without a login and the bearer token never
+            // reaches a page. See `pipeline_proxy`.
+            .service(
+                web::resource("/pipeline-api/{tail:.*}")
+                    .route(web::get().to(pipeline_proxy::proxy))
+                    .route(web::post().to(pipeline_proxy::proxy)),
+            )
+            // nginx's `/pastebin/run/` front: the static tiles' action forms
+            // (fast-build / fast-deploy / fast-chain / ipfs publish) post here,
+            // and the same session check stands in front of them.
+            .service(
+                web::resource("/run")
+                    .route(web::get().to(pipeline_proxy::run))
+                    .route(web::post().to(pipeline_proxy::run)),
+            )
             .route("/api/tiles/logout", web::post().to(tile_mount::api_logout))
+            // The same answer as a status code, for nginx's `auth_request`:
+            // the onboard proxy in front of :8872 asks this about the page
+            // request's own cookie, so that service is behind the login too.
+            .route("/api/tiles/session", web::get().to(tile_mount::api_session))
             .service(
                 web::resource("/api/tiles/{name}")
                     .route(web::get().to(tile_mount::api_one))

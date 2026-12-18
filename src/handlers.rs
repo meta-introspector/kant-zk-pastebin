@@ -11,8 +11,8 @@ use crate::plugins::goap;
 use crate::plugins::pipelight;
 use crate::storage::Storage;
 use crate::{
-    github_refs, ipfs, ipfs_daemon, ipfs_get, ipfs_index, plugin, priority, storage, tagging,
-    task_attachments, view,
+    github_refs, ipfs, ipfs_archive, ipfs_daemon, ipfs_get, ipfs_index, plugin, priority, storage,
+    tagging, task_attachments, view,
 };
 use actix_web::{web, HttpRequest, HttpResponse, Result as ActixResult, Result};
 use chrono::Utc;
@@ -246,6 +246,9 @@ pub fn write_index_entry(
 ) {
     let ngrams = tagging::extract_ngrams(&format!("{} {}", title, keywords.join(" ")), 3, 10);
     let entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
         id: id.to_string(),
         title: title.to_string(),
         description: description.map(|s| s.to_string()),
@@ -354,6 +357,9 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <div class="nav">
 <a href="{base_path}/">🏠 Home</a>
 <a href="{base_path}/browse">📚 Browse</a>
+<a href="{base_path}/rooms">🚪 Rooms</a>
+<a href="{base_path}/agents">👥 Agents</a>
+<a href="{base_path}/login" id="loginLink">🔑 Login</a>
 <a href="{base_path}/runner">🚀 Runner</a>
 <a href="{base_path}/ipfs">🧩 IPFS Index</a>
 <a href="{base_path}/cids">🔗 CID refs</a>
@@ -380,6 +386,7 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 </div>
 <h1>📋 Kant Pastebin</h1>
 <p>UUCP + zkTLS + IPFS</p>
+<p id="whoami" style="color:#888;font-size:12px">checking login…</p>
 <form id="form">
 <input type="text" id="title" placeholder="Title" value=""><br><br>
 <input type="text" id="description" placeholder="Description" value=""><br><br>
@@ -399,6 +406,30 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 const basePath = '{base_path}';
 const form = document.getElementById('form');
 const content = document.getElementById('content');
+
+// Who is posting. A paste records its author, so the form needs a name behind
+// it; the server enforces the same rule, this only says so before you type.
+let agent = null;
+fetch(basePath + '/api/whoami').then(r => r.json()).then(d => {{
+  agent = d.agent;
+  const el = document.getElementById('whoami');
+  if (agent) {{
+    el.innerHTML = '✍️ posting as <strong>' + agent + '</strong> · <a href="' + basePath + '/agents">agents</a>';
+    document.getElementById('loginLink').textContent = '🔑 Logged in';
+  }} else {{
+    el.innerHTML = '✍️ not logged in — <a href="' + basePath + '/login">login</a> or <a href="' + basePath + '/account">create an account</a> to post';
+  }}
+}}).catch(() => {{}});
+
+async function reportFailure(res) {{
+  if (res.status === 401) {{
+    window.location = basePath + '/login';
+    return;
+  }}
+  let msg = 'Failed: ' + res.status;
+  try {{ const j = await res.json(); if (j.error) msg = j.error; }} catch (_) {{}}
+  alert(msg);
+}}
 
 content.addEventListener('keydown', (e) => {{
   if (e.ctrlKey && e.key === 'Enter') {{
@@ -451,7 +482,7 @@ form.onsubmit = async (e) => {{
       }});
     }}
     
-    if (!res.ok) throw new Error('Failed: ' + res.status);
+    if (!res.ok) {{ await reportFailure(res); throw new Error('stopped'); }}
     const json = await res.json();
     window.location = basePath + json.url;
   }} catch(err) {{
@@ -478,13 +509,78 @@ form.onsubmit = async (e) => {{
         (status = 200, description = "Paste created", body = Response)
     )
 )]
-pub async fn create_paste(data: web::Json<Paste>) -> Result<HttpResponse> {
-    create_paste_inner(data.into_inner()).await
+pub async fn create_paste(
+    data: web::Json<Paste>,
+    req: actix_web::HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    match current_agent(&req, &sessions) {
+        Some(agent) => create_paste_as(data.into_inner(), &spool_dir(), Some(&agent)).await,
+        None => Ok(login_required()),
+    }
 }
 
 /// POST /paste - Create paste (URL-encoded form body)
-pub async fn create_paste_form(form: web::Form<Paste>) -> Result<HttpResponse> {
-    create_paste_inner(form.into_inner()).await
+pub async fn create_paste_form(
+    form: web::Form<Paste>,
+    req: actix_web::HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    match current_agent(&req, &sessions) {
+        Some(agent) => create_paste_as(form.into_inner(), &spool_dir(), Some(&agent)).await,
+        None => Ok(login_required()),
+    }
+}
+
+/// The account behind this request: a browser session cookie first, then a
+/// bearer token for agents and scripts (`Authorization: Bearer <token>` or
+/// `X-Agent-Token: <token>`). Nobody posts anonymously any more, because a
+/// paste with no author is the thing this change exists to stop.
+pub fn current_agent(
+    req: &actix_web::HttpRequest,
+    sessions: &crate::accounts::Sessions,
+) -> Option<String> {
+    if let Some(cookie) = req
+        .headers()
+        .get(actix_web::http::header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+    {
+        if let Some(token) = crate::accounts::session_token(cookie) {
+            if let Some(name) = sessions.lookup(&token) {
+                return Some(name);
+            }
+        }
+    }
+    if let Some(value) = req
+        .headers()
+        .get(actix_web::http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+    {
+        let token = value
+            .strip_prefix("Bearer ")
+            .or_else(|| value.strip_prefix("bearer "));
+        if let Some(name) = token.and_then(crate::accounts::agent_for_token) {
+            return Some(name);
+        }
+    }
+    req.headers()
+        .get("x-agent-token")
+        .and_then(|v| v.to_str().ok())
+        .and_then(crate::accounts::agent_for_token)
+}
+
+fn spool_dir() -> String {
+    env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string())
+}
+
+fn login_required() -> HttpResponse {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    HttpResponse::Unauthorized().json(serde_json::json!({
+        "error": "login required to post",
+        "login": format!("{base_path}/login"),
+        "account": format!("{base_path}/account"),
+        "how": "POST /login {name, password} and send the kant_session cookie, or create an account and send Authorization: Bearer <token>",
+    }))
 }
 
 /// Largest paste accepted, applied per field while streaming so an oversized body is
@@ -492,7 +588,11 @@ pub async fn create_paste_form(form: web::Form<Paste>) -> Result<HttpResponse> {
 pub const MAX_PASTE_BYTES: usize = 256 * 1024 * 1024;
 
 /// POST /paste - Create paste (multipart form body — e.g. curl -F)
-pub async fn create_paste_multipart(mut payload: actix_multipart::Multipart) -> Result<HttpResponse> {
+pub async fn create_paste_multipart(
+    mut payload: actix_multipart::Multipart,
+    req: actix_web::HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
     use futures_util::StreamExt as _;
 
     let mut content = String::new();
@@ -535,7 +635,10 @@ pub async fn create_paste_multipart(mut payload: actix_multipart::Multipart) -> 
         keywords: None,
         reply_to,
     };
-    create_paste_inner(paste).await
+    match current_agent(&req, &sessions) {
+        Some(agent) => create_paste_as(paste, &spool_dir(), Some(&agent)).await,
+        None => Ok(login_required()),
+    }
 }
 
 /// Cap a spool filename so it always fits a single path component.
@@ -648,14 +751,29 @@ fn store_spool_file(path: &str, data: &[u8]) -> std::io::Result<()> {
 /// directly and read the JSON body of the response.
 pub async fn create_paste_inner(paste: Paste) -> Result<HttpResponse> {
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
-    create_paste_in(paste, &uucp_dir).await
+    create_paste_as(paste, &uucp_dir, None).await
 }
 
 /// [`create_paste_inner`] into an explicit spool, for callers that are not
 /// serving a request (the CID fetch and collection CLI, and the API when it
 /// must honour the request's spool rather than the process environment).
 pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpResponse> {
-    let content = paste.content.as_deref().unwrap_or("");
+    create_paste_as(paste, uucp_dir, None).await
+}
+
+/// The one store path, with the account that posted it. `author` is `None`
+/// only for internal callers (a CID import, a bug report captured by the
+/// service itself); a request that carried no identity never reaches here.
+pub async fn create_paste_as(
+    paste: Paste,
+    uucp_dir: &str,
+    author: Option<&str>,
+) -> Result<HttpResponse> {
+    // Scrub first: everything below (title, description, ngrams, CID, IPFS
+    // block, index line, shmem block) is derived from this string, so a live
+    // secret must not survive past this line.
+    let scrubbed = crate::redact::scrub(paste.content.as_deref().unwrap_or(""));
+    let content = scrubbed.as_str();
     let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
 
     // Detect Wikidata QID — trigger enrichment pipeline
@@ -695,11 +813,13 @@ pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpRespons
             })
         });
     let title = title_owned.as_str();
-    let description = paste
-        .description
-        .clone()
-        .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| auto_desc.clone());
+    let description = crate::redact::scrub(
+        &paste
+            .description
+            .clone()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| auto_desc.clone()),
+    );
     let keywords = paste.keywords.clone().unwrap_or_else(|| {
         let mut tags = all_tags;
         // Also include original keywords
@@ -757,10 +877,21 @@ pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpRespons
     let dasl_cid = crate::dasl::dasl_cid(content.as_bytes());
 
     let reply_to_str = paste.reply_to.as_deref().unwrap_or("");
+    // The name was validated when the account was made, and again when the
+    // session or token resolved, so it is safe as a header value. Strip the
+    // newline anyway: the spool header is line-based and one in a name would
+    // forge a `CID:` line.
+    let author = author
+        .map(|a| a.trim().replace(['\n', '\r'], ""))
+        .filter(|a| !a.is_empty());
+    let author_line = author
+        .as_deref()
+        .map(|a| format!("Author: {}\n", a))
+        .unwrap_or_default();
     let section =
         crate::sheaf::Section::new(content.as_bytes(), crate::sheaf::Encoding::Raw);
-    let paste_content = format!("--- {} ---\nTitle: {}\nDescription: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: {}\n{}\n\n{}\n\n{}\n",
-        id, title, description, keywords.join(", "), local_cid, witness, ipfs_cid.as_deref().unwrap_or(""), dasl_cid, reply_to_str,
+    let paste_content = format!("--- {} ---\nTitle: {}\n{}Description: {}\nKeywords: {}\nCID: {}\nWitness: {}\nIPFS: {}\nDASL: {}\nReply-To: {}\n{}\n\n{}\n\n{}\n",
+        id, title, author_line, description, keywords.join(", "), local_cid, witness, ipfs_cid.as_deref().unwrap_or(""), dasl_cid, reply_to_str,
         crate::sheaf::sheaf_header(&section),
         content, section.to_rdfa());
     // Persist the paste first. `create_new` refuses to overwrite another
@@ -796,6 +927,9 @@ pub async fn create_paste_in(paste: Paste, uucp_dir: &str) -> Result<HttpRespons
     let ngrams = tagging::extract_ngrams(content, 3, 10);
 
     let index_entry = PasteIndex {
+        author: author.clone().unwrap_or_default(),
+        client: String::new(),
+        user_agent: String::new(),
         id: id.clone(),
         title: if title == "untitled" {
             tagging::auto_describe(content)
@@ -1133,11 +1267,86 @@ pub async fn get_file(path: web::Path<String>) -> Result<HttpResponse> {
 /// A paste id names exactly one spool file (`<id>.txt`, `<id>.<ext>.meta`).
 /// Reject ids that are empty, hidden/relative (`.`/`..`), contain a path
 /// separator or control character, or are too long for a filename.
-fn is_safe_paste_id(id: &str) -> bool {
+/// The body of a spool file: the structured header (`Title:`, `Author:`, …)
+/// is one block terminated by a blank line, exactly as `/paste/{id}` reads it.
+/// The modes render this, never the header, so a mode view and the `<pre>`
+/// show the same text.
+pub(crate) fn paste_body(content: &str) -> String {
+    let mut body_start = 0;
+    for (i, line) in content.lines().enumerate() {
+        if line.is_empty() && i > 0 {
+            body_start = content.lines().take(i + 1).map(|l| l.len() + 1).sum();
+            break;
+        }
+    }
+    content.get(body_start..).unwrap_or("").to_string()
+}
+
+pub(crate) fn is_safe_paste_id(id: &str) -> bool {
     !id.is_empty()
         && id.len() <= 251
         && !id.starts_with('.')
         && !id.chars().any(|c| c == '/' || c == '\\' || c.is_control())
+}
+
+/// Render an `@actions` block as buttons. A click posts the chosen item as a
+/// reply paste to `id` with the clicking account as author — the answer is a
+/// paste, so the loop reads it through the same index every other turn reads.
+pub(crate) fn render_actions_tile(id: &str, base: &str, items: &[String]) -> String {
+    if items.is_empty() {
+        return String::new();
+    }
+    let mut buttons = String::new();
+    for item in items {
+        buttons.push_str(&format!(
+            "<button class=\"action-btn\" data-action=\"{}\">{}</button>",
+            html_escape(item),
+            html_escape(item)
+        ));
+    }
+    // Every tile binds only its own buttons: two action tiles on one page must
+    // not have their scripts answer a click twice.
+    format!(
+        r#"<div id="actions-{id}" class="actions-tile" style="margin:14px 0;padding:12px;border:1px solid #0f0;border-radius:6px">
+  <h3 style="margin:0 0 8px">Next steps — pick one</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">{buttons}</div>
+  <div id="action-status-{id}" style="margin-top:8px;font-size:0.85em;color:#080"></div>
+</div>
+<script>
+(function(){{
+  var root = document.getElementById('actions-{id}');
+  if (!root) return;
+  var status = document.getElementById('action-status-{id}');
+  root.querySelectorAll('.action-btn').forEach(function(b){{
+    b.style.cssText = 'background:#031;color:#0f0;border:1px solid #0f0;border-radius:4px;padding:8px 12px;cursor:pointer;font-size:0.95em';
+    b.addEventListener('click', function(){{
+      var label = b.getAttribute('data-action');
+      var original = b.textContent;
+      b.disabled = true;
+      b.textContent = 'posting…';
+      fetch('{base}/paste', {{
+        method: 'POST',
+        headers: {{'Content-Type':'application/json'}},
+        body: JSON.stringify({{ content: 'action: ' + label, title: 'action — ' + label, reply_to: '{id}' }})
+      }}).then(function(r){{
+        if (r.status === 401) {{ window.location = '{base}/login'; throw new Error('login required'); }}
+        if (!r.ok) {{ throw new Error('HTTP ' + r.status); }}
+        return r.json();
+      }}).then(function(j){{
+        window.location = '{base}/paste/' + j.id;
+      }}).catch(function(e){{
+        status.textContent = 'could not record the choice: ' + e.message;
+        b.disabled = false;
+        b.textContent = original;
+      }});
+    }});
+  }});
+}})();
+</script>"#,
+        base = base,
+        id = id,
+        buttons = buttons
+    )
 }
 
 /// GET /paste/{id} - View paste
@@ -1156,6 +1365,7 @@ pub async fn get_paste(
     req: actix_web::HttpRequest,
     host: web::Data<crate::tile_host::TileHost>,
     registry: web::Data<std::sync::Mutex<plugin::PluginRegistry>>,
+    sessions: web::Data<crate::accounts::Sessions>,
 ) -> Result<HttpResponse> {
     let id = path.into_inner();
     let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
@@ -1206,7 +1416,9 @@ pub async fn get_paste(
 
     // Exact lookup: a text paste is stored as `<id>.txt`. Never select a
     // file by substring or by directory enumeration order.
-    let content = fs::read_to_string(std::path::Path::new(&uucp_dir).join(format!("{}.txt", id))).ok();
+    let content = fs::read_to_string(std::path::Path::new(&uucp_dir).join(format!("{}.txt", id)))
+        .ok()
+        .map(|c| crate::redact::scrub(&c));
 
     // Check for uploaded file with .meta sidecar
     let is_file = content.is_none();
@@ -1248,6 +1460,65 @@ pub async fn get_paste(
             }
 
             let title = headers.get("Title").map(|s| *s).unwrap_or(&id);
+            // Who wrote it. The header is the record (it travels with the spool
+            // file); the index row is the fallback for a paste whose header was
+            // written before `Author:` existed.
+            let author = headers
+                .get("Author")
+                .map(|s| s.to_string())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| {
+                    entries
+                        .iter()
+                        .find(|e| e.id == id)
+                        .map(|e| e.author.clone())
+                        .filter(|a| !a.trim().is_empty())
+                });
+            // How it arrived. Same two sources as the author: the `Client:`
+            // header the log ingest wrote into the spool file, then the index
+            // row it updated beside it.
+            let client = headers
+                .get("Client")
+                .map(|s| s.to_string())
+                .filter(|s| !s.trim().is_empty())
+                .or_else(|| {
+                    entries
+                        .iter()
+                        .find(|e| e.id == id)
+                        .map(|e| e.client.clone())
+                        .filter(|c| !c.trim().is_empty())
+                });
+            let user_agent = headers
+                .get("User-Agent")
+                .map(|s| s.to_string())
+                .or_else(|| {
+                    entries
+                        .iter()
+                        .find(|e| e.id == id)
+                        .map(|e| e.user_agent.clone())
+                        .filter(|a| !a.trim().is_empty())
+                });
+            let via = match client.as_deref() {
+                Some(c) => format!(
+                    r#" <span style="color:#888" title="{ua}">· {icon} via {c}</span>"#,
+                    ua = html_escape(user_agent.as_deref().unwrap_or("")),
+                    icon = client_icon(c),
+                    c = html_escape(c)
+                ),
+                None => String::new(),
+            };
+            let byline_html = match author.as_deref() {
+                Some(a) => format!(
+                    r#"<p class="byline">✍️ <a href="{bp}/browse?filter=author:{a}">{a}</a>{via}</p>"#,
+                    bp = html_escape(&base_path),
+                    a = html_escape(a),
+                    via = via
+                ),
+                None => format!(
+                    r#"<p class="byline" style="color:#666">✍️ unattributed <span style="color:#444">(posted before accounts)</span>{via}</p>"#,
+                    via = via
+                ),
+            };
             let _cid = headers.get("CID").map(|s| *s).unwrap_or("");
             let ipfs_cid = headers
                 .get("IPFS")
@@ -1261,6 +1532,41 @@ pub async fn get_paste(
                         .and_then(|e| e.ipfs_cid.as_deref())
                 });
             let body = &content[body_start..];
+            // Marker lines (`@gallery`, `[[ops-board]]`) summon a tile above
+            // the content; they are instructions, not prose. Both the <pre>
+            // and every mode read the same stripped body, so a mode never
+            // shows the incantation the plain view hides.
+            let body_visible = crate::modes::strip_page_markers(body);
+
+            // A reading mode is a view, not a rewrite: `?mode=` picks one for
+            // this visit, while `mode:org` (a keyword) or `#+MODE: org` (the
+            // first line) makes it the paste's own. Either way the raw <pre>
+            // stays on the page underneath.
+            let viewer = current_agent(&req, sessions.get_ref());
+            let query_mode: Option<String> = req
+                .query_string()
+                .split('&')
+                .find_map(|pair| pair.strip_prefix("mode="))
+                .map(|v| v.to_string());
+            let paste_keywords: &[String] = entries
+                .iter()
+                .find(|entry| entry.id == id)
+                .map(|entry| entry.keywords.as_slice())
+                .unwrap_or(&[]);
+            let mode_key = crate::modes::resolve(query_mode.as_deref(), paste_keywords, &body_visible);
+            let mode_switcher = crate::modes::switch_bar(&id, &base_path, mode_key);
+            let mode_view = match mode_key {
+                Some(mode) => crate::modes::view(
+                    mode,
+                    &id,
+                    title,
+                    &body_visible,
+                    &entries,
+                    viewer.is_some(),
+                    viewer.as_deref(),
+                ),
+                None => String::new(),
+            };
 
             // A paste may name CIDs of other pastes (a collection). Resolve them
             // against the catalogue already loaded above, so the page links the
@@ -1363,6 +1669,15 @@ pub async fn get_paste(
                 None => String::new(),
             };
 
+            // A `[[plan]]` block names the plan tile mount: the card's buttons
+            // POST that service (state, schedule, surface, start). The gate stays
+            // there — Start answers 409 until the approval is approved — so a
+            // paste can drive the plan without becoming a second authority.
+            let plan_tile = match plugins::plan::parse(body) {
+                Some(req) => plugins::plan::render_tile_html(&id, &base_path, &req),
+                None => String::new(),
+            };
+
             // A restore-approval paste lists what would be linked and where from;
             // the tile records the approved subset as another paste, so the
             // decision is readable without this page being consulted again.
@@ -1383,6 +1698,25 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // `@actions` turns a paste into a decision surface: each item is a
+            // button, and a click posts that choice back as a reply to this
+            // paste. Nothing runs here — the button writes a paste, and the
+            // next cycle reads it. A viewer with no session is sent to /login,
+            // because an unattributed choice would be indistinguishable from a
+            // choice someone else made.
+            let actions_tile = render_actions_tile(&id, &base_path, &crate::modes::action_items(body));
+
+            // A paste that says `@gallery` shows the gallery itself: the same
+            // cards `/gallery` builds (both call `gallery::*_cards`), filtered
+            // by whatever follows the marker. There is no button because there
+            // is nothing to run — it is a view of this host's spool, and it is
+            // rendered with the page.
+            let gallery_tile = if plugins::gallery::is_gallery(body) {
+                plugins::gallery::render_tile_html(&id, &base_path, body)
+            } else {
+                String::new()
+            };
+
             // A paste that is a `kant-tile/1` document is a tile, not a note
             // about one: the card names the mount and its launch state, and the
             // document itself is the thing the queue launches.
@@ -1393,8 +1727,16 @@ pub async fn get_paste(
             // A paste naming a mount that runs code renders live only for a
             // viewer with a tile session, so the paste is not a way around it.
             let tile_session = crate::tile_host::session_allowed(&req).is_ok();
-            let live_tile =
-                crate::tile_mount::render_paste_live_tile(body, host.get(), tile_session).await;
+            // The live tile is fetched with the viewer's own credential, so a
+            // tile that asks a service who is asking sees the person reading,
+            // not an anonymous fetch by this host.
+            let live_tile = crate::tile_mount::render_paste_live_tile(
+                body,
+                host.get(),
+                tile_session,
+                crate::tile_mount::caller_credentials(&req),
+            )
+            .await;
             let tile_mount_tile = crate::tile_mount::render_paste_tile(
                 body,
                 &base_path,
@@ -1487,32 +1829,203 @@ pub async fn get_paste(
                 String::new()
             };
 
+            // The task-enricher tile: surfaces ZOS plugin verbs (document, enrich)
+            // and the /api/document enricher endpoint via the new task_enricher
+            // pastebin plugin. The paste carries a JSON marker
+            // `"tile": "task-enricher"` with `plugin {name, version, binary}` and
+            // `ops {document, enrich}` whose run buttons invoke the zos-plugin binary
+            // or POST to /api/document through the tile mount.
+            let task_enricher_tile = if plugins::task_enricher::is_task_enricher(body) {
+                plugins::task_enricher::render_tile_html(body, &base_path)
+            } else {
+                String::new()
+            };
+
+            // The ops board: the report's own probes. A paste that asks for it
+            // gets buttons that check the upload round trip, scan the spool for
+            // the lossy-upload signature, read any CID as an archive, and name
+            // the build behind the page. Content-triggered, and the only tile
+            // that writes anything (the upload probe stores one test file).
+            let ops_tile = if plugins::ops::is_ops(body) {
+                let cid = crate::cid_collection::cids_in(body)
+                    .into_iter()
+                    .next()
+                    .unwrap_or_default();
+                plugins::ops::render_ops_tile_html(&id, &base_path, &cid)
+            } else {
+                String::new()
+            };
+
+            // The QR tiles: a forge you can steer and the log of what it did.
+            let qr_tile = if plugins::qr::is_qr(body) {
+                let mut html = String::new();
+                if plugins::qr::is_forge(body) {
+                    html.push_str(&plugins::qr::render_forge_html(&base_path));
+                }
+                if plugins::qr::is_telemetry(body) {
+                    html.push_str(&plugins::qr::render_telemetry_html(&base_path));
+                }
+                html
+            } else {
+                String::new()
+            };
+
+            // The registry renderers that had a card but no slot on this page
+            // (only [[tile-plugins]] reached them), plus the tiles added with
+            // them — fast (tile-service), pipeline (one named pipeline) and
+            // vendormod. Same rule as the slots above: the paste's own marker
+            // is the trigger, the buttons call out, nothing runs here.
+            let gui2proof_tile = if plugins::gui2proof::is_gui2proof_config(body) {
+                plugins::gui2proof::render_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let git_tile = if plugins::git::is_git(body) {
+                plugins::git::render_git_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let forgejo_tile = if plugins::forgejo::is_forgejo(body) {
+                plugins::forgejo::render_forgejo_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let nora_tile = if plugins::nora::is_nora(body) {
+                plugins::nora::render_nora_tile_html(
+                    &id,
+                    &base_path,
+                    &plugins::nora::paste_crate_name(body).unwrap_or_default(),
+                )
+            } else {
+                String::new()
+            };
+
+            let pipelite_tile = if plugins::pipelite::is_pipelite(body) {
+                plugins::pipelite::render_pipelite_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let pipeline_tile = if plugins::pipeline::is_pipeline(body) {
+                plugins::pipeline::render_pipeline_tile_html(
+                    &id,
+                    &base_path,
+                    &plugins::pipeline::pipeline_names_of(body),
+                )
+            } else {
+                String::new()
+            };
+
+            let shmem_tile = if plugins::shmem::is_shmem(body) {
+                plugins::shmem::render_shmem_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let sops_tile = if plugins::sops::is_sops(body) {
+                plugins::sops::render_sops_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let tantivy_tile = if plugins::tantivy::is_tantivy(body) {
+                plugins::tantivy::render_tantivy_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let fs_dedup_tile = if plugins::fs_dedup::is_fs_dedup(body) {
+                plugins::fs_dedup::render_tile_html(body, &base_path, &id)
+            } else {
+                String::new()
+            };
+
+            let ipfs_card_tile = if plugins::ipfs::is_ipfs(body) {
+                plugins::ipfs::render_ipfs_tile_html(&id, &base_path, body)
+            } else {
+                String::new()
+            };
+
+            let p2p_tile = if plugins::p2p::is_p2p(body) {
+                plugins::p2p::render_p2p_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let screenshot_tile = if plugins::screenshot::is_screenshot(body) {
+                plugins::screenshot::render_screenshot_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let fast_tile = if plugins::fast::is_fast(body) {
+                plugins::fast::render_fast_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let vendormod_tile = if plugins::vendormod::is_vendormod(body) {
+                plugins::vendormod::render_vendormod_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
+            let deck_tile = if plugins::deck::is_deck(body) {
+                plugins::deck::render_deck_tile_html(&id, &base_path)
+            } else {
+                String::new()
+            };
+
             // A paste carrying [[tile-plugins]] asks every registered plugin for
             // its own card: each one is run with this paste and its `detect`, and
-            // whatever tile_html comes back is shown. Nine renderers — git,
-            // forgejo, sops, task, shmem, tantivy, planner, pipelite, lean-worker
-            // — had a render function and no slot on any page before 2026-11-24,
-            // so this is the only page that reaches them. A plugin whose card
+            // whatever tile_html comes back is shown. The registry renderers
+            // (task, planner, lean-worker, …) still have no slot of their own
+            // and are reached only here; git/forgejo/sops/shmem/tantivy/
+            // pipelite/fs-dedup/ipfs/p2p/screenshot/fast/pipeline/vendormod/deck
+            // gained dedicated slots above and are skipped when drawn. A plugin whose card
             // this page has already drawn in its own slot is skipped, so a
             // showcase shows each card once. Gated on the marker because it runs
             // the whole registry for one view (measured: 27 asked, 511 ms).
             let plugin_index_tile = if body.contains("[[tile-plugins]]") {
                 let started = std::time::Instant::now();
-                let own: [(&str, bool); 14] = [
+                let own: [(&str, bool); 34] = [
                     ("composition", !composition_tile.is_empty()),
                     ("lean-ctx", !lean_ctx_tile.is_empty()),
                     ("selinux", !selinux_tile.is_empty()),
                     ("zkperf", !zkperf_tile.is_empty()),
                     ("repo-onboard", !repo_onboard_tile.is_empty()),
+                    ("task-enricher", !task_enricher_tile.is_empty()),
                     ("ghzone", !ghzone_tile.is_empty()),
                     ("goap", !goap_tile.is_empty()),
+                    ("gallery", !gallery_tile.is_empty()),
                     ("pipelight", !pipelight_tile.is_empty()),
                     ("approval", !approval_tile.is_empty()),
                     ("restore", !restore_tile.is_empty()),
                     ("links", !links_tile.is_empty()),
                     ("github", !github_tile.is_empty()),
                     ("pr-queue", !pr_queue_tile.is_empty()),
+                    ("ops", !ops_tile.is_empty()),
+                    ("qr", !qr_tile.is_empty()),
                     ("git2nora", !git2nora_tile.is_empty()),
+                    ("gui2proof", !gui2proof_tile.is_empty()),
+                    ("git", !git_tile.is_empty()),
+                    ("forgejo", !forgejo_tile.is_empty()),
+                    ("nora", !nora_tile.is_empty()),
+                    ("pipelite", !pipelite_tile.is_empty()),
+                    ("pipeline", !pipeline_tile.is_empty()),
+                    ("shmem", !shmem_tile.is_empty()),
+                    ("sops", !sops_tile.is_empty()),
+                    ("tantivy", !tantivy_tile.is_empty()),
+                    ("fs-dedup", !fs_dedup_tile.is_empty()),
+                    ("ipfs", !ipfs_card_tile.is_empty()),
+                    ("p2p", !p2p_tile.is_empty()),
+                    ("screenshot", !screenshot_tile.is_empty()),
+                    ("fast", !fast_tile.is_empty()),
+                    ("vendormod", !vendormod_tile.is_empty()),
+                    ("deck", !deck_tile.is_empty()),
                 ];
                 let skipped: Vec<&str> = own
                     .iter()
@@ -1608,6 +2121,7 @@ pub async fn get_paste(
                 bp: String,
                 id: String,
                 title: String,
+                byline_html: String,
                 prev_link: String,
                 next_link: String,
                 ipfs_cmd: String,
@@ -1621,6 +2135,8 @@ pub async fn get_paste(
                 restore_tile: String,
                 git2nora_tile: String,
                 goap_tile: String,
+                gallery_tile: String,
+                actions_tile: String,
                 links_tile: String,
                 tile_mount_tile: String,
                 live_tile: String,
@@ -1629,8 +2145,29 @@ pub async fn get_paste(
                 selinux_tile: String,
                 zkperf_tile: String,
                 repo_onboard_tile: String,
+                task_enricher_tile: String,
                 lean_ctx_tile: String,
                 pr_queue_tile: String,
+                ops_tile: String,
+                qr_tile: String,
+                gui2proof_tile: String,
+                git_tile: String,
+                forgejo_tile: String,
+                nora_tile: String,
+                pipelite_tile: String,
+                pipeline_tile: String,
+                shmem_tile: String,
+                sops_tile: String,
+                tantivy_tile: String,
+                fs_dedup_tile: String,
+                ipfs_card_tile: String,
+                p2p_tile: String,
+                screenshot_tile: String,
+                fast_tile: String,
+                vendormod_tile: String,
+                deck_tile: String,
+                mode_switcher: String,
+                mode_view: String,
                 plugin_index_tile: String,
                 zos_tile: String,
                 related_html: String,
@@ -1645,19 +2182,25 @@ pub async fn get_paste(
                 bp: base_path,
                 id: id.to_string(),
                 title: title.to_string(),
+                byline_html: byline_html.clone(),
                 prev_link: prev_link.clone(),
                 next_link: next_link.clone(),
                 ipfs_cmd: ipfs_cmd.to_string(),
                 file_cmd: file_cmd.to_string(),
                 curl_cmd: curl_cmd.to_string(),
                 reply_cmd: reply_cmd.to_string(),
-                body: body.to_string(),
+                // The marker is an instruction to this page, not a line of the
+                // report: the board is drawn above, and a reader copying the
+                // text should not get the incantation that summoned it.
+                body: body_visible.clone(),
                 composition_tile: composition_tile.to_string(),
                 pipelight_tile: pipelight_tile.to_string(),
                 approval_tile: approval_tile.to_string(),
                 restore_tile: restore_tile.to_string(),
                 git2nora_tile: git2nora_tile.to_string(),
                 goap_tile: goap_tile.to_string(),
+                gallery_tile: gallery_tile.to_string(),
+                actions_tile: actions_tile.to_string(),
                 links_tile: links_tile.to_string(),
                 tile_mount_tile: tile_mount_tile.to_string(),
                 live_tile: live_tile.to_string(),
@@ -1666,8 +2209,29 @@ pub async fn get_paste(
                 selinux_tile: selinux_tile.to_string(),
                 zkperf_tile: zkperf_tile.to_string(),
                 repo_onboard_tile: repo_onboard_tile.to_string(),
+                task_enricher_tile: task_enricher_tile.to_string(),
                 lean_ctx_tile: lean_ctx_tile.to_string(),
                 pr_queue_tile: pr_queue_tile.to_string(),
+                ops_tile: ops_tile.to_string(),
+                qr_tile: qr_tile.to_string(),
+                gui2proof_tile: gui2proof_tile.to_string(),
+                git_tile: git_tile.to_string(),
+                forgejo_tile: forgejo_tile.to_string(),
+                nora_tile: nora_tile.to_string(),
+                pipelite_tile: pipelite_tile.to_string(),
+                pipeline_tile: pipeline_tile.to_string(),
+                shmem_tile: shmem_tile.to_string(),
+                sops_tile: sops_tile.to_string(),
+                tantivy_tile: tantivy_tile.to_string(),
+                fs_dedup_tile: fs_dedup_tile.to_string(),
+                ipfs_card_tile: ipfs_card_tile.to_string(),
+                p2p_tile: p2p_tile.to_string(),
+                screenshot_tile: screenshot_tile.to_string(),
+                fast_tile: fast_tile.to_string(),
+                vendormod_tile: vendormod_tile.to_string(),
+                deck_tile: deck_tile.to_string(),
+                mode_switcher: mode_switcher.clone(),
+                mode_view: mode_view.clone(),
                 plugin_index_tile: plugin_index_tile.to_string(),
                 zos_tile: zos_tile.to_string(),
                 related_html: related_html.to_string(),
@@ -1687,10 +2251,9 @@ pub async fn get_paste(
             };
 
             let html = format!(
-                r#"<!DOCTYPE html>
+                r##"<!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8">
-<title>{title}</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title}</title>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 body{{font-family:monospace;max-width:800px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}}
@@ -1711,34 +2274,54 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 .preview-modal iframe{{width:100%;height:100%;border:none}}
 .pipelight-tile{{background:#1a1a2e;border:1px solid #0f0;border-radius:8px;padding:15px;margin:15px 0}}
 .pipelight-btn{{padding:8px 16px;border-radius:4px;border:none;cursor:pointer;font-size:14px}}
+:focus-visible{{outline:2px solid #0ff;outline-offset:2px}}
+.sr-only{{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}}
 </style>
 </head><body>
-<div class="nav"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</div>
+<a class="sr-only" href="#content">Skip to content</a>
+<nav class="nav" aria-label="Site navigation"><a href="{bp}/">🏠 Home</a> <a href="{bp}/browse">📚 Browse</a> <a href="{bp}/rooms">🚪 Rooms</a> <a href="{bp}/ipfs">🧩 IPFS Index</a> <a href="{bp}/cids">🔗 CID refs</a> <a href="{bp}/priority">🚦 Priority</a> <a href="{bp}/tasks">🗂 Tasks</a> <a href="{bp}/tiles">🧩 Tiles</a> <a href="{bp}/threads">🧵 Threads</a> <a href="{bp}/thread/{id}">Thread</a> <a href="{bp}/raw/{id}">📄 Raw</a> | {prev_link} {next_link}</nav>
 <h1>{title}</h1>
+<h2 class="sr-only">Content for paste: {title}</h2>
+<main id="content-area">
+{byline_html}
 <a class="reply-btn" href="{bp}/?reply_to={id}">Reply</a>
-<button class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
+<button type="button" class="reply-btn" onclick="navigator.clipboard.writeText(document.querySelector('pre').textContent);this.textContent='Copied'">Copy</button>
 {share_menu}
-<button class="reply-btn" onclick="showQR()">QR Code</button>
-<button class="reply-btn" onclick="shareRDFa()">RDFa URL</button>
-<button class="reply-btn" onclick="showPreview()">Preview</button>
+<button type="button" class="reply-btn" onclick="showQR()" aria-haspopup="dialog">QR Code</button>
+<button type="button" class="reply-btn" onclick="shareRDFa()">RDFa URL</button>
+<button type="button" class="reply-btn" onclick="showPreview()">Preview</button>
 {ipfs_link}
 <a class="reply-btn" href="{bp}/paste/{id}/split">Split</a>
+<div id="roomShareRow" style="margin:8px 0">
+  <select id="roomShareTarget" aria-label="Room to share this post in"><option value="__new__">+ new room from this post</option></select>
+  <button type="button" class="reply-btn" id="btnRoomShare" onclick="shareToRoom()">📦 Share on IPFS in a room</button>
+  <span id="roomShareStatus" class="meta" style="margin-left:6px"></span>
+</div>
+<div id="micrositeRow" style="margin:8px 0">
+  <input id="micrositeSlug" type="text" maxlength="64" placeholder="microsite slug (optional)" aria-label="Microsite slug" style="background:#111;color:#0f0;border:1px solid #0f0;padding:6px;font-family:monospace">
+  <button type="button" class="reply-btn" id="btnMicrosite" onclick="publishMicrosite()">🌐 Publish public microsite</button>
+  <span id="micrositeStatus" class="meta" style="margin-left:6px"></span>
+</div>
 
 <h3>Access Commands:</h3>
-<div class="cmd" onclick="navigator.clipboard.writeText({ipfs_cmd_attr});this.style.borderColor='#0f0'">$ {ipfs_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</div>
-<div class="cmd" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</div>
+<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({ipfs_cmd_attr});this.style.borderColor='#0f0'">$ {ipfs_cmd}</button>
+<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({file_cmd_attr});this.style.borderColor='#0f0'">$ {file_cmd}</button>
+<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({curl_cmd_attr});this.style.borderColor='#0f0'">$ {curl_cmd}</button>
+<button type="button" class="cmd" style="display:block;width:100%;text-align:left" onclick="navigator.clipboard.writeText({reply_cmd_attr});this.style.borderColor='#0f0'">$ {reply_cmd}</button>
 
 {plugin_index_tile}
 {zos_tile}
 {lean_ctx_tile}
+{actions_tile}
 
-<h3>Content:</h3>
-<pre id="content" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
+<h2 id="content-heading">Content</h2>
+{mode_switcher}
+{mode_view}
+<pre id="content" tabindex="0" aria-label="Paste content. Press Enter to copy." onkeydown="if(event.key==='Enter'){{this.click()}}" onclick="navigator.clipboard.writeText(this.textContent);this.style.borderColor='#0ff';setTimeout(()=>this.style.borderColor='#0f0',1500)" style="cursor:pointer">{body}</pre>
 {cid_refs_html}
 {composition_tile}
 {approval_tile}
+{plan_tile}
 {restore_tile}
 {tile_mount_tile}
 {live_tile}
@@ -1746,25 +2329,45 @@ pre{{background:#111;padding:20px;border:1px solid #0f0;overflow:auto;max-height
 {pipelight_tile}
 {git2nora_tile}
 {goap_tile}
+{gallery_tile}
 {github_tile}
 {pr_queue_tile}
+{ops_tile}
+{qr_tile}
 {ghzone_tile}
 {selinux_tile}
 {zkperf_tile}
 {repo_onboard_tile}
+{task_enricher_tile}
+{gui2proof_tile}
+{git_tile}
+{forgejo_tile}
+{nora_tile}
+{pipelite_tile}
+{pipeline_tile}
+{shmem_tile}
+{sops_tile}
+{tantivy_tile}
+{fs_dedup_tile}
+{ipfs_card_tile}
+{p2p_tile}
+{screenshot_tile}
+{fast_tile}
+{vendormod_tile}
+{deck_tile}
 {related_html}
-<div id="sidebar" class="sidebar">
+<aside id="sidebar" class="sidebar" aria-label="Similar posts sidebar">
   <h3>🔍 Similar Posts</h3>
-  <div id="similarResults" class="sidebar-results"></div>
+  <div id="similarResults" class="sidebar-results" aria-live="polite"></div>
   <div class="sidebar-actions">
-    <button class="reply-btn" onclick="bundleSelected()" style="width:100%">📦 Bundle Selected</button>
-    <button class="reply-btn" onclick="toggleSidebar()" style="width:100%;margin-top:5px;background:#333;color:#0f0">✕ Close</button>
+    <button type="button" class="reply-btn" onclick="bundleSelected()" style="width:100%">📦 Bundle Selected</button>
+    <button type="button" class="reply-btn" onclick="toggleSidebar()" style="width:100%;margin-top:5px;background:#333;color:#0f0" aria-label="Close similar posts sidebar">✕ Close</button>
   </div>
-</div>
-<div id="qrModal" class="qr-modal">
-  <h3>{title}</h3>
+</aside>
+<div id="qrModal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+  <h3 id="qrTitle">{title}</h3>
   <canvas id="qrcode"></canvas><br>
-  <button onclick="document.getElementById('qrModal').style.display='none'">Close</button>
+  <button type="button" onclick="document.getElementById('qrModal').style.display='none'" aria-label="Close QR code dialog">Close</button>
 </div>
 <script>
 const ipfsCid = {ipfs_cid_js};
@@ -1779,6 +2382,78 @@ if (!document.title) console.warn('[pastebin][lint] missing <title>');
 if (!document.querySelector('meta[charset]')) console.warn('[pastebin][lint] missing charset meta');
 
 {share_script}
+function fillRoomOptions(rooms) {{
+  const sel = document.getElementById('roomShareTarget');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = '';
+  for (const r of rooms || []) {{
+    const o = document.createElement('option');
+    o.value = r.room;
+    o.textContent = (r.name || r.room.slice(0, 12)) + (r.tags && r.tags.length ? ' #' + r.tags.join(' #') : '');
+    sel.appendChild(o);
+  }}
+  const fresh = document.createElement('option');
+  fresh.value = '__new__';
+  fresh.textContent = '+ new room from this post';
+  sel.appendChild(fresh);
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+  else if (sel.options.length > 1) sel.value = sel.options[0].value;
+}}
+fetch({bp_js} + '/api/rooms').then(r => r.json()).then(d => fillRoomOptions(d.rooms)).catch(() => {{}});
+async function shareToRoom() {{
+  const sel = document.getElementById('roomShareTarget');
+  const status = document.getElementById('roomShareStatus');
+  const btn = document.getElementById('btnRoomShare');
+  const target = (sel && sel.value) || '__new__';
+  if (btn) btn.disabled = true;
+  status.textContent = 'scanning PII and secrets, sealing, pinning on IPFS…';
+  try {{
+    const res = await fetch({bp_js} + '/api/rooms/' + encodeURIComponent(target) + '/publish', {{
+      method: 'POST', headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify({{ paste_id: currentPasteId }})
+    }});
+    const d = await res.json().catch(() => ({{}}));
+    if (!res.ok || !d.ok) {{ status.textContent = 'Error: ' + (d.error || res.status); return; }}
+    let msg = 'shared as ' + d.id + ' · IPFS ' + (d.cipher_cid || '');
+    if (d.redacted) msg += ' · secrets masked';
+    if (d.room_created) msg += ' · new room ' + (d.room_created.name || d.room_created.room.slice(0, 12)) + ' · invite: ' + d.room_created.link;
+    status.textContent = msg;
+  }} catch (e) {{
+    status.textContent = 'Error: ' + e;
+  }} finally {{
+    if (btn) btn.disabled = false;
+  }}
+}}
+async function publishMicrosite() {{
+  const status = document.getElementById('micrositeStatus');
+  const btn = document.getElementById('btnMicrosite');
+  const slugInput = document.getElementById('micrositeSlug');
+  const body = {{ paste_id: currentPasteId }};
+  const slug = slugInput ? slugInput.value.trim() : '';
+  if (slug) body.slug = slug;
+  if (btn) btn.disabled = true;
+  status.textContent = 'sealing to IPFS and building public microsite…';
+  try {{
+    const res = await fetch({bp_js} + '/api/microsite/publish', {{
+      method: 'POST', headers: {{'Content-Type': 'application/json'}},
+      body: JSON.stringify(body)
+    }});
+    const d = await res.json().catch(() => ({{}}));
+    if (!res.ok || !d.ok) {{ status.textContent = 'Error: ' + (d.error || res.status); return; }}
+    const link = d.microsite_url || ('/microsite/' + d.slug + '/');
+    status.textContent = (d.existing ? 'existing microsite: ' : 'published microsite: ');
+    const a = document.createElement('a');
+    a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = link;
+    status.appendChild(a);
+    if (d.room) status.append(' · room ' + d.room.slice(0, 12) + '…');
+    if (d.invite_link) status.append(' · invite link is on the microsite');
+  }} catch (e) {{
+    status.textContent = 'Error: ' + e;
+  }} finally {{
+    if (btn) btn.disabled = false;
+  }}
+}}
 function showQR() {{
   const modal = document.getElementById('qrModal');
   modal.style.display = 'block';
@@ -1825,10 +2500,15 @@ function showPreview() {{
   const pre = document.getElementById('content') || document.querySelector('pre');
   const modal = document.createElement('div');
   modal.className = 'preview-modal';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Paste preview');
   modal.style.display = 'block';
 
   const close = document.createElement('button');
+  close.type = 'button';
   close.textContent = '✕ Close';
+  close.setAttribute('aria-label', 'Close preview');
   close.style.cssText = 'position:fixed;top:10px;right:10px;z-index:3000;padding:10px 20px;background:#f00;color:#fff;border:none;cursor:pointer';
   close.onclick = function () {{ modal.remove(); }};
 
@@ -1900,7 +2580,7 @@ function bundleSelected() {{
 <div style="margin-top:20px;padding-top:10px;border-top:1px solid #333;font-size:11px;color:#666">
   kant-pastebin v0.2.0 | built {build_time} | git {git_commit:<7} | <a href="{bp}/api/version" style="color:#0ff">API version</a>
 </div>
-</body></html>"#,
+</body></html>"##,
                 // Every value below is spool text: titles, bodies and CIDs are
                 // attacker-controlled, so they are escaped for the context they
                 // land in (HTML text/attribute vs a JS literal).
@@ -1934,8 +2614,27 @@ function bundleSelected() {{
                 selinux_tile = page.selinux_tile,
                 zkperf_tile = page.zkperf_tile,
                 repo_onboard_tile = page.repo_onboard_tile,
+                task_enricher_tile = page.task_enricher_tile,
                 lean_ctx_tile = page.lean_ctx_tile,
                 pr_queue_tile = page.pr_queue_tile,
+                ops_tile = page.ops_tile,
+                qr_tile = page.qr_tile,
+                gui2proof_tile = page.gui2proof_tile,
+                git_tile = page.git_tile,
+                forgejo_tile = page.forgejo_tile,
+                nora_tile = page.nora_tile,
+                pipelite_tile = page.pipelite_tile,
+                pipeline_tile = page.pipeline_tile,
+                shmem_tile = page.shmem_tile,
+                sops_tile = page.sops_tile,
+                tantivy_tile = page.tantivy_tile,
+                fs_dedup_tile = page.fs_dedup_tile,
+                ipfs_card_tile = page.ipfs_card_tile,
+                p2p_tile = page.p2p_tile,
+                screenshot_tile = page.screenshot_tile,
+                fast_tile = page.fast_tile,
+                vendormod_tile = page.vendormod_tile,
+                deck_tile = page.deck_tile,
                 plugin_index_tile = page.plugin_index_tile,
                 zos_tile = page.zos_tile,
                 related_html = page.related_html,
@@ -1953,7 +2652,17 @@ function bundleSelected() {{
                 id, title, html.len(), lint_issues
             );
 
-            Ok(HttpResponse::Ok()
+            // A logged-in pastebin account is already the human identity gate.
+            // Bridge it to the executable-tile session so an authenticated
+            // viewer does not have to paste the deployment token a second
+            // time. The tile session remains HMAC-bound to
+            // KANT_TILE_PUBLISH_TOKEN and is still required by the mount.
+            let mut response = HttpResponse::Ok();
+            if viewer.is_some() && !crate::tile_host::exec_token().is_empty() {
+                let (cookie, _) = crate::tile_host::login_cookie();
+                response.insert_header(("set-cookie", cookie));
+            }
+            Ok(response
                 .content_type("text/html; charset=utf-8")
                 .body(html))
         }
@@ -2257,6 +2966,289 @@ pub async fn api_diagnostics() -> Result<HttpResponse> {
     })))
 }
 
+/// GET /api/spool-integrity — count the spool files the pre-2026-11-28 upload
+/// path rewrote.
+///
+/// `/upload` decoded multipart bodies with `String::from_utf8_lossy`, so every
+/// byte that was not UTF-8 became `U+FFFD`. The parser is fixed; the files it
+/// already wrote are still here, and this is how the ops board says how many
+/// without shelling into the host. The signature and its thresholds live in
+/// `spool_integrity`; this handler only supplies the spool and the runtime.
+pub async fn api_spool_integrity() -> Result<HttpResponse> {
+    let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
+    // The scan reads a bounded prefix of thousands of files: it runs off the
+    // worker so a paste view is not held up behind it.
+    let report = web::block(move || {
+        crate::spool_integrity::scan(std::path::Path::new(&uucp_dir))
+    })
+    .await
+    .map_err(|e| actix_web::error::ErrorInternalServerError(format!("scan failed: {e}")))?;
+    Ok(HttpResponse::Ok().json(report))
+}
+
+// ---------------------------------------------------------------------------
+// Multi-symbol QR transfer: config, split, join, telemetry.
+//
+// The tile and the CLI are two clients of these five routes; neither holds an
+// algorithm of its own. The split is computed here so the frames a phone scans
+// and the frames a script writes are the same bytes.
+//
+// These routes are open by design (the guard in `mutation_guard` gates only the
+// four prefixes that run programs or rewrite the spool). A POST here appends a
+// bounded telemetry line or replaces one small config file, both capped in
+// their own modules — the store is not a place to put a payload.
+// ---------------------------------------------------------------------------
+
+fn qr_dir() -> std::path::PathBuf {
+    crate::qr_forge::state_dir()
+}
+
+fn now_ms() -> i64 {
+    chrono::Utc::now().timestamp_millis()
+}
+
+/// GET /api/qr/config — what the tile should start with, and its limits.
+///
+/// The limits travel with the config so a client can clamp its own inputs
+/// rather than discover the bounds through a 400.
+pub async fn qr_config_get() -> Result<HttpResponse> {
+    let dir = qr_dir();
+    let config = web::block(move || crate::qr_forge::load_config_from(&dir))
+        .await
+        .map_err(|e| actix_web::error::ErrorInternalServerError(format!("config read: {e}")))?;
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "config": config,
+        "ec_levels": crate::qr_forge::ECC_LEVELS,
+        "min_chunk": crate::qr_forge::MIN_CHUNK,
+        "max_chunk": crate::qr_forge::MAX_CHUNK,
+        "default_chunk": crate::qr_forge::DEFAULT_CHUNK,
+        "max_text": crate::qr_forge::MAX_TEXT,
+        "kinds": crate::qr_telemetry::KINDS,
+        "state_dir": qr_dir().display().to_string(),
+    })))
+}
+
+/// POST /api/qr/config — steer the tile from anywhere: a slider, or `qrctl`.
+///
+/// Fields are merged, so a CLI can change the chunk size without knowing the
+/// label, and everything is clamped by `Config::sanitized` before it is stored.
+pub async fn qr_config_post(body: web::Json<serde_json::Value>) -> Result<HttpResponse> {
+    let dir = qr_dir();
+    let body = body.into_inner();
+    let saved = web::block(move || {
+        let mut config = crate::qr_forge::load_config_from(&dir);
+        if let Some(chunk) = body.get("chunk_size").and_then(|v| v.as_u64()) {
+            config.chunk_size = chunk as usize;
+        }
+        if let Some(ec) = body.get("ec").and_then(|v| v.as_str()) {
+            config.ec = ec.to_string();
+        }
+        if let Some(label) = body.get("label").and_then(|v| v.as_str()) {
+            config.label = label.to_string();
+        }
+        let config = config.sanitized();
+        crate::qr_forge::save_config_to(&dir, &config)
+            .map_err(|e| format!("cannot write the config: {e}"))?;
+        // `bytes` stays 0: a config change carries no payload, and a fake size
+        // here would be a point the totals have to explain away later.
+        let event = crate::qr_telemetry::Event {
+            kind: "config".to_string(),
+            chunk_size: config.chunk_size as u64,
+            ec: config.ec.clone(),
+            ..crate::qr_telemetry::Event::default()
+        };
+        let _ = crate::qr_telemetry::append(&dir, &[event.sanitized(now_ms()).unwrap_or_default()]);
+        Ok::<_, String>(config)
+    })
+    .await
+    .map_err(|e| actix_web::error::ErrorInternalServerError(format!("config write: {e}")))?;
+
+    match saved {
+        Ok(config) => Ok(HttpResponse::Ok().json(serde_json::json!({ "config": config }))),
+        Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({ "error": error }))),
+    }
+}
+
+/// POST /api/qr/split — frames plus their matrices, ready to draw or print.
+///
+/// `record: false` is the tile's live preview: it draws as somebody types
+/// without teaching the model one data point per keystroke.
+pub async fn qr_split(body: web::Json<serde_json::Value>) -> Result<HttpResponse> {
+    let body = body.into_inner();
+    let text = match body.get("text").and_then(|v| v.as_str()) {
+        Some(text) => text.to_string(),
+        None => {
+            return Ok(HttpResponse::BadRequest()
+                .json(serde_json::json!({ "error": "text is required" })))
+        }
+    };
+    let record = body.get("record").and_then(|v| v.as_bool()).unwrap_or(true);
+    let dir = qr_dir();
+
+    let overrides = body.clone();
+    let result = web::block(move || {
+        let mut config = crate::qr_forge::load_config_from(&dir);
+        if let Some(chunk) = overrides.get("chunk_size").and_then(|v| v.as_u64()) {
+            config.chunk_size = chunk as usize;
+        }
+        if let Some(ec) = overrides.get("ec").and_then(|v| v.as_str()) {
+            config.ec = ec.to_string();
+        }
+        if let Some(label) = overrides.get("label").and_then(|v| v.as_str()) {
+            config.label = label.to_string();
+        }
+        let config = config.sanitized();
+        let split = crate::qr_forge::split(&text, &config);
+        if let Ok(split) = &split {
+            if record {
+                // QR version per symbol, derived from the matrix width the
+                // encoder chose: (width - 17) / 4. The shared histogram then
+                // counts both engines' symbols in one place.
+                let qr_versions = split
+                    .chunks
+                    .iter()
+                    .map(|c| (((c.width as i64) - 17) / 4).clamp(1, 40) as u8)
+                    .collect();
+                let event = crate::qr_telemetry::Event {
+                    kind: "split".to_string(),
+                    bytes: split.bytes as u64,
+                    chunks: split.total as u64,
+                    chunk_size: split.chunk_size as u64,
+                    ec: split.ec.clone(),
+                    label: split.label.clone(),
+                    qr_versions,
+                    detail: format!("crc {}", split.crc32),
+                    ..crate::qr_telemetry::Event::default()
+                };
+                if let Some(event) = event.sanitized(now_ms()) {
+                    let _ = crate::qr_telemetry::append(&dir, &[event]);
+                }
+            }
+        }
+        Ok::<_, String>(split)
+    })
+    .await
+    .map_err(|e| actix_web::error::ErrorInternalServerError(format!("split: {e}")))?;
+
+    match result {
+        Ok(Ok(split)) => Ok(HttpResponse::Ok().json(split)),
+        Ok(Err(error)) => Ok(HttpResponse::BadRequest().json(serde_json::json!({ "error": error }))),
+        Err(error) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({ "error": error }))),
+    }
+}
+
+/// POST /api/qr/join — validate and reassemble frames, in any order.
+///
+/// A set that is short a frame and a set whose payload changed both come back
+/// as 200 with `ok: false` and the reason: a scan that failed is a result, not
+/// a server error, and the tile draws it as one.
+pub async fn qr_join(body: web::Json<serde_json::Value>) -> Result<HttpResponse> {
+    let body = body.into_inner();
+    let mut frames: Vec<String> = Vec::new();
+    match body.get("frames") {
+        Some(serde_json::Value::Array(items)) => {
+            for item in items {
+                if let Some(text) = item.as_str() {
+                    frames.push(text.to_string());
+                }
+            }
+        }
+        Some(serde_json::Value::String(text)) => {
+            frames.extend(text.lines().map(|l| l.to_string()));
+        }
+        _ => {}
+    }
+    if let Some(text) = body.get("text").and_then(|v| v.as_str()) {
+        // One textarea of frames, which is what the tile's verify box is.
+        frames.extend(text.lines().map(|l| l.to_string()));
+    }
+    if frames.is_empty() {
+        return Ok(HttpResponse::BadRequest()
+            .json(serde_json::json!({ "error": "frames or text is required" })));
+    }
+
+    let dir = qr_dir();
+    let joined = web::block(move || {
+        let joined = crate::qr_forge::join(&frames);
+        let event = crate::qr_telemetry::Event {
+            kind: "verify".to_string(),
+            bytes: joined.bytes as u64,
+            chunks: joined.received as u64,
+            ok: joined.ok,
+            detail: joined.error.clone().unwrap_or_default(),
+            ..crate::qr_telemetry::Event::default()
+        };
+        if let Some(event) = event.sanitized(now_ms()) {
+            let _ = crate::qr_telemetry::append(&dir, &[event]);
+        }
+        joined
+    })
+    .await
+    .map_err(|e| actix_web::error::ErrorInternalServerError(format!("join: {e}")))?;
+
+    Ok(HttpResponse::Ok().json(joined))
+}
+
+/// POST /api/qr/telemetry — one batch of events from a tile or the CLI.
+///
+/// The service stamps the time, drops unknown kinds and clamps the numbers, so
+/// the log stays something the model can read.
+pub async fn qr_telemetry_post(body: web::Json<serde_json::Value>) -> Result<HttpResponse> {
+    let body = body.into_inner();
+    let items = match body.get("events").and_then(|v| v.as_array()) {
+        Some(items) => items.clone(),
+        None => {
+            return Ok(HttpResponse::BadRequest()
+                .json(serde_json::json!({ "error": "events[] is required" })))
+        }
+    };
+    let stamp = now_ms();
+    let mut events = Vec::new();
+    let mut skipped = 0;
+    for item in items.iter().take(crate::qr_telemetry::MAX_BATCH) {
+        match serde_json::from_value::<crate::qr_telemetry::Event>(item.clone()) {
+            Ok(event) => match event.sanitized(stamp) {
+                Some(event) => events.push(event),
+                None => skipped += 1,
+            },
+            Err(_) => skipped += 1,
+        }
+    }
+    let dir = qr_dir();
+    let accepted = events.len();
+    let written = web::block(move || crate::qr_telemetry::append(&dir, &events))
+        .await
+        .map_err(|e| actix_web::error::ErrorInternalServerError(format!("telemetry: {e}")))?
+        .map_err(|e| actix_web::error::ErrorInternalServerError(format!("telemetry write: {e}")))?;
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "written": written,
+        "accepted": accepted,
+        "skipped": skipped,
+    })))
+}
+
+/// GET /api/qr/telemetry — the log folded into counts, hours and a fit.
+pub async fn qr_telemetry_get() -> Result<HttpResponse> {
+    let dir = qr_dir();
+    let summary = web::block(move || {
+        let events = crate::qr_telemetry::read_events(&dir);
+        let summary = crate::qr_telemetry::summarize(&events);
+        let config = crate::qr_forge::load_config_from(&dir);
+        let bytes = std::fs::metadata(crate::qr_telemetry::log_path(&dir))
+            .map(|m| m.len())
+            .unwrap_or(0);
+        (summary, config, bytes)
+    })
+    .await
+    .map_err(|e| actix_web::error::ErrorInternalServerError(format!("telemetry read: {e}")))?;
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "summary": summary.0,
+        "config": summary.1,
+        "log_bytes": summary.2,
+        "kinds": crate::qr_telemetry::KINDS,
+    })))
+}
+
 /// GET /paste/{id}/split - Split paste content
 pub async fn get_paste_split(path: web::Path<String>) -> Result<HttpResponse> {
     let id = path.into_inner();
@@ -2288,7 +3280,9 @@ pub async fn get_paste_split(path: web::Path<String>) -> Result<HttpResponse> {
     // Exact lookup: a text paste is stored as `<id>.txt`. Never select a
     // file by substring or by directory enumeration order.
     let content =
-        fs::read_to_string(std::path::Path::new(&uucp_dir).join(format!("{}.txt", id))).ok();
+        fs::read_to_string(std::path::Path::new(&uucp_dir).join(format!("{}.txt", id)))
+            .ok()
+            .map(|c| crate::redact::scrub(&c));
 
     let Some(content) = content else {
         return Ok(HttpResponse::NotFound().body("Paste not found"));
@@ -2317,6 +3311,7 @@ pub async fn get_paste_split(path: web::Path<String>) -> Result<HttpResponse> {
         .map(|e| e.timestamp.clone())
         .unwrap_or_default();
     let paste = PasteIndex {
+        author: String::new(),
         id,
         title,
         timestamp,
@@ -2344,7 +3339,9 @@ pub async fn preview_paste(path: web::Path<String>) -> Result<HttpResponse> {
 /// GET /raw/{id} - Raw text
 pub async fn get_raw(path: web::Path<String>) -> Result<HttpResponse> {
     let id = path.into_inner();
-    let content = read_paste_content_by_id(&id).unwrap_or_else(|| "Paste not found".to_string());
+    let content = read_paste_content_by_id(&id)
+        .map(|c| crate::redact::scrub(&c))
+        .unwrap_or_else(|| "Paste not found".to_string());
     Ok(HttpResponse::Ok().content_type("text/plain").body(content))
 }
 
@@ -2597,115 +3594,6 @@ pub async fn threads(
 }
 
 /// GET /browse - List pastes
-#[utoipa::path(
-    get,
-    path = concat!(env!("BASE_PATH"), "/browse"),
-    params(
-        ("q" = Option<String>, Query, description = "Search query"),
-        ("filter" = Option<String>, Query, description = "Filter by date/name/tags/kw"),
-        ("sort" = Option<String>, Query, description = "Sort by date/name/tags/kw"),
-    ),
-    responses(
-        (status = 200, description = "Browse HTML")
-    )
-)]pub async fn browse(
-    req: HttpRequest,
-    query: web::Query<std::collections::HashMap<String, String>>,
-) -> Result<HttpResponse> {
-    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
-    let q = query.get("q").map(|s| s.as_str()).unwrap_or("");
-    let filter = query.get("filter").map(|s| s.as_str()).unwrap_or("");
-    let sort = query.get("sort").map(|s| s.as_str()).unwrap_or("");
-
-    let uucp_dir = env::var("UUCP_SPOOL")
-        .unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
-    let mut entries = read_index_entries(&uucp_dir);
-    let total = entries.len();
-
-    // ── FILTER ──
-    if !q.is_empty() {
-        entries.retain(|e| {
-            let title = e.title.to_lowercase();
-            let desc = e.description.as_deref().unwrap_or("").to_lowercase();
-            let keywords = e.keywords.join(" ").to_lowercase();
-            let id = e.id.to_lowercase();
-            title.contains(&q.to_lowercase())
-                || desc.contains(&q.to_lowercase())
-                || keywords.contains(&q.to_lowercase())
-                || id.contains(&q.to_lowercase())
-        });
-    }
-
-    if !filter.is_empty() {
-        let parts: Vec<&str> = filter.split('|').collect();
-        entries.retain(|e| {
-            parts.iter().any(|p| {
-                let kv: Vec<&str> = p.split(':').collect();
-                if kv.len() != 2 {
-                    return false;
-                }
-                let (field, val) = (kv[0].trim(), kv[1].trim());
-                match field {
-                    "date" => e.timestamp.contains(val),
-                    "name" => e.title.contains(val) || e.filename.contains(val),
-                    "tags" => e.keywords.iter().any(|t| t.contains(val)),
-                    "kw" => e.keywords.iter().any(|t| t.contains(val))
-                        || e.description.as_deref().unwrap_or("").contains(val),
-                    _ => false,
-                }
-            })
-        });
-    }
-
-    // ── SORT ──
-    entries.sort_by(|a, b| match sort {
-        "date" => b.timestamp.cmp(&a.timestamp),
-        "name" => b.title.cmp(&a.title),
-        "tags" => b.keywords.len().cmp(&a.keywords.len()),
-        "kw" => b.keywords.join(" ").cmp(&a.keywords.join(" ")),
-        _ => b.timestamp.cmp(&a.timestamp),
-    });
-
-    let items: String = entries
-        .iter()
-        .take(200)
-        .map(|e| render_paste_entry(e, &base_path))
-        .collect();
-
-    // Plain text, not markup: render_browse_page owns the <p> and escapes it,
-    // so a note that carries HTML is printed as HTML source. The counts are
-    // what a reader wants; unset parameters are simply left unsaid.
-    let mut note = if entries.len() == total {
-        format!(
-            "{} {}",
-            total,
-            if total == 1 { "paste" } else { "pastes" }
-        )
-    } else {
-        format!("{} of {} pastes", entries.len(), total)
-    };
-    let mut narrowed_by: Vec<String> = Vec::new();
-    if !q.is_empty() {
-        narrowed_by.push(format!("q \"{}\"", q));
-    }
-    if !filter.is_empty() {
-        narrowed_by.push(format!("filter {}", filter));
-    }
-    if !sort.is_empty() {
-        narrowed_by.push(format!("sort {}", sort));
-    }
-    if !narrowed_by.is_empty() {
-        note.push_str(&format!(" — {}", narrowed_by.join(" · ")));
-    }
-    if entries.len() > 200 {
-        note.push_str(&format!(" (first 200 shown)"));
-    }
-
-    Ok(HttpResponse::Ok()
-        .content_type("text/html; charset=utf-8")
-        .body(render_browse_page(&base_path, q, &items, &note, true)))
-}
-
 pub async fn goap_tiles_page() -> ActixResult<HttpResponse> {
     let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
     let uucp_dir =
@@ -3181,6 +4069,7 @@ impl From<&ThreadCachePostEntry> for ThreadPost {
 impl From<&ThreadCacheRootEntry> for PasteIndex {
     fn from(v: &ThreadCacheRootEntry) -> Self {
         PasteIndex {
+        author: String::new(),
             id: v.id.clone(),
             title: v.title.clone(),
             description: v.description.clone(),
@@ -3420,12 +4309,49 @@ fn compute_thread_root_info(entries: &[PasteIndex], uucp_dir: &str) -> Vec<Threa
         .collect()
 }
 
+/// A short icon for the arrival source. The log only tells us a label; the
+/// icon just makes a row scannable at a glance, the label stays the truth.
+fn client_icon(client: &str) -> &'static str {
+    match client.trim().to_ascii_lowercase().as_str() {
+        "browser" => "🌐",
+        "curl" | "wget" | "httpie" => "⌨️",
+        "python" | "python-urllib" | "python-requests" => "🐍",
+        "node" | "node-fetch" | "axios" => "🟢",
+        "pastebinit" => "📎",
+        "" => "",
+        _ => "📡",
+    }
+}
+
+/// `via <client>` with the raw User-Agent on hover. Empty when the paste has no
+/// log match, so unattributed rows stay quiet instead of guessing.
+fn client_badge(client: &str, user_agent: &str) -> String {
+    if client.trim().is_empty() {
+        return String::new();
+    }
+    format!(
+        r#" <span class="via" title="{}">{} via {}</span>"#,
+        html_escape(user_agent),
+        client_icon(client),
+        html_escape(client)
+    )
+}
+
 fn render_paste_entry(e: &PasteIndex, base_path: &str) -> String {
     let display_title = if e.title == "untitled" || e.title.is_empty() {
         e.description.as_deref().unwrap_or("untitled")
     } else {
         &e.title
     };
+    let author = if e.author.trim().is_empty() {
+        String::new()
+    } else {
+        format!(
+            " <span style=\"color:#0a0\">✍️ {}</span>",
+            html_escape(&e.author)
+        )
+    };
+    let client = client_badge(&e.client, &e.user_agent);
     let tags = if !e.keywords.is_empty() {
         format!(
             " <span style=\"color:#666;font-size:11px\">[{}]</span>",
@@ -3439,10 +4365,12 @@ fn render_paste_entry(e: &PasteIndex, base_path: &str) -> String {
         String::new()
     };
     format!(
-        r#"<div style="border-bottom:1px solid #333;padding:10px"><a href="{}/paste/{}">{}</a>{} <span style="color:#666">{}</span> <a href="{}/thread/{}" style="font-size:12px">Thread</a></div>"#,
+        r#"<div style="border-bottom:1px solid #333;padding:10px"><a href="{}/paste/{}">{}</a>{}{}{} <span style="color:#666">{}</span> <a href="{}/thread/{}" style="font-size:12px">Thread</a></div>"#,
         base_path,
         html_escape(&e.id),
         html_escape(display_title),
+        author,
+        client,
         tags,
         html_escape(&e.timestamp),
         base_path,
@@ -3473,189 +4401,679 @@ fn render_search_result_entry(r: &SearchResult, base_path: &str) -> String {
     )
 }
 
-fn render_browse_page(
-    base_path: &str,
-    q: &str,
-    items: &str,
-    note: &str,
-    export_visible: bool,
-) -> String {
-    let search_box = format!(
-        r#"<form method="get"><input type="text" name="q" value="{}" placeholder="Search pastes..." style="padding:5px;width:300px"><button type="submit">🔍</button></form>"#,
-        html_escape(q)
-    );
-    let title_json = serde_json::to_string(q).unwrap_or_else(|_| "\"browse results\"".to_string());
-    let export_button = if export_visible {
+/// /browse takes a form, not a prompt: every filter is a query parameter, so a
+/// narrowed view is a URL that can be linked, bookmarked and replayed.
+#[derive(Debug, Default, serde::Deserialize)]
+pub struct BrowseParams {
+    #[serde(default)]
+    q: String,
+    #[serde(default)]
+    author: String,
+    #[serde(default)]
+    tag: String,
+    /// How the paste arrived: `browser`, `curl`, `python`, … (from the logs).
+    #[serde(default)]
+    client: String,
+    #[serde(default)]
+    from: String,
+    #[serde(default)]
+    to: String,
+    #[serde(default)]
+    sort: String,
+    #[serde(default)]
+    page: Option<usize>,
+    #[serde(default)]
+    per: Option<usize>,
+    /// The old filter bar's `field:value|field:value` string. Still parsed, so a
+    /// bookmark the old page made narrows the same way it did.
+    #[serde(default)]
+    filter: String,
+}
+
+/// The day part of a timestamp, digits only: `2026-12-01` and `20261201` are the
+/// same day, and anything with no digits is no bound at all.
+fn browse_digits(value: &str) -> String {
+    value
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .take(8)
+        .collect()
+}
+
+fn browse_clip(text: &str, max: usize) -> String {
+    if text.chars().count() <= max {
+        text.to_string()
+    } else {
+        let mut out: String = text.chars().take(max).collect();
+        out.push('…');
+        out
+    }
+}
+
+/// `20261203_144557_rh_humans…` reads as `2026-12-03 14:45`.
+fn browse_stamp(timestamp: &str) -> String {
+    let digits = browse_digits(timestamp);
+    if digits.len() != 8 {
+        return timestamp.to_string();
+    }
+    let day = format!("{}-{}-{}", &digits[..4], &digits[4..6], &digits[6..8]);
+    let time: String = timestamp
+        .split_once('_')
+        .map(|(_, rest)| rest.chars().take(4).collect())
+        .unwrap_or_default();
+    if time.len() == 4 && time.chars().all(|c| c.is_ascii_digit()) {
+        format!("{day} {}:{}", &time[..2], &time[2..])
+    } else {
+        day
+    }
+}
+
+/// A date input wants `YYYY-MM-DD`; the filter keeps digits.
+fn browse_date_input(digits: &str) -> String {
+    if digits.len() == 8 {
+        format!("{}-{}-{}", &digits[..4], &digits[4..6], &digits[6..8])
+    } else {
+        String::new()
+    }
+}
+
+/// The filters as the page applies them. Every field that is set has to match,
+/// which is what lets the form's fields be combined: the old single `filter`
+/// string was one field at a time, so nothing that used it gets wider.
+#[derive(Debug, Default)]
+struct BrowseFilter {
+    q: String,
+    author: String,
+    client: String,
+    name: String,
+    tags: Vec<String>,
+    date: String,
+    from_digits: String,
+    to_digits: String,
+}
+
+impl BrowseFilter {
+    fn from_params(params: &BrowseParams) -> Self {
+        let mut filter = BrowseFilter {
+            q: params.q.trim().to_lowercase(),
+            author: params.author.trim().to_string(),
+            client: params.client.trim().to_string(),
+            name: String::new(),
+            tags: if params.tag.trim().is_empty() {
+                Vec::new()
+            } else {
+                vec![params.tag.trim().to_lowercase()]
+            },
+            date: String::new(),
+            from_digits: browse_digits(&params.from),
+            to_digits: browse_digits(&params.to),
+        };
+        for part in params.filter.split('|') {
+            let Some((field, value)) = part.split_once(':') else {
+                continue;
+            };
+            let (field, value) = (field.trim().to_lowercase(), value.trim().to_lowercase());
+            if value.is_empty() {
+                continue;
+            }
+            match field.as_str() {
+                "date" => filter.date = browse_digits(&value),
+                "author" => filter.author = value,
+                "name" => filter.name = value,
+                "tags" | "kw" => filter.tags.push(value),
+                _ => {}
+            }
+        }
+        filter
+    }
+
+    fn matches(&self, e: &PasteIndex) -> bool {
+        if !self.q.is_empty() {
+            let hit = e.title.to_lowercase().contains(&self.q)
+                || e.description
+                    .as_deref()
+                    .unwrap_or("")
+                    .to_lowercase()
+                    .contains(&self.q)
+                || e.keywords.join(" ").to_lowercase().contains(&self.q)
+                || e.id.to_lowercase().contains(&self.q)
+                || e.author.to_lowercase().contains(&self.q);
+            if !hit {
+                return false;
+            }
+        }
+        if !self.author.is_empty() && !e.author.eq_ignore_ascii_case(&self.author) {
+            return false;
+        }
+        if !self.client.is_empty() && !e.client.eq_ignore_ascii_case(&self.client) {
+            return false;
+        }
+        if !self.name.is_empty()
+            && !(e.title.to_lowercase().contains(&self.name)
+                || e.filename.to_lowercase().contains(&self.name))
+        {
+            return false;
+        }
+        if !self.tags.is_empty() {
+            let tags: Vec<String> = e.keywords.iter().map(|k| k.to_lowercase()).collect();
+            let hit = self
+                .tags
+                .iter()
+                .any(|want| tags.iter().any(|tag| tag.contains(want)));
+            if !hit {
+                return false;
+            }
+        }
+        let date = browse_digits(&e.timestamp);
+        if !self.date.is_empty() && !date.contains(&self.date) {
+            return false;
+        }
+        if !self.from_digits.is_empty() && date.as_str() < self.from_digits.as_str() {
+            return false;
+        }
+        if !self.to_digits.is_empty() && date.as_str() > self.to_digits.as_str() {
+            return false;
+        }
+        true
+    }
+}
+
+/// Values with counts, most common first: the facets are read off the spool, so
+/// the page offers the authors and tags that exist rather than a guessed list.
+fn browse_facets<I: Iterator<Item = String>>(values: I, limit: usize) -> Vec<(String, usize)> {
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    for value in values {
+        let value = value.trim().to_string();
+        if value.is_empty() {
+            continue;
+        }
+        *counts.entry(value).or_insert(0) += 1;
+    }
+    let mut pairs: Vec<(String, usize)> = counts.into_iter().collect();
+    pairs.sort_by(|a, b| {
+        b.1.cmp(&a.1)
+            .then_with(|| a.0.to_lowercase().cmp(&b.0.to_lowercase()))
+    });
+    pairs.truncate(limit);
+    pairs
+}
+
+/// The current parameters with some keys replaced (`""` removes a key), in a
+/// stable order so a link is the same string every time it is rendered.
+fn browse_query(params: &BrowseParams, overrides: &[(&str, String)]) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for (key, value) in [
+        ("q", &params.q),
+        ("author", &params.author),
+        ("tag", &params.tag),
+        ("client", &params.client),
+        ("from", &params.from),
+        ("to", &params.to),
+        ("sort", &params.sort),
+        ("filter", &params.filter),
+    ] {
+        let value = value.trim();
+        if !value.is_empty() {
+            out.push((key.to_string(), value.to_string()));
+        }
+    }
+    if let Some(per) = params.per {
+        out.push(("per".to_string(), per.to_string()));
+    }
+    for (key, value) in overrides {
+        out.retain(|(existing, _)| existing != key);
+        if !value.is_empty() {
+            out.push(((*key).to_string(), value.clone()));
+        }
+    }
+    out
+}
+
+fn browse_url(base_path: &str, query: &[(String, String)]) -> String {
+    if query.is_empty() {
+        return format!("{base_path}/browse");
+    }
+    let pairs: Vec<String> = query
+        .iter()
+        .map(|(key, value)| format!("{}={}", key, urlencoding::encode(value)))
+        .collect();
+    format!("{base_path}/browse?{}", pairs.join("&"))
+}
+
+fn browse_with(base_path: &str, params: &BrowseParams, key: &str, value: &str) -> String {
+    browse_url(base_path, &browse_query(params, &[(key, value.to_string())]))
+}
+
+fn render_browse_row(e: &PasteIndex, base_path: &str, params: &BrowseParams) -> String {
+    let fallback = e.description.as_deref().unwrap_or(&e.id);
+    let raw_title = if e.title.trim().is_empty() || e.title == "untitled" {
+        fallback
+    } else {
+        e.title.as_str()
+    };
+    let mut meta: Vec<String> = Vec::new();
+    if !e.author.trim().is_empty() {
+        meta.push(format!(
+            "<a href=\"{}\">✍️ {}</a>",
+            html_escape(&browse_with(base_path, params, "author", &e.author)),
+            html_escape(&e.author)
+        ));
+    }
+    if !e.client.trim().is_empty() {
+        meta.push(format!(
+            "<a class=\"via\" title=\"{}\" href=\"{}\">{} via {}</a>",
+            html_escape(&e.user_agent),
+            html_escape(&browse_with(base_path, params, "client", &e.client)),
+            client_icon(&e.client),
+            html_escape(&e.client)
+        ));
+    }
+    meta.push(format!("<span>{}</span>", html_escape(&browse_stamp(&e.timestamp))));
+    meta.push(format!("<span>{}</span>", format_size(e.size as u64)));
+    let tags: String = e
+        .keywords
+        .iter()
+        .take(6)
+        .map(|tag| {
+            format!(
+                "<a class=\"tag\" href=\"{}\">#{}</a>",
+                html_escape(&browse_with(base_path, params, "tag", tag)),
+                html_escape(tag)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(" ");
+    let description = e.description.as_deref().unwrap_or("").trim().to_string();
+    let description_html = if description.is_empty() || description == raw_title {
+        String::new()
+    } else {
         format!(
-            r#"<button type="button" id="exportVisible" style="background:#0f0;color:#000;border:none;padding:8px 12px;cursor:pointer;margin:10px 5px 10px 0">📤 Export visible as paste</button><button type="button" id="exportChunkedVisible" style="background:#0f0;color:#000;border:none;padding:8px 12px;cursor:pointer;margin:10px 0">🧩 Export chunked</button>"#
+            "<div class=\"desc\">{}</div>",
+            html_escape(&browse_clip(&description, 220))
+        )
+    };
+    format!(
+        "<article class=\"row\"><h3><a href=\"{base}/paste/{id}\">{title}</a></h3>{description}<div class=\"meta\">{meta}</div><div class=\"rowend\">{tags}<span class=\"links\"><a href=\"{base}/thread/{id}\">thread</a><a href=\"{base}/raw/{id}\">raw</a></span></div></article>",
+        base = base_path,
+        id = html_escape(&e.id),
+        title = html_escape(&browse_clip(raw_title, 120)),
+        description = description_html,
+        meta = meta.join(" "),
+        tags = tags,
+    )
+}
+
+fn render_browse_pager(
+    base_path: &str,
+    params: &BrowseParams,
+    page: usize,
+    pages: usize,
+    first: usize,
+    last: usize,
+    filtered: usize,
+) -> String {
+    let mut html = String::from("<div class=\"pager\">");
+    html.push_str(&format!(
+        "<span class=\"range\">{}–{} of {filtered}</span>",
+        first + 1,
+        last
+    ));
+    if pages > 1 {
+        let mut number = |label: &str, target: usize, current: bool| -> String {
+            if current {
+                format!("<span class=\"cur\">{label}</span>")
+            } else {
+                format!(
+                    "<a href=\"{}\">{label}</a>",
+                    html_escape(&browse_with(base_path, params, "page", &target.to_string()))
+                )
+            }
+        };
+        if page > 1 {
+            html.push_str(&number("← prev", page - 1, false));
+        }
+        let from = page.saturating_sub(2).max(1);
+        let to = (page + 2).min(pages);
+        if from > 1 {
+            html.push_str(&number("1", 1, page == 1));
+            if from > 2 {
+                html.push_str("<span class=\"gap\">…</span>");
+            }
+        }
+        for target in from..=to {
+            let label = target.to_string();
+            html.push_str(&number(&label, target, target == page));
+        }
+        if to < pages {
+            if to + 1 < pages {
+                html.push_str("<span class=\"gap\">…</span>");
+            }
+            html.push_str(&number(&pages.to_string(), pages, page == pages));
+        }
+        if page < pages {
+            html.push_str(&number("next →", page + 1, false));
+        }
+    }
+    html.push_str("</div>");
+    html
+}
+
+const BROWSE_CSS: &str = r#"
+body{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;max-width:1180px;margin:0 auto;padding:22px;background:#0a0a0a;color:#c8c8d2}
+a{color:#5fd7ff;text-decoration:none}a:hover{text-decoration:underline}
+nav a{margin-right:12px}
+h1{margin:14px 0 6px;font-size:20px;color:#0f0}
+form.bar{background:#111;border:1px solid #1f4d1f;border-radius:8px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:12px 0}
+form.bar label{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#7a7a88}
+input,select{background:#0a0a0a;color:#e8e8ea;border:1px solid #2a2a31;border-radius:4px;padding:6px;font:inherit}
+input[name=q]{min-width:260px}
+button{background:#0f0;color:#000;border:none;border-radius:4px;padding:7px 14px;font-weight:bold;cursor:pointer}
+.reset{align-self:center;font-size:12px;color:#7a7a88}
+.count{color:#7a7a88;font-size:12px;margin:10px 0}
+.cols{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+aside section{margin-bottom:18px}
+aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#6f6f7c;margin:0 0 6px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:#141418;border:1px solid #2a2a31;border-radius:999px;padding:3px 9px;margin:0 4px 6px 0;font-size:11.5px;color:#b9b9c6}
+.chip b{color:#6f6f7c;font-weight:normal}
+.tag{display:inline-block;background:#111a11;border:1px solid #1f4d1f;border-radius:3px;padding:1px 6px;margin:2px 4px 0 0;font-size:11px;color:#7ad17a}
+.row{border-bottom:1px solid #1c1c22;padding:12px 2px}
+.row h3{margin:0 0 3px;font-size:14.5px;font-weight:600;line-height:1.35}
+.row h3 a{color:#e8e8ea}
+.desc{color:#8d8d99;font-size:12.5px;margin:2px 0 5px}
+.meta{color:#6f6f7c;font-size:11.5px}
+.meta a{color:#7ad17a}
+.meta .via{color:#b58cff}
+.meta .via:hover{color:#5fd7ff}
+.rowend{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-top:6px;flex-wrap:wrap}
+.links a{color:#4f4f5c;font-size:11px;margin-left:10px}
+.links a:hover{color:#5fd7ff}
+.pager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:20px 0;font-size:12px}
+.pager .range{color:#6f6f7c;margin-right:8px}
+.pager a,.pager .cur,.pager .gap{padding:3px 8px;border:1px solid #2a2a31;border-radius:4px}
+.pager .cur{background:#0f0;color:#000;border-color:#0f0;font-weight:bold}
+.pager .gap{border-color:transparent}
+.empty{color:#8d8d99;padding:24px 0}
+"#;
+
+struct BrowsePage<'a> {
+    base_path: &'a str,
+    params: &'a BrowseParams,
+    filter: &'a BrowseFilter,
+    rows: String,
+    note: String,
+    authors: &'a [(String, usize)],
+    tags: &'a [(String, usize)],
+    /// How pastes arrived, counted from the nginx log enrichment.
+    clients: &'a [(String, usize)],
+    page: usize,
+    pages: usize,
+    per: usize,
+    first: usize,
+    last: usize,
+    filtered: usize,
+}
+
+fn render_browse_page(view: &BrowsePage) -> String {
+    let base_path = view.base_path;
+    let params = view.params;
+    let mut facets = String::new();
+    for (title, key, list) in [
+        ("Authors", "author", view.authors),
+        ("Tags", "tag", view.tags),
+    ] {
+        facets.push_str(&format!("<section><h2>{title}</h2>"));
+        if list.is_empty() {
+            facets.push_str("<span class=\"count\">none</span>");
+        }
+        for (name, count) in list {
+            facets.push_str(&format!(
+                "<a class=\"chip\" href=\"{}\">{} <b>{count}</b></a>",
+                html_escape(&browse_with(base_path, params, key, name)),
+                html_escape(name)
+            ));
+        }
+        facets.push_str("</section>");
+    }
+    facets.push_str("<section><h2>Arrived via</h2>");
+    if view.clients.is_empty() {
+        facets.push_str("<span class=\"count\">none yet</span>");
+    }
+    for (name, count) in view.clients {
+        facets.push_str(&format!(
+            "<a class=\"chip\" href=\"{}\">{} {} <b>{count}</b></a>",
+            html_escape(&browse_with(base_path, params, "client", name)),
+            client_icon(name),
+            html_escape(name)
+        ));
+    }
+    facets.push_str("</section>");
+
+    let sort = match params.sort.trim() {
+        "" => "newest",
+        other => other,
+    };
+    let mut sort_options = String::new();
+    for (value, label) in [
+        ("newest", "newest first"),
+        ("oldest", "oldest first"),
+        ("title", "title A→Z"),
+        ("size", "largest first"),
+        ("tags", "most tags"),
+    ] {
+        sort_options.push_str(&format!(
+            "<option value=\"{value}\"{}>{label}</option>",
+            if value == sort { " selected" } else { "" }
+        ));
+    }
+    let mut per_options = String::new();
+    for value in [25usize, 50, 100, 200] {
+        per_options.push_str(&format!(
+            "<option value=\"{value}\"{}>{value}</option>",
+            if value == view.per { " selected" } else { "" }
+        ));
+    }
+
+    let mut author_list = String::new();
+    for (name, _) in view.authors {
+        author_list.push_str(&format!("<option value=\"{}\">", html_escape(name)));
+    }
+    let mut tag_list = String::new();
+    for (name, _) in view.tags {
+        tag_list.push_str(&format!("<option value=\"{}\">", html_escape(name)));
+    }
+    let mut client_options = String::from("<option value=\"\">any</option>");
+    for (name, _) in view.clients {
+        client_options.push_str(&format!(
+            "<option value=\"{}\"{}>{} {}</option>",
+            html_escape(name),
+            if name.eq_ignore_ascii_case(params.client.trim()) {
+                " selected"
+            } else {
+                ""
+            },
+            client_icon(name),
+            html_escape(name)
+        ));
+    }
+
+    let results = if view.rows.is_empty() {
+        format!(
+            "<p class=\"empty\">Nothing in the spool matches this. <a href=\"{base_path}/browse\">Clear the filters</a>.</p>"
         )
     } else {
-        String::new()
+        view.rows.clone()
     };
-    let note = if note.is_empty() {
-        String::new()
-    } else {
-        format!(r#"<p style="color:#666">{}</p>"#, html_escape(note))
-    };
-    let title = title_json.clone();
+    let pager = render_browse_pager(
+        base_path,
+        params,
+        view.page,
+        view.pages,
+        view.first,
+        view.last,
+        view.filtered,
+    );
+
     format!(
         r#"<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><title>Browse Pastes</title>
-<style>
-body{{font-family:monospace;max-width:1400px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}}
-a{{color:#0ff;text-decoration:none}}.excerpt{{color:#0a0;white-space:pre-wrap}}
-.filter-bar{{background:#111;padding:15px;margin-bottom:20px;border:1px solid #0f0;border-radius:8px}}
-.filter-row{{margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}}
-.filter-label{{color:#0ff;font-weight:bold;min-width:100px}}
-input[type="text"],select{{padding:6px;margin:0 5px;font-family:monospace;background:#0a0a0a;color:#0f0;border:1px solid #0f0}}
-button{{background:#0f0;color:#000;border:none;padding:6px 14px;cursor:pointer;font-weight:bold}}
-button.secondary{{background:#6c757d;color:#fff}}
-button.sparql{{background:#4cc9f0;color:#000}}
-button.ipld{{background:#ff6b6b;color:#fff}}
-details.panel{{background:#111;border:1px solid #0f0;border-radius:8px;padding:6px 15px;margin-bottom:10px}}
-details.panel>summary{{cursor:pointer;color:#0ff;font-weight:bold;padding:6px 0}}
-details.panel[open]>summary{{border-bottom:1px solid #333;margin-bottom:10px}}
-details.panel>form{{margin:0}}
-</style>
-</head><body>
-<div><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
-<a href="{base_path}/tile/nginx-fronts">🌐 Fronts</a></div>
-<h1>Browse Pastes</h1>
-<details class="panel" id="searchPanel"><summary>🔍 Search</summary>
-{search_box}
-</details>
-{note}
-
-<details class="panel" id="filterPanel"><summary>⚙ Filter &amp; sort</summary>
-<div class="filter-row">
-<div class="filter-label">FILTER:</div>
-<button type="button" onclick="setFilter('date:')">date:YYYYMMDD</button>
-<button type="button" onclick="setFilter('name:')">name:</button>
-<button type="button" onclick="setFilter('tags:')">tags:</button>
-<button type="button" onclick="setFilter('kw:')">kw:</button>
-<button type="button" onclick="clearFilter()">clear</button>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browse pastes</title><style>{css}</style></head><body>
+<nav><a href="{base}/">🏠 home</a><a href="{base}/search">🔍 search</a><a href="{base}/tiles">🧩 tiles</a><a href="{base}/threads">🧵 threads</a><a href="{base}/priority">📋 queue</a><a href="{base}/vaicu">🧭 vaicu desk</a></nav>
+<h1>Browse pastes</h1>
+<form class="bar" method="get" action="{base}/browse">
+  <label>Search<input name="q" value="{q}" placeholder="title, description, tag, id or author"></label>
+  <label>Author<input name="author" value="{author}" list="browse-authors" placeholder="any"><datalist id="browse-authors">{author_list}</datalist></label>
+  <label>Tag<input name="tag" value="{tag}" list="browse-tags" placeholder="any"><datalist id="browse-tags">{tag_list}</datalist></label>
+  <label>Arrived via<select name="client">{client_options}</select></label>
+  <label>From<input type="date" name="from" value="{from}"></label>
+  <label>To<input type="date" name="to" value="{to}"></label>
+  <label>Sort<select name="sort">{sort_options}</select></label>
+  <label>Per page<select name="per">{per_options}</select></label>
+  <button type="submit">Apply</button>
+  <a class="reset" href="{base}/browse">reset</a>
+</form>
+<div class="count">{note}</div>
+<div class="cols">
+  <aside>{facets}</aside>
+  <main>{results}{pager}</main>
 </div>
-<div class="filter-row">
-<div class="filter-label">SORT:</div>
-<button type="button" onclick="setSort('date')">date ↓</button>
-<button type="button" onclick="setSort('name')">name</button>
-<button type="button" onclick="setSort('tags')">tags</button>
-<button type="button" onclick="setSort('kw')">keyword</button>
-</div>
-</details>
-
-<div class="filter-bar">
-<h3>🔍 SPARQL CID Search</h3>
-<div class="filter-row">
-<input type="text" id="sparql-cid" placeholder="Enter CID (bafk..., Qm...)" style="width:300px" />
-<button class="sparql" onclick="searchCID()">Search CID</button>
-<button class="secondary" onclick="resolveRecursive()">Resolve Chain</button>
-</div>
-<div id="sparql-results" style="margin-top:10px"></div>
-
-<h3>🔗 IPLD CID Query</h3>
-<div class="filter-row">
-<input type="text" id="ipld-cid" placeholder="Enter CID (bafk..., Qm...)" style="width:300px" />
-<button class="ipld" onclick="queryIPLD()">Query IPLD</button>
-</div>
-<div id="ipld-results" style="margin-top:10px"></div>
-</div>
-
-<div id="exportStatus" style="color:#0f0;margin:10px 0"></div>
-<div id="results" style="margin-top:20px">{items}</div>
-<script>
-const basePath = '{base_path}';
-
-// A panel starts closed, and reopens itself when the URL carries the state it
-// sets: a filtered or searched page should show what is doing the filtering.
-const panelParams = new URLSearchParams(window.location.search);
-if (panelParams.has('q')) document.getElementById('searchPanel').open = true;
-if (panelParams.has('filter') || panelParams.has('sort')) {{
-    document.getElementById('filterPanel').open = true;
-}}
-
-function setFilter(field) {{
-    const val = prompt('Enter {{field}} filter value:');
-    if (val !== null) {{
-        const params = new URLSearchParams(window.location.search);
-        if (val === '') {{ params.delete('filter'); }} else {{ params.set('filter', field + val); }}
-        window.location.search = params.toString();
-    }}
-}}
-
-function clearFilter() {{
-    const params = new URLSearchParams(window.location.search);
-    params.delete('filter');
-    params.delete('q');
-    window.location.search = params.toString();
-}}
-
-function setSort(field) {{
-    const params = new URLSearchParams(window.location.search);
-    params.set('sort', field);
-    window.location.search = params.toString();
-}}
-
-async function searchCID() {{
-    const q = document.getElementById('sparql-cid').value.trim();
-    if (!q) return;
-    const res = await fetch(basePath + '/api/cid-search?q=' + encodeURIComponent(q));
-    const data = await res.json();
-    const el = document.getElementById('sparql-results');
-    if (data.results && data.results.length > 0) {{
-        el.innerHTML = '<strong>' + data.count + ' SPARQL results:</strong><br>' +
-            data.results.map(r => `
-                <div class="cid-result">
-                    ID: <span style="font-family:monospace">${{r.id}}</span><br>
-                    CID: <a href="{{basePath}}/ipfs/${{r.cid}}" target="_blank">${{r.cid}}</a><br>
-                    ${{r.ipfs_cid ? '<br>IPFS CID: <a href="{{basePath}}/ipfs/${{r.ipfs_cid}}" target="_blank">${{r.ipfs_cid}}</a>' : ''}}
-                    Title: ${{r.title}}<br>
-                    <a href="{{basePath}}/paste/${{r.id}}" target="_blank">View Paste</a>
-                </div>
-            `).join('');
-    }} else {{
-        el.innerHTML = '<span style="color:#6c757d">No SPARQL results for "' + q + '"</span>';
-    }}
-}}
-
-async function resolveRecursive() {{
-    const q = document.getElementById('sparql-cid').value.trim();
-    if (!q) return;
-    const res = await fetch(basePath + '/api/ipld/resolve/' + encodeURIComponent(q));
-    const data = await res.json();
-    const el = document.getElementById('sparql-results');
-    el.innerHTML = '<strong>Recursive chain (' + data.resolved + ' steps):</strong><br>' +
-        data.chain.map((c, i) => `
-            Step ${{i + 1}}: <a href="{{basePath}}/ipfs/${{c}}" target="_blank">${{c}}</a>
-            <a href="{{basePath}}/paste/${{c}}" target="_blank">[Paste]</a><br>
-        `).join('');
-}}
-
-async function queryIPLD() {{
-    const cid = document.getElementById('ipld-cid').value.trim();
-    if (!cid) return;
-    const res = await fetch(basePath + '/api/ipld/cid/' + encodeURIComponent(cid));
-    const data = await res.json();
-    const el = document.getElementById('ipld-results');
-    if (data.found === false) {{
-        el.innerHTML = '<span style="color:#ff6b6b">IPLD CID not found: ' + cid + '</span>';
-    }} else {{
-        el.innerHTML = '<strong>IPLD:</strong> ' + data.cid + '<br>' +
-            '<strong>Paste:</strong> ' + data.paste_id + '<br>' +
-            '<strong>Length:</strong> ' + data.content_length + '<br>' +
-            '<strong>Preview:</strong> ' + data.content;
-    }}
-}}
-
-document.getElementById('sparql-cid').addEventListener('keypress', function(e) {{
-    if (e.key === 'Enter') searchCID();
-}});
-document.getElementById('ipld-cid').addEventListener('keypress', function(e) {{
-    if (e.key === 'Enter') queryIPLD();
-}});
-</script>
-</body></html>"#
+</body></html>"#,
+        css = BROWSE_CSS,
+        base = base_path,
+        q = html_escape(&params.q),
+        author = html_escape(&params.author),
+        tag = html_escape(&params.tag),
+        from = browse_date_input(&view.filter.from_digits),
+        to = browse_date_input(&view.filter.to_digits),
+        author_list = author_list,
+        tag_list = tag_list,
+        client_options = client_options,
+        sort_options = sort_options,
+        per_options = per_options,
+        note = html_escape(&view.note),
+        facets = facets,
+        results = results,
+        pager = pager,
     )
+}
+
+/// GET /browse — the post browser.
+#[utoipa::path(
+    get,
+    path = concat!(env!("BASE_PATH"), "/browse"),
+    params(
+        ("q" = Option<String>, Query, description = "Text in title, description, tags, id or author"),
+        ("author" = Option<String>, Query, description = "Author, exactly"),
+        ("tag" = Option<String>, Query, description = "A keyword the paste carries"),
+        ("client" = Option<String>, Query, description = "How it arrived: browser | curl | python | …"),
+        ("from" = Option<String>, Query, description = "Earliest day, YYYY-MM-DD"),
+        ("to" = Option<String>, Query, description = "Latest day, YYYY-MM-DD"),
+        ("sort" = Option<String>, Query, description = "newest | oldest | title | size | tags"),
+        ("page" = Option<usize>, Query, description = "1-based page"),
+        ("per" = Option<usize>, Query, description = "Pastes per page, 10..200"),
+        ("filter" = Option<String>, Query, description = "The old field:value|field:value string"),
+    ),
+    responses((status = 200, description = "Browse HTML"))
+)]
+pub async fn browse(query: web::Query<BrowseParams>) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let uucp_dir = env::var("UUCP_SPOOL")
+        .unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string());
+    let mut entries = read_index_entries(&uucp_dir);
+    let total = entries.len();
+
+    // Facets come from the whole spool, not from the filtered set: a list that
+    // only offers what already matches cannot be used to widen a search.
+    let authors = browse_facets(entries.iter().map(|e| e.author.clone()), 14);
+    let tags = browse_facets(entries.iter().flat_map(|e| e.keywords.iter().cloned()), 28);
+    let clients = browse_facets(entries.iter().map(|e| e.client.clone()), 8);
+
+    let filter = BrowseFilter::from_params(&query);
+    entries.retain(|e| filter.matches(e));
+    let filtered = entries.len();
+
+    match query.sort.trim() {
+        "oldest" => entries.sort_by(|a, b| a.timestamp.cmp(&b.timestamp)),
+        "title" => entries.sort_by(|a, b| {
+            a.title
+                .to_lowercase()
+                .cmp(&b.title.to_lowercase())
+                .then_with(|| b.timestamp.cmp(&a.timestamp))
+        }),
+        "size" => entries.sort_by(|a, b| b.size.cmp(&a.size)),
+        "tags" => entries.sort_by(|a, b| b.keywords.len().cmp(&a.keywords.len())),
+        _ => entries.sort_by(|a, b| b.timestamp.cmp(&a.timestamp)),
+    }
+
+    let per = query.per.unwrap_or(50).clamp(10, 200);
+    let pages = filtered.div_ceil(per).max(1);
+    let page = query.page.unwrap_or(1).clamp(1, pages);
+    let first = ((page - 1) * per).min(filtered);
+    let last = (first + per).min(filtered);
+    let rows: String = entries[first..last]
+        .iter()
+        .map(|entry| render_browse_row(entry, &base_path, &query))
+        .collect();
+
+    let mut note = if filtered == total {
+        format!("{total} {}", if total == 1 { "paste" } else { "pastes" })
+    } else {
+        format!("{filtered} of {total} pastes")
+    };
+    let mut narrowed: Vec<String> = Vec::new();
+    if !filter.q.is_empty() {
+        narrowed.push(format!("text \"{}\"", filter.q));
+    }
+    if !filter.author.is_empty() {
+        narrowed.push(format!("author {}", filter.author));
+    }
+    if !filter.client.is_empty() {
+        narrowed.push(format!("arrived via {}", filter.client));
+    }
+    if !filter.tags.is_empty() {
+        narrowed.push(format!("tag {}", filter.tags.join(", ")));
+    }
+    if !filter.name.is_empty() {
+        narrowed.push(format!("name {}", filter.name));
+    }
+    if !filter.date.is_empty() {
+        narrowed.push(format!("day {}", filter.date));
+    }
+    if !filter.from_digits.is_empty() || !filter.to_digits.is_empty() {
+        let from = if filter.from_digits.is_empty() {
+            "any".to_string()
+        } else {
+            browse_date_input(&filter.from_digits)
+        };
+        let to = if filter.to_digits.is_empty() {
+            "any".to_string()
+        } else {
+            browse_date_input(&filter.to_digits)
+        };
+        narrowed.push(format!("{from} → {to}"));
+    }
+    if !narrowed.is_empty() {
+        note.push_str(&format!(" — {}", narrowed.join(" · ")));
+    }
+
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(render_browse_page(&BrowsePage {
+            base_path: &base_path,
+            params: &query,
+            filter: &filter,
+            rows,
+            note,
+            authors: &authors,
+            tags: &tags,
+            clients: &clients,
+            page,
+            pages,
+            per,
+            first,
+            last,
+            filtered,
+        })))
 }
 
 /// Helper: extract raw paste content from a stored paste file
@@ -4523,6 +5941,9 @@ pub async fn api_bundle(body: web::Json<serde_json::Value>) -> Result<HttpRespon
     ];
     let ngrams = tagging::extract_ngrams(&format!("{} {}", title, "dag-bundle cbor graph"), 3, 10);
     let index_entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
         id: id.clone(),
         title,
         description: Some(format!(
@@ -4564,7 +5985,14 @@ pub async fn api_bundle(body: web::Json<serde_json::Value>) -> Result<HttpRespon
     })))
 }
 
-pub async fn api_search_results_bundle(body: web::Json<serde_json::Value>) -> Result<HttpResponse> {
+pub async fn api_search_results_bundle(
+    body: web::Json<serde_json::Value>,
+    req: HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    let Some(agent) = current_agent(&req, &sessions) else {
+        return Ok(login_required());
+    };
     let ids: Vec<String> = body
         .get("results")
         .and_then(|v| v.as_array())
@@ -4640,7 +6068,7 @@ pub async fn api_search_results_bundle(body: web::Json<serde_json::Value>) -> Re
         cid: None,
         reply_to: None,
     };
-    create_paste(web::Json(paste)).await
+    create_paste_as(paste, &spool_dir(), Some(&agent)).await
 }
 
 struct StoredChunkPaste {
@@ -4709,6 +6137,9 @@ async fn create_chunked_paste(
         ));
     }
     let index_entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
         id: id.clone(),
         title: if title_owned == "untitled" {
             tagging::auto_describe(&content)
@@ -5302,17 +6733,175 @@ async fn serve_ipfs(cid: String, segments: Vec<String>) -> Result<HttpResponse> 
     }
 }
 
+/// What `/api/ipfs/archive/{cid}` may be asked for.
+#[derive(Deserialize)]
+pub struct ArchiveQuery {
+    /// `?manifest=1` describes the root instead of building the tar.
+    #[serde(default)]
+    manifest: Option<String>,
+}
+
+/// `GET /api/ipfs/archive/{cid}` — the IPFS tree `cid` names as a tar.
+///
+/// A paste that links a directory had nothing to hand a build: the listing is
+/// readable but the files were only reachable one at a time. This answers the
+/// whole tree as one archive, assembled from blocks read through
+/// [`ipfs_get::block`] (store, then node, then gateways; every fetched block
+/// verified). `?manifest=1` answers the root description as JSON so the tile
+/// can say what it would download before the download.
+pub async fn api_ipfs_archive(
+    path: web::Path<String>,
+    query: web::Query<ArchiveQuery>,
+) -> Result<HttpResponse> {
+    let cid = path.into_inner();
+    if !ipfs_get::valid_cid(&cid) {
+        return Ok(HttpResponse::BadRequest()
+            .json(serde_json::json!({ "error": format!("{} is not a CID", cid) })));
+    }
+    if query.manifest.is_some() {
+        return match ipfs_archive::root_info(&cid).await {
+            Ok(info) => Ok(HttpResponse::Ok().json(info)),
+            Err(e) => Ok(HttpResponse::NotFound()
+                .json(serde_json::json!({ "cid": cid, "error": e }))),
+        };
+    }
+    match ipfs_archive::build(&cid).await {
+        Ok(archive) => Ok(HttpResponse::Ok()
+            .content_type("application/x-tar")
+            // The browser saves the tree under the name the CID names, so two
+            // downloads from one page cannot overwrite each other's meaning.
+            .insert_header((
+                "Content-Disposition",
+                format!("attachment; filename=\"{}.tar\"", cid),
+            ))
+            .insert_header(("X-Archive-Files", archive.files.to_string()))
+            .insert_header(("X-Archive-Bytes", archive.bytes.to_string()))
+            .insert_header(("X-Archive-Blocks", archive.blocks.to_string()))
+            .insert_header(("X-Content-Type-Options", "nosniff"))
+            .body(archive.tar)),
+        Err(e) => Ok(HttpResponse::NotFound()
+            .json(serde_json::json!({ "cid": cid, "error": e }))),
+    }
+}
+
 /// The 404, with the reason it is a 404 — "not in the store" is a different
 /// fact from "the node and every gateway were asked and none had it".
+///
+/// One row per attempted source, so a reader sees what was tried and what each
+/// said. The details arrive already flattened and bounded by `ipfs_get`; a
+/// gateway's HTML error page is never copied into this body.
 fn ipfs_missing(cid: &str, detail: &str) -> HttpResponse {
+    let base = env::var("BASE_PATH").unwrap_or_default();
+    let attempts: Vec<&str> = detail
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && *line != cid)
+        .collect();
+    let rows = if attempts.is_empty() {
+        "<li><code>no source was tried</code></li>".to_string()
+    } else {
+        attempts
+            .iter()
+            .map(|line| format!("<li><code>{}</code></li>", view::html_escape(line)))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    // A plain-text transcript, so a reader can paste the whole failure into a
+    // chat or an issue without retyping the CID and every source's answer.
+    // Kept adjacent to the HTML rows: same facts, one of them selectable.
+    let base_url = env::var("BASE_URL").unwrap_or_default();
+    let public = format!(
+        "{}{}/ipfs/{}",
+        base_url.trim_end_matches('/'),
+        base,
+        cid
+    );
+    let report = format!(
+        "kant-pastebin: CID not served\ncid: {cid}\nurl: {public}\nchecked: {checked}\nverdict: no source returned bytes matching this CID\n\nsources tried:\n{sources}",
+        cid = cid,
+        public = public,
+        checked = chrono::Utc::now().format("%Y-%m-%dT%H:%M:%SZ"),
+        sources = if attempts.is_empty() {
+            "  (none)".to_string()
+        } else {
+            attempts
+                .iter()
+                .map(|line| format!("  {}", line))
+                .collect::<Vec<_>>()
+                .join("\n")
+        },
+    );
+    let html = format!(
+        r#"<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{cid} — not served</title>
+<style>
+:root{{color-scheme:dark}}
+body{{margin:0;padding:2rem 1.25rem;background:#0e1116;color:#d7dde5;
+  font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace}}
+main{{max-width:60rem;margin:0 auto}}
+h1{{font-size:1rem;font-weight:600;color:#9fb3c8;margin:0 0 .25rem}}
+h2{{font-size:.85rem;font-weight:600;color:#9fb3c8;margin:1.4rem 0 .3rem}}
+p.cid{{color:#6f8296;word-break:break-all;margin:0 0 1.2rem}}
+p{{margin:.6rem 0}}
+ul{{margin:.4rem 0 1rem;padding-left:1.2rem;color:#8a9bb0}}
+code{{font-size:.8rem;word-break:break-all}}
+a{{color:#7cc4ff;text-decoration:none}}a:hover{{text-decoration:underline}}
+pre{{margin:.4rem 0;padding:.75rem;background:#151a21;border:1px solid #232b35;
+  border-radius:4px;color:#c3cedb;white-space:pre-wrap;word-break:break-all;
+  user-select:all;font-size:.8rem}}
+button{{font:inherit;font-size:.8rem;color:#d7dde5;background:#1d242d;
+  border:1px solid #2f3a46;border-radius:4px;padding:.3rem .7rem;cursor:pointer}}
+button:hover{{background:#243040}}
+</style></head><body><main>
+<h1>This block is not available here</h1>
+<p class="cid">{cid}</p>
+<p>The pastebin's own store does not hold it, and its IPFS node could not
+retrieve it from the network. Each source that was tried said:</p>
+<ul>
+{rows}
+</ul>
+<p>If this CID was published somewhere it may simply not be announced yet;
+retrying later can succeed once a provider is online.</p>
+<h2>Status report</h2>
+<p>Copy this and share it:</p>
+<pre id="report">{report}</pre>
+<p><button id="copy" type="button">Copy report</button></p>
+<p><a href="{retry}">Retry</a> ·
+<a href="{bp}/search?q={cid}">Search pastes for this CID</a> ·
+<a href="{bp}/ipfs">IPFS index</a> ·
+<a href="{bp}/cids">CID references</a></p>
+<script>
+document.getElementById('copy').addEventListener('click', async function () {{
+  var text = document.getElementById('report').textContent;
+  try {{
+    await navigator.clipboard.writeText(text);
+    this.textContent = 'Copied';
+  }} catch (e) {{
+    var range = document.createRange();
+    range.selectNodeContents(document.getElementById('report'));
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    this.textContent = 'Press Ctrl+C';
+  }}
+  var button = this;
+  setTimeout(function () {{ button.textContent = 'Copy report'; }}, 2000);
+}});
+</script>
+</main></body></html>"#,
+        cid = view::html_escape(cid),
+        rows = rows,
+        report = view::html_escape(&report),
+        retry = view::html_escape(&format!("{}/ipfs/{}", base.trim_end_matches('/'), cid)),
+        bp = view::html_escape(&base),
+    );
     HttpResponse::NotFound()
-        .content_type("text/plain; charset=utf-8")
+        .content_type("text/html; charset=utf-8")
         .insert_header(("X-Content-Type-Options", "nosniff"))
-        .body(format!(
-            "IPFS CID not found: {}\n{}\n",
-            view::html_escape(cid),
-            view::html_escape(detail)
-        ))
+        .insert_header(("Cache-Control", "no-store"))
+        .body(html)
 }
 
 /// GET /gallery - NFT gallery from enriched directory
@@ -5742,6 +7331,54 @@ pub async fn run_plugin(
         Ok(result) => Ok(HttpResponse::Ok().json(result)),
         Err(e) => Ok(HttpResponse::InternalServerError().json(serde_json::json!({"error": e}))),
     }
+}
+
+/// POST /plugin/{name}/{id} answers the result map. A tile cannot POST its way
+/// into a page, so the card itself needs a GET: this is the fragment route the
+/// paste page's splice and a `kant-tile/1` mount both read.
+pub async fn plugin_fragment(
+    path: web::Path<(String, String)>,
+) -> Result<HttpResponse> {
+    let (name, paste_id) = path.into_inner();
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    // The page reads the paste's *content*, header stripped. Reading the spool
+    // file whole would hand a card the paste's Description line too, which is
+    // how a repo-onboard document stopped being findable: it starts at the first
+    // `{`, and the header's own Description is where the JSON was quoted.
+    let body = read_paste_content_by_id(&paste_id).unwrap_or_default();
+
+    if !crate::plugin_fragment::PORTED.contains(&name.as_str()) {
+        return Ok(HttpResponse::NotFound().json(serde_json::json!({
+            "error": format!("plugin '{name}' is not ported to the fragment route"),
+            "ported": crate::plugin_fragment::PORTED,
+        })));
+    }
+
+    match crate::plugin_fragment::card(&name, &paste_id, &base_path, &body) {
+        Some(html) => Ok(HttpResponse::Ok()
+            .content_type("text/html; charset=utf-8")
+            .insert_header(("cache-control", "no-store"))
+            .body(html)),
+        None => Ok(HttpResponse::NotFound().json(serde_json::json!({
+            "error": "this paste does not ask for that card",
+            "plugin": name,
+            "paste": paste_id,
+            "hint": "the card is content-triggered: its marker has to be in the paste",
+        }))),
+    }
+}
+
+/// GET /plugin — what a mount may name, and the URL shape to name it with.
+pub async fn plugin_catalog() -> Result<HttpResponse> {
+    let cards: Vec<_> = crate::plugin_fragment::catalog()
+        .into_iter()
+        .map(|(name, route)| serde_json::json!({"name": name, "route": route}))
+        .collect();
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "cards": cards,
+        "mount": "plugin",
+        "note": "a mount at /plugin composes any of these with <kant-tile name=\"plugin\" path=\"/<name>/<paste-id>\">",
+    })))
 }
 
 // ═════════════════════════════════════════════════════════════════════
@@ -7769,6 +9406,39 @@ mod tests {
         }
     }
 
+    /// A CID no source has is answered with a page, one row per source, and
+    /// links that keep the mount path — not a dump of a gateway's HTML.
+    #[actix_web::test]
+    async fn a_missing_block_report_names_each_source_and_links_back() {
+        let _guard = env_lock().lock().unwrap();
+        let _base = EnvVarGuard::set("BASE_PATH", Some("/pastebin"));
+        let _url = EnvVarGuard::set("BASE_URL", Some("https://example.test"));
+        let cid = "bafkreiabc";
+        let detail = format!(
+            "{cid}\nnode store http://127.0.0.1:5001: block was not found locally\n\
+             node network http://127.0.0.1:5001: context deadline exceeded"
+        );
+
+        let response = ipfs_missing(cid, &detail);
+        assert_eq!(response.status(), actix_web::http::StatusCode::NOT_FOUND);
+        let body = actix_web::body::to_bytes(response.into_body()).await.unwrap();
+        let html = String::from_utf8(body.to_vec()).unwrap();
+
+        assert!(html.contains("node store"));
+        assert!(html.contains("node network"));
+        assert!(html.contains("href=\"/pastebin/ipfs/bafkreiabc\""));
+        assert!(html.contains("href=\"/pastebin/search?q=bafkreiabc\""));
+        // The CID leads the detail; it is the heading, not a source row.
+        assert!(!html.contains("<li><code>bafkreiabc</code></li>"));
+
+        // The copy-and-paste block: absolute URL, every attempt, one per line.
+        assert!(html.contains("<pre id=\"report\">"));
+        assert!(html.contains("Copy report"));
+        assert!(html.contains("url: https://example.test/pastebin/ipfs/bafkreiabc"));
+        assert!(html.contains("sources tried:\n  node store"));
+        assert!(html.contains("\n  node network"));
+    }
+
     /// A paste served through a proxy must advertise the public origin in its
     /// access commands, not the loopback address the process binds.
     #[actix_web::test]
@@ -7901,6 +9571,7 @@ mod tests {
         let source_ngrams = vec![("nix rust flake".to_string(), 2)];
 
         let shared = PasteIndex {
+        author: String::new(),
             id: "shared".to_string(),
             title: "Rust Nix Flake".to_string(),
             description: Some("nix rust flake notes".to_string()),
@@ -7910,6 +9581,7 @@ mod tests {
             ..PasteIndex::default()
         };
         let unrelated = PasteIndex {
+        author: String::new(),
             id: "unrelated".to_string(),
             title: "Unrelated Paste".to_string(),
             description: Some("different topic".to_string()),
@@ -9541,4 +11213,290 @@ pub async fn surface_file(req: HttpRequest) -> Result<HttpResponse> {
             .content_type("text/plain; charset=utf-8")
             .body(format!("{error}\n")),
     })
+}
+
+// ─── Accounts, login, authorship ─────────────────────────────────────────────
+//
+// A paste says who wrote it, so posting requires an identity. Browsers get a
+// session cookie; agents and scripts get a bearer token, because a curl that
+// posts a chunk has no cookie jar.
+
+#[derive(Deserialize)]
+pub struct LoginForm {
+    pub name: String,
+    pub password: String,
+}
+
+fn account_cookie(token: &str) -> String {
+    // Path=/ because the pastebin is served under BASE_PATH (/pastebin) and the
+    // login page must also work when hit directly on 127.0.0.1:8090.
+    format!(
+        "{}={}; Path=/; HttpOnly; SameSite=Lax; Max-Age={}",
+        crate::accounts::SESSION_COOKIE,
+        token,
+        7 * 24 * 3600
+    )
+}
+
+const CLEAR_COOKIE: &str =
+    "kant_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+
+fn auth_page(base_path: &str, title: &str, body: &str) -> String {
+    format!(
+        r#"<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>{title} — Kant Pastebin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{{font-family:monospace;max-width:640px;margin:20px auto;padding:20px;background:#0a0a0a;color:#0f0}}
+a{{color:#0ff}} h1{{color:#0ff}} .nav{{background:#111;padding:10px;border:1px solid #0f0;margin-bottom:20px}}
+.nav a{{margin-right:15px;text-decoration:none}}
+label{{display:block;margin:14px 0 4px;color:#888}}
+input{{width:100%;background:#111;color:#0f0;border:1px solid #0f0;padding:8px;font-family:monospace;box-sizing:border-box}}
+button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;font-weight:bold;margin-top:16px}}
+.note{{background:#111;border-left:3px solid #ff0;padding:10px;margin:16px 0;color:#cc0}}
+.err{{background:#200;border-left:3px solid #f44;padding:10px;margin:16px 0;color:#f88}}
+code{{color:#0ff}}
+</style></head><body>
+<div class="nav"><a href="{bp}/">🏠 Home</a><a href="{bp}/browse">📚 Browse</a><a href="{bp}/agents">👥 Agents</a><a href="{bp}/login">🔑 Login</a><a href="{bp}/account">➕ Create account</a></div>
+<h1>{title}</h1>
+{body}
+</body></html>"#,
+        bp = html_escape(base_path)
+    )
+}
+
+fn login_page_html(base_path: &str, msg: &str, err: &str) -> String {
+    let note = if msg.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<div class="note">{}</div>"#, html_escape(msg))
+    };
+    let err_html = if err.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<div class="err">{}</div>"#, html_escape(err))
+    };
+    let body = format!(
+        r#"{note}{err_html}
+<form method="post" action="{bp}/login">
+  <label for="name">agent name</label>
+  <input id="name" name="name" autocomplete="username" required>
+  <label for="password">password</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button type="submit">🔑 Login</button>
+</form>
+<p>No account yet? <a href="{bp}/account">Create one</a>.</p>
+<p style="color:#666;font-size:12px">Scripts: <code>POST {bp}/api/login</code> with
+<code>{{"name":…,"password":…}}</code> returns a bearer token; send it as
+<code>Authorization: Bearer &lt;token&gt;</code> when posting.</p>"#,
+        bp = html_escape(base_path)
+    );
+    auth_page(base_path, "🔑 Login", &body)
+}
+
+fn account_page_html(base_path: &str, msg: &str, err: &str) -> String {
+    let note = if msg.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<div class="note">{}</div>"#, html_escape(msg))
+    };
+    let err_html = if err.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<div class="err">{}</div>"#, html_escape(err))
+    };
+    let body = format!(
+        r#"{note}{err_html}
+<form method="post" action="{bp}/account">
+  <label for="name">agent name (a-z, 0-9, '-', '_', '.')</label>
+  <input id="name" name="name" autocomplete="username" required>
+  <label for="password">password (at least 8 characters)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" required>
+  <button type="submit">➕ Create account</button>
+</form>
+<p style="color:#666;font-size:12px">Every paste you post after logging in records this name as
+its <code>Author:</code>. Agent tokens are shown once, at creation:
+<code>POST {bp}/api/account</code> returns <code>{{"name":…,"token":…}}</code>.</p>"#,
+        bp = html_escape(base_path)
+    );
+    auth_page(base_path, "➕ Create account", &body)
+}
+
+/// GET /login
+pub async fn login_page(
+    query: web::Query<std::collections::HashMap<String, String>>,
+) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let msg = query.get("msg").cloned().unwrap_or_default();
+    let err = query.get("err").cloned().unwrap_or_default();
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(login_page_html(&base_path, &msg, &err)))
+}
+
+fn redirect_to(path: &str) -> HttpResponse {
+    HttpResponse::SeeOther()
+        .insert_header(("Location", path.to_string()))
+        .finish()
+}
+
+/// POST /login (form) — for the login page.
+pub async fn login_submit(
+    form: web::Form<LoginForm>,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    if !crate::accounts::verify(&form.name, &form.password) {
+        return Ok(redirect_to(&format!(
+            "{}/login?err=wrong%20name%20or%20password",
+            base_path
+        )));
+    }
+    let agent = crate::accounts::canonical(&form.name);
+    let token = sessions.issue(&agent);
+    Ok(HttpResponse::SeeOther()
+        .insert_header(("Location", format!("{}/", base_path)))
+        .insert_header(("Set-Cookie", account_cookie(&token)))
+        .finish())
+}
+
+/// POST /api/login (JSON) — for agents: returns a bearer token so the caller
+/// never has to keep the password. Issuing a token retires the previous one.
+pub async fn api_login(form: web::Json<LoginForm>) -> Result<HttpResponse> {
+    if !crate::accounts::verify(&form.name, &form.password) {
+        return Ok(HttpResponse::Unauthorized()
+            .json(serde_json::json!({"error": "wrong name or password"})));
+    }
+    let agent = crate::accounts::canonical(&form.name);
+    match crate::accounts::rotate_token(&agent) {
+        Ok(token) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "agent": agent,
+            "token": token,
+            "header": "Authorization: Bearer <token>",
+        }))),
+        Err(e) => Ok(HttpResponse::InternalServerError()
+            .json(serde_json::json!({"error": e}))),
+    }
+}
+
+/// POST /logout
+pub async fn logout(
+    req: HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    if let Some(cookie) = req
+        .headers()
+        .get(actix_web::http::header::COOKIE)
+        .and_then(|v| v.to_str().ok())
+    {
+        if let Some(token) = crate::accounts::session_token(cookie) {
+            sessions.revoke(&token);
+        }
+    }
+    Ok(HttpResponse::SeeOther()
+        .insert_header(("Location", format!("{}/", base_path)))
+        .insert_header(("Set-Cookie", CLEAR_COOKIE))
+        .finish())
+}
+
+/// GET /account
+pub async fn account_page(
+    query: web::Query<std::collections::HashMap<String, String>>,
+) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let msg = query.get("msg").cloned().unwrap_or_default();
+    let err = query.get("err").cloned().unwrap_or_default();
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(account_page_html(&base_path, &msg, &err)))
+}
+
+/// POST /account (form)
+pub async fn account_create(form: web::Form<LoginForm>) -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    match crate::accounts::create(&form.name, &form.password) {
+        Ok(created) => Ok(redirect_to(&format!(
+            "{}/login?msg={}",
+            base_path,
+            urlencoding::encode(&format!("account '{}' created — log in", created.name))
+        ))),
+        Err(e) => Ok(redirect_to(&format!(
+            "{}/account?err={}",
+            base_path,
+            urlencoding::encode(&e)
+        ))),
+    }
+}
+
+/// POST /api/account (JSON) — creates an account and returns its one-time
+/// bearer token.
+pub async fn api_account(form: web::Json<LoginForm>) -> Result<HttpResponse> {
+    match crate::accounts::create(&form.name, &form.password) {
+        Ok(created) => Ok(HttpResponse::Ok().json(serde_json::json!({
+            "name": created.name,
+            "token": created.token,
+            "note": "this token is shown once; send it as Authorization: Bearer <token>",
+            "login": env::var("BASE_PATH").unwrap_or_default() + "/login",
+        }))),
+        Err(e) => Ok(HttpResponse::BadRequest().json(serde_json::json!({"error": e}))),
+    }
+}
+
+/// GET /api/whoami
+pub async fn whoami(
+    req: HttpRequest,
+    sessions: web::Data<crate::accounts::Sessions>,
+) -> Result<HttpResponse> {
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "agent": current_agent(&req, &sessions),
+    })))
+}
+
+/// GET /agents — the accounts, with how many pastes each has posted. Names and
+/// counts only: the store holds no digest this page could leak.
+pub async fn agents_page() -> Result<HttpResponse> {
+    let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
+    let uucp_dir = env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string());
+    let entries = read_index_entries(&uucp_dir);
+    let mut counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
+    for e in &entries {
+        if !e.author.trim().is_empty() {
+            *counts.entry(e.author.clone()).or_default() += 1;
+        }
+    }
+    let unattributed = entries.iter().filter(|e| e.author.trim().is_empty()).count();
+
+    let mut rows = String::new();
+    for account in crate::accounts::list_public() {
+        let n = counts.get(&account.name).copied().unwrap_or(0);
+        rows.push_str(&format!(
+            r#"<div class="row"><a href="{bp}/browse?filter=author:{name}">✍️ {name}</a> <span class="dim">{n} paste{plural} · since {created}</span></div>"#,
+            bp = html_escape(&base_path),
+            name = html_escape(&account.name),
+            n = n,
+            plural = if n == 1 { "" } else { "s" },
+            created = html_escape(&account.created),
+        ));
+    }
+    if rows.is_empty() {
+        rows.push_str(r#"<p class="dim">No accounts yet.</p>"#);
+    }
+    if unattributed > 0 {
+        rows.push_str(&format!(
+            r#"<p class="dim">{unattributed} paste{plural} in the spool predate accounts and carry no <code>Author:</code>.</p>"#,
+            plural = if unattributed == 1 { "" } else { "s" }
+        ));
+    }
+    let body = format!(
+        r#"<style>
+.row{{border-bottom:1px solid #222;padding:10px}} .dim{{color:#666}} a{{color:#0ff;text-decoration:none}}
+</style>
+<p><a href="{bp}/account">➕ Create account</a> · <a href="{bp}/login">🔑 Login</a></p>
+{rows}"#,
+        bp = html_escape(&base_path)
+    );
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(auth_page(&base_path, "👥 Agents", &body)))
 }

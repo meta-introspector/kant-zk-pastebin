@@ -27,6 +27,7 @@ core that are already in the repository.
 | Rust systemd server | `microsite-server/` | Std-only HTTP server for generated bundles; `/health`, `/`, `/<slug>/` |
 | Systemd unit | `microsite-server/kant-microsite.service` | Runs the Rust server on `127.0.0.1:8097` |
 | nginx snippet | `microsite-server/nginx.kant-microsite.conf` | Proxies `/microsite/` to the Rust server; redirects the test room channel URL to the public page |
+| Pastebin drop-in | `microsite-server/kant-pastebin-microsite.conf` | Gives `kant-pastebin.service` the microsite output/spec paths, Node binary, builder script and relay |
 | Cloudflare light server | `server/worker.js` + `server/wrangler.toml` | Existing Worker: relay Durable Object and static `web/` assets |
 | Public client WASM | `web/pastebin_wasm_bg.wasm` + `web/pastebin_wasm.js` | Rust core loaded by `kant-ipfs.mjs`; the page verifies the content CID with it |
 | Chat relay invite | `web/kant-net.mjs` (`kzinvite`) | `relay`, 32-byte room secret, peer; the room is derived from the secret |
@@ -83,6 +84,53 @@ The builder:
 The generated directory is self-contained. Serving `dist/microsite/test/` at
 any origin gives `https://<origin>/test/`; opening it auto-joins the room and
 renders the page.
+
+## Publish from the pastebin
+
+Every paste page now has a **Publish public microsite** button next to the
+room-share controls (optional slug field; leave it blank to derive a slug from
+the paste title). It calls:
+
+```
+POST /api/microsite/publish
+{"paste_id": "20260626_180409_test_e7q3iidccmpv", "slug": "optional"}
+```
+
+The endpoint:
+
+1. resolves the paste and scrubs secret-shaped tokens;
+2. runs the existing PII/secret privacy scan and refuses with `422` if anything
+   remains (nothing is sealed or built in that case);
+3. creates a new room from the paste title/tags (or uses `room` when supplied);
+4. seals the post with the room key and pins the ciphertext on IPFS via the
+   existing room disposal path;
+5. writes a private spec to `KANT_MICROSITE_SPEC_DIR/<slug>.json`;
+6. runs `KANT_MICROSITE_NODE KANT_MICROSITE_SCRIPT --spec ... --out
+   KANT_MICROSITE_DIR`;
+7. returns `microsite_url`, `invite_link`, `room`, `room_post` and
+   `cipher_cid`. Re-publishing the same paste with the same slug returns the
+   existing page instead of creating another room.
+
+The pastebin service needs these environment variables (a systemd drop-in is
+fine):
+
+```
+KANT_MICROSITE_DIR=/var/lib/kant-microsite
+KANT_MICROSITE_SPEC_DIR=/mnt/data3/pastebin-spool-v2/.microsites
+KANT_MICROSITE_NODE=/nix/store/.../bin/node
+KANT_MICROSITE_SCRIPT=/mnt/data3/projects_real/pastebin/scripts/build-microsite.mjs
+KANT_MICROSITE_RELAY=https://kant-zk-relay-wasm.jmikedupont2.workers.dev
+```
+
+`microsite-server/kant-pastebin-microsite.conf` is the drop-in with these
+values. `KANT_MICROSITE_RELAY` is optional; without it new rooms use the
+working Worker relay rather than the room-zos default, which is behind a
+Cloudflare challenge. Re-invite links for an existing room are rewritten to
+the chosen relay without changing the room.
+
+The service user must be able to write `KANT_MICROSITE_DIR` and read the
+repository's `scripts/` and `web/` trees. The generated bundle is immediately
+served by `kant-microsite.service` through nginx at `/microsite/<slug>/`.
 
 ## Serve locally with the Rust server
 
@@ -196,9 +244,28 @@ generated invite points at the Cloudflare relay
 - The Rust server rejects dot-dot components, backslashes, NUL bytes, and any
   canonical path outside its root; it binds loopback by default.
 
+## Optional post-publish capabilities
+
+The spool file for this work listed optional capabilities. Current status:
+
+| Optional capability | Status |
+|---|---|
+| Encrypt the post | Yes — the room post is ChaCha20-Poly1305 sealed; plaintext stays in the public microsite by design |
+| Redact PII/tokens for separate channels | Tokens are scrubbed; PII/secret-shaped text blocks publication with the scan report (no PII masking yet) |
+| Publish to Cloudflare | The relay is the existing Worker; Worker-hosted microsite assets are wired in `deploy-cloudflare-worker.sh` but not yet deployed from this branch |
+| Serve via public IPFS | Ciphertext is pinned on the pastebin's IPFS store and linked at `/pastebin/ipfs/<cid>` |
+| Share in p2p chat | Yes — the microsite chat client joins the room over the relay |
+| Share keys in chat securely | Room keys travel inside the `kzinvite` code; the public microsite intentionally exposes its public room invite |
+| Create public invite links | Yes — the generated page includes the copyable invite link |
+| Limit links by usage count or date | Not implemented; current pages are open public pages |
+| Enrich with git/chats/tasks/Nora packages | Existing paste tiles and room package tagging remain on the pastebin; the microsite page does not render them yet |
+| Attach enrichments to the post | Room packages can be sealed and tagged; the microsite has no attachments section yet |
+| Use the web tiles server | Existing `/web-tiles` and tile mounts are unchanged; not embedded in the microsite yet |
+
 ## Stage 2 candidates
 
 - Client-side decryption of the IPFS ciphertext using the invite secret.
 - Per-microsite theme / multiple content blocks / attachments.
-- A publish button in the main Kant client that writes a spec and rebuilds.
 - Optional invite rotation and chat moderation tools.
+- Expiring or usage-limited public invite links.
+- Embed git/chat/task/package enrichments and web tiles on the microsite.
