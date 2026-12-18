@@ -1,0 +1,26 @@
+[Unit]
+Description=Kant public microsite server
+Documentation=https://github.com/meta-introspector/kant-zk-pastebin/blob/main/docs/MICROSITE.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mdupont
+Group=mdupont
+WorkingDirectory=/
+Environment="KANT_MICROSITE_DIR=/var/lib/kant-microsite"
+Environment="KANT_MICROSITE_BIND=127.0.0.1:8097"
+ExecStart=/usr/local/bin/kant-microsite
+Restart=on-failure
+RestartSec=2
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/kant-microsite
+MemoryMax=128M
+
+[Install]
+WantedBy=multi-user.target
