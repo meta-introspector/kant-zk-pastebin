@@ -26,6 +26,7 @@ core that are already in the repository.
 | Site spec | `microsites/*.json` | Public metadata, content, relay, room secret/peer, IPFS CID |
 | Rust systemd server | `microsite-server/` | Std-only HTTP server for generated bundles; `/health`, `/`, `/<slug>/` |
 | Systemd unit | `microsite-server/kant-microsite.service` | Runs the Rust server on `127.0.0.1:8097` |
+| nginx snippet | `microsite-server/nginx.kant-microsite.conf` | Proxies `/microsite/` to the Rust server; redirects the test room channel URL to the public page |
 | Cloudflare light server | `server/worker.js` + `server/wrangler.toml` | Existing Worker: relay Durable Object and static `web/` assets |
 | Public client WASM | `web/pastebin_wasm_bg.wasm` + `web/pastebin_wasm.js` | Rust core loaded by `kant-ipfs.mjs`; the page verifies the content CID with it |
 | Chat relay invite | `web/kant-net.mjs` (`kzinvite`) | `relay`, 32-byte room secret, peer; the room is derived from the secret |
@@ -114,8 +115,20 @@ sudo systemctl enable --now kant-microsite.service
 The unit serves `/var/lib/kant-microsite` on loopback `127.0.0.1:8097`, so
 rebuilds only need copying the generated files there (or point
 `KANT_MICROSITE_DIR` at another directory). Put nginx (or another TLS front)
-in front of it, or serve the same generated directory straight from the
-static site root. The unit binds loopback only.
+in front of it:
+
+```bash
+sudo install -m 0644 microsite-server/nginx.kant-microsite.conf \
+  /etc/nginx-sm-merged/kant-microsite.conf
+# add inside the solana.solfunmeme.com server block:
+#   include /etc/nginx-sm-merged/kant-microsite.conf;
+sudo nginx -t -c /etc/nginx-sm-merged/nginx.conf
+sudo kill -HUP <nginx-master-pid>
+```
+
+The snippet proxies `/microsite/` to `127.0.0.1:8097/` and redirects the test
+room's `/pastebin/channel/<room>` URL to `/microsite/test/`. The unit binds
+loopback only.
 
 ## Deploy to GitHub Pages
 
@@ -163,10 +176,11 @@ The `test` microsite is live at:
 https://solana.solfunmeme.com/microsite/test/
 ```
 
-It is served from the nginx static root (`/var/www/solana.solfunmeme.com/microsite/test/`),
-with the same bundle installed for the Rust systemd service at
-`/var/lib/kant-microsite/test/` (`kant-microsite.service`, loopback
-`127.0.0.1:8097`). The generated invite points at the Cloudflare relay
+It is served by the Rust systemd service (`kant-microsite.service`,
+`/var/lib/kant-microsite/test/`, loopback `127.0.0.1:8097`) through nginx at
+`/microsite/`. The old channel URL
+(`/pastebin/channel/2925526a13fd…`) now 302-redirects to the microsite. The
+generated invite points at the Cloudflare relay
 `https://kant-zk-relay-wasm.jmikedupont2.workers.dev`; the room is the
 `2925526a13fd…` room from `microsites/test.json`.
 
