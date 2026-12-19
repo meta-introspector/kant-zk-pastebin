@@ -226,6 +226,330 @@ export const embedBlob = (carrier, payload) => embedBits(carrier, toBits(payload
 export const extractBlob = (n, carrier) => fromBits(extractBits(8 * n, carrier));
 export const capacityBytes = (carrier) => Math.floor(carrier.length / 8);
 
+// ------------------------------------------------- DCT-QIM robust carrier
+// JPEG-robust carrier (mirrors erdfa-publish::stego::DctQim): 8x8 luma DCT,
+// QIM on four mid-frequency coefficients, Hamming(7,4), CRC-16, keyed block
+// permutation. 512x512 RGB default, 1163 payload bytes.
+
+export const DCT_QIM_W = 512;
+export const DCT_QIM_H = 512;
+export const DCT_QIM_QUALITY = 90;
+export const DCT_QIM_KEY = 0xDA51C0DE20260317n;
+export const DCT_QIM_HEADER_LEN = 7;
+export const DCT_QIM_CODE_BITS_PER_BYTE = 14;
+const DCT_QIM_POS = [[1, 2], [2, 1], [2, 2], [3, 1]];
+const DCT_QIM_MAGIC = [0x53, 0x47]; // "SG"
+const DCT_QIM_VERSION = 2;
+
+const DCT_COS = Array.from({ length: 8 }, (_, k) =>
+  Array.from({ length: 8 }, (_, n) => Math.cos((Math.PI * (2 * n + 1) * k) / 16)),
+);
+const roundAway = (x) => (x >= 0 ? Math.floor(x + 0.5) : Math.ceil(x - 0.5));
+const clampByte = (x) => Math.max(0, Math.min(255, roundAway(x)));
+
+export class DctQimRng {
+  constructor(seed) {
+    seed = BigInt(seed);
+    this.state = seed === 0n ? 0x9E3779B97F4A7C15n : seed & MASK64;
+  }
+  next() {
+    let x = this.state;
+    x ^= (x << 13n) & MASK64;
+    x ^= x >> 7n;
+    x ^= (x << 17n) & MASK64;
+    this.state = x & MASK64;
+    return this.state;
+  }
+  genRange(upper) {
+    return upper <= 1 ? 0 : Number(this.next() % BigInt(upper));
+  }
+}
+
+function dctQimCrc16(data) {
+  let crc = 0xffff;
+  for (const b of data) {
+    crc ^= (b & 0xff) << 8;
+    for (let i = 0; i < 8; i++) {
+      crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+    }
+  }
+  return crc;
+}
+
+function hamming74EncodeNibble(n) {
+  const d0 = (n >> 3) & 1, d1 = (n >> 2) & 1, d2 = (n >> 1) & 1, d3 = n & 1;
+  return [d0, d1, d2, d3, d0 ^ d1 ^ d3, d0 ^ d2 ^ d3, d1 ^ d2 ^ d3];
+}
+
+function hamming74DecodeCodeword(c) {
+  const s0 = c[4] ^ c[0] ^ c[1] ^ c[3];
+  const s1 = c[5] ^ c[0] ^ c[2] ^ c[3];
+  const s2 = c[6] ^ c[1] ^ c[2] ^ c[3];
+  const syndrome = (s0 << 2) | (s1 << 1) | s2;
+  const flipIdx = { 6: 0, 5: 1, 3: 2, 7: 3, 4: 4, 2: 5, 1: 6 }[syndrome];
+  if (flipIdx !== undefined) c[flipIdx] ^= 1;
+  return (c[0] << 3) | (c[1] << 2) | (c[2] << 1) | c[3];
+}
+
+function dctQimHammingEncode(data) {
+  const out = [];
+  for (const b of data) {
+    out.push(...hamming74EncodeNibble((b >> 4) & 0xf));
+    out.push(...hamming74EncodeNibble(b & 0xf));
+  }
+  return out;
+}
+
+function dctQimHammingDecode(bits, numBytes) {
+  const needed = numBytes * DCT_QIM_CODE_BITS_PER_BYTE;
+  if (bits.length < needed) return null;
+  const out = [];
+  for (let i = 0; i < numBytes; i++) {
+    const base = i * DCT_QIM_CODE_BITS_PER_BYTE;
+    const hi = hamming74DecodeCodeword(bits.slice(base, base + 7));
+    const lo = hamming74DecodeCodeword(bits.slice(base + 7, base + 14));
+    out.push((hi << 4) | lo);
+  }
+  return out;
+}
+
+export function dctQimBlockOrder(numBlocks, key = DCT_QIM_KEY) {
+  const idx = Array.from({ length: numBlocks }, (_, i) => i);
+  const rng = new DctQimRng(key);
+  for (let i = idx.length - 1; i >= 1; i--) {
+    const j = rng.genRange(i + 1);
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx;
+}
+
+function dct8(x) {
+  const out = new Array(8);
+  const s0 = Math.SQRT1_2;
+  for (let k = 0; k < 8; k++) {
+    let sum = 0;
+    for (let n = 0; n < 8; n++) sum += x[n] * DCT_COS[k][n];
+    out[k] = sum * (k === 0 ? s0 : 1) * 0.5;
+  }
+  return out;
+}
+
+function idct8(x) {
+  const out = new Array(8);
+  const s0 = Math.SQRT1_2;
+  for (let n = 0; n < 8; n++) {
+    let sum = 0;
+    for (let k = 0; k < 8; k++) sum += (k === 0 ? s0 : 1) * x[k] * DCT_COS[k][n];
+    out[n] = sum * 0.5;
+  }
+  return out;
+}
+
+function dct2d(block) {
+  const tmp = block.map(dct8);
+  const out = Array.from({ length: 8 }, () => new Array(8));
+  for (let j = 0; j < 8; j++) {
+    const col = Array.from({ length: 8 }, (_, i) => tmp[i][j]);
+    const dc = dct8(col);
+    for (let i = 0; i < 8; i++) out[i][j] = dc[i];
+  }
+  return out;
+}
+
+function idct2d(block) {
+  const tmp = block.map(idct8);
+  const out = Array.from({ length: 8 }, () => new Array(8));
+  for (let j = 0; j < 8; j++) {
+    const col = Array.from({ length: 8 }, (_, i) => tmp[i][j]);
+    const dc = idct8(col);
+    for (let i = 0; i < 8; i++) out[i][j] = dc[i];
+  }
+  return out;
+}
+
+const rgbToLuma = (r, g, b) => 0.299 * r + 0.587 * g + 0.114 * b;
+
+function extractLuma(carrier, w, h, stride) {
+  const y = new Array(w * h);
+  for (let i = 0; i < w * h; i++) {
+    const off = i * stride;
+    const r = carrier[off] ?? 255, g = carrier[off + 1] ?? 255, b = carrier[off + 2] ?? 255;
+    y[i] = rgbToLuma(r, g, b);
+  }
+  return y;
+}
+
+function applyLumaBack(carrier, luma, w, h, stride) {
+  const need = w * h * stride;
+  const pixels = carrier.slice(0, need);
+  while (pixels.length < need) pixels.push(255);
+  for (let i = 0; i < w * h; i++) {
+    const off = i * stride;
+    const oldY = rgbToLuma(pixels[off], pixels[off + 1], pixels[off + 2]);
+    const delta = luma[i] - oldY;
+    const gRaw = pixels[off + 1] + delta / 0.587;
+    const gNew = Math.max(0, Math.min(255, roundAway(gRaw)));
+    const gRemainderY = (gRaw - gNew) * 0.587;
+    pixels[off + 1] = gNew;
+    if (Math.abs(gRemainderY) > 0.25) {
+      const denom = 0.299 + 0.114;
+      const rShareY = gRemainderY * (0.299 / denom);
+      const bShareY = gRemainderY * (0.114 / denom);
+      pixels[off] = clampByte(pixels[off] + rShareY / 0.299);
+      pixels[off + 2] = clampByte(pixels[off + 2] + bShareY / 0.114);
+    }
+  }
+  return pixels;
+}
+
+function jpegScale(quality) {
+  if (quality === 0) return 5000;
+  if (quality <= 49) return 5000 / quality;
+  if (quality <= 99) return 200 - 2 * quality;
+  return 1;
+}
+
+function adaptiveStep(pos, quality) {
+  const base = pos[0] === 1 && pos[1] === 2 ? 18
+    : pos[0] === 2 && pos[1] === 1 ? 18
+    : pos[0] === 2 && pos[1] === 2 ? 22
+    : pos[0] === 3 && pos[1] === 1 ? 24 : 20;
+  const q = jpegScale(quality);
+  return Math.max(12, Math.min(48, base * Math.max(q / 20, 1)));
+}
+
+function qimEmbed(coeff, bit, step) {
+  const q = roundAway(coeff / step);
+  if ((q & 1) === bit) return q * step;
+  const up = q + 1, dn = q - 1;
+  const upOk = (up & 1) === bit, dnOk = (dn & 1) === bit;
+  if (dnOk && upOk) {
+    const dv = Math.abs(coeff - dn * step), uv = Math.abs(coeff - up * step);
+    return (dv <= uv ? dn : up) * step;
+  }
+  if (dnOk) return dn * step;
+  if (upOk) return up * step;
+  return q * step;
+}
+
+function qimExtract(coeff, step) {
+  return roundAway(coeff / step) & 1;
+}
+
+function buildFramed(data) {
+  if (data.length > 0xffff) return null;
+  const crc = dctQimCrc16(data);
+  return [
+    ...DCT_QIM_MAGIC,
+    DCT_QIM_VERSION,
+    (crc >> 8) & 0xff,
+    crc & 0xff,
+    (data.length >> 8) & 0xff,
+    data.length & 0xff,
+    ...data,
+  ];
+}
+
+function parseFramed(full) {
+  if (full.length < DCT_QIM_HEADER_LEN) return null;
+  if (full[0] !== DCT_QIM_MAGIC[0] || full[1] !== DCT_QIM_MAGIC[1] || full[2] !== DCT_QIM_VERSION) return null;
+  const crcStored = (full[3] << 8) | full[4];
+  const len = (full[5] << 8) | full[6];
+  if (full.length < DCT_QIM_HEADER_LEN + len) return null;
+  const payload = full.slice(DCT_QIM_HEADER_LEN, DCT_QIM_HEADER_LEN + len);
+  if (crcStored !== dctQimCrc16(payload)) return null;
+  return payload;
+}
+
+/** Total usable framed bytes (including the 7-byte header) for w x h. */
+export function dctQimCapacity(width = DCT_QIM_W, height = DCT_QIM_H) {
+  if (width < 8 || height < 8 || width % 8 !== 0 || height % 8 !== 0) return 0;
+  return Math.floor(((width / 8) * (height / 8) * DCT_QIM_POS.length) / DCT_QIM_CODE_BITS_PER_BYTE);
+}
+
+/** Deterministic mid-gray texture carrier around 104..152, same as Rust. */
+export function dctQimDefaultCarrier(width = DCT_QIM_W, height = DCT_QIM_H, key = DCT_QIM_KEY) {
+  const rng = new DctQimRng(BigInt(key) ^ 0x9E3779B97F4A7C15n);
+  const rgb = new Array(width * height * 3);
+  for (let i = 0; i < rgb.length; i++) rgb[i] = 128 + Number(rng.next() % 49n) - 24;
+  return rgb;
+}
+
+function dctQimEncodeRgb(data, rgb, width, height, key, quality) {
+  if (width < 8 || height < 8 || width % 8 !== 0 || height % 8 !== 0) return null;
+  if (rgb.length < width * height * 3) return null;
+  const framed = buildFramed(data);
+  if (!framed) return null;
+  const eccBits = dctQimHammingEncode(framed);
+  const bx = width / 8, by = height / 8, numBlocks = bx * by;
+  if (eccBits.length > numBlocks * DCT_QIM_POS.length) return null;
+  const order = dctQimBlockOrder(numBlocks, key);
+  const luma = extractLuma(rgb, width, height, 3);
+  let bitIdx = 0;
+  for (const blockIdx of order) {
+    if (bitIdx >= eccBits.length) break;
+    const byI = Math.floor(blockIdx / bx), bxI = blockIdx % bx;
+    const block = Array.from({ length: 8 }, (_, r) =>
+      Array.from({ length: 8 }, (_, c) => luma[(byI * 8 + r) * width + bxI * 8 + c] - 128),
+    );
+    const dct = dct2d(block);
+    for (const pos of DCT_QIM_POS) {
+      if (bitIdx >= eccBits.length) break;
+      const step = adaptiveStep(pos, quality);
+      dct[pos[0]][pos[1]] = qimEmbed(dct[pos[0]][pos[1]], eccBits[bitIdx], step);
+      bitIdx += 1;
+    }
+    const out = idct2d(dct);
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        luma[(byI * 8 + r) * width + bxI * 8 + c] = Math.max(0, Math.min(255, out[r][c] + 128));
+      }
+    }
+  }
+  return applyLumaBack(rgb, luma, width, height, 3);
+}
+
+function dctQimDecodeRgb(pixels, width, height, key, quality) {
+  if (width < 8 || height < 8 || width % 8 !== 0 || height % 8 !== 0) return null;
+  if (pixels.length < width * height * 3) return null;
+  const bx = width / 8, by = height / 8, numBlocks = bx * by;
+  const order = dctQimBlockOrder(numBlocks, key);
+  const luma = extractLuma(pixels, width, height, 3);
+  const bits = [];
+  for (const blockIdx of order) {
+    const byI = Math.floor(blockIdx / bx), bxI = blockIdx % bx;
+    const block = Array.from({ length: 8 }, (_, r) =>
+      Array.from({ length: 8 }, (_, c) => luma[(byI * 8 + r) * width + bxI * 8 + c] - 128),
+    );
+    const dct = dct2d(block);
+    for (const pos of DCT_QIM_POS) {
+      bits.push(qimExtract(dct[pos[0]][pos[1]], adaptiveStep(pos, quality)));
+    }
+  }
+  const headerBits = DCT_QIM_HEADER_LEN * DCT_QIM_CODE_BITS_PER_BYTE;
+  const header = dctQimHammingDecode(bits.slice(0, Math.min(headerBits, bits.length)), DCT_QIM_HEADER_LEN);
+  if (!header || header[0] !== 0x53 || header[1] !== 0x47 || header[2] !== 2) return null;
+  const payloadLen = (header[5] << 8) | header[6];
+  const fullLen = DCT_QIM_HEADER_LEN + payloadLen;
+  const fullBits = fullLen * DCT_QIM_CODE_BITS_PER_BYTE;
+  if (bits.length < fullBits) return null;
+  const full = dctQimHammingDecode(bits.slice(0, fullBits), fullLen);
+  return full ? parseFramed(full) : null;
+}
+
+/** Embed `data` (bytes or string) into an RGB carrier. Returns {rgb,width,height} or null. */
+export function dctQimEncode(data, carrier = null, width = DCT_QIM_W, height = DCT_QIM_H, key = DCT_QIM_KEY, quality = DCT_QIM_QUALITY) {
+  const bytes = typeof data === "string" ? utf8(data) : Array.from(data);
+  const rgb = carrier === null ? dctQimDefaultCarrier(width, height, key) : Array.from(carrier);
+  const out = dctQimEncodeRgb(bytes, rgb, width, height, BigInt(key), quality);
+  return out === null ? null : { rgb: out, width, height };
+}
+
+/** Extract payload bytes from an RGB carrier. Returns byte array or null. */
+export function dctQimDecode(rgb, width = DCT_QIM_W, height = DCT_QIM_H, key = DCT_QIM_KEY, quality = DCT_QIM_QUALITY) {
+  return dctQimDecodeRgb(Array.from(rgb), width, height, BigInt(key), quality);
+}
+
 // ------------------------------------------------------------ CodeMovie
 
 export function rleEncode(s) {

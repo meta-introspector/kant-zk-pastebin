@@ -46,7 +46,7 @@ This page is unverified glue.</small></p>
     <select id="channel"></select>
   </label>
   <button id="frame">Frame it</button>
-  <button id="stego">Stego PNG</button>
+  <button id="stego">Stego PNG (DCT-QIM)</button>
   <button id="svg">SVG</button>
   <button id="video">≤5 MB WebM</button>
   <button id="speak">Speak the witness</button>
@@ -348,39 +348,39 @@ $("frame").onclick = () => {
     `shuffled reassembly matches: ${K.fromUtf8(back) === $("content").value}`;
 };
 
-// --- stego PNG ----------------------------------------------------------
-function carrierImage() {
-  const c = $("carrier");
-  const ctx = c.getContext("2d");
-  const img = ctx.createImageData(c.width, c.height);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = 100 + ((i / 4) % 57);
-    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 255;
-  }
-  return { c, ctx, img };
-}
-
+// --- stego PNG (JPEG-robust DCT-QIM) ------------------------------------
 $("stego").onclick = () => {
   const p = current ?? address();
-  const { c, ctx, img } = carrierImage();
-  // one payload bit per colour sample, skipping alpha
-  const samples = [];
-  for (let i = 0; i < img.data.length; i += 4) samples.push(img.data[i], img.data[i + 1], img.data[i + 2]);
-  if (K.capacityBytes(samples) < p.content.length) {
-    $("frames").textContent = "carrier too small for this paste";
+  const payload = K.utf8(p.content);
+  const capacity = K.dctQimCapacity(K.DCT_QIM_W, K.DCT_QIM_H) - K.DCT_QIM_HEADER_LEN;
+  if (payload.length > capacity) {
+    $("frames").textContent = `paste is ${payload.length} B; DCT-QIM carrier holds ${capacity} B`;
     return;
   }
-  const hidden = K.embedBlob(samples, Array.from(p.content));
-  let j = 0;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = hidden[j++]; img.data[i + 1] = hidden[j++]; img.data[i + 2] = hidden[j++];
+  const encoded = K.dctQimEncode(payload);
+  if (!encoded) {
+    $("frames").textContent = "DCT-QIM encode failed";
+    return;
+  }
+  const c = $("carrier");
+  c.width = encoded.width;
+  c.height = encoded.height;
+  const ctx = c.getContext("2d");
+  const img = ctx.createImageData(encoded.width, encoded.height);
+  for (let i = 0, j = 0; i < img.data.length; i += 4) {
+    img.data[i] = encoded.rgb[j++];
+    img.data[i + 1] = encoded.rgb[j++];
+    img.data[i + 2] = encoded.rgb[j++];
+    img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
-  const recovered = K.extractBlob(p.content.length, hidden);
+  const recovered = K.dctQimDecode(encoded.rgb, encoded.width, encoded.height);
   $("frames").textContent =
-    `hidden ${p.content.length} B in ${samples.length} samples; recovered exactly: ` +
-    `${K.fromUtf8(recovered) === $("content").value}`;
-  c.toBlob((b) => download(b, "stego.png"));
+    `DCT-QIM: hidden ${payload.length} B in ${encoded.width}×${encoded.height} RGB ` +
+    `(payload capacity ${capacity} B); recovered exactly: ` +
+    `${recovered !== null && K.fromUtf8(recovered) === $("content").value}; ` +
+    `robust through JPEG re-encoding (q≥60)`;
+  c.toBlob((b) => download(b, "stego-dct-qim.png"));
 };
 
 // --- SVG ----------------------------------------------------------------

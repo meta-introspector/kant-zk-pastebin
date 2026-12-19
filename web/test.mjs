@@ -248,5 +248,20 @@ check("a page survives the strip",
     .map((p) => p.witness),
   [samplePaste.witness, replyPaste.witness]);
 
+// --- DCT-QIM robust carrier ---------------------------------------------
+check("dct-qim 512 capacity", K.dctQimCapacity(), 1170);
+check("dct-qim 512 payload capacity", K.dctQimCapacity() - K.DCT_QIM_HEADER_LEN, 1163);
+check("dct-qim tiny carrier rejects", K.dctQimCapacity(32, 32) < K.DCT_QIM_HEADER_LEN, true);
+const dctSmall = K.dctQimEncode("hi", null, 64, 64);
+check("dct-qim encodes 64x64", dctSmall !== null && dctSmall.rgb.length, 64 * 64 * 3);
+check("dct-qim 64x64 roundtrip",
+  K.fromUtf8(K.dctQimDecode(dctSmall.rgb, 64, 64)), "hi");
+check("dct-qim rejects too-large payload",
+  K.dctQimEncode("x".repeat(19), null, 64, 64), null);
+const dctBig = K.dctQimEncode("twitter-safe");
+check("dct-qim encodes 512x512", dctBig !== null && dctBig.rgb.length, 512 * 512 * 3);
+check("dct-qim 512x512 roundtrip",
+  K.fromUtf8(K.dctQimDecode(dctBig.rgb)), "twitter-safe");
+
 console.log(failures === 0 ? "\nAll conformance checks passed." : `\n${failures} check(s) failed.`);
 process.exit(failures === 0 ? 0 : 1);
