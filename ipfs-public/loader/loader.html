@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPFS room — chat and files</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 860px; margin: 0 auto; padding: 16px 16px 40px; background: #0b0f0c; color: #d6ead6; line-height: 1.45; }
+  h1 { font-size: 20px; margin: 4px 0 2px; }
+  h2 { font-size:15px; margin: 0; }
+  a { color: #7fdcff; }
+  button { background: #2a8a52; color: #eaffea; border: 1px solid #46b377; padding: 8px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: 0.5; cursor: wait; }
+  button.ghost { background: transparent; color: #d6ead6; border-color: #22382a; }
+  input { background: #060906; color: #d6ead6; border: 1px solid #22382a; border-radius: 6px; padding: 8px 10px; font: inherit; min-width: 0; }
+  code { color: #eaffea; }
+  .muted { color: #8aa08a; font-size: 12px; }
+  header { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px; }
+  #profile-chip { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .avatar { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #08110a; background: #9fe6a8; }
+  #status { color: #8aa08a; font-size: 12px; margin: 6px 0 12px; }
+  .card { border: 1px solid #22382a; background: #111812; padding: 14px; border-radius: 10px; margin: 12px 0; }
+  #welcome { border-color: #3d7a55; background: #122018; }
+  #welcome h2 { font-size: 18px; margin-bottom: 6px; }
+  #welcome p { margin: 6px 0; font-size: 14px; }
+  #guest-name { color: #9fe6a8; }
+  #profile-form { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  #profile-name { flex: 1 1 200px; }
+  .section-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 8px; }
+  #chat { background: #0d130e; border: 1px solid #22382a; border-radius: 8px; padding: 8px 12px; height: 52vh; min-height: 280px; max-height: 620px; overflow-y: auto; }
+  #chat-form { display: flex; gap: 8px; margin-top: 10px; }
+  #say { flex: 1 1 auto; }
+  #chat-status { margin-top: 6px; min-height: 1.2em; }
+  .msg { padding: 6px 0; font-size: 14px; word-break: break-word; }
+  .msg + .msg { border-top: 1px solid #16291c; }
+  .msg .who { color: #8aa08a; font-size: 12px; margin-right: 6px; }
+  .msg.mine .who { color: #9fe6a8; }
+  .msg.share .body { color: #b8e6b8; font-size: 13px; }
+  .msg .body { white-space: pre-wrap; }
+  details.folder { border: 1px solid #22382a; background: #111812; border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  details.folder > summary { cursor: pointer; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; list-style: none; }
+  details.folder > summary::-webkit-details-marker { display: none; }
+  details.folder > summary::before { content: "▸"; color: #8aa08a; }
+  details.folder[open] > summary::before { content: "▾"; }
+  details.file { border: 1px solid #22382a; background: #0d130e; border-radius: 8px; margin: 8px 0 0; padding: 8px 10px; }
+  details.file > summary { cursor: pointer; display: flex; gap: 10px; align-items: baseline; justify-content: space-between; font-size: 14px; }
+  .fname { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .out { margin-top: 8px; }
+  .cid { color: #8aa08a; font-size: 12px; margin: 5px 0; word-break: break-all; }
+  .actions { margin: 8px 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  pre.text { background: #060906; border: 1px solid #1c3525; padding: 10px; overflow: auto; max-height: 420px; white-space: pre-wrap; word-break: break-word; font-size: 13px; border-radius: 6px; }
+  iframe.preview { width: 100%; height: 360px; border: 1px solid #1c3525; background: #fff; border-radius: 6px; }
+  iframe.preview.site { height: 560px; }
+  img.image { max-width: 100%; border: 1px solid #1c3525; border-radius: 6px; }
+  .ok { color: #8df08d; }
+  .err { color: #ff8f8f; }
+  details.plain { margin-top: 12px; }
+  details.plain > summary { cursor: pointer; color: #8aa08a; font-size: 13px; }
+  ul { margin: 6px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>IPFS room</h1>
+      <div class="muted">Private chat. Everything is unlocked in your browser.</div>
+    </div>
+    <div id="profile-chip" hidden>
+      <span class="avatar" id="profile-avatar"></span>
+      <span id="profile-name-label"></span>
+      <button id="edit-profile" class="ghost" type="button">Change name</button>
+    </div>
+  </header>
+  <div id="status">waiting for an invite in the URL…</div>
+
+  <section class="card" id="welcome" hidden>
+    <h2>Welcome to the room</h2>
+    <p>This is a private chat room. Messages and files are already unlocked by the link you opened. The key stays in your browser.</p>
+    <p>We gave you a temporary name: <strong id="guest-name"></strong></p>
+    <p class="muted">Create a profile to use your own name in the chat. You can change it at any time.</p>
+    <form id="profile-form">
+      <input id="profile-name" placeholder="Your name" maxlength="64" autocomplete="nickname" />
+      <button type="submit" id="create-profile">Create profile</button>
+      <button type="button" id="keep-guest" class="ghost">Keep the temporary name</button>
+    </form>
+    <p class="muted">Your profile is saved only in a local cookie in this browser.</p>
+  </section>
+
+  <section class="card" id="chat-card">
+    <div class="section-head"><h2>Chat</h2><span id="chat-count" class="muted"></span></div>
+    <div id="chat"><p class="muted">No messages yet.</p></div>
+    <form id="chat-form">
+      <input id="say" placeholder="Say something to the room" maxlength="4000" autocomplete="off" disabled />
+      <button type="submit" id="send" disabled>Send</button>
+    </form>
+    <div id="chat-status" class="muted"></div>
+  </section>
+
+  <details class="folder" id="folder" open>
+    <summary><span aria-hidden="true">📁</span> Filing folder <span id="file-count" class="muted"></span></summary>
+    <div id="list"><p class="muted">No files yet.</p></div>
+  </details>
+
+  <section class="card" id="site">
+    <div class="section-head"><h2>Web site</h2><span id="site-status" class="muted">waiting for files…</span></div>
+    <iframe id="site-frame" class="preview site" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads" hidden></iframe>
+  </section>
+
+  <details class="plain" id="room-info">
+    <summary>Room details</summary>
+    <p class="muted" id="room-detail">no room yet</p>
+  </details>
+
+  <script type="module" src="./loader.js"></script>
+</body>
+</html>

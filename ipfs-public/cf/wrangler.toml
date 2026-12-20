@@ -1,0 +1,18 @@
+name = "ipfs-public"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+account_id = "0ceffbadd0a04623896f5317a1e40d94"
+workers_dev = true
+
+# One Durable Object per Kant room, served under /relay/ on this same Worker.
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[assets]
+directory = "./assets"
+binding = "ASSETS"
