@@ -126,6 +126,10 @@ def say(invite_text: str, sender: str, text: str, seq: int | None = None) -> dic
 
 
 def main(argv: list[str]) -> int:
+    # Accept an optional `say` verb so both `kant_room.py --text ...` and
+    # `kant_room.py say --text ...` work.
+    if argv and argv[0] == "say":
+        argv = argv[1:]
     ap = argparse.ArgumentParser(description="Say a line in a Kant room from an invite.")
     ap.add_argument("--text", help="message text (default: $KANT_ROOM_MSG)")
     ap.add_argument("--sender", default=os.environ.get("KANT_ROOM_SENDER", "gh-actions"))
