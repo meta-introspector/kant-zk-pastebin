@@ -68,6 +68,18 @@ its test is `web/poll-pacing-test.mjs` in this repo (5/5 passing).
 Generated files (`assets/files/`, `manifest.json`, `public.tsv`, `.wrangler/`,
 backups) stay in `/mnt/data3/kant/ipfs-public` and are not committed here.
 
+## Rendering with Vesper Studio
+
+The rendering stack is the public `vesper-studio` repository:
+<https://github.com/meta-introspector/vesper-studio> (the `hesper` engine / GUI2Proof
+site). The supersingular examples are tracked under
+<https://github.com/meta-introspector/vesper-studio/tree/main/examples/supersingular>
+— 19 files at `main` commit `3d53afc7488bad64ab9de6dc1fed756b86cea03e`
+(`31to41.vesper.js`, `visual-proof-v2.vesper.js`, `torus.html`,
+`weierstrass.vesper.js`, etc.). The public studio is <https://vesper.cicada71.net/>;
+its **Import SVG** button turns an SVG into a playbook `svg { … }` layer, so
+`~/DOCS/notebooklm/ipfs-public-relay-flow.svg` can be imported/rendered there.
+
 ## Verification
 
 ```bash
