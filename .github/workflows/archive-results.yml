@@ -1,0 +1,132 @@
+name: Archive perf data and reports
+
+# Collect perf data and a report, store both on the IPFS node, commit the
+# archive manifest and bytes to this repository branch, and share the CIDs in
+# the room.  The GitHub Pages workflow builds archive/ into the static site at
+# /archive/.
+#
+# Repository secrets (provisioned from SOPS with `zos provision github`):
+#   IPFS_WRITE_TOKEN    token for the pastebin node block API
+#   KANT_ROOM_INVITE    full room invite link (bearer secret, never printed)
+#
+# Optional workflow_dispatch input:
+#   note                short note added to the report and room line
+
+on:
+  push:
+    branches: [main, master, feat/microsite-publish]
+    paths:
+      - "scripts/collect-results.py"
+      - "scripts/publish-results.py"
+      - "scripts/build-archive-site.mjs"
+      - ".github/workflows/archive-results.yml"
+  workflow_dispatch:
+    inputs:
+      note:
+        description: "Optional note for the report"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyNaCl
+        run: pip install --quiet pynacl
+
+      - name: Collect perf data and report
+        env:
+          NOTE: ${{ inputs.note }}
+        run: |
+          python3 scripts/collect-results.py --out build/archive-results --note "$NOTE"
+
+      - name: Publish results to IPFS and update manifest
+        env:
+          IPFS_WRITE_TOKEN: ${{ secrets.IPFS_WRITE_TOKEN }}
+          PASTEBIN_API: ${{ vars.PASTEBIN_API || 'https://solana.solfunmeme.com/pastebin' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${IPFS_WRITE_TOKEN:-}" ]; then
+            echo "IPFS_WRITE_TOKEN secret is not set" >&2
+            exit 2
+          fi
+          python3 scripts/publish-results.py \
+            --results build/archive-results \
+            --manifest archive/manifest.json \
+            --items archive/items \
+            --api "$PASTEBIN_API" | tee build/publish.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build archive site preview
+        run: |
+          node scripts/build-archive-site.mjs \
+            --manifest archive/manifest.json \
+            --items archive/items \
+            --out build/archive-site
+
+      - name: Commit archive manifest and result bytes
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add archive/manifest.json archive/items
+          if git diff --cached --quiet; then
+            echo "archive unchanged"
+            exit 0
+          fi
+          git commit -m "chore(archive): add results for run ${{ github.run_id }} [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Upload archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: archive-${{ github.run_id }}
+          path: |
+            archive/manifest.json
+            archive/items/
+            build/archive-results/
+
+      - name: Share results in the room
+        env:
+          KANT_ROOM_INVITE: ${{ secrets.KANT_ROOM_INVITE }}
+          KANT_ROOM_SENDER: gh-archive-${{ github.run_id }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KANT_ROOM_INVITE:-}" ]; then
+            echo "KANT_ROOM_INVITE secret is not set; skipping room share"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+          pub = json.load(open("build/publish.json"))
+          parts = []
+          for p in pub.get("published", []):
+              parts.append(f"{p['kind']} {p['cid']} {p['ipfs_url']}")
+          msg = "archive results: " + "; ".join(parts)
+          note = os.environ.get("NOTE", "").strip()
+          if note:
+              msg += f" ({note})"
+          server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
+          repo = os.environ.get("GITHUB_REPOSITORY", "")
+          msg += f" — {server}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}"
+          subprocess.run(
+              [sys.executable, "scripts/kant_room.py", "say", "--sender", os.environ["KANT_ROOM_SENDER"], "--text", msg, "--json"],
+              check=True,
+          )
+          PY

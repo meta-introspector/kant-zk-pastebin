@@ -85,6 +85,14 @@ jobs:
           # IPFS provenance, Rust WASM core, and a small relay chat client.
           node scripts/build-microsite.mjs --all --out dist/microsite
 
+      - name: Build archive site
+        run: |
+          # Mount archived perf data and reports as static pages by IPFS CID.
+          node scripts/build-archive-site.mjs \
+            --manifest archive/manifest.json \
+            --items archive/items \
+            --out dist/archive
+
       - name: Upload artifact
         uses: meta-introspector/upload-pages-artifact@v3
         with:
