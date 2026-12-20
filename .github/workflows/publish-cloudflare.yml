@@ -44,6 +44,10 @@ on:
         description: "Share an encrypted copy in the room (KZPUB1 key share)"
         type: boolean
         default: true
+      sender:
+        description: "Sender name for the room line"
+        required: false
+        default: "gh-actions"
 
 permissions:
   contents: read
@@ -97,7 +101,7 @@ jobs:
           KANT_ROOM_INVITE: ${{ secrets.KANT_ROOM_INVITE }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          KANT_ROOM_SENDER: ${{ inputs.sender || 'gh-actions' }}
+          KANT_ROOM_SENDER: ${{ inputs.sender }}
           INPUT_MESSAGE: ${{ inputs.message }}
           INPUT_FILE: ${{ inputs.file }}
           INPUT_NAME: ${{ inputs.name }}
