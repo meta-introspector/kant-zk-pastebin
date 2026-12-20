@@ -16,6 +16,7 @@ import argparse
 import json
 import shutil
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -83,14 +84,22 @@ def verify(manifest_path: Path, items_dir: Path, gateway: str) -> int:
             continue
         want = src.read_bytes()
         url = f"{gateway}/{cid}"
-        try:
-            with urllib.request.urlopen(url, timeout=30) as resp:
-                got = resp.read()
-                status = resp.status
-        except urllib.error.HTTPError as exc:
-            status, got = exc.code, exc.read()
-        except Exception as exc:  # noqa: BLE001
-            status, got = 0, str(exc).encode()
+        status, got = 0, b""
+        # New Worker versions can take a few seconds to propagate; retry
+        # failures before reporting them.
+        for attempt in range(10):
+            try:
+                with urllib.request.urlopen(url, timeout=30) as resp:
+                    got = resp.read()
+                    status = resp.status
+            except urllib.error.HTTPError as exc:
+                status, got = exc.code, exc.read()
+            except Exception as exc:  # noqa: BLE001
+                status, got = 0, str(exc).encode()
+            if status == 200 and got == want:
+                break
+            if attempt < 9:
+                time.sleep(3)
         checked += 1
         if status != 200 or got != want:
             failed.append({"cid": cid, "status": status, "bytes": len(got), "want": len(want)})
