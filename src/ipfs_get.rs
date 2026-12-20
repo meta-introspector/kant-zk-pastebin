@@ -49,6 +49,7 @@
 use once_cell::sync::Lazy;
 use std::time::Duration;
 
+use ipld_core::cid::Cid;
 use rust_unixfs::dir::{describe, resolve, MaybeResolved, NodeDescription, ResolveError};
 
 use crate::ipfs;
@@ -127,6 +128,22 @@ pub fn chroot_api() -> String {
         .to_string()
 }
 
+/// Base URL of the local Rust IPFS node (`$KANT_IPFS_API` or loopback 8094).
+///
+/// `kant-ipfs` is the node this host runs when no kubo is up: it speaks the
+/// DHT and bitswap and answers `GET /api/v0/block/get?arg=` and
+/// `POST /api/v0/cat?arg=`. The service's `IPFS_NODE_API` is empty on this
+/// host, so without this source a CID held only by a remote Bitswap peer
+/// answered 404.
+pub fn kant_api() -> String {
+    std::env::var("KANT_IPFS_API")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| "http://127.0.0.1:8094".to_string())
+        .trim_end_matches('/')
+        .to_string()
+}
+
 /// Is this a CID at all?
 ///
 /// A string that does not parse is answered without asking the node or a
@@ -172,6 +189,13 @@ pub async fn block(cid: &str) -> Result<Block, String> {
     match from_node_fetch(cid).await {
         Ok(bytes) => return cache(cid, bytes, Source::Node),
         Err(e) => errors.push(format!("node network {}: {}", node_api(), e)),
+    }
+
+    // The Rust IPFS node (kant-ipfs): DHT provider lookup, then bitswap. This
+    // is the working network path when no kubo node runs on this host.
+    match from_kant(cid).await {
+        Ok(bytes) => return cache(cid, bytes, Source::Node),
+        Err(e) => errors.push(format!("kant node {}: {}", kant_api(), e)),
     }
 
     for gateway in crate::ipfs_node::gateways() {
@@ -281,12 +305,33 @@ async fn from_node_fetch(cid: &str) -> Result<Vec<u8>, String> {
     read_block_response(response).await
 }
 
+/// `block/get` against the local Rust IPFS node, with retrieval enabled.
+///
+/// The node looks the CID up in the DHT, dials the providers, and pulls the
+/// block over bitswap. The request budget is longer than kubo's because the
+/// node's own provider discovery and dial can take tens of seconds on a cold
+/// cache; a verified answer is cached by [`cache`] and later reads are local.
+async fn from_kant(cid: &str) -> Result<Vec<u8>, String> {
+    let url = format!("{}/api/v0/block/get?arg={}", kant_api(), cid);
+    let response = CLIENT
+        .get(&url)
+        .timeout(Duration::from_secs(150))
+        .send()
+        .await
+        .map_err(|e| format!("unreachable: {}", e))?;
+    read_block_response(response).await
+}
+
 /// `?format=raw` against a gateway, so the bytes are the block itself and not
 /// a rendered file or a directory listing.
 async fn from_gateway(gateway: &str, cid: &str) -> Result<Vec<u8>, String> {
     let url = format!("{}/ipfs/{}?format=raw", gateway, cid);
     let response = CLIENT
         .get(&url)
+        // A gateway that has to fetch the block over bitswap can take longer
+        // than the 15 s client default; give it the same budget as a node
+        // fetch so a working gateway is not cut off mid-fetch.
+        .timeout(Duration::from_secs(45))
         .send()
         .await
         .map_err(|e| format!("unreachable: {}", e))?;
@@ -373,7 +418,7 @@ async fn read_block_response(response: reqwest::Response) -> Result<Vec<u8>, Str
 /// and the answer is never written to the store (it is not a block).
 pub async fn cat_from_node(cid: &str) -> Result<Vec<u8>, String> {
     let mut errors = Vec::new();
-    for api in [chroot_api(), node_api()] {
+    for api in [chroot_api(), node_api(), kant_api()] {
         match cat_at(&api, cid).await {
             Ok(bytes) => return Ok(bytes),
             Err(e) => errors.push(format!("{}: {}", api, e)),
@@ -405,6 +450,100 @@ async fn cat_at(api: &str, cid: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
+/// Join a chunked UnixFS file from this node's own store.
+///
+/// A file larger than one 256 KiB chunk is a dag-pb root whose links name the
+/// leaves. kubo's `cat` used to walk that tree, so without kubo the store
+/// answered with the root block (108 bytes of framing) instead of the file.
+/// This walks the links in order and joins the leaves, reading only blocks
+/// that are already in flatfs — nothing is fetched here.
+fn assemble_from_store(cid: &str) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    join_tree(cid, &mut out, 0)?;
+    Ok(out)
+}
+
+fn join_tree(cid: &str, out: &mut Vec<u8>, depth: usize) -> Result<(), String> {
+    if depth > 64 {
+        return Err(format!("{}: the tree is deeper than 64 levels", cid));
+    }
+    let block = ipfs::ipfs_cat(cid).ok_or_else(|| format!("{} is not in the store", cid))?;
+    let links = ipfs::dag_links(cid, &block)?;
+    if links.is_empty() {
+        // A raw leaf is its own content; a dag-pb leaf keeps the content in
+        // the UnixFS Data field, which is framing this has to strip.
+        let codec = cid.parse::<Cid>().map(|c| c.codec()).unwrap_or(0);
+        if codec == 0x70 {
+            out.extend_from_slice(&unixfs_content(&block)?);
+        } else {
+            out.extend_from_slice(&block);
+        }
+        if out.len() as u64 > MAX_FILE_BYTES {
+            return Err(format!(
+                "assembled bytes exceed the {} byte file cap",
+                MAX_FILE_BYTES
+            ));
+        }
+        return Ok(());
+    }
+    for link in links {
+        join_tree(&link, out, depth + 1)?;
+    }
+    Ok(())
+}
+
+/// The UnixFS content bytes of a dag-pb leaf: node field 1 (`Data`) holds the
+/// UnixFS message, and its field 1 (`Data`) holds the content.
+fn unixfs_content(block: &[u8]) -> Result<Vec<u8>, String> {
+    let node_data = pb_bytes(block, 1).ok_or_else(|| "dag-pb node carries no Data field".to_string())?;
+    Ok(pb_bytes(node_data, 1).map(<[u8]>::to_vec).unwrap_or_default())
+}
+
+/// The bytes of one protobuf field, or `None` when it is absent.
+fn pb_bytes(buf: &[u8], wanted: u64) -> Option<&[u8]> {
+    let mut at = 0usize;
+    while at < buf.len() {
+        let (key, next) = pb_varint(buf, at)?;
+        at = next;
+        match key & 7 {
+            0 => at = pb_varint(buf, at)?.1,
+            1 => at = at.checked_add(8)?,
+            5 => at = at.checked_add(4)?,
+            2 => {
+                let (len, next) = pb_varint(buf, at)?;
+                let start = next;
+                let end = start.checked_add(len as usize)?;
+                if end > buf.len() {
+                    return None;
+                }
+                if key >> 3 == wanted {
+                    return Some(&buf[start..end]);
+                }
+                at = end;
+            }
+            _ => return None,
+        }
+    }
+    None
+}
+
+fn pb_varint(buf: &[u8], mut at: usize) -> Option<(u64, usize)> {
+    let mut value = 0u64;
+    let mut shift = 0u32;
+    loop {
+        let byte = *buf.get(at)?;
+        at += 1;
+        value |= u64::from(byte & 0x7f) << shift;
+        if byte & 0x80 == 0 {
+            return Some((value, at));
+        }
+        shift += 7;
+        if shift > 63 {
+            return None;
+        }
+    }
+}
+
 /// The bytes of the file `cid` names, and where they came from.
 ///
 /// A raw leaf (codec 0x55) is its own content, and a block found in this
@@ -432,10 +571,16 @@ pub async fn file_bytes(cid: &str) -> Result<(Vec<u8>, Source), String> {
             }
             if block.source == Source::Store {
                 // A chunked dag-pb file cached block-by-block is only its
-                // root wrapper in the store; the content lives on whichever
-                // node holds the leaves. Ask them before serving framing
-                // bytes as if they were the file.
-                if (block.bytes.len() as u64) != size {
+                // root wrapper in the store; the content lives in the leaves
+                // its links name. Join those from this store first — the node
+                // owns the bytes and must not need kubo's `cat` to read back
+                // what it wrote.
+                    if (block.bytes.len() as u64) != size {
+                    if let Ok(bytes) = assemble_from_store(cid) {
+                        if bytes.len() as u64 == size {
+                            return Ok((bytes, Source::Store));
+                        }
+                    }
                     if let Ok(bytes) = cat_from_node(cid).await {
                         if bytes.len() as u64 <= MAX_FILE_BYTES {
                             return Ok((bytes, Source::Node));
@@ -443,6 +588,16 @@ pub async fn file_bytes(cid: &str) -> Result<(Vec<u8>, Source), String> {
                     }
                 }
                 return Ok((block.bytes, block.source));
+            }
+            // A block fetched from the network is in the store now (cache).
+            // An inline dag-pb file is framing plus content: join it from the
+            // store the same way a cached block is joined.
+            if (block.bytes.len() as u64) != size {
+                if let Ok(bytes) = assemble_from_store(cid) {
+                    if bytes.len() as u64 == size {
+                        return Ok((bytes, block.source));
+                    }
+                }
             }
             match cat_from_node(cid).await {
                 Ok(bytes) if bytes.len() as u64 <= MAX_FILE_BYTES => Ok((bytes, Source::Node)),
@@ -599,6 +754,10 @@ pub fn render_listing(cid: &str, path: &[String], entries: &[Entry], source: Sou
     } else {
         path.join("/")
     };
+    // A directory of large files cannot be fetched through `/ipfs/{cid}`
+    // one file at a time (the 8 MiB file cap), so point at the background
+    // download page for this directory.
+    let download = format!("{}/ipfs/download?cid={}", base, cid);
 
     let mut rows = String::new();
     if !path.is_empty() {
@@ -643,13 +802,14 @@ a.cid{{color:#55677c}}
 .empty{{color:#6f8296;text-align:center;padding:2rem}}
 </style></head><body><main>
 <h1>{title}</h1>
-<p class="src">{count} entries · served from the {source} · <a href="{parent}">up</a></p>
+<p class="src">{count} entries · served from the {source} · <a href="{parent}">up</a> · <a href="{download}">background download</a></p>
 <table>{rows}</table>
 </main></body></html>"#,
         title = crate::view::html_escape(&title),
         count = entries.len(),
         source = source.as_str(),
         parent = crate::view::html_escape(&parent),
+        download = crate::view::html_escape(&download),
         rows = rows,
     )
 }

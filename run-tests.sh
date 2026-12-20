@@ -16,16 +16,29 @@ curl -s "$BASE_URL/" | grep -q "Kant Pastebin" && echo "✅ Home page loads" || 
 # Test 2: Create Paste
 echo ""
 echo "📤 Test 2: Create Paste"
-PASTE_RESPONSE=$(curl -s -X POST "$BASE_URL/paste" \
-    -H "Content-Type: application/json" \
-    -d '{"title":"Test","content":"test content"}')
-PASTE_ID=$(echo "$PASTE_RESPONSE" | jq -r '.id')
-echo "✅ Created: $PASTE_ID"
+# Posting needs an agent (spool header `Author:`). Export PASTEBIN_TOKEN with a
+# bearer token from POST /api/login; without one the write tests are skipped
+# rather than failing, since an anonymous post is now a 401 by design.
+PASTE_ID=""
+if [ -n "${PASTEBIN_TOKEN:-}" ]; then
+    PASTE_RESPONSE=$(curl -s -X POST "$BASE_URL/paste" \
+        -H "Content-Type: application/json" \
+        -H "Authorization: Bearer $PASTEBIN_TOKEN" \
+        -d '{"title":"Test","content":"test content"}')
+    PASTE_ID=$(echo "$PASTE_RESPONSE" | jq -r '.id')
+    echo "✅ Created: $PASTE_ID"
+else
+    echo "⏭  skipped: set PASTEBIN_TOKEN (POST /api/login) to test writes"
+fi
 
 # Test 3: Get Paste
 echo ""
 echo "📥 Test 3: Get Paste"
-curl -s "$BASE_URL/paste/$PASTE_ID" | grep -q "test content" && echo "✅ Paste retrieved" || echo "❌ Failed"
+if [ -n "$PASTE_ID" ]; then
+    curl -s "$BASE_URL/paste/$PASTE_ID" | grep -q "test content" && echo "✅ Paste retrieved" || echo "❌ Failed"
+else
+    echo "⏭  skipped: no paste to fetch"
+fi
 
 # Test 4: Browse
 echo ""

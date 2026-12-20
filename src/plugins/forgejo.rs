@@ -30,12 +30,7 @@ impl Plugin for ForgejoPlugin {
 
         match action {
             "detect" => {
-                let is_forgejo = content.contains("forgejo")
-                    || content.contains("gitea")
-                    || content.contains("forgejo.org")
-                    || content.contains("/issues/")
-                    || content.contains("/pulls/")
-                    || content.contains("/pull/");
+                let is_forgejo = is_forgejo(&content);
                 result.insert("is_forgejo".into(), is_forgejo.to_string());
                 if is_forgejo {
                     result.insert(
@@ -59,6 +54,16 @@ impl Plugin for ForgejoPlugin {
 
         Ok(result)
     }
+}
+
+pub fn is_forgejo(content: &str) -> bool {
+    content.contains("forgejo")
+        || content.contains("gitea")
+        || content.contains("forgejo.org")
+        || content.contains("/issues/")
+        || content.contains("/pulls/")
+        || content.contains("/pull/")
+        || content.contains("[[forgejo]]")
 }
 
 pub fn render_forgejo_tile_html(paste_id: &str, base_path: &str) -> String {

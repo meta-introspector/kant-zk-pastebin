@@ -1,0 +1,26 @@
+[package]
+name = "kant-ipfs"
+version = "0.1.0"
+edition = "2021"
+description = "Kant's own IPFS server in Rust: bitswap + Kademlia DHT + HTTP gateway. No kubo."
+license = "MIT"
+
+[[bin]]
+name = "kant-ipfs"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+cid = "0.11"
+data-encoding = "2"
+futures = "0.3"
+sha2 = "0.10"
+serde_json = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "fs", "time", "signal", "sync"] }
+rust-ipfs = { path = "vendor-rust-ipfs", default-features = false, features = ["tcp", "quic", "dns", "noise", "tls", "ed25519", "upnp", "websocket"] }
+
+[profile.release]
+opt-level = 2
+debug = false

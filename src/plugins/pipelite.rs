@@ -30,10 +30,7 @@ impl Plugin for PipelitePlugin {
 
         match action {
             "detect" => {
-                let is_pipelite = content.contains("[[pipelines]]")
-                    || content.contains("[pipelines]")
-                    || content.contains("pipelite")
-                    || content.contains("pipeline:");
+                let is_pipelite = is_pipelite(&content);
                 result.insert("is_pipelite".into(), is_pipelite.to_string());
                 if is_pipelite {
                     result.insert(
@@ -57,6 +54,14 @@ impl Plugin for PipelitePlugin {
 
         Ok(result)
     }
+}
+
+pub fn is_pipelite(content: &str) -> bool {
+    content.contains("[[pipelite]]")
+        || content.contains("pipelite")
+        || content.contains("[[pipelines]]")
+        || content.contains("[pipelines]")
+        || content.contains("pipeline:")
 }
 
 pub fn render_pipelite_tile_html(paste_id: &str, base_path: &str) -> String {

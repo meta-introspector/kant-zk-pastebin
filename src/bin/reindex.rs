@@ -91,6 +91,9 @@ fn main() {
         let size = content.len();
 
         let idx = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
             id: base.to_string(),
             title,
             description: Some(description),

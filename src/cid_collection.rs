@@ -261,6 +261,9 @@ pub fn index_spool(spool_dir: &str, dry_run: bool) -> std::io::Result<IndexRepor
         }
 
         let row = PasteIndex {
+            author: String::new(),
+            client: String::new(),
+            user_agent: String::new(),
             id: id.to_string(),
             title: if header.title.trim().is_empty() {
                 id.to_string()

@@ -94,6 +94,75 @@ a series already handed out stays readable by whoever holds a matching
 identity. TTL, not revocation, is the only lever in the publish lattice, and
 this follows it.
 
+## Carrying something that is not a tile
+
+A series can also hold a file: a chroot rootfs, a tarball, a binary. Two flags
+do it, and no new subcommand was invented for it.
+
+```bash
+# only these tiles, plus one file sealed as a member
+tile-series pack --only post,request \
+                 --bundle /mnt/data3/kant/tile-chroot/tile-post-v3/tile-post-v3-20261201.tar.zst \
+                 --out … --series tile-post-v3-20261201
+```
+
+`--only a,b,c` filters `/api/tiles` by name. `--bundle PATH[:NAME]` seals any
+file as item `NNNN.age`; the item is recorded as `tile: "bundle/<name>"` with a
+`file` and a `media` field, and `assemble` writes it back under `layer-payload/`
+as `NNNN-<name>` instead of as a tile record. The name is checked for path
+separators when the manifest is read, so a manifest cannot name a file outside
+the output directory.
+
+The chroot post of 2026-12-01 is the worked example: 4 tile records + one 78 MB
+`tar.zst` whose rootfs serves `/tile/post` with the pastebin gone
+(`PASTEBIN_BASE=http://127.0.0.1:1`), built by `tools/tile-chroot.py`. Series CIDs
+for that run:
+
+| what | CID |
+|---|---|
+| series sheet (`series.json`) | `bafkreicc2kgyvqiyrcrqppailjzh5rvr44xzps32uw6xcrwvpndyvvelh4` |
+| public layer root | `bafyreievmowgpeh6yjksmkwhblh2sgkx3e2cg6rkwrthwxrj64fyyl6bim` |
+| payload layer root | `bafyreic7skty7gytz3gdbxcdn4o6uonzny7gvpx2lxcwurxvelhcqk4p2y` |
+| bundle ciphertext | `bafybeiap6pont4fg7lspvlczeqykotr2yki34i3uqshia24mhd4bnpv44a` |
+
+`verify` says `5 items, 2 layers, 0 hash mismatches, 0 unreachable`, and
+`assemble` returns the tarball with the same sha256 it went in with
+(`376dcb27…b690c`).
+
+### Two things that only break on a large member
+
+* **kubo will not take a block over 2 MiB.** `block/put` answers `produced block
+  is over 2MiB`; `--allow-big-block` would store a block no other peer can
+  exchange, which is an address nobody can fetch. `pack` now uses `/api/v0/add`
+  (UnixFS, `raw-leaves=true`) for bundle members, so the member is a normal file
+  CID a gateway and a stranger's node both understand.
+* **Feeding `age` inline deadlocks.** `age` reads stdin and writes stdout
+  through one-buffer pipes: write 78 MB of plaintext inline and the child stops
+  reading stdin once its own stdout fills, while nothing drains stdout until the
+  child is reaped. A 1 KB tile record never reaches that size. `series::run_age`
+  now feeds stdin from a thread and lets `wait_with_output` drain the rest, for
+  both `encrypt` and `decrypt` — assemble hits the same wall in the other
+  direction.
+
+One more cap to know about: `ipfs_get::file_bytes` is the *service* path and
+refuses a file over 8 MiB so a stranger's CID cannot make a paste render an
+unbounded body. `tile-series` verification and assembly therefore fall back to
+the local node's `cat` with an explicit 512 MiB budget — the member's size is in
+the manifest already, so the budget guards against a wrong CID, not the member.
+
+## A copy on NORA
+
+The same tarball is on the local NORA instance, which is where this box keeps
+artefacts it does not want to lose:
+
+```
+/raw/pastebin/tile-post-v3/tile-post-v3-20261201.tar.zst   201, read back identical
+/raw/pastebin/tile-post-v3/meta.json                        sha256, tiles, python, store paths
+```
+
+Reads and writes are public on that instance (`registries = cargo, raw`, auth
+off), so treat those paths as published, not private.
+
 ## Publishing to Cloudflare is blocked on a credential
 
 `publish` needs `CLOUDFLARE_API_TOKEN` (or `CF_API_TOKEN`) and `wrangler`; the
@@ -108,6 +177,20 @@ tile-series: not published: CLOUDFLARE_API_TOKEN (or CF_API_TOKEN) is unset
 That is the only unfinished step. Everything the collector needs is already
 public over IPFS, so the series is usable before R2 is written to; R2 is the
 durable sealed mirror, not the front door.
+
+With a token that authenticates but lacks the R2 scope, the run gets further and
+still fails, measured 2026-12-01:
+
+```
+Creating object "tiles/<series>/items/0001.age" in bucket "kant-tile-series".
+✘ [ERROR] Failed to fetch /accounts/<acct>/r2/buckets/kant-tile-series/objects/…
+  - 403: Forbidden; {"success":false,"errors":[{"code":10000,"message":"Authentication error"}]}
+```
+
+`wrangler r2 bucket list` shows the same thing by omission: the account table
+prints, no buckets follow. The fix is on the token, not in this code — give it
+**Workers R2 Storage: Edit** for the account (and `User Details: Read` if the
+no-email notice is unwanted), then re-run `publish` with no other change.
 
 ## Limits, stated
 

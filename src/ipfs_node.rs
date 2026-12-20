@@ -311,7 +311,7 @@ pub fn gateways() -> Vec<String> {
     std::env::var("IPFS_GATEWAYS")
         .ok()
         .filter(|s| !s.trim().is_empty())
-        .unwrap_or_else(|| "https://ipfs.io,https://dweb.link,https://gateway.pinata.cloud".into())
+        .unwrap_or_else(|| "https://ipfs.io,https://dweb.link,https://gateway.pinata.cloud,https://ipfs.filebase.io".into())
         .split(',')
         .map(|s| s.trim().trim_end_matches('/').to_string())
         .filter(|s| !s.is_empty())

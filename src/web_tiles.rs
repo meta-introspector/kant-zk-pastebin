@@ -805,6 +805,10 @@ impl Generated {
             ],
             source: file.display().to_string(),
             hydration,
+            // A generated proxy mount forwards to an upstream that answers its
+            // own auth; this host runs nothing of its own for it.
+            auth: None,
+            forward_auth: false,
         });
     }
 }

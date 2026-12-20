@@ -227,7 +227,7 @@ fn render_run_from_pool(content: &str) -> String {
 
 // ── Rendering ─────────────────────────────────────────────────────────
 
-fn render_tile_html(content: &str, base_path: &str, paste_id: &str) -> String {
+pub fn render_tile_html(content: &str, base_path: &str, paste_id: &str) -> String {
     let summary = parse_tile(content)
         .map(|t| render_counts(&t))
         .unwrap_or_else(|| "<p>This paste has no run summary attached.</p>".to_string());

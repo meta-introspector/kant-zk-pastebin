@@ -34,6 +34,9 @@ multibase = "0.9"
 actix-multipart = "0.7"
 anyhow = "1.0"
 mime_guess = "2"
+# QR matrices for the multi-symbol transfer tile and its CLI; no image or svg
+# feature — the matrix is handed to the client as runs, not as a bitmap.
+qrcode = { version = "0.14", default-features = false }
 thiserror = "1.0"
 # mesh.rs (lib code) needs both of these; they were previously absent
 # or misfiled under [dev-dependencies], so the lib failed to compile.
@@ -51,6 +54,10 @@ utoipa-swagger-ui = { version = "6", features = ["actix-web"] }
 clap = { version = "4", features = ["derive"] }
 walkdir = "2"
 libloading = "0.8"
+# Room control plane: room witness/invite verbs shared with the zos-room-plugin
+# cdylib, and ChaCha20-Poly1305 for encrypting room pastes on IPFS.
+zos-plugin-room = { path = "zos-room-plugin" }
+chacha20poly1305 = "0.10"
 regex-lite = "0.1"
 
 # Tile isolation: namespace management, chroot execution, dlmopen
@@ -130,3 +137,14 @@ path = "src/bin/agent_fabric.rs"
 [[bin]]
 name = "github-actions-api"
 path = "src/bin/github_actions_api.rs"
+
+# The private paste -> redact -> age encrypt -> IPFS + Cloudflare R2 pipeline.
+[[bin]]
+name = "paste-publish"
+path = "src/bin/paste-publish.rs"
+
+# Rust HTTP control plane for rooms: create/join/link rooms, read room posts,
+# and dispose posts into encrypted pastes on IPFS.
+[[bin]]
+name = "room-control"
+path = "src/bin/room-control.rs"

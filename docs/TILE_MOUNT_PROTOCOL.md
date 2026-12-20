@@ -216,6 +216,41 @@ endpoint requires a loopback peer and `KANT_TILE_PUBLISH_TOKEN` in
 path is a file in a mount directory, which also needs no restart. Two ways,
 one table.
 
+## Running one: a tile as an actuator
+
+A mount that runs code — `exec`, or a `cdylib` — is a view when it is read and
+an act when it is written to. So `GET /tile/<name>` answers anyone, and
+`POST /tile/<name>/<tail>` needs a session. Publishing and executing are the
+same authority, so they are guarded by the same secret: the deployment's
+`KANT_TILE_PUBLISH_TOKEN`.
+
+A browser logs in once and keeps a cookie:
+
+```bash
+curl -c jar -X POST http://127.0.0.1:8090/pastebin/api/tiles/login \
+  -H 'content-type: application/json' -d '{"token":"'"$KANT_TILE_PUBLISH_TOKEN"'"}'
+curl -b jar -X POST http://127.0.0.1:8090/pastebin/tile/repo-onboard/vendormod_deps \
+  -H 'content-type: application/json' -d '{"worktree":"/mnt/data1/2023/07/06/magmide"}'
+```
+
+The cookie is `kant_tile_session=<expiry>.<mac>` — `HttpOnly`, `SameSite=Strict`,
+30 days, and no session table: the mac is keyed by the token, so a restart keeps
+every cookie that has not expired and no cookie can be minted without the token.
+A script may skip the login and send `x-tile-token` on each call.
+`POST /api/tiles/logout` clears the cookie.
+
+Two consequences worth knowing. A mount whose *read* is itself an act declares
+`"auth": "session"` in its document and is gated for `GET` too. And composition
+is not a way around the guard: a `<kant-tile>` marker inside another tile's body
+is not inlined when the nested mount is gated and the page request carried no
+session, so a paste naming an actuator cannot execute one for a viewer without
+one.
+
+The tile supplies the login box itself. The repo-onboard tile's `run` button
+posts to `/tile/repo-onboard/<op>` and, on a `401`, opens a token field in that
+row; the token goes to `/api/tiles/login` and the run is retried with the
+cookie. The tile never stores it, and the paste never carries it.
+
 ## Web tiles: the nginx tree, mounted
 
 A host's web surfaces are already written down once — as nginx config. The

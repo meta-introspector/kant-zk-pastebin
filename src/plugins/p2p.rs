@@ -77,6 +77,50 @@ impl P2pPlugin {
     }
 }
 
+fn html_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
+/// A paste is this tile when it names it (`[[p2p]]` / libp2p) or carries at
+/// least one parseable frame (`tag:witness64hex:index:total:payloadhex`).
+pub fn is_p2p(content: &str) -> bool {
+    content.contains("[[p2p]]")
+        || content.contains("libp2p")
+        || !parse_multiple_frames(content).is_empty()
+}
+
+pub fn render_p2p_tile_html(paste_id: &str, base_path: &str) -> String {
+    let id = html_escape(paste_id);
+    let base = html_escape(base_path);
+    format!(
+        r##"<div class="p2p-tile" style="background:#1a1a2e;border:1px solid #2ecc71;border-radius:8px;padding:15px;margin:15px 0;font-family:monospace">
+<h3 style="color:#2ecc71;margin:0 0 10px 0">📡 P2P Frames</h3>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="p2p-btn" onclick="runP2p('{id}','frame')" style="background:#2ecc71;color:#000;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">🎞 Frame</button>
+<button class="p2p-btn" onclick="runP2p('{id}','frames')" style="background:#00aaff;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">🎞 Frames</button>
+<button class="p2p-btn" onclick="runP2p('{id}','ping')" style="background:#9933ff;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">🏓 Ping</button>
+</div>
+<pre id="p2p-output-{id}" style="background:#0d0d1a;padding:10px;border-radius:4px;margin-top:10px;max-height:300px;overflow:auto;font-size:12px;display:none;white-space:pre-wrap"></pre>
+</div>
+<script>
+function runP2p(id,action){{
+  const pre=document.getElementById('p2p-output-'+id);
+  if(!pre)return;
+  pre.style.display='block';
+  pre.textContent='⏳ Running...';
+  fetch('{base}/plugin/p2p/'+id,{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{action:action}})}})
+  .then(r=>r.json())
+  .then(data=>{{const txt=Object.entries(data).map(([k,v])=>k+': '+v).join('\n');pre.textContent=txt||'done';}})
+  .catch(err=>{{pre.textContent='❌ '+err;}});
+}}
+</script>"##
+    )
+}
+
 impl Plugin for P2pPlugin {
     fn name(&self) -> &str {
         "p2p"
@@ -102,6 +146,22 @@ impl Plugin for P2pPlugin {
         let mut result = HashMap::new();
 
         match action {
+            "detect" => {
+                let hit = is_p2p(&content);
+                result.insert("is_p2p".into(), hit.to_string());
+                result.insert("action".into(), "detect".into());
+                if hit {
+                    let base = input
+                        .extra
+                        .get("base_path")
+                        .map(|s| s.as_str())
+                        .unwrap_or("");
+                    result.insert(
+                        "tile_html".into(),
+                        render_p2p_tile_html(&input.id, base),
+                    );
+                }
+            }
             "frame" => {
                 let frame = match parse_p2p_frame(&content) {
                     Ok(f) => {

@@ -48,6 +48,14 @@ pub struct Item {
     pub cipher_bytes: u64,
     pub sha256_plain: String,
     pub sha256_cipher: String,
+    /// What the decrypted bytes are, when they are not a tile record. A
+    /// `bundle` member is a file a collector should write out with its own
+    /// name — the chroot tarball is the case this exists for.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media: Option<String>,
+    /// The file name to write when assembling; absent means `<n>-<tile>.json`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
 }
 
 /// A subset of the series, named by its own root.
@@ -117,65 +125,57 @@ pub fn layer_bytes(series: &str, layer: &str, members: &[(u32, String)]) -> Vec<
 /// Seal `plain` to an age recipient. The result is authenticated ciphertext:
 /// a truncated or edited blob fails to decrypt rather than decrypting to
 /// something else.
-pub fn encrypt(recipient: &str, plain: &[u8]) -> Result<Vec<u8>, String> {
-    if !recipient.starts_with("age1") {
-        return Err(format!("not an age recipient: {recipient:?}"));
-    }
+/// Run age with `input` on stdin and return its stdout.
+///
+/// Both directions come through here because both deadlock without it: the
+/// child reads stdin and writes stdout through pipes of one buffer each. Write
+/// the input inline and it stalls as soon as the child's stdout pipe fills —
+/// age stops reading stdin, and nothing drains stdout until it is reaped. A
+/// tile record is smaller than the buffer; a chroot tarball is 78 MB of it, so
+/// the feed runs on its own thread while `wait_with_output` drains the rest.
+fn run_age(args: &[&str], input: &[u8]) -> Result<Vec<u8>, String> {
     let mut child = Command::new("age")
-        .arg("-r")
-        .arg(recipient)
+        .args(args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
         .map_err(|e| format!("could not run age: {e}"))?;
-    child
-        .stdin
-        .take()
-        .ok_or("age stdin unavailable")?
-        .write_all(plain)
-        .map_err(|e| format!("writing to age: {e}"))?;
+    let mut stdin = child.stdin.take().ok_or("age stdin unavailable")?;
+    let buffer = input.to_vec();
+    let writer = std::thread::spawn(move || {
+        stdin
+            .write_all(&buffer)
+            .map_err(|e| format!("writing to age: {e}"))
+    });
     let out = child
         .wait_with_output()
         .map_err(|e| format!("waiting for age: {e}"))?;
+    writer
+        .join()
+        .map_err(|_| "age writer thread panicked".to_string())??;
     if !out.status.success() {
         return Err(format!(
             "age refused: {}",
             String::from_utf8_lossy(&out.stderr).trim()
         ));
-    }
-    if out.stdout.is_empty() {
-        return Err("age produced no ciphertext".into());
     }
     Ok(out.stdout)
 }
 
-pub fn decrypt(identity: &str, cipher: &[u8]) -> Result<Vec<u8>, String> {
-    let mut child = Command::new("age")
-        .arg("-d")
-        .arg("-i")
-        .arg(identity)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("could not run age: {e}"))?;
-    child
-        .stdin
-        .take()
-        .ok_or("age stdin unavailable")?
-        .write_all(cipher)
-        .map_err(|e| format!("writing to age: {e}"))?;
-    let out = child
-        .wait_with_output()
-        .map_err(|e| format!("waiting for age: {e}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "age refused: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
+pub fn encrypt(recipient: &str, plain: &[u8]) -> Result<Vec<u8>, String> {
+    if !recipient.starts_with("age1") {
+        return Err(format!("not an age recipient: {recipient:?}"));
     }
-    Ok(out.stdout)
+    let cipher = run_age(&["-r", recipient], plain)?;
+    if cipher.is_empty() {
+        return Err("age produced no ciphertext".into());
+    }
+    Ok(cipher)
+}
+
+pub fn decrypt(identity: &str, cipher: &[u8]) -> Result<Vec<u8>, String> {
+    run_age(&["-d", "-i", identity], cipher)
 }
 
 /// The recipient in an `age-keygen` identity file, without reading a secret
@@ -228,6 +228,21 @@ pub fn check_manifest(m: &Manifest) -> Vec<String> {
         }
         if it.sha256_plain.len() != 64 || it.sha256_cipher.len() != 64 {
             bad.push(format!("item {} has a malformed sha256", it.n));
+        }
+        // A named file is written into the payload directory, so its name is
+        // checked here rather than trusted by assemble.
+        if let Some(file) = &it.file {
+            if file.trim().is_empty()
+                || file.contains('/')
+                || file.contains('\\')
+                || file == ".."
+                || file.starts_with('.')
+            {
+                bad.push(format!("item {} has an unsafe file name {file:?}", it.n));
+            }
+        }
+        if it.media.is_some() && it.file.is_none() {
+            bad.push(format!("item {} declares media but no file name", it.n));
         }
     }
     if m.items.is_empty() {
@@ -283,6 +298,8 @@ mod tests {
             cipher_bytes: 30,
             sha256_plain: "a".repeat(64),
             sha256_cipher: "b".repeat(64),
+            file: None,
+            media: None,
         }
     }
 

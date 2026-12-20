@@ -17,6 +17,7 @@ mod gallery;
 // The gallery's cards and marker, shared with the `@gallery` tile and with
 // `tiles/gallery-tile` (which compiles the same file as its cdylib).
 mod gallery_cards;
+mod erdfa_pad;
 mod handlers;
 // The vaicu desk: one page for search, tag, relate, enrich, fetch and build.
 mod modes;
@@ -29,6 +30,7 @@ mod spool_integrity;
 mod qr_forge;
 mod qr_telemetry;
 mod ipfs_daemon;
+mod ipfs_download;
 mod ipfs_get;
 mod ipfs_index;
 mod ipfs_node;
@@ -50,7 +52,9 @@ mod room_control;
 mod package_routes;
 mod rooms;
 mod search;
+mod search_config;
 mod search_core;
+mod search_sources;
 mod share;
 mod sheaf;
 mod storage;
@@ -1408,6 +1412,22 @@ async fn main() -> std::io::Result<()> {
 
     let openapi = ApiDoc::openapi();
     // Created outside the factory: one session table for every worker.
+    // The git index is walked once, off the request path: `/api/search` and
+    // `/git-search` then read rows instead of building them on the first
+    // query after a restart.
+    {
+        let budget = search_config::load().budgets.git_max_files;
+        std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_secs(2));
+            let started = std::time::Instant::now();
+            let (files, dirs) = git_mount::warm_index(budget);
+            log::info!(
+                "git index: {files} file(s) in {dirs} dir(s) in {:?}",
+                started.elapsed()
+            );
+        });
+    }
+
     let sessions = accounts::Sessions::new();
     // The tile guard needs the same table: a browser cookie minted by `/login`
     // is an agent identity, and only the map that issued it can verify it.
@@ -1538,6 +1558,17 @@ async fn main() -> std::io::Result<()> {
             .route("/api/xref", web::get().to(handlers::api_xref))
             .route("/xref/plan", web::get().to(handlers::xref_plan))
             .route("/surface/file", web::get().to(handlers::surface_file))
+            // Background download of large files: the status page, the start
+            // endpoint, and the saved file. Registered before `/ipfs/{cid}` so
+            // the literal `download` segment is not taken for a CID.
+            .route("/ipfs/download", web::get().to(handlers::ipfs_download_page))
+            .route("/ipfs/download", web::post().to(handlers::ipfs_download_start_form))
+            .route(
+                "/ipfs-downloaded/{root}/{name}",
+                web::get().to(handlers::ipfs_downloaded_file),
+            )
+            .route("/api/ipfs/download", web::get().to(handlers::api_ipfs_download_status))
+            .route("/api/ipfs/download", web::post().to(handlers::api_ipfs_download_start))
             .route("/ipfs/{cid}", web::get().to(handlers::ipfs_proxy))
             // A path inside the DAG `cid` names, so a directory listing's links
             // are followed rather than resolved by hand.
@@ -1580,6 +1611,10 @@ async fn main() -> std::io::Result<()> {
             .route("/blackboard/stop", web::post().to(blackboards::blackboard_tile_stop))
             .route("/gallery", web::get().to(gallery::gallery))
             .route("/gallery/img/{qid}", web::get().to(handlers::gallery_image))
+            .route("/gallery/mint", web::post().to(handlers::gallery_mint))
+            .route("/pad", web::get().to(erdfa_pad::pad_page))
+            .route("/pad/", web::get().to(erdfa_pad::pad_page))
+            .route("/pad/pkg/{file}", web::get().to(erdfa_pad::pad_asset))
             .route("/render/{filename}", web::get().to(gallery::render_file))
             .route("/upload-archive", web::post().to(handlers::upload_archive))
             .route(
@@ -1648,6 +1683,15 @@ async fn main() -> std::io::Result<()> {
                 web::post().to(handlers::api_search_results_chunks),
             )
             .route("/api/search-doc", web::get().to(handlers::search_doc))
+            .route(
+                "/api/search-config",
+                web::get().to(search_config::api_get),
+            )
+            .route(
+                "/api/search-config",
+                web::post().to(search_config::api_post),
+            )
+            .route("/search-config", web::get().to(search_config::page))
             .route("/api/similar/{id}", web::get().to(handlers::api_similar))
             .route("/api/bundle", web::post().to(handlers::api_bundle))
             .route("/plugin/{name}/{id}", web::post().to(handlers::run_plugin))

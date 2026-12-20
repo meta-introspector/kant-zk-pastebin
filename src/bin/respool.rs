@@ -393,6 +393,9 @@ fn run(options: &Options) -> Result<(), String> {
 
         let size = body.map_or(bytes.len(), |body| body.len());
         let index_entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
             id: id.clone(),
             title: header
                 .as_ref()
@@ -606,6 +609,9 @@ fn rebuild_index(dir: &Path) -> Result<(), String> {
         }
 
         let entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
             id: stem.to_string(),
             title,
             description: header

@@ -203,6 +203,9 @@ fn main() {
             let ngrams = tagging::extract_ngrams(&content, 2, 5);
 
             let idx = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
                 id: base_id,
                 title,
                 description: Some(description),

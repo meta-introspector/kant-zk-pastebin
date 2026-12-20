@@ -23,7 +23,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use actix_web::HttpRequest;
@@ -316,6 +316,178 @@ pub fn publish_allowed(req: &HttpRequest) -> Result<(), (u16, String)> {
     Ok(())
 }
 
+// ── Tile execution sessions ───────────────────────────────────────────────
+
+/// The cookie a browser carries after one login with the deployment's token.
+///
+/// Executing a mount is the same authority as publishing one — a document names
+/// a program, and the program runs as this process — so it is guarded by the
+/// same secret, `KANT_TILE_PUBLISH_TOKEN`, exchanged once for this cookie.
+pub const SESSION_COOKIE: &str = "kant_tile_session";
+
+/// Long enough that a person logs in once per browser rather than once per run;
+/// short enough that a cookie on a shared machine is not forever.
+pub const SESSION_LIFETIME_SECS: i64 = 30 * 24 * 60 * 60;
+
+fn now_secs() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs() as i64)
+        .unwrap_or(0)
+}
+
+/// `<expires>.<mac>`: no session table, and a restart keeps every cookie that
+/// has not expired. The mac is keyed by the token, which is what makes it
+/// unforgeable rather than merely obscure.
+pub fn session_value(token: &str, expires_at: i64) -> String {
+    format!("{expires_at}.{}", session_mac(token, expires_at))
+}
+
+fn session_mac(token: &str, expires_at: i64) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hasher = Sha256::new();
+    hasher.update(b"kant-tile-session\0");
+    hasher.update(token.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(expires_at.to_string().as_bytes());
+    format!("{:x}", hasher.finalize())
+}
+
+/// A cookie the browser can carry to the next run, or two empty strings when
+/// the deployment never opted in.
+pub fn login_cookie() -> (String, i64) {
+    let token = exec_token();
+    let expires_at = now_secs() + SESSION_LIFETIME_SECS;
+    let value = session_value(&token, expires_at);
+    (
+        format!(
+            "{SESSION_COOKIE}={value}; Path=/; Max-Age={SESSION_LIFETIME_SECS}; HttpOnly; SameSite=Strict"
+        ),
+        expires_at,
+    )
+}
+
+pub fn logout_cookie() -> String {
+    format!("{SESSION_COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict")
+}
+
+pub fn exec_token() -> String {
+    std::env::var("KANT_TILE_PUBLISH_TOKEN").unwrap_or_default()
+}
+
+/// Does `given` match the deployment's token? Constant time, and an unset token
+/// matches nothing rather than everything.
+pub fn token_matches(given: &str) -> bool {
+    let token = exec_token();
+    !token.is_empty() && same(given, &token)
+}
+
+/// What a caller without any identity is told. Three ways in, and the first is
+/// the ordinary one: an agent account, which anybody may create at `/account`.
+pub const NEEDS_SESSION: &str = "tile execution needs an identity: log in at /login with an agent account (create one at /account — registration is open), and a script may send that account's token as `Authorization: Bearer <token>`; the deployment token (POST /api/tiles/login, or x-tile-token) still works";
+
+/// The live agent sessions, shared with this module because a browser cookie is
+/// only meaningful to the map that issued it. A bearer token needs nothing from
+/// here: it is checked against the accounts file.
+static AGENTS: OnceLock<crate::accounts::Sessions> = OnceLock::new();
+
+/// Called once by `main`, with the same `Sessions` the login handlers use.
+pub fn install_agents(sessions: crate::accounts::Sessions) {
+    let _ = AGENTS.set(sessions);
+}
+
+/// The self-registered account behind this request, if any. An agent is its own
+/// identity, so no deployment secret is involved: `Authorization: Bearer` for a
+/// script, the `kant_session` cookie for a browser that logged in at `/login`.
+pub fn agent_identity(req: &HttpRequest) -> Option<String> {
+    if let Some(value) = req
+        .headers()
+        .get("authorization")
+        .and_then(|value| value.to_str().ok())
+    {
+        let value = value.trim();
+        let token = value
+            .strip_prefix("Bearer ")
+            .or_else(|| value.strip_prefix("bearer "))
+            .unwrap_or("")
+            .trim();
+        if !token.is_empty() {
+            if let Some(name) = crate::accounts::agent_for_token(token) {
+                return Some(name);
+            }
+        }
+    }
+    let cookie = cookie_named(req, crate::accounts::SESSION_COOKIE)?;
+    AGENTS
+        .get()
+        .and_then(|sessions| sessions.lookup(&cookie))
+}
+
+/// Check one cookie value against the token at `now`. Pure, so the expiry and
+/// tamper cases are tested without an `HttpRequest`.
+pub fn session_ok(value: &str, token: &str, now: i64) -> Result<i64, (u16, String)> {
+    let Some((expires, mac)) = value.split_once('.') else {
+        return Err((401, NEEDS_SESSION.to_string()));
+    };
+    let Ok(expires_at) = expires.parse::<i64>() else {
+        return Err((401, NEEDS_SESSION.to_string()));
+    };
+    if !same(mac.trim(), &session_mac(token, expires_at)) {
+        return Err((401, NEEDS_SESSION.to_string()));
+    }
+    if expires_at <= now {
+        return Err((401, "the tile session expired: log in again".to_string()));
+    }
+    Ok(expires_at)
+}
+
+fn cookie_named(req: &HttpRequest, name: &str) -> Option<String> {
+    for header in req.headers().get_all("cookie") {
+        let Ok(text) = header.to_str() else { continue };
+        for part in text.split(';') {
+            if let Some((key, value)) = part.split_once('=') {
+                if key.trim() == name {
+                    return Some(value.trim().to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// May this request run a mount that executes code?
+///
+/// Three doors, and the first two are the deployment's: the token in
+/// `x-tile-token`, or the cookie `/api/tiles/login` minted from it. The third is
+/// the agent's own: an account it registered itself, carried as a bearer token
+/// or as the session cookie of a browser login. Nothing about the third needs a
+/// secret this host hands out.
+pub fn session_allowed(req: &HttpRequest) -> Result<i64, (u16, String)> {
+    let token = exec_token();
+    if !token.is_empty() {
+        let carried = req
+            .headers()
+            .get("x-tile-token")
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or("");
+        if !carried.is_empty() && same(carried, &token) {
+            return Ok(now_secs() + SESSION_LIFETIME_SECS);
+        }
+        if let Some(value) = cookie_named(req, SESSION_COOKIE) {
+            if let Ok(expires) = session_ok(&value, &token, now_secs()) {
+                return Ok(expires);
+            }
+        }
+    }
+    match agent_identity(req) {
+        Some(name) => {
+            log::info!("tile execution authorised for agent {name}");
+            Ok(now_secs() + SESSION_LIFETIME_SECS)
+        }
+        None => Err((401, NEEDS_SESSION.to_string())),
+    }
+}
+
 /// Compare without revealing where two strings first differ.
 fn same(a: &str, b: &str) -> bool {
     if a.len() != b.len() {
@@ -412,5 +584,44 @@ mod tests {
         assert!(same("abc", "abc"));
         assert!(!same("abc", "abd"));
         assert!(!same("abc", "ab"));
+    }
+
+    // ── execution sessions ───────────────────────────────────────────────
+
+    const TOKEN: &str = "b8bc08e95c05b19089d238ab5cbe684f19f5ad765c6981edb3ff7c37abc9d2fd";
+
+    #[test]
+    fn a_session_minted_with_the_token_is_accepted_until_it_expires() {
+        let expires = 1_800_000_000i64;
+        let value = session_value(TOKEN, expires);
+        assert_eq!(session_ok(&value, TOKEN, expires - 1), Ok(expires));
+        let expired = session_ok(&value, TOKEN, expires + 1).expect_err("expired");
+        assert_eq!(expired.0, 401);
+        assert!(expired.1.contains("expired"));
+    }
+
+    #[test]
+    fn a_cookie_cannot_be_forged_or_stretched_without_the_token() {
+        let expires = 1_800_000_000i64;
+        // Bumped expiry, untouched mac: the mac covers the expiry.
+        let stretched = session_value(TOKEN, expires).replacen(
+            &expires.to_string(),
+            &(expires + 86_400).to_string(),
+            1,
+        );
+        assert_eq!(session_ok(&stretched, TOKEN, expires).unwrap_err().0, 401);
+        // Another deployment's token does not validate this host's cookie.
+        assert_eq!(session_ok(&session_value("other", expires), TOKEN, expires).unwrap_err().0, 401);
+        // Shapes that are not cookies at all.
+        for junk in ["", "1800000000", "notanumber.deadbeef", "1800000000."] {
+            assert_eq!(session_ok(junk, TOKEN, expires).unwrap_err().0, 401, "{junk:?}");
+        }
+    }
+
+    #[test]
+    fn a_missing_session_says_where_to_log_in() {
+        assert!(NEEDS_SESSION.contains("/account"), "self-registration is the first door");
+        assert!(NEEDS_SESSION.contains("Bearer"));
+        assert!(NEEDS_SESSION.contains("x-tile-token"));
     }
 }

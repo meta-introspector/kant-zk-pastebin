@@ -209,6 +209,26 @@
   </div>
 
   <div class="card">
+    <h2 style="font-size:1rem;color:var(--hi);margin-top:0">Find and share data</h2>
+    <p class="meta">A content address is the data itself. Find data held on this
+       device or pinned in the room's relay; share text under its address with
+       everyone in the room.</p>
+    <input id="dataaddr" placeholder="64-hex content address or page link" />
+    <button id="btn-finddata">Find data</button>
+    <input id="datatitle" placeholder="a title" value="shared note" />
+    <textarea id="datatext" rows="3" placeholder="text to share with the room"></textarea>
+    <button id="btn-sharedata">Share text in the room</button>
+    <div class="row">
+      <input type="file" id="datafile" title="encrypted with the room key before it leaves this browser" />
+      <button id="btn-sharefile">Share file in the room</button>
+    </div>
+    <button class="ghost" id="btn-copydatalink">Copy link</button>
+    <button class="ghost" id="btn-downloaddata">Download found file</button>
+    <div class="meta" id="datastatus"></div>
+    <pre class="meta" id="datafound" style="max-height:24vh;overflow:auto;margin:8px 0"></pre>
+  </div>
+
+  <div class="card">
     <h2 style="font-size:1rem;color:var(--hi);margin-top:0">Diagnostics</h2>
     <p class="meta">Everything the network does is written down: every probe, every
        request, every refusal, every error. Nothing is swallowed.</p>
@@ -277,6 +297,7 @@ import * as SL from "./kant-sharelog.mjs";
 import { qrEncode, qrDraw, qrPng, qrCopyPng } from "./kant-qr.mjs";
 import * as FL from "./kant-file.mjs";
 import * as PR from "./kant-pretty.mjs";
+import * as DATA from "./kant-data.mjs";
 
 const $ = (id) => document.getElementById(id);
 
@@ -330,6 +351,9 @@ let ui = F.start();
 let node = null;
 let camera = null;
 let spokenFor = "";
+let lastData = null;
+let lastFile = null;
+let pendingAddress = "";
 
 const SECTION = {
   welcome: "s-welcome", share: "s-share", join: "s-join",
@@ -411,6 +435,7 @@ function attach(fresh) {
   node.startPolling({ wait: 25 })
     .catch((e) => LOG.error("relay", "polling stopped", e));
   renderDiag();
+  if (pendingAddress) findDataFrom(pendingAddress);
 }
 
 const currentInvite = () =>
@@ -1050,6 +1075,209 @@ async function copy(text) {
   }
 }
 
+// ------------------------------------------------------ finding and sharing data
+
+const dataLink = (addr) => S.addressUrl(effectiveConfig(), addr);
+
+function showData(paste, source) {
+  lastData = paste;
+  lastFile = null;
+  $("dataaddr").value = paste.witness;
+  $("datafound").textContent = K.asciiChars(paste.content);
+  $("datastatus").textContent =
+    `${source === "room" ? "found in the room's relay" : "found on this device"} — ` +
+    `${paste.content.length} bytes, ${paste.witness.slice(0, 16)}…`;
+}
+
+function showFile(res, source) {
+  lastData = null;
+  lastFile = res;
+  $("dataaddr").value = res.address;
+  $("datafound").textContent =
+    `file ${res.manifest.name}\n${res.manifest.size} bytes · ${res.manifest.mime} · ` +
+    `${res.manifest.cids.length} chunk${res.manifest.cids.length > 1 ? "s" : ""}\n` +
+    `address ${res.address}`;
+  $("datastatus").textContent =
+    `${source === "room" ? "found in the room's relay" : "found on this device"} — ` +
+    `file ${res.manifest.name} (${res.manifest.size}B)`;
+}
+
+async function findDataFrom(text) {
+  const addr = DATA.addressOf(text);
+  if (!addr) {
+    lastData = null;
+    lastFile = null;
+    $("datafound").textContent = "";
+    $("datastatus").textContent = "that is not a 64-hex content address or page link";
+    return false;
+  }
+  $("dataaddr").value = addr;
+  try {
+    const res = await DATA.findData({
+      addr,
+      storage: globalThis.localStorage,
+      room: node?.room ?? "",
+      relayBase: node?.relayBase ?? "",
+      fetchImpl: globalThis.fetch,
+    });
+    if (!res.found) {
+      lastData = null;
+      lastFile = null;
+      $("datafound").textContent = "";
+      pendingAddress = addr;
+      $("datastatus").textContent = res.reason === "no-room"
+        ? "not held on this device — join the room that shared it, then find it again"
+        : "that is not a content address";
+      return false;
+    }
+    pendingAddress = "";
+    if (res.kind === "file") showFile(res, res.source);
+    else showData(res.paste, res.source);
+    LOG.info("app", res.kind === "file" ? "file found" : "data found",
+      `${res.source} ${res.address.slice(0, 16)}`);
+    return true;
+  } catch (e) {
+    lastData = null;
+    lastFile = null;
+    $("datafound").textContent = "";
+    pendingAddress = addr;
+    $("datastatus").textContent = "could not find that data: " + (e.message || e);
+    LOG.warn("app", "data lookup failed", e.message || String(e));
+    return false;
+  }
+}
+
+$("btn-finddata").onclick = () => findDataFrom($("dataaddr").value);
+
+$("btn-sharedata").onclick = async () => {
+  const text = $("datatext").value;
+  if (!text) {
+    $("datastatus").textContent = "type some text to share first";
+    return;
+  }
+  const title = $("datatitle").value.trim() || "shared data";
+  try {
+    const res = await DATA.shareData({
+      title,
+      text,
+      storage: globalThis.localStorage,
+      room: node?.room ?? "",
+      relayBase: node?.relayBase ?? "",
+      fetchImpl: globalThis.fetch,
+    });
+    lastData = res.paste;
+    lastFile = null;
+    pendingAddress = "";
+    $("dataaddr").value = res.address;
+    $("datafound").textContent = text;
+    const link = dataLink(res.address);
+    if (res.shared) {
+      await node.sayAt(`shared data: ${link}`);
+      $("datastatus").textContent =
+        `shared in the room as ${res.address.slice(0, 16)}… — ${link}`;
+    } else {
+      $("datastatus").textContent =
+        `stored on this device as ${res.address.slice(0, 16)}… — ` +
+        "join a room with a relay to share it with other users";
+    }
+    LOG.info("app", "data shared", `${res.address.slice(0, 16)} shared=${res.shared}`);
+  } catch (e) {
+    $("datastatus").textContent = "could not share that data: " + (e.message || e);
+    LOG.error("app", "data could not be shared", e.message || String(e));
+  }
+};
+
+$("btn-sharefile").onclick = async () => {
+  if (!node || !node.secret) {
+    $("datastatus").textContent = "join a room before sharing a file";
+    return;
+  }
+  const picked = $("datafile").files?.[0];
+  if (!picked) {
+    $("datastatus").textContent = "pick a file to share first";
+    return;
+  }
+  try {
+    const data = new Uint8Array(await picked.arrayBuffer());
+    const seq = node.seq + 1;
+    const res = await DATA.publishFile({
+      name: picked.name || "file",
+      mime: picked.type || "application/octet-stream",
+      data,
+      secret: node.secret,
+      room: node.room || "",
+      sender: node.self || "local",
+      seq,
+      storage: globalThis.localStorage,
+      relayBase: node.relayBase || "",
+      fetchImpl: globalThis.fetch,
+    });
+    node.seq = seq;
+    await node.publish(res.line);
+    pendingAddress = "";
+    showFile(res, res.shared ? "room" : "local");
+    const link = dataLink(res.address);
+    if (res.shared) {
+      await node.sayAt(`shared file: ${link} (cid ${res.address})`);
+      $("datastatus").textContent =
+        `shared ${res.name} in the room as ${res.address.slice(0, 16)}… — ${link}`;
+    } else {
+      $("datastatus").textContent =
+        `stored on this device as ${res.address.slice(0, 16)}… — ` +
+        "join a room with a relay to share it with other users";
+    }
+    LOG.info("app", "file shared", `${res.address.slice(0, 16)} shared=${res.shared}`);
+  } catch (e) {
+    $("datastatus").textContent = "could not share that file: " + (e.message || e);
+    LOG.error("app", "file could not be shared", e.message || String(e));
+  }
+  $("datafile").value = "";
+};
+
+$("btn-downloaddata").onclick = async () => {
+  if (!lastFile?.manifest) {
+    $("datastatus").textContent = "find a file address first";
+    return false;
+  }
+  if (!node?.secret) {
+    $("datastatus").textContent = "join the room that shared this file to decrypt it";
+    return false;
+  }
+  try {
+    const got = await DATA.fetchFile({
+      manifest: lastFile.manifest,
+      secret: node.secret,
+      storage: globalThis.localStorage,
+      room: node.room || "",
+      relayBase: node.relayBase || "",
+      fetchImpl: globalThis.fetch,
+    });
+    const url = URL.createObjectURL(new Blob([got.bytes], { type: got.mime || "application/octet-stream" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = got.name || "download";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    $("datastatus").textContent = `downloaded ${got.name} (${got.bytes.length}B)`;
+    LOG.info("app", "file downloaded", `${got.name} ${got.bytes.length}B`);
+    return true;
+  } catch (e) {
+    $("datastatus").textContent = "could not download that file: " + (e.message || e);
+    LOG.error("app", "file could not be downloaded", e.message || String(e));
+    return false;
+  }
+};
+
+$("btn-copydatalink").onclick = async () => {
+  const addr = lastFile?.address ?? lastData?.witness ?? DATA.addressOf($("dataaddr").value);
+  if (!addr) {
+    $("datastatus").textContent = "find or share some data first";
+    return;
+  }
+  await copy(dataLink(addr));
+  $("datastatus").textContent = "copied the content-address link";
+};
+
 // ------------------------------------------------------------ the relay
 
 /** Work out where this copy can meet other clients, and say so plainly.
@@ -1261,6 +1489,11 @@ $("btn-reportbug").onclick = async () => {
   // before it finishes would paint a page with no room on it.
   const frag = location.hash.slice(1);
   if (frag && F.findInvite(frag)) await joinFrom(frag, "joinmsg");
+  else if (DATA.addressOf(frag)) {
+    $("dataaddr").value = DATA.addressOf(frag);
+    dispatch({ type: "goto", screen: "more" });
+    await findDataFrom(frag);
+  }
 
   render();
   renderDiag();

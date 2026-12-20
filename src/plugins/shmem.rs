@@ -18,6 +18,27 @@ type Block = (String, String, String, u64);
 
 pub struct ShmemPlugin;
 
+/// The pool this plugin reads: `host:port` of an `ipld-car-shmem-server`'s
+/// HTTP API. The pools are per-purpose and each picks its own port, so the
+/// address is configuration, not a constant — `KANT_SHMEM_HTTP` when set,
+/// otherwise the pastebin's own block store (pool "pastes").
+fn pool_addr() -> (String, u16) {
+    let raw = std::env::var("KANT_SHMEM_HTTP").unwrap_or_else(|_| "127.0.0.1:8153".to_string());
+    let (host, port) = raw.rsplit_once(':').unwrap_or(("127.0.0.1", "8153"));
+    (host.to_string(), port.parse().unwrap_or(8153))
+}
+
+/// How many blocks one `/blocks` call asks for. The pool answers 1,000 by
+/// default and the pastebin's own pool holds ~10,000, so a default-sized
+/// listing would make a query that matches report "0 of 1000" while the block
+/// it named is there. The reply is ~280 B per block, so this costs a few MB
+/// once per press.
+const LIST_LIMIT: usize = 50_000;
+
+fn blocks_path() -> String {
+    format!("/blocks?limit={}", LIST_LIMIT)
+}
+
 impl ShmemPlugin {
     pub fn new() -> Self {
         Self
@@ -51,10 +72,7 @@ impl Plugin for ShmemPlugin {
 
         match action {
             "detect" => {
-                let is_shmem = content.contains("ipld-car-shmem")
-                    || content.contains("ipld-car-ipc-shmem")
-                    || content.contains("shmem")
-                    || content.contains("CAR");
+                let is_shmem = is_shmem(&content);
                 result.insert("is_shmem".into(), is_shmem.to_string());
                 if is_shmem {
                     result.insert(
@@ -63,7 +81,7 @@ impl Plugin for ShmemPlugin {
                     );
                 }
             }
-            "health" => match http_get("127.0.0.1", 8150, "/health") {
+            "health" => match http_get(&pool_addr().0, pool_addr().1, "/health") {
                 Ok(body) => {
                     result.insert("status".into(), "ok".into());
                     result.insert(
@@ -91,7 +109,7 @@ impl Plugin for ShmemPlugin {
                     .and_then(|s| s.parse().ok())
                     .unwrap_or(20);
                 let mut output = String::new();
-                match http_get("127.0.0.1", 8150, "/blocks") {
+                match http_get(&pool_addr().0, pool_addr().1, &blocks_path()) {
                     Ok(body) => match parse_blocks(&body) {
                         Ok(blocks) => {
                             let matched: Vec<&Block> = blocks
@@ -104,10 +122,11 @@ impl Plugin for ShmemPlugin {
                                 .take(max)
                                 .collect();
                             output.push_str(&format!(
-                                "✅ Query '{}' → {} of {} blocks (live from :8150)\n",
+                                "✅ Query '{}' → {} of {} blocks (live from :{})\n",
                                 if query.is_empty() { "*" } else { query },
                                 matched.len(),
-                                blocks.len()
+                                blocks.len(),
+                                pool_addr().1
                             ));
                             for (cid, path, desc, size) in matched {
                                 let short_cid = if cid.len() > 16 { &cid[..16] } else { cid };
@@ -134,7 +153,7 @@ impl Plugin for ShmemPlugin {
                     }
                 }
             }
-            "list" => match http_get("127.0.0.1", 8150, "/blocks") {
+            "list" => match http_get(&pool_addr().0, pool_addr().1, &blocks_path()) {
                 Ok(body) => match parse_blocks(&body) {
                     Ok(blocks) => {
                         let mut prefixes = std::collections::BTreeSet::new();
@@ -270,6 +289,14 @@ fn parse_blocks(body: &str) -> Result<Vec<Block>, String> {
         .into_iter()
         .map(|b| (b.cid, b.path, b.description, b.size))
         .collect())
+}
+
+pub fn is_shmem(content: &str) -> bool {
+    content.contains("[[shmem]]")
+        || content.contains("ipld-car-shmem")
+        || content.contains("ipld-car-ipc-shmem")
+        || content.contains("shmem")
+        || content.contains("CAR")
 }
 
 pub fn render_shmem_tile_html(paste_id: &str, base_path: &str) -> String {

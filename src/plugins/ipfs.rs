@@ -126,6 +126,77 @@ fn stat(cid: &str) -> Result<HashMap<String, String>, String> {
     Ok(out)
 }
 
+fn html_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#x27;")
+}
+
+/// The first whitespace-separated token that is a valid CID, if any.
+pub fn cid_in(content: &str) -> String {
+    content
+        .split_whitespace()
+        .find(|t| ipfs_get::valid_cid(t))
+        .unwrap_or_default()
+        .to_string()
+}
+
+/// A paste is this tile when it names the tile (`[[ipfs]]`) or when its first
+/// token is a CID — the same content `cid_of` would act on.
+pub fn is_ipfs(content: &str) -> bool {
+    content.contains("[[ipfs]]")
+        || content
+            .split_whitespace()
+            .next()
+            .map(ipfs_get::valid_cid)
+            .unwrap_or(false)
+}
+
+pub fn render_ipfs_tile_html(paste_id: &str, base_path: &str, content: &str) -> String {
+    let cid = cid_in(content);
+    let id = html_escape(paste_id);
+    let base = html_escape(base_path);
+    let cid_e = html_escape(&cid);
+    let in_store = if cid.is_empty() {
+        "no CID named in this paste".to_string()
+    } else if crate::ipfs::has_block(&cid) {
+        "in the local store".to_string()
+    } else {
+        "not in the local store yet — fetch caches it".to_string()
+    };
+    let link = if cid.is_empty() {
+        String::new()
+    } else {
+        format!(r#"<a href="{base}/ipfs/{cid_e}" style="color:#0ff">open /ipfs/{cid_e}</a>"#)
+    };
+    format!(
+        r##"<div class="ipfs-tile" style="background:#1a1a2e;border:1px solid #00c8c8;border-radius:8px;padding:15px;margin:15px 0;font-family:monospace">
+<h3 style="color:#00c8c8;margin:0 0 10px 0">🌐 IPFS</h3>
+<div style="color:#eee;font-size:13px;margin-bottom:8px">CID <code>{cid_e}</code> — {in_store} {link}</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="ipfs-btn" onclick="runIpfs('{id}','stat')" style="background:#00c8c8;color:#000;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">ℹ️ Stat</button>
+<button class="ipfs-btn" onclick="runIpfs('{id}','fetch')" style="background:#00aaff;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">⬇ Fetch</button>
+<button class="ipfs-btn" onclick="runIpfs('{id}','links')" style="background:#9933ff;color:#fff;border:none;padding:8px 16px;border-radius:4px;cursor:pointer">🔗 Links</button>
+</div>
+<pre id="ipfs-output-{id}" style="background:#0d0d1a;padding:10px;border-radius:4px;margin-top:10px;max-height:300px;overflow:auto;font-size:12px;display:none;white-space:pre-wrap"></pre>
+</div>
+<script>
+function runIpfs(id,action){{
+  const pre=document.getElementById('ipfs-output-'+id);
+  if(!pre)return;
+  pre.style.display='block';
+  pre.textContent='⏳ Running...';
+  fetch('{base}/plugin/ipfs/'+id,{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{action:action}})}})
+  .then(r=>r.json())
+  .then(data=>{{const txt=Object.entries(data).map(([k,v])=>k+': '+v).join('\n');pre.textContent=txt||'done';}})
+  .catch(err=>{{pre.textContent='❌ '+err;}});
+}}
+</script>"##
+    )
+}
+
 impl Plugin for IpfsPlugin {
     fn name(&self) -> &str {
         "ipfs"
@@ -155,6 +226,16 @@ impl Plugin for IpfsPlugin {
                     out.insert(
                         "in_store".into(),
                         crate::ipfs::has_block(&cid).to_string(),
+                    );
+                    let content = String::from_utf8_lossy(&input.content).into_owned();
+                    let base = input
+                        .extra
+                        .get("base_path")
+                        .map(|s| s.as_str())
+                        .unwrap_or("");
+                    out.insert(
+                        "tile_html".into(),
+                        render_ipfs_tile_html(&input.id, base, &content),
                     );
                 }
                 Ok(out)

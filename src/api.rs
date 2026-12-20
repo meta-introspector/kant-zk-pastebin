@@ -56,6 +56,9 @@ pub async fn create_paste(data: web::Json<Paste>) -> HttpResponse {
 /// GET /api/paste/{id} - Get paste as JSON
 pub async fn get_paste_json(path: web::Path<String>) -> HttpResponse {
     HttpResponse::Ok().json(PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
         id: path.to_string(),
         title: "".to_string(),
         description: None,

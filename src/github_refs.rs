@@ -539,7 +539,7 @@ pub fn render_tile_html(paste_id: &str, base_path: &str, refs: &[GitHubRef]) -> 
         "<label style=\"color:#8b949e;font-size:12px\">branch <input id=\"gh-branch-{id}\" size=\"14\" placeholder=\"branch\" style=\"background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;padding:2px 6px\"></label>"
     ));
     html.push_str(&format!(
-        "<label style=\"color:#8b949e;font-size:12px\">suite <select id=\"gh-suite-{id}\" style=\"background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;padding:2px 6px\"><option>quick</option><option>unit</option><option>e2e</option></select></label>"
+        "<label style=\"color:#8b949e;font-size:12px\">suite <select id=\"gh-suite-{id}\" style=\"background:#161b22;color:#c9d1d9;border:1px solid #30363d;border-radius:4px;padding:2px 6px\"><option>quick</option><option>unit</option><option>build</option><option>lib</option><option>e2e</option></select></label>"
     ));
     html.push_str(&format!(
         "<button class=\"gh-btn\" style=\"background:#21262d;color:#c9d1d9;border:1px solid #30363d;padding:4px 10px;border-radius:4px;cursor:pointer\" onclick=\"ghCtl('{id}','{bp}','state')\">📄 State</button>"

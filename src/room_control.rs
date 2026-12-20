@@ -495,11 +495,35 @@ impl Control {
         }
         let value = room_join(&Config::default(), &with_invite_origin(input)?)?;
         let fallback_origin = invite_origin();
-        let record = room_record_from_value(&value, &fallback_origin, name, tags)?;
+        let mut record = room_record_from_value(&value, &fallback_origin, name, tags)?;
         let room = record.room.clone();
+        let mut state = self.state.lock().map_err(|_| "state lock poisoned")?;
+        if let Some(existing) = state.rooms.get(&room).cloned() {
+            // Re-joining an existing room refreshes its invite/relay, but must
+            // not discard metadata the room already has.
+            if existing.name.trim().is_empty() {
+                // keep the name supplied by this invite, if any
+            } else {
+                record.name = existing.name;
+            }
+            let mut merged_tags = existing.tags;
+            for t in &record.tags {
+                if !merged_tags.iter().any(|x| x == t) && merged_tags.len() < 16 {
+                    merged_tags.push(t.clone());
+                }
+            }
+            record.tags = merged_tags;
+            if !existing.channel_post.is_empty() {
+                record.channel_post = existing.channel_post;
+            }
+            record.cursor = existing.cursor;
+            record.created = existing.created;
+            if !existing.origin.trim().is_empty() {
+                record.origin = existing.origin;
+            }
+        }
         let room_name = record.name.clone();
         let room_tags = record.tags.clone();
-        let mut state = self.state.lock().map_err(|_| "state lock poisoned")?;
         state.rooms.insert(room.clone(), record);
         self.save_locked(&state)?;
         Ok(json!({
@@ -677,7 +701,7 @@ impl Control {
                 }
                 if let Some(q) = &q {
                     let room_name = state.rooms.get(&p.room).map(|r| r.name.as_str()).unwrap_or("");
-                    let hay = format!("{} {} {} {}", p.title, p.id, p.tags.join(" "), room_name).to_lowercase();
+                    let hay = format!("{} {} {} {} {}", p.title, p.id, p.tags.join(" "), room_name, p.room).to_lowercase();
                     if !hay.contains(q) {
                         return false;
                     }

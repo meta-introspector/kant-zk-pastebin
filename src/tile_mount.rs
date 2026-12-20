@@ -79,6 +79,47 @@ pub struct MountDoc {
     /// mount may not mark a component `not_applicable` without a reason.
     #[serde(default)]
     pub hydration: Vec<crate::hydration::Slot>,
+    /// `"session"` makes even a GET to this mount need a tile session, for a
+    /// mount whose read is itself an act. Absent is not written, so a document
+    /// that never needed this keeps its CID.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub auth: Option<String>,
+    /// `true` hands the caller's credential to this mount.
+    ///
+    /// A tile that acts for the reader — scheduling a build, posting a paste —
+    /// has to reach the service enforcing the decision with the credential this
+    /// host just checked. Only a document that says so gets it: forwarding a
+    /// session cookie to every upstream a page happens to mount would widen one
+    /// login into many, and absent is not written, so every existing document
+    /// keeps its CID.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub forward_auth: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
+}
+
+impl MountDoc {
+    /// Does this request need a session?
+    ///
+    /// The boundary is the action, not the provider: a mount that runs code is
+    /// rendering a view when it is read and acting when it is written to, so a
+    /// `GET` stays public and a `POST` needs the session. Every actuator is a
+    /// `POST` by construction, and every one of the view-only script tiles in
+    /// the mount directories keeps answering the pages that inline it. A
+    /// document that says `"auth": "session"` asks for the stricter rule — its
+    /// read is an act too.
+    pub fn needs_session(&self, method: &actix_web::http::Method) -> bool {
+        if !self.provider.runs_code() {
+            return false;
+        }
+        let read = matches!(
+            method,
+            &actix_web::http::Method::GET | &actix_web::http::Method::HEAD
+        );
+        !read || self.auth.as_deref() == Some("session")
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -126,6 +167,14 @@ impl Provider {
         }
     }
 
+    /// Does answering this mount run code on this host? `exec` spawns the
+    /// program the document names and `cdylib` dlopens it, both as this
+    /// process; the rest serve a route, bytes or a proxied upstream. These two
+    /// are what a session guards — see [`crate::tile_host::session_allowed`].
+    pub fn runs_code(&self) -> bool {
+        matches!(self, Provider::Exec { .. } | Provider::Cdylib { .. })
+    }
+
     /// The one-line "who renders this" the page shows.
     pub fn detail(&self) -> String {
         match self {
@@ -155,6 +204,16 @@ pub struct TileRequest {
     pub path: String,
     pub query: BTreeMap<String, String>,
     pub body: Option<String>,
+    /// The caller's credentials, carried through to the mount unchanged.
+    ///
+    /// A tile that acts for the reader (scheduling a build, posting a paste)
+    /// has to speak to the service that enforces the decision with the same
+    /// credential the pastebin just checked — otherwise every press arrives
+    /// anonymous and the answer is "missing or wrong token". Only the three
+    /// headers that name a person travel, and they never reach a process
+    /// provider: the envelope is serialized without this field.
+    #[serde(default, skip_serializing)]
+    pub headers: BTreeMap<String, String>,
 }
 
 impl TileRequest {
@@ -172,8 +231,33 @@ impl TileRequest {
             path: path.to_string(),
             query,
             body,
+            headers: BTreeMap::new(),
         }
     }
+
+    /// Attach the credentials of whoever made the request.
+    pub fn with_headers(mut self, headers: BTreeMap<String, String>) -> Self {
+        self.headers = headers;
+        self
+    }
+}
+
+/// The headers that say *who* is asking, and nothing else.
+///
+/// `authorization` covers a bearer token from `/api/login`, `x-agent-token` an
+/// agent's registry token, and `cookie` the browser session. Everything else
+/// (host, content-type, forwarding) belongs to the hop, not to the reader, and
+/// is rebuilt on the way out.
+pub fn caller_credentials(req: &HttpRequest) -> BTreeMap<String, String> {
+    let mut headers = BTreeMap::new();
+    for name in ["authorization", "x-agent-token", "cookie"] {
+        if let Some(value) = req.headers().get(name).and_then(|v| v.to_str().ok()) {
+            if !value.is_empty() {
+                headers.insert(name.to_string(), value.to_string());
+            }
+        }
+    }
+    headers
 }
 
 /// The protocol response, either as JSON on stdout or as the fields of the
@@ -812,7 +896,16 @@ pub fn join_url(base: &str, path: &str) -> Result<String, String> {
     if !valid_tail(path) {
         return Err("path escapes the mount".to_string());
     }
-    let mut url = base.trim_end_matches('/').to_string();
+    // A provider base may carry its own query (`?paste_id=...&base_path=...`
+    // on the tile-service page mounts). The tail joins the PATH part and the
+    // query stays at the end, where it belongs: appending after it used to
+    // produce `...?paste_id=X/api/list`, and an api tail vanished into the
+    // last query value instead of reaching the provider as a path.
+    let (head, query) = match base.split_once('?') {
+        Some((head, query)) => (head, query),
+        None => (base, ""),
+    };
+    let mut url = head.trim_end_matches('/').to_string();
     if !path.is_empty() {
         url.push('/');
         url.push_str(
@@ -822,6 +915,10 @@ pub fn join_url(base: &str, path: &str) -> Result<String, String> {
                 .collect::<Vec<_>>()
                 .join("/"),
         );
+    }
+    if !query.is_empty() {
+        url.push('?');
+        url.push_str(query);
     }
     Ok(url)
 }
@@ -1081,7 +1178,7 @@ async fn call_http(
                 )
             })
             .collect();
-        url.push('?');
+        url.push(if url.contains('?') { '&' } else { '?' });
         url.push_str(&query.join("&"));
     }
 
@@ -1093,6 +1190,9 @@ async fn call_http(
         _ => reqwest::Method::GET,
     };
     let mut builder = client.request(method, url);
+    for (name, value) in &request.headers {
+        builder = builder.header(name.as_str(), value.as_str());
+    }
     if let Some(body) = &request.body {
         builder = builder
             .header("content-type", "text/plain; charset=utf-8")
@@ -1830,6 +1930,7 @@ pub async fn expand(
     table: Arc<MountTable>,
     depth: usize,
     trail: Vec<String>,
+    authorized: bool,
 ) -> (String, usize, Vec<String>) {
     let markers = nests(&body);
     if markers.is_empty() {
@@ -1884,7 +1985,18 @@ pub async fn expand(
             out.push_str(&nested_error(&nest.name, &format!("did not load: {error}")));
             continue;
         }
+        // Composition is not a way around the session guard: a fragment whose
+        // read is an act is refused unless the page request itself was allowed.
+        if mount.doc.needs_session(&actix_web::http::Method::GET) && !authorized {
+            let message = "execution needs a session".to_string();
+            errors.push(format!("{key}: {message}"));
+            out.push_str(&nested_error(&nest.name, &message));
+            continue;
+        }
         let request = TileRequest::new(&nest.name, "GET", &nest.path, nest.query.clone(), None);
+        // Nested fetches name a tile, not a reader: the parent request already
+        // carried whoever asked, and handing the same cookie to every child in
+        // a composed page would widen it without a decision.
         let mut child_trail = trail.clone();
         child_trail.push(key.clone());
         match table.call(mount, request).await {
@@ -1900,6 +2012,7 @@ pub async fn expand(
                     Arc::clone(&table),
                     depth - 1,
                     child_trail,
+                    authorized,
                 ))
                 .await;
                 inlined += nested + 1;
@@ -1947,7 +2060,16 @@ async fn http_client(timeout_ms: u64) -> reqwest::Client {
 /// is HTML this host fetched itself from a mount — the same bytes `/tile/<name>`
 /// would serve, composed the same way. A mount that is not live, or that answers
 /// nothing textual, adds nothing: the card still names it.
-pub async fn render_paste_live_tile(body: &str, table: Arc<MountTable>) -> String {
+///
+/// `authorized` is the page request's session state: a paste that names a mount
+/// which runs code is only rendered live for a viewer who logged in, or the
+/// paste would be a way to execute without one.
+pub async fn render_paste_live_tile(
+    body: &str,
+    table: Arc<MountTable>,
+    authorized: bool,
+    credentials: BTreeMap<String, String>,
+) -> String {
     let Some(doc) = doc_from_paste(body) else {
         return String::new();
     };
@@ -1960,6 +2082,9 @@ pub async fn render_paste_live_tile(body: &str, table: Arc<MountTable>) -> Strin
     if mount.error.is_some() {
         return String::new();
     }
+    if mount.doc.needs_session(&actix_web::http::Method::GET) && !authorized {
+        return String::new();
+    }
 
     let request = TileRequest {
         protocol: PROTOCOL.to_string(),
@@ -1968,6 +2093,11 @@ pub async fn render_paste_live_tile(body: &str, table: Arc<MountTable>) -> Strin
         path: String::new(),
         query: BTreeMap::new(),
         body: None,
+        headers: if mount.doc.forward_auth {
+            credentials
+        } else {
+            BTreeMap::new()
+        },
     };
 
     match table.call(mount, request).await {
@@ -1976,7 +2106,7 @@ pub async fn render_paste_live_tile(body: &str, table: Arc<MountTable>) -> Strin
             if body.contains("<kant-tile") {
                 let trail = vec![nest_key(&doc.name, "", &BTreeMap::new())];
                 let (composed, _, failures) =
-                    expand(body, Arc::clone(&table), NEST_DEPTH, trail).await;
+                    expand(body, Arc::clone(&table), NEST_DEPTH, trail, authorized).await;
                 for failure in &failures {
                     log::warn!("paste tile {}: {}", doc.name, failure);
                 }
@@ -2069,13 +2199,37 @@ async fn render_mount(
             .content_type("text/plain; charset=utf-8")
             .body(format!("mount '{name}' did not load: {error}\n"));
     }
+    // Writing to a tile that runs code is asking it to act, so it answers only
+    // a request carrying a session — see [`MountDoc::needs_session`]. The check
+    // runs for every mount because a page that composes one needs the same
+    // answer; only a gated one is refused, so the view tiles keep answering
+    // anyone.
+    let gated = mount.doc.needs_session(req.method());
+    let authorized = match crate::tile_host::session_allowed(req) {
+        Ok(_) => true,
+        Err((status, message)) if gated => {
+            return HttpResponse::build(
+                actix_web::http::StatusCode::from_u16(status)
+                    .unwrap_or(actix_web::http::StatusCode::UNAUTHORIZED),
+            )
+            .insert_header(("x-tile-auth", "required"))
+            .content_type("text/plain; charset=utf-8")
+            .body(format!("{message}\n"));
+        }
+        Err(_) => false,
+    };
     let request = TileRequest::new(
         &name,
         req.method().as_str(),
         tail.trim_start_matches('/'),
         query.into_inner(),
         body,
-    );
+    )
+    .with_headers(if mount.doc.forward_auth {
+        caller_credentials(req)
+    } else {
+        BTreeMap::new()
+    });
     match table.call(mount, request).await {
         Ok(mut response) => {
             // A tile may place another tile in its own body; the host resolves
@@ -2094,7 +2248,7 @@ async fn render_mount(
                     &BTreeMap::new(),
                 )];
                 let (composed, inlined, failures) =
-                    expand(response.body, Arc::clone(&table), NEST_DEPTH, trail).await;
+                    expand(response.body, Arc::clone(&table), NEST_DEPTH, trail, authorized).await;
                 response.body = composed;
                 nested = inlined;
                 nested_errors = failures;
@@ -2147,6 +2301,83 @@ fn not_found(message: &str) -> HttpResponse {
             crate::priority::html_escape(message),
             base_path()
         ))
+}
+
+/// `POST /api/tiles/login` — exchange `KANT_TILE_PUBLISH_TOKEN` for a cookie.
+///
+/// One login per browser, then every `exec` and `cdylib` mount answers the tile
+/// on the same origin. The token is the secret, so nothing is stored here: the
+/// cookie is `<expiry>.<mac>` and the mac is keyed by the token.
+pub async fn api_login(body: web::Bytes) -> HttpResponse {
+    use crate::tile_host;
+    // This route exchanges the *deployment* secret. An agent does not need it:
+    // an account logged in at `/login` is already an identity the tile guard
+    // accepts, and a script sends its account token instead. So an unset token
+    // makes this route useless rather than tile execution impossible, and the
+    // refusal says where to go.
+    if tile_host::exec_token().is_empty() {
+        return HttpResponse::ServiceUnavailable().json(serde_json::json!({
+            "error": "the deployment sets no tile token: log in at /login with an agent account (create one at /account), or send that account's token as Authorization: Bearer"
+        }));
+    }
+    let text = String::from_utf8_lossy(&body).to_string();
+    let given = serde_json::from_str::<serde_json::Value>(text.trim())
+        .ok()
+        .and_then(|doc| {
+            doc.get("token")
+                .and_then(|t| t.as_str())
+                .map(|t| t.trim().to_string())
+        })
+        .unwrap_or_default();
+    if given.is_empty() {
+        return HttpResponse::BadRequest().json(serde_json::json!({
+            "error": "body is {\"token\":\"<KANT_TILE_PUBLISH_TOKEN>\"}"
+        }));
+    }
+    // Same comparison the publish endpoint uses, in the same place.
+    if !crate::tile_host::token_matches(&given) {
+        return HttpResponse::Unauthorized()
+            .json(serde_json::json!({ "error": "the token did not match" }));
+    }
+    let (cookie, expires_at) = tile_host::login_cookie();
+    HttpResponse::Ok()
+        .insert_header(("set-cookie", cookie))
+        .json(serde_json::json!({
+            "ok": true,
+            "expires_at": expires_at,
+            "cookie": tile_host::SESSION_COOKIE,
+        }))
+}
+
+/// `POST /api/tiles/logout` — forget the session in this browser.
+pub async fn api_logout() -> HttpResponse {
+    HttpResponse::Ok()
+        .insert_header(("set-cookie", crate::tile_host::logout_cookie()))
+        .json(serde_json::json!({ "ok": true }))
+}
+
+/// `GET /api/tiles/session` — does this request carry a live session?
+///
+/// The answer is the status: 204 for a cookie (or `x-tile-token`) that verifies
+/// and has not expired, otherwise the same 401/503 a mount would give. Nothing
+/// about the session is exposed but its expiry.
+///
+/// This exists for nginx's `auth_request`: `/pastebin/onboard/` proxies to a
+/// service this host does not run, whose buttons start real onboarding runs, so
+/// that surface is gated by the same one-time login as an `exec` mount rather
+/// than by a second secret. The proxy asks this route about the request's own
+/// cookie before it forwards anything.
+pub async fn api_session(req: HttpRequest) -> HttpResponse {
+    match crate::tile_host::session_allowed(&req) {
+        Ok(expires_at) => HttpResponse::NoContent()
+            .insert_header(("x-tile-session-expires", expires_at.to_string()))
+            .finish(),
+        Err((status, message)) => HttpResponse::build(
+            actix_web::http::StatusCode::from_u16(status)
+                .unwrap_or(actix_web::http::StatusCode::UNAUTHORIZED),
+        )
+        .json(serde_json::json!({ "error": message })),
+    }
 }
 
 /// `GET /api/tiles` — the mount table as JSON.
@@ -2309,6 +2540,12 @@ fn mount_json(mount: &Mount) -> serde_json::Value {
         "endpoint": mount.endpoint(),
         "origin": mount.origin.display().to_string(),
         "hydration": mount.doc.hydration,
+        // The two halves of the credential contract a caller needs in order to
+        // know what a press will carry: `auth` is when the read is an act,
+        // `forward_auth` is whether the reader's own credential reaches the
+        // mount at all.
+        "auth": mount.doc.auth,
+        "forward_auth": mount.doc.forward_auth,
         "error": mount.error,
     })
 }
@@ -2544,7 +2781,55 @@ mod tests {
             tags: Vec::new(),
             source: String::new(),
             hydration: Vec::new(),
+            auth: None,
+            forward_auth: false,
         }
+    }
+
+    /// Handing the reader's credential to an upstream is opt-in per document:
+    /// a mount that never asked must keep answering anonymously, or one login
+    /// would be spread across every tile a page happens to compose.
+    #[test]
+    fn only_a_mount_that_asks_gets_the_caller_credentials() {
+        let plain = r#"{"protocol":"kant-tile/1","name":"view","provider":{"kind":"http","base":"http://127.0.0.1:9","timeout_ms":1000}}"#;
+        let asking = r#"{"protocol":"kant-tile/1","name":"plan","provider":{"kind":"http","base":"http://127.0.0.1:9","timeout_ms":1000},"forward_auth":true}"#;
+        let plain: MountDoc = serde_json::from_str(plain).expect("a document without the field");
+        let asking: MountDoc = serde_json::from_str(asking).expect("a document that asks");
+        assert!(!plain.forward_auth, "absent means no credential is forwarded");
+        assert!(asking.forward_auth);
+        // A document that does not name it keeps its CID: absent is not written.
+        let rendered = serde_json::to_string(&plain).unwrap();
+        assert!(!rendered.contains("forward_auth"), "{rendered}");
+    }
+
+    /// The boundary in one place: reading a view tile is open, writing to one
+    /// that runs code is not, and `auth: session` closes the read too.
+    #[test]
+    fn a_run_of_code_is_gated_by_the_method_and_the_document() {
+        use actix_web::http::Method;
+        let exec = doc(
+            "probe",
+            Provider::Exec {
+                command: vec!["/bin/echo".into()],
+                timeout_ms: 1_000,
+            },
+        );
+        assert!(!exec.needs_session(&Method::GET), "a view tile answers anyone");
+        assert!(exec.needs_session(&Method::POST), "a write runs code: gated");
+        assert!(exec.needs_session(&Method::POST));
+
+        let mut strict = exec.clone();
+        strict.auth = Some("session".to_string());
+        assert!(strict.needs_session(&Method::GET), "auth: session closes the read");
+
+        let http = doc(
+            "proxy",
+            Provider::Http {
+                base: "http://127.0.0.1:1/".into(),
+                timeout_ms: 1_000,
+            },
+        );
+        assert!(!http.needs_session(&Method::POST), "a proxy is not this host's code");
     }
 
     #[test]
@@ -2667,6 +2952,19 @@ mod tests {
         assert_eq!(url, "http://127.0.0.1:8089/api/search");
         let encoded = join_url("http://127.0.0.1:8089", "a b/c").unwrap();
         assert_eq!(encoded, "http://127.0.0.1:8089/a%20b/c");
+        // A base query belongs to the page mount (tile-service carries
+        // ?paste_id=... on its page URL); the tail joins the path part and
+        // the query follows it, so an api tail reaches the provider as a
+        // path instead of being swallowed by the last query value.
+        let with_query = join_url(
+            "http://127.0.0.1:8870/tiles/pipelight?paste_id=p1&base_path=/pastebin",
+            "api/list",
+        )
+        .unwrap();
+        assert_eq!(
+            with_query,
+            "http://127.0.0.1:8870/tiles/pipelight/api/list?paste_id=p1&base_path=/pastebin"
+        );
         assert!(join_url("file:///etc", "").is_err());
         assert!(join_url("http://127.0.0.1:8089", "../x").is_err());
     }
@@ -3023,6 +3321,7 @@ mod tests {
             Arc::clone(&table),
             NEST_DEPTH,
             vec![nest_key("page", "", &BTreeMap::new())],
+            true,
         )
         .await;
         assert_eq!(inlined, 1, "{body}");
@@ -3045,6 +3344,7 @@ mod tests {
             table,
             NEST_DEPTH,
             Vec::new(),
+            true,
         )
         .await;
         assert_eq!(inlined, 0);
@@ -3070,6 +3370,7 @@ mod tests {
             table,
             NEST_DEPTH,
             trail,
+            true,
         )
         .await;
         assert_eq!(inlined, 0);
@@ -3091,10 +3392,51 @@ mod tests {
             table,
             0,
             Vec::new(),
+            true,
         )
         .await;
         assert_eq!(inlined, 0);
         assert!(errors[0].contains("deeper than"), "{errors:?}");
+    }
+
+    #[tokio::test]
+    async fn a_nested_mount_that_runs_code_is_refused_without_a_session() {
+        let dir = std::env::temp_dir().join(format!("tile-auth-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let ran = dir.join("ran.txt");
+        let script = dir.join("side-effect.sh");
+        std::fs::write(
+            &script,
+            format!("#!/bin/sh\necho ran > {}\nprintf '<b>ran</b>'\n", ran.display()),
+        )
+        .unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        let mut actuator = doc(
+            "actuator",
+            Provider::Exec {
+                command: vec![script.display().to_string()],
+                timeout_ms: 4_000,
+            },
+        );
+        actuator.auth = Some("session".to_string());
+        let table = Arc::new(MountTable::from_docs(vec![actuator]));
+        let (body, inlined, errors) = expand(
+            "<kant-tile name=\"actuator\" />".to_string(),
+            Arc::clone(&table),
+            NEST_DEPTH,
+            Vec::new(),
+            false,
+        )
+        .await;
+        assert_eq!(inlined, 0, "{body}");
+        assert!(errors[0].contains("needs a session"), "{errors:?}");
+        assert!(body.contains("kant-tile-error"));
+        assert!(!ran.exists(), "the nested mount ran without a session");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     fn scratch(tag: &str) -> PathBuf {

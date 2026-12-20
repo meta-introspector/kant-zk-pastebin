@@ -28,7 +28,7 @@ registry.register(Box::new(plugins::tantivy::TantivyPlugin::new()));
 | `lean-ctx` | `src/plugins/lean_ctx.rs` | lean-ctx agent context — MCP tools, memory, knowledge, packages, sessions |
 | `lean-worker` | `src/plugins/lean_worker.rs` | Aristotle compilation worker — `run_planner`, `oracle_status` |
 | `planner` | `src/plugins/planner.rs` | GOAP A\* plan, tile tasks, narrative, oracle status |
-| `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `health`/`query`/`list` against the live pool's HTTP API on `127.0.0.1:8150` (`/health`, `/blocks`) |
+| `shmem` | `src/plugins/shmem.rs` | IPLD CAR shmem — `health`/`query`/`list` against a live pool's HTTP API (`/health`, `/blocks`), at `KANT_SHMEM_HTTP` when set, otherwise `127.0.0.1:8153` (the pastebin's own pool, "pastes"; the repos pool is 8155) |
 | `sops` | `src/plugins/sops.rs` | age/GPG encrypted secrets for deploy configs |
 | `tantivy` | `src/plugins/tantivy.rs` | full-text search over the paste archive |
 | `goap` | `src/plugins/goap.rs` | GOAP tile buttons (State / Plan / Tile-Tasks / Agents / Narrative / Unregistered) → the goap-tile API on `:8842` |

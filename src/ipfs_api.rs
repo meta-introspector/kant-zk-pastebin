@@ -19,6 +19,7 @@
 //! | `POST /api/ipfs/pin/{cid}` | pin a complete local root |
 //! | `POST /api/ipfs/unpin/{cid}` | forget a pin (blocks stay) |
 //! | `POST /api/ipfs/mirror` | fetch missing children from gateways, pin |
+//! | `POST /api/ipfs/add` | add one file's bytes, answer its root CID |
 
 use actix_web::{web, HttpRequest, HttpResponse, Result};
 use serde::Deserialize;
@@ -102,6 +103,26 @@ pub async fn unpin(req: HttpRequest, path: web::Path<String>) -> Result<HttpResp
             "error": "that CID was not pinned"
         }))),
         Err(e) => Ok(HttpResponse::InternalServerError().json(json!({ "error": e }))),
+    }
+}
+
+/// `POST /api/ipfs/add` — add one file's bytes, answer its root CID.
+///
+/// The blockstore's writer has always been in this process ([`ipfs::ipfs_add_bytes`]);
+/// this route is how a migration script or CI reaches it without going through
+/// the paste upload path (which also mints a paste). The body is the file, not
+/// a framing: a caller that has the bytes gets the same CID the adder gives.
+pub async fn add(req: HttpRequest, body: web::Bytes) -> Result<HttpResponse> {
+    if !authorized(&req) {
+        return Ok(forbidden());
+    }
+    if body.is_empty() {
+        return Ok(HttpResponse::BadRequest().json(json!({ "error": "body is empty" })));
+    }
+    match ipfs::ipfs_add_bytes(&body) {
+        Some(cid) => Ok(HttpResponse::Ok().json(json!({ "cid": cid, "bytes": body.len() }))),
+        None => Ok(HttpResponse::InternalServerError()
+            .json(json!({ "error": "the adder could not write the blocks" }))),
     }
 }
 

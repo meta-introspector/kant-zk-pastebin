@@ -27,10 +27,7 @@ impl Plugin for TantivyPlugin {
 
         match action {
             "detect" => {
-                let is_tantivy = content.contains("tantivy")
-                    || content.contains("search")
-                    || content.contains("index")
-                    || content.contains("query");
+                let is_tantivy = is_tantivy(&content);
                 result.insert("is_tantivy".into(), is_tantivy.to_string());
                 if is_tantivy {
                     result.insert(
@@ -70,6 +67,10 @@ impl Plugin for TantivyPlugin {
 
         Ok(result)
     }
+}
+
+pub fn is_tantivy(content: &str) -> bool {
+    content.contains("[[tantivy]]") || content.contains("tantivy")
 }
 
 pub fn render_tantivy_tile_html(paste_id: &str, base_path: &str) -> String {

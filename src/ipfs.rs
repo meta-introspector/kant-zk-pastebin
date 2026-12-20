@@ -184,15 +184,21 @@ pub fn ipfs_add_bytes(data: &[u8]) -> Option<String> {
     let mut adder = FileAdder::default();
     let mut root_cid = None;
 
-    let (blocks, consumed) = adder.push(data);
-    if !store_blocks(blocks, &mut root_cid) {
-        return None;
-    }
-    if consumed < data.len() {
-        let (blocks, _) = adder.push(&data[consumed..]);
+    // One `push` takes at most one chunk (256 KiB) and returns how much it
+    // consumed. Feeding the adder twice stops at 512 KiB and silently drops
+    // the rest of the file: the root then claims a shorter length than the
+    // bytes it was given, so keep pushing until every byte is consumed.
+    let mut at = 0usize;
+    while at < data.len() {
+        let (blocks, consumed) = adder.push(&data[at..]);
         if !store_blocks(blocks, &mut root_cid) {
             return None;
         }
+        if consumed == 0 {
+            // The adder cannot take more input; `finish` flushes what it holds.
+            break;
+        }
+        at += consumed;
     }
     if !store_blocks(adder.finish(), &mut root_cid) {
         return None;

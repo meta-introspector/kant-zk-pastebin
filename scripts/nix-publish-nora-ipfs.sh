@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Publish nix build outputs to nora (raw package) and IPFS (kant-ipfs).
+#
+#   bash scripts/nix-publish-nora-ipfs.sh /nix/store/<hash>-kant-ipfs [MORE...]
+#
+# For each store path:
+#   - hash it with `nix hash path` (sha256-<base32>, the NAR hash)
+#   - tar.gz the store path
+#   - PUT the tarball to <nora>/raw/nix/<name>/<nar hash>.tar.gz
+#   - POST the tarball to <kant-ipfs>/api/ipfs/add -> CID (stored, pinned,
+#     provided by kant-ipfs)
+#   - append one JSON line to the manifest
+# The manifest goes to <nora>/raw/nix/manifest.jsonl and to IPFS.
+#
+# The nix store path is the origin: nora and IPFS receive the exact tarball
+# of /nix/store/<hash>-<name> (CRQ-2026-12-20-001).
+set -euo pipefail
+
+NORA_URL="${NORA_URL:-http://127.0.0.1:4000}"
+IPFS_URL="${IPFS_URL:-http://127.0.0.1:8094}"
+MANIFEST="${MANIFEST:-/tmp/nix-nora-ipfs-manifest.jsonl}"
+WORK="${WORK:-$(mktemp -d)}"
+: > "$MANIFEST"
+
+if [ "$#" -eq 0 ]; then
+  echo "usage: $0 OUT_PATH..." >&2
+  exit 2
+fi
+
+if ! curl -fsS --max-time 5 "$NORA_URL/health" >/dev/null 2>&1; then
+  echo "nora is not reachable at $NORA_URL" >&2
+  exit 1
+fi
+if ! curl -fsS --max-time 5 "$IPFS_URL/health" >/dev/null 2>&1; then
+  echo "kant-ipfs is not reachable at $IPFS_URL" >&2
+  exit 1
+fi
+
+for out in "$@"; do
+  out="${out%/}"
+  if [ ! -d "$out" ]; then
+    echo "skip (not a directory): $out" >&2
+    continue
+  fi
+  base="$(basename "$out")"
+  # store name: <32-char hash>-<pname>-<version>; drop the hash and version
+  name="$(printf '%s' "$base" | sed -E 's/^[0-9a-z]{32}-//; s/-[0-9][0-9.]*$//')"
+  # base32 without padding: no '/' or '+' (the default SRI base64 has both)
+  nar="$(nix hash path --base32 "$out")"
+  tar="$WORK/$name-$nar.tar.gz"
+  tar -C "$(dirname "$out")" -czf "$tar" "$base"
+  key="nix/$name/$nar.tar.gz"
+  code="$(curl -s -o /dev/null -w '%{http_code}' -T "$tar" "$NORA_URL/raw/$key")"
+  echo "nora $key -> HTTP $code"
+  case "$code" in
+    200|201|204) ;;
+    *) echo "nora push failed for $key" >&2; exit 1 ;;
+  esac
+  cid="$(curl -fsS -X POST --data-binary @"$tar" "$IPFS_URL/api/ipfs/add" \
+    | python3 -c 'import sys,json; print(json.load(sys.stdin)["cid"])')"
+  echo "ipfs $cid -> $key"
+  size="$(stat -c %s "$tar")"
+  python3 - "$name" "$out" "$nar" "$size" "$NORA_URL/raw/$key" "$cid" >> "$MANIFEST" <<'PY'
+import json, sys
+name, store_path, nar, size, nora, cid = sys.argv[1:7]
+print(json.dumps({"name": name, "store_path": store_path, "nar_hash": nar,
+                  "bytes": int(size), "nora": nora, "cid": cid}))
+PY
+done
+
+mkey="nix/manifest.jsonl"
+mcode="$(curl -s -o /dev/null -w '%{http_code}' -T "$MANIFEST" "$NORA_URL/raw/$mkey")"
+echo "nora $mkey -> HTTP $mcode"
+case "$mcode" in
+  200|201|204) ;;
+  *) echo "nora push failed for $mkey" >&2; exit 1 ;;
+esac
+mcid="$(curl -fsS -X POST --data-binary @"$MANIFEST" "$IPFS_URL/api/ipfs/add" \
+  | python3 -c 'import sys,json; print(json.load(sys.stdin)["cid"])')"
+echo "ipfs manifest $mcid"

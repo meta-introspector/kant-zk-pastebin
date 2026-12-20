@@ -47,6 +47,18 @@ pub struct PasteIndex {
     pub id: String,
     #[serde(default)]
     pub title: String,
+    /// Account that posted the paste. Empty on `index.jsonl` rows written
+    /// before accounts existed, which the views render as unattributed.
+    #[serde(default)]
+    pub author: String,
+    /// How the paste arrived (`browser`, `curl`, `python-urllib`, …), ingested
+    /// from the nginx access log by `tools/nginx-enrich.py`. Empty when the
+    /// request never passed through the front, so the views say nothing.
+    #[serde(default)]
+    pub client: String,
+    /// The raw `User-Agent` behind `client`, kept for the record.
+    #[serde(default)]
+    pub user_agent: String,
     #[serde(default)]
     pub description: Option<String>,
     #[serde(default)]

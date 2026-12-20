@@ -433,17 +433,26 @@ button:disabled {{ background:#333;color:#666;cursor:not-allowed; }}
 .excerpt {{ color:#8f8;color:#0a0;white-space:pre-wrap; }}
 .meta {{ color:#888;font-size:12px; }}
 .selected {{ background:#0f0;color:#000; }}
+.badge {{ color:#0ff; }}
+label {{ margin-right:12px;cursor:pointer; }}
 </style>
 </head>
 <body>
-<div><a href="{}/">🏠 Home</a> <a href="{}/browse">📚 Browse</a> <a href="{}/api/search">🔍 API</a></div>
-<h1>🔍 Search Pastes</h1>
+<div><a href="{}/">🏠 Home</a> <a href="{}/browse">📚 Browse</a> <a href="{}/api/search">🔍 API</a> <a href="{}/search-config">⚙️ Sources</a></div>
+<h1>🔍 Search</h1>
 <form id="searchForm">
   <input id="q" placeholder="Search query" style="width:500px">
   <select id="mode"><option value="phrase">Phrase</option><option value="all">All terms</option><option value="any">Any term</option></select>
   <select id="scope"><option value="all">All</option><option value="metadata">Metadata only</option><option value="content">Content only</option></select>
   <button type="submit">Search</button>
 </form>
+<div id="sources" style="margin-top:6px">
+  <label><input type="checkbox" id="src-paste" checked> pastes</label>
+  <label><input type="checkbox" id="src-doc" checked> docs</label>
+  <label><input type="checkbox" id="src-git" checked> git</label>
+  <label><input type="checkbox" id="src-chat" checked> chat logs</label>
+  <a href="{}/search-config" class="meta">configure roots</a>
+</div>
 <div id="status"></div>
 <div id="toolbar" style="display:none;margin-top:10px">
   <button id="selectVisible">Select Visible</button>
@@ -460,25 +469,43 @@ async function doSearch() {{
   if (!q) return;
   const mode = document.getElementById('mode').value;
   const scope = document.getElementById('scope').value;
+  const sources = ['paste','doc','git','chat'].filter(n => document.getElementById('src-' + n).checked);
+  if (!sources.length) {{ document.getElementById('status').textContent = 'pick a source'; return; }}
+  localStorage.setItem('search-sources', sources.join(','));
   document.getElementById('status').textContent = 'Searching...';
-  const res = await fetch('{}/api/search?q=' + encodeURIComponent(q) + '&mode=' + mode + '&scope=' + scope + '&limit=100');
+  const res = await fetch('{}/api/search?q=' + encodeURIComponent(q) + '&mode=' + mode + '&scope=' + scope + '&sources=' + encodeURIComponent(sources.join(',')) + '&limit=100');
   const data = await res.json();
-  document.getElementById('status').textContent = data.total + ' results';
+  const counts = data.counts ? Object.entries(data.counts).map(([k,v]) => k + ':' + v).join('  ') : '';
+  document.getElementById('status').textContent = data.total + ' results  ' + counts + (data.truncated ? '  — budget reached, more may exist' : '');
   document.getElementById('toolbar').style.display = 'block';
   const out = document.getElementById('results');
   out.innerHTML = '';
   (data.results || []).forEach((r, i) => {{
     const div = document.createElement('div');
     div.className = 'result';
-    div.innerHTML = '<input type="checkbox" data-id="' + esc(r.id) + '" data-source="' + esc(r.source || '') + '"> ' +
+    // Only a paste can be bundled or chunked: those routes read paste ids,
+    // so a doc, git or chat hit is a link and never a checkbox.
+    const source = r.source || 'paste';
+    const selectable = source === 'paste';
+    div.innerHTML = (selectable
+        ? '<input type="checkbox" data-id="' + esc(r.id) + '" data-source="' + esc(source) + '"> '
+        : '<span class="badge">[' + esc(source) + ']</span> ') +
       '<a href="' + esc(r.url) + '">' + esc(r.title || r.id) + '</a> ' +
       '<span class="meta">[' + esc(r.match_type) + '] ' + esc(r.timestamp) + ' ' + esc(r.size) + ' bytes</span><br>' +
       '<div class="excerpt">' + esc(r.excerpt) + '</div>';
     const cb = div.querySelector('input');
-    cb.onchange = () => {{ if (cb.checked) selected.add(cb.dataset.id); else selected.delete(cb.dataset.id); }};
+    if (cb) cb.onchange = () => {{ if (cb.checked) selected.add(cb.dataset.id); else selected.delete(cb.dataset.id); }};
     out.appendChild(div);
   }});
 }}
+['paste','doc','git','chat'].forEach(n => {{
+  document.getElementById('src-' + n).onchange = () => {{
+    const on = ['paste','doc','git','chat'].filter(m => document.getElementById('src-' + m).checked);
+    localStorage.setItem('search-sources', on.join(','));
+  }};
+}});
+{{ const saved = localStorage.getItem('search-sources');
+   if (saved !== null) {{ const on = saved.split(','); ['paste','doc','git','chat'].forEach(n => {{ document.getElementById('src-' + n).checked = on.includes(n); }}); }} }}
 document.getElementById('searchForm').onsubmit = e => {{ e.preventDefault(); doSearch(); }};
 document.getElementById('selectVisible').onclick = () => {{
   document.querySelectorAll('#results input[type=checkbox]').forEach(cb => {{ cb.checked = true; selected.add(cb.dataset.id); }});
@@ -517,7 +544,8 @@ document.getElementById('chunkSelected').onclick = async () => {{
 </script>
 </body>
 </html>"#,
-        base_path, base_path, base_path, base_path, base_path, base_path, base_path, base_path
+        base_path, base_path, base_path, base_path, base_path, base_path, base_path, base_path,
+        base_path, base_path
     )
 }
 

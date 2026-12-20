@@ -27,11 +27,7 @@ impl Plugin for SopsPlugin {
 
         match action {
             "detect" => {
-                let is_sops = content.contains("sops")
-                    || content.contains("age:")
-                    || content.contains("ENC[")
-                    || content.contains("secrets")
-                    || content.contains(".sops.yaml");
+                let is_sops = is_sops(&content);
                 result.insert("is_sops".into(), is_sops.to_string());
                 if is_sops {
                     result.insert(
@@ -67,6 +63,15 @@ impl Plugin for SopsPlugin {
 
         Ok(result)
     }
+}
+
+pub fn is_sops(content: &str) -> bool {
+    content.contains("[[sops]]")
+        || content.contains("sops")
+        || content.contains("age:")
+        || content.contains("ENC[")
+        || content.contains("secrets")
+        || content.contains(".sops.yaml")
 }
 
 pub fn render_sops_tile_html(paste_id: &str, base_path: &str) -> String {

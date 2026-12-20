@@ -69,6 +69,15 @@ enum Cmd {
         /// Stop after this many items (0 = all)
         #[arg(long, default_value_t = 0)]
         limit: usize,
+        /// Only these tile names, comma separated — a series of one version
+        /// rather than of every tile the host mounts
+        #[arg(long)]
+        only: Option<String>,
+        /// A file to seal as a member of the series, as `PATH` or
+        /// `PATH:NAME`. Its bytes are addressed and sealed like any tile, and
+        /// `assemble` writes it out under NAME. Repeatable.
+        #[arg(long = "bundle", value_name = "PATH[:NAME]")]
+        bundles: Vec<String>,
         /// kubo RPC endpoint
         #[arg(long, default_value = "http://127.0.0.1:5001")]
         node: String,
@@ -126,9 +135,13 @@ fn main() {
             recipient,
             identity,
             limit,
+            only,
+            bundles,
             node,
             no_pin,
-        } => rt.block_on(pack(tiles, out, series, recipient, identity, limit, node, no_pin)),
+        } => rt.block_on(pack(
+            tiles, out, series, recipient, identity, limit, only, bundles, node, no_pin,
+        )),
         Cmd::Publish {
             series,
             bucket,
@@ -225,6 +238,86 @@ async fn kubo_put(node: &str, bytes: &[u8], format: &str) -> Result<String, Stri
         .ok_or_else(|| format!("kubo block/put gave no Key: {}", body.trim()))
 }
 
+/// Store a file of any size and return its CID.
+///
+/// `block/put` refuses anything over 2 MiB — "big blocks can't be exchanged
+/// with other peers" — and `--allow-big-block` would store a block no peer can
+/// transfer, which is an address nobody else can fetch. `add` chunks the file
+/// into UnixFS leaves instead, so a 78 MB chroot becomes a normal file CID that
+/// a gateway and a stranger's node both understand.
+async fn kubo_add_file(node: &str, bytes: &[u8]) -> Result<String, String> {
+    let part = reqwest::multipart::Part::bytes(bytes.to_vec()).file_name("file");
+    let form = reqwest::multipart::Form::new().part("file", part);
+    let res = reqwest::Client::new()
+        .post(format!(
+            "{node}/api/v0/add?cid-version=1&raw-leaves=true&pin=false&quieter=true"
+        ))
+        .multipart(form)
+        .timeout(std::time::Duration::from_secs(600))
+        .send()
+        .await
+        .map_err(|e| format!("kubo add: {e}"))?;
+    let status = res.status();
+    let body = res.text().await.unwrap_or_default();
+    if !status.is_success() {
+        return Err(format!("kubo add {status}: {}", body.trim()));
+    }
+    let v: serde_json::Value =
+        serde_json::from_str(body.trim()).map_err(|e| format!("kubo add reply: {e}"))?;
+    v.get("Hash")
+        .and_then(|h| h.as_str())
+        .map(|s| s.to_string())
+        .ok_or_else(|| format!("kubo add gave no Hash: {}", body.trim()))
+}
+
+/// The bytes behind a CID, read the way a verifier or collector reads them.
+///
+/// `ipfs_get::file_bytes` is the *service* path: it caps a response at 8 MiB so
+/// a stranger's CID cannot make a paste render an unbounded body. A series
+/// member can be a whole chroot, so when that cap (or a block cap on the leaves)
+/// refuses, this falls back to the local node's `cat` with an explicit budget.
+async fn series_bytes(cid: &str) -> Result<Vec<u8>, String> {
+    match ipfs_get::file_bytes(cid).await {
+        Ok((bytes, _)) => Ok(bytes),
+        Err(service) => match kubo_cat(cid).await {
+            Ok(bytes) => Ok(bytes),
+            Err(node) => Err(format!("{service}; local node: {node}")),
+        },
+    }
+}
+
+/// A series member is sealed and hashed by this tool, so its size is known
+/// before it is read. The budget is a guard against a wrong CID, not a policy.
+const SERIES_FILE_BUDGET: u64 = 512 * 1024 * 1024;
+
+async fn kubo_cat(cid: &str) -> Result<Vec<u8>, String> {
+    let url = format!("{}/api/v0/cat?arg={cid}", ipfs_get::node_api());
+    let res = reqwest::Client::new()
+        .post(url)
+        .timeout(std::time::Duration::from_secs(600))
+        .send()
+        .await
+        .map_err(|e| format!("cat: {e}"))?;
+    if !res.status().is_success() {
+        let status = res.status();
+        let body = res.text().await.unwrap_or_default();
+        return Err(format!("cat {status}: {}", body.trim()));
+    }
+    if let Some(len) = res.content_length() {
+        if len > SERIES_FILE_BUDGET {
+            return Err(format!("{len} bytes exceeds the series file budget"));
+        }
+    }
+    let bytes = res.bytes().await.map_err(|e| format!("cat body: {e}"))?;
+    if bytes.len() as u64 > SERIES_FILE_BUDGET {
+        return Err(format!(
+            "{} bytes exceeds the series file budget",
+            bytes.len()
+        ));
+    }
+    Ok(bytes.to_vec())
+}
+
 async fn kubo_pin(node: &str, cid: &str) -> Result<(), String> {
     let res = reqwest::Client::new()
         .post(format!("{node}/api/v0/pin/add?arg={cid}"))
@@ -267,6 +360,8 @@ async fn pack(
     recipient: Option<String>,
     identity: String,
     limit: usize,
+    only: Option<String>,
+    bundles: Vec<String>,
     node: String,
     no_pin: bool,
 ) -> i32 {
@@ -296,9 +391,20 @@ async fn pack(
 
     // One entry per tile name: /api/tiles reports duplicate mounts, and a
     // series that lists the same tile twice is not a series.
+    let wanted: Option<std::collections::BTreeSet<String>> = only.as_ref().map(|list| {
+        list.split(',')
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty())
+            .collect()
+    });
     let mut seen = std::collections::BTreeSet::new();
     let mut mounts: Vec<Mount> = Vec::new();
     for m in doc {
+        if let Some(want) = &wanted {
+            if !want.contains(&m.name) {
+                continue;
+            }
+        }
         if !seen.insert(m.name.clone()) {
             continue;
         }
@@ -367,6 +473,78 @@ async fn pack(
             cipher_bytes: sealed.len() as u64,
             sha256_plain: sha256_hex(&plain),
             sha256_cipher: sha256_hex(&sealed),
+            media: None,
+            file: None,
+        });
+    }
+
+    // Members that are not tile records. The bytes are sealed and addressed
+    // exactly like a tile's, so a collector decrypts them with the same key;
+    // they differ only in that `assemble` writes them back as a file.
+    for spec in &bundles {
+        let (path, name) = match spec.rsplit_once(':') {
+            Some((p, n)) if !n.contains('/') && !n.is_empty() && Path::new(p).exists() => {
+                (p.to_string(), n.to_string())
+            }
+            _ => (
+                spec.clone(),
+                Path::new(spec)
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_else(|| "bundle".to_string()),
+            ),
+        };
+        let plain = match std::fs::read(&path) {
+            Ok(b) => b,
+            Err(e) => {
+                eprintln!("tile-series: reading bundle {path}: {e}");
+                return 1;
+            }
+        };
+        let plain_cid = match kubo_add_file(&node, &plain).await {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("tile-series: publishing bundle {name}: {e}");
+                return 1;
+            }
+        };
+        let sealed = match encrypt(&recipient, &plain) {
+            Ok(s) => s,
+            Err(e) => {
+                eprintln!("tile-series: sealing bundle {name}: {e}");
+                return 1;
+            }
+        };
+        let cipher_cid = match kubo_add_file(&node, &sealed).await {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("tile-series: storing bundle {name}: {e}");
+                return 1;
+            }
+        };
+        let n = items.len() as u32 + 1;
+        let item_path = items_dir.join(format!("{n:04}.age"));
+        if let Err(e) = std::fs::write(&item_path, &sealed) {
+            eprintln!("tile-series: writing {}: {e}", item_path.display());
+            return 1;
+        }
+        println!(
+            "  bundle {name}: {} bytes plain, {} sealed → {cipher_cid}",
+            plain.len(),
+            sealed.len()
+        );
+        items.push(Item {
+            n,
+            tile: format!("bundle/{name}"),
+            endpoint: String::new(),
+            plain_cid,
+            cipher_cid: Some(cipher_cid),
+            plain_bytes: plain.len() as u64,
+            cipher_bytes: sealed.len() as u64,
+            sha256_plain: sha256_hex(&plain),
+            sha256_cipher: sha256_hex(&sealed),
+            media: Some(media_type(&name).to_string()),
+            file: Some(name),
         });
     }
     if items.is_empty() {
@@ -714,8 +892,8 @@ async fn assemble(series_dir: PathBuf, out: PathBuf, identity: String) -> i32 {
             });
             continue;
         };
-        let sealed = match ipfs_get::file_bytes(&cipher_cid).await {
-            Ok((bytes, _source)) => bytes,
+        let sealed = match series_bytes(&cipher_cid).await {
+            Ok(bytes) => bytes,
             Err(e) => {
                 failed.push(FailedItem {
                     n: it.n,
@@ -754,7 +932,10 @@ async fn assemble(series_dir: PathBuf, out: PathBuf, identity: String) -> i32 {
             sha256_ok = false;
             continue;
         }
-        let target = payload_dir.join(format!("{:04}-{}.json", it.n, safe_name(&it.tile)));
+        let target = match &it.file {
+            Some(name) => payload_dir.join(format!("{:04}-{}", it.n, safe_name(name))),
+            None => payload_dir.join(format!("{:04}-{}.json", it.n, safe_name(&it.tile))),
+        };
         if let Err(e) = std::fs::write(&target, &plain) {
             eprintln!("tile-series: writing {}: {e}", target.display());
             return 1;
@@ -824,6 +1005,24 @@ async fn assemble(series_dir: PathBuf, out: PathBuf, identity: String) -> i32 {
     0
 }
 
+/// The media type recorded for a bundle, from its name alone. It is a label a
+/// reader sees before decrypting, not a promise about the bytes — the sha256 in
+/// the manifest is the promise.
+fn media_type(name: &str) -> &'static str {
+    let lower = name.to_ascii_lowercase();
+    if lower.ends_with(".tar.zst") {
+        "application/zstd"
+    } else if lower.ends_with(".tar.gz") || lower.ends_with(".tgz") {
+        "application/gzip"
+    } else if lower.ends_with(".tar") {
+        "application/x-tar"
+    } else if lower.ends_with(".json") {
+        "application/json"
+    } else {
+        "application/octet-stream"
+    }
+}
+
 fn safe_name(name: &str) -> String {
     name.chars()
         .map(|c| {
@@ -859,8 +1058,8 @@ async fn verify(series_dir: PathBuf) -> i32 {
     let mut mismatched = 0usize;
     let mut unreachable = 0usize;
     for it in &manifest.items {
-        match ipfs_get::file_bytes(&it.plain_cid).await {
-            Ok((bytes, _)) => {
+        match series_bytes(&it.plain_cid).await {
+            Ok(bytes) => {
                 if sha256_hex(&bytes) != it.sha256_plain {
                     mismatched += 1;
                     eprintln!("  item {} plaintext does not hash to the manifest", it.n);
@@ -872,8 +1071,8 @@ async fn verify(series_dir: PathBuf) -> i32 {
             }
         }
         if let Some(cid) = &it.cipher_cid {
-            match ipfs_get::file_bytes(cid).await {
-                Ok((bytes, _)) => {
+            match series_bytes(cid).await {
+                Ok(bytes) => {
                     if sha256_hex(&bytes) != it.sha256_cipher {
                         mismatched += 1;
                         eprintln!("  item {} ciphertext does not hash to the manifest", it.n);

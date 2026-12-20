@@ -1383,6 +1383,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"
 dependencies = [
  "generic-array",
+ "rand_core 0.6.4",
  "typenum",
 ]
 
@@ -2988,6 +2989,7 @@ dependencies = [
  "anyhow",
  "base64 0.22.1",
  "bzip2",
+ "chacha20poly1305",
  "chromiumoxide",
  "chrono",
  "ciborium",
@@ -3012,6 +3014,7 @@ dependencies = [
  "multibase",
  "nix 0.29.0",
  "once_cell",
+ "qrcode",
  "quick-protobuf",
  "regex-lite",
  "reqwest 0.11.27",
@@ -3038,6 +3041,7 @@ dependencies = [
  "walkdir",
  "xz2",
  "zip 2.4.2",
+ "zos-plugin-room",
 ]
 
 [[package]]
@@ -4364,6 +4368,12 @@ dependencies = [
  "quote",
  "syn 2.0.119",
 ]
+
+[[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
 
 [[package]]
 name = "quick-protobuf"
@@ -6872,6 +6882,13 @@ dependencies = [
  "crc32fast",
  "log",
  "simd-adler32",
+]
+
+[[package]]
+name = "zos-plugin-room"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
 ]
 
 [[package]]

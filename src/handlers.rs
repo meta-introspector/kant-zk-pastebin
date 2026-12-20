@@ -573,7 +573,9 @@ fn spool_dir() -> String {
     env::var("UUCP_SPOOL").unwrap_or_else(|_| "/var/spool/uucp".to_string())
 }
 
-fn login_required() -> HttpResponse {
+/// The 401 every gated route answers with: what is missing, and the two ways
+/// to supply it (a login cookie, or an agent's bearer token).
+pub fn login_required() -> HttpResponse {
     let base_path = env::var("BASE_PATH").unwrap_or_else(|_| "".to_string());
     HttpResponse::Unauthorized().json(serde_json::json!({
         "error": "login required to post",
@@ -5187,44 +5189,6 @@ pub(crate) fn read_paste_content(uucp_path: &str) -> Option<String> {
     Some(raw.trim().to_string())
 }
 
-/// Helper: create a content excerpt around a search match (byte-safe)
-fn excerpt_around(content: &str, query: &str, context: usize) -> String {
-    let lower = content.to_lowercase();
-    let q = query.to_lowercase();
-    if let Some(pos) = lower.find(&q) {
-        // Find safe char boundaries around the match
-        let chars: Vec<(usize, char)> = content.char_indices().collect();
-        let mut start_char = 0;
-        for (i, &(idx, _)) in chars.iter().enumerate() {
-            if idx >= pos.saturating_sub(context * 4) {
-                start_char = i.saturating_sub(5);
-                break;
-            }
-        }
-        // Find the match end in char indices
-        let match_end_byte = pos + q.len();
-        let mut end_char = chars.len() - 1;
-        for (i, &(idx, _)) in chars.iter().enumerate() {
-            if idx >= match_end_byte {
-                end_char = (i + 5).min(chars.len() - 1);
-                break;
-            }
-        }
-        let byte_start = chars[start_char].0;
-        let byte_end = chars[end_char].0 + chars[end_char].1.len_utf8();
-        let prefix = if start_char > 0 { "…" } else { "" };
-        let suffix = if end_char < chars.len() - 1 {
-            "…"
-        } else {
-            ""
-        };
-        format!("{}{}{}", prefix, &content[byte_start..byte_end], suffix)
-    } else {
-        // No match — return first N characters (char-safe)
-        content.chars().take(context * 2).collect()
-    }
-}
-
 // The hit type lives in `search_core` (no actix, no fs) so the same struct
 // serialises from the server, the Tantivy and Postgres backends and the wasm
 // build. Re-exported here because every existing call site says `handlers::`.
@@ -5289,11 +5253,62 @@ fn percent_decode(s: &str) -> String {
 use crate::search_core::{best_excerpt, search_terms, terms_match, Mode};
 
 
+/// Which sources a query reads. All four by default; `sources=` names them
+/// and `dirs=0` (what the MCP server sends) switches the document source off
+/// for a caller that wants pastes alone.
+#[derive(Debug, Clone, Copy, Default)]
+struct Sources {
+    paste: bool,
+    doc: bool,
+    git: bool,
+    chat: bool,
+}
+
+impl Sources {
+    fn parse(uri: &str) -> Self {
+        let mut sources = match parse_query_param(uri, "sources") {
+            Some(list) => {
+                let mut sources = Sources::default();
+                for name in list.split(',').map(str::trim) {
+                    match name {
+                        "paste" | "pastes" | "post" | "posts" => sources.paste = true,
+                        "doc" | "docs" => sources.doc = true,
+                        "git" | "repos" => sources.git = true,
+                        "chat" | "chats" | "logs" => sources.chat = true,
+                        _ => {}
+                    }
+                }
+                sources
+            }
+            None => Sources {
+                paste: true,
+                doc: true,
+                git: true,
+                chat: true,
+            },
+        };
+        // `dirs=` is what the MCP server sends. Before the other three
+        // sources existed it meant "the archive, plus documents if `1`", so
+        // that is what it still means here: a legacy caller gets the answer it
+        // got, and `sources=` is how a caller asks for more.
+        if let Some(dirs) = parse_query_param(uri, "dirs") {
+            if parse_query_param(uri, "sources").is_none() {
+                sources.git = false;
+                sources.chat = false;
+            }
+            sources.doc = dirs != "0";
+        }
+        sources
+    }
+}
+
 /// GET /api/search?q=... - JSON search API, searches both metadata and paste content
 /// CLI usage: curl 'http://localhost:8090/api/search?q=CL(15,0,0)'
 /// Optional: &mode=phrase|all|any
 /// Optional: &scope=all|metadata|content
-/// Optional: &limit=N to control result count (default: 50)
+/// Optional: &sources=paste,doc,git,chat — the default, with `limit` each
+/// Optional: &dirs=0|1 — legacy switch for the document source
+/// Optional: &limit=N to control result count per source (default: 50)
 pub async fn api_search(
     req: HttpRequest,
     pool: web::Data<deadpool_postgres::Pool>,
@@ -5314,6 +5329,7 @@ pub async fn api_search(
     let mode = Mode::parse(&parse_query_param(&uri, "mode").unwrap_or_else(|| "phrase".to_string()));
     let scope =
         crate::search_core::Scope::parse(&parse_query_param(&uri, "scope").unwrap_or_else(|| "all".to_string()));
+    let sources = Sources::parse(&uri);
 
     // No external search service and no database are needed: the spool answers
     // by default, and `SEARCH_BACKEND=tantivy|postgres` opts into an index that
@@ -5326,21 +5342,103 @@ pub async fn api_search(
         scope,
         limit,
     };
-    let outcome = crate::search::run(&uucp_dir, &query, pool.get_ref()).await;
+    let outcome = if sources.paste {
+        crate::search::run(&uucp_dir, &query, pool.get_ref()).await
+    } else {
+        crate::search::Outcome {
+            results: Vec::new(),
+            backend: "none",
+            fallback: None,
+            bodies_scanned: 0,
+            truncated: false,
+        }
+    };
+
+    // The other three sources read files on disk, so their work runs off the
+    // reactor: a git walk must not hold an actix worker while it reads.
+    let config = crate::search_config::load();
+    let asked = q.clone();
+    let extra = web::block(move || {
+        let mut results: Vec<crate::search_core::SearchResult> = Vec::new();
+        let mut counts = serde_json::Map::new();
+        let mut truncated = false;
+        let mut git_indexed = 0usize;
+
+        if sources.doc {
+            let answer = crate::search_sources::docs(
+                &config.docs,
+                &asked,
+                mode,
+                scope,
+                limit,
+                &config.budgets,
+            );
+            truncated |= answer.truncated;
+            counts.insert("doc".into(), answer.results.len().into());
+            results.extend(answer.results);
+        }
+        if sources.chat {
+            let answer = crate::search_sources::chats(
+                &config.chats,
+                &asked,
+                mode,
+                scope,
+                limit,
+                &config.budgets,
+            );
+            truncated |= answer.truncated;
+            counts.insert("chat".into(), answer.results.len().into());
+            results.extend(answer.results);
+        }
+        if sources.git {
+            let (answer, cut, indexed) =
+                crate::search_sources::git(&asked, mode, scope, limit, &config.budgets);
+            truncated |= cut;
+            git_indexed = indexed;
+            counts.insert("git".into(), answer.len().into());
+            results.extend(answer);
+        }
+        (results, counts, truncated, git_indexed)
+    })
+    .await
+    .map_err(|error| actix_web::error::ErrorInternalServerError(format!("search sources: {error}")))?;
+
+    let (extra_results, mut counts, extra_truncated, git_indexed) = extra;
+    counts.insert("paste".into(), outcome.results.len().into());
+
+    let mut results = outcome.results;
+    results.extend(extra_results);
+
+    let mut sources_json: Vec<&str> = Vec::new();
+    if sources.paste {
+        sources_json.push("paste");
+    }
+    if sources.doc {
+        sources_json.push("doc");
+    }
+    if sources.chat {
+        sources_json.push("chat");
+    }
+    if sources.git {
+        sources_json.push("git");
+    }
 
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "query": &q,
         "mode": mode.as_str(),
         "scope": scope.as_str(),
+        "sources": sources_json,
+        "counts": serde_json::Value::Object(counts),
+        "git_indexed": git_indexed,
         "backend": outcome.backend,
         "fallback": outcome.fallback,
         // The spool backend scans paste bodies; these say how much it read and
         // whether the budget stopped it short.
         "bodies_scanned": outcome.bodies_scanned,
-        "truncated": outcome.truncated,
-        "total": outcome.results.len(),
+        "truncated": outcome.truncated || extra_truncated,
+        "total": results.len(),
         "limit": limit,
-        "results": outcome.results,
+        "results": results,
     })))
 }
 
@@ -5453,111 +5551,6 @@ pub async fn search_page() -> Result<HttpResponse> {
         .body(crate::view::render_search(&base_path)))
 }
 
-/// Search files in configured doc directories for matching content.
-fn search_directories(query: &str, limit: usize, max_per_dir: usize) -> Vec<SearchResult> {
-    let dirs = env::var("SEARCH_DIRS").unwrap_or_else(|_| {
-        let home = env::var("HOME").unwrap_or_else(|_| "/home/mdupont".to_string());
-        format!("{}/DOCS/search", home)
-    });
-
-    let q = query.to_lowercase();
-    let mut results = Vec::new();
-
-    for dir in dirs.split(':') {
-        if results.len() >= limit {
-            break;
-        }
-        let dir = dir.trim();
-        if dir.is_empty() {
-            continue;
-        }
-
-        let entries = match fs::read_dir(dir) {
-            Ok(e) => e,
-            Err(_) => continue,
-        };
-
-        let mut dir_count = 0;
-        for entry in entries.flatten() {
-            if dir_count >= max_per_dir {
-                break;
-            }
-            let path = entry.path();
-            if !path.is_file() {
-                continue;
-            }
-
-            // Check file name match first
-            let fname = path
-                .file_name()
-                .and_then(|n| n.to_str())
-                .unwrap_or("")
-                .to_lowercase();
-            if fname.contains(&q) {
-                let title = format!("DOCS/search/{}", fname);
-                let size = fs::metadata(&path).map(|m| m.len() as usize).unwrap_or(0);
-                results.push(SearchResult {
-                    id: dir_count.to_string(),
-                    title,
-                    description: Some(format!("File name match in {}", dir)),
-                    keywords: vec![],
-                    match_type: "doc".to_string(),
-                    excerpt: String::new(),
-                    url: format!("/api/search-doc?path={}", path.display()),
-                    timestamp: String::new(),
-                    size,
-                    source: Some("doc".to_string()),
-                    file_path: Some(path.display().to_string()),
-                });
-                dir_count += 1;
-                if results.len() >= limit {
-                    break;
-                }
-                continue;
-            }
-
-            // Try to read file content for text files
-            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
-            match ext {
-                "md" | "txt" | "sh" | "org" | "json" | "yaml" | "yml" | "toml" | "nix" | "rs"
-                | "py" | "js" | "ts" | "html" | "css" | "xml" | "rst" | "rb" | "go" | "java"
-                | "c" | "h" => {}
-                _ => continue,
-            }
-
-            let content = match fs::read_to_string(&path) {
-                Ok(c) => c,
-                Err(_) => continue,
-            };
-
-            if content.to_lowercase().contains(&q) {
-                let title = format!("DOCS/search/{}", path.display());
-                let excerpt = excerpt_around(&content, query, 80);
-                let size = fs::metadata(&path).map(|m| m.len() as usize).unwrap_or(0);
-                results.push(SearchResult {
-                    id: format!("doc-{}", dir_count),
-                    title,
-                    description: Some(format!("Content match in {}", dir)),
-                    keywords: vec![],
-                    match_type: "doc".to_string(),
-                    excerpt,
-                    url: format!("/api/search-doc?path={}", path.display()),
-                    timestamp: String::new(),
-                    size,
-                    source: Some("doc".to_string()),
-                    file_path: Some(path.display().to_string()),
-                });
-                dir_count += 1;
-                if results.len() >= limit {
-                    break;
-                }
-            }
-        }
-    }
-
-    results
-}
-
 /// GET /api/search-doc?path=<path> - View a doc file returned by search
 /// CLI: curl 'http://localhost:8090/api/search-doc?path=/home/mdupont/DOCS/search/README.md'
 pub async fn search_doc(req: HttpRequest) -> Result<HttpResponse> {
@@ -5572,6 +5565,20 @@ pub async fn search_doc(req: HttpRequest) -> Result<HttpResponse> {
             })))
         }
     };
+
+    // This route is what a doc or chat result's link points at, so it reads
+    // exactly the files a search was configured to read — a result cannot be
+    // edited into a read of anything else on the host.
+    if !crate::search_config::under_roots(
+        std::path::Path::new(&path),
+        &crate::search_config::readable_roots(),
+    ) {
+        return Ok(HttpResponse::Forbidden().json(serde_json::json!({
+            "error": "not under a configured search root",
+            "path": path,
+            "configure": format!("{}/search-config", base_path),
+        })));
+    }
 
     match fs::read_to_string(&path) {
         Ok(content) => {
@@ -5597,7 +5604,7 @@ pre{{background:#111;padding:15px;border:1px solid #333;overflow-x:auto;white-sp
 code{{font-family:monospace}}
 .meta{{color:#888;font-size:0.9em}}
 </style></head><body>
-<div class="nav"><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/browse">📚 Browse</a> <a href="{base_path}/runner">🚀 Runner</a> <a href="{base_path}/api/search">🔍 Search</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
+<div class="nav"><a href="{base_path}/">🏠 Home</a> <a href="{base_path}/browse">📚 Browse</a> <a href="{base_path}/runner">🚀 Runner</a> <a href="{base_path}/api/search">🔍 Search</a> <a href="{base_path}/search-config">⚙️ Sources</a> <a href="{base_path}/tile/ipfs">📦 IPFS</a> <a href="{base_path}/tile/task-attachments">📋 Tasks</a> <a href="{base_path}/tile/sparql-query">🔍 SPARQL</a> <a href="{base_path}/tile/ipld-query">🔗 IPLD</a>
 <a href="{base_path}/tile/nginx-fronts">🌐 Fronts</a></div>
 <h1>📄 {}</h1>
 <p class="meta">📁 {} <span style="float:right">{}</span></p>
@@ -6652,6 +6659,78 @@ fn cid_scan_query(req: &HttpRequest) -> String {
     String::new()
 }
 
+/// GET /ipfs/download — background IPFS download jobs and their progress.
+///
+/// `?cid=` prefills the start form; the job list itself is read live from
+/// `/api/ipfs/download` by the page's script.
+pub async fn ipfs_download_page(req: HttpRequest) -> Result<HttpResponse> {
+    let base = env::var("BASE_PATH").unwrap_or_default();
+    let mut cid = String::new();
+    for pair in req.query_string().split('&').filter(|p| !p.is_empty()) {
+        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
+        if matches!(key, "cid" | "root" | "id") {
+            let spaced = value.replace('+', " ");
+            let decoded = urlencoding::decode(&spaced)
+                .map(|c| c.into_owned())
+                .unwrap_or(spaced);
+            cid = decoded.trim().to_string();
+        }
+    }
+    Ok(HttpResponse::Ok()
+        .content_type("text/html; charset=utf-8")
+        .body(crate::ipfs_download::render_page(&base, &cid, None)))
+}
+
+/// POST /ipfs/download — start a job from the page form, then redirect back
+/// to the status page. A bad CID is shown on the page, not as plain text.
+pub async fn ipfs_download_start_form(body: web::Bytes) -> Result<HttpResponse> {
+    let base = env::var("BASE_PATH").unwrap_or_default();
+    let cid = crate::ipfs_download::cid_from_body(&body);
+    match crate::ipfs_download::start(&cid).await {
+        Ok(_) => Ok(HttpResponse::SeeOther()
+            .insert_header((
+                "Location",
+                format!("{}/ipfs/download?cid={}", base, urlencoding::encode(&cid)),
+            ))
+            .finish()),
+        Err(error) => Ok(HttpResponse::BadRequest()
+            .content_type("text/html; charset=utf-8")
+            .body(crate::ipfs_download::render_page(&base, &cid, Some(&error)))),
+    }
+}
+
+/// GET /api/ipfs/download — every download job as JSON.
+pub async fn api_ipfs_download_status() -> Result<HttpResponse> {
+    Ok(HttpResponse::Ok().json(crate::ipfs_download::jobs_json()))
+}
+
+/// POST /api/ipfs/download — start a download job. The body is JSON
+/// `{"cid": "..."}` or a form `cid=...`; the answer is the job record.
+pub async fn api_ipfs_download_start(body: web::Bytes) -> Result<HttpResponse> {
+    let cid = crate::ipfs_download::cid_from_body(&body);
+    match crate::ipfs_download::start(&cid).await {
+        Ok(job) => Ok(HttpResponse::Ok().json(job)),
+        Err(error) => Ok(HttpResponse::BadRequest()
+            .json(serde_json::json!({ "error": error }))),
+    }
+}
+
+/// GET /ipfs-downloaded/{root}/{name} — a finished background download,
+/// streamed from disk so a large file is not read into memory.
+pub async fn ipfs_downloaded_file(
+    req: HttpRequest,
+    path: web::Path<(String, String)>,
+) -> Result<HttpResponse> {
+    let (root, name) = path.into_inner();
+    match crate::ipfs_download::saved_path(&root, &name) {
+        Some(file) => match actix_files::NamedFile::open_async(file).await {
+            Ok(named) => Ok(named.into_response(&req)),
+            Err(e) => Ok(HttpResponse::NotFound().body(format!("cannot open saved file: {e}"))),
+        },
+        None => Ok(HttpResponse::NotFound().body("not downloaded")),
+    }
+}
+
 pub async fn ipfs_proxy(path: web::Path<String>) -> Result<HttpResponse> {
     serve_ipfs(path.into_inner(), Vec::new()).await
 }
@@ -6907,10 +6986,14 @@ document.getElementById('copy').addEventListener('click', async function () {{
 /// GET /gallery - NFT gallery from enriched directory
 pub async fn gallery_image(path: web::Path<String>) -> Result<HttpResponse> {
     let qid = path.into_inner();
+    if qid.contains('/') || qid.contains('\\') || qid.contains("..") {
+        return Ok(HttpResponse::BadRequest().body("bad image id"));
+    }
     let nft_dir = env::var("NFT_DIR")
         .unwrap_or_else(|_| "/mnt/data1/time-2026/03-march/13/nft_enriched".to_string());
-    let img_path = format!("{}/{}/source.jpg", nft_dir, qid);
-    match fs::read(&img_path) {
+    let data = fs::read(format!("{}/{}/source.jpg", nft_dir, qid))
+        .or_else(|_| fs::read(format!("{}/{}/source.png", nft_dir, qid)));
+    match data {
         Ok(data) => {
             let ct = if data.starts_with(&[0x89, 0x50, 0x4E, 0x47]) {
                 "image/png"
@@ -6921,6 +7004,252 @@ pub async fn gallery_image(path: web::Path<String>) -> Result<HttpResponse> {
         }
         Err(_) => Ok(HttpResponse::NotFound().body("Image not found")),
     }
+}
+
+/// The ERDFa NFT card for a minted stego image. The image is embedded so the
+/// page stays self-contained when served from IPFS or the local gallery.
+fn mint_nft_page(
+    title: &str,
+    description: &str,
+    creator: &str,
+    witness: &str,
+    created: &str,
+    source_cid: &str,
+    image: &[u8],
+    mime: &str,
+) -> String {
+    use base64::Engine as _;
+    let escape = view::html_escape;
+    let image_b64 = base64::engine::general_purpose::STANDARD.encode(image);
+    format!(
+        "<!DOCTYPE html>\n<html lang=\"en\" prefix=\"schema: http://schema.org/ erdfa: https://erdfa.org/ns/\">\n\
+         <head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
+         <title>{title} — eRDFa NFT</title>\
+         <style>body{{margin:0;font-family:system-ui,sans-serif;background:#0a0a0a;color:#e8e8e8}}\
+\
+         .card{{max-width:560px;margin:2rem auto;border:1px solid #333;border-radius:12px;overflow:hidden;background:#111}}\
+\
+         .card img{{width:100%;display:block}}\
+\
+         .info{{padding:1.2rem}}h1{{font-size:1.3rem;margin:0 0 .5rem;color:#0ff}}\
+\
+         .meta{{font-size:.8rem;color:#888;line-height:1.6;word-break:break-all}}\
+\
+         .badge{{display:inline-block;background:#1a3a1a;color:#4f8;padding:2px 8px;border-radius:4px;font-size:.75rem;margin-top:.5rem}}\
+\
+         a{{color:#6cf}}</style></head>\n\
+         <body typeof=\"schema:VisualArtwork\" resource=\"#nft\">\n\
+         <div class=\"card\" typeof=\"schema:VisualArtwork\">\n\
+         <img src=\"data:{mime};base64,{image_b64}\" alt=\"{title}\" property=\"schema:image\">\n\
+         <div class=\"info\">\n\
+         <h1 property=\"schema:name\">{title}</h1>\n\
+         <p property=\"schema:description\">{description}</p>\n\
+         <div class=\"meta\">\
+         <div property=\"schema:creator\">{creator}</div>\
+         <div>Created: {created}</div>\
+         <div>Source CID: <code>{source_cid}</code></div>\
+         <div>Witness: <code>{witness}</code></div>\
+         </div>\n\
+         <div><span class=\"badge\">eRDFa Stego NFT</span></div>\n\
+         </div></div></body></html>\n",
+        title = escape(title),
+        description = escape(description),
+        creator = escape(creator),
+        created = escape(created),
+        source_cid = escape(source_cid),
+        witness = escape(witness),
+        mime = mime,
+        image_b64 = image_b64,
+    )
+}
+
+/// Split a multipart/form-data body into (headers, data) parts. Kept local to
+/// the handler crate so the library build does not depend on the binary's
+/// upload module.
+fn mint_multipart_parts<'a>(body: &'a [u8], boundary: &str) -> Vec<(&'a [u8], &'a [u8])> {
+    fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+        if needle.is_empty() || haystack.len() < needle.len() {
+            return None;
+        }
+        haystack.windows(needle.len()).position(|w| w == needle)
+    }
+    let mut spans: Vec<(usize, usize)> = Vec::new();
+    let first = format!("--{boundary}").into_bytes();
+    let delim = format!("\r\n--{boundary}").into_bytes();
+    let mut pending = if body.starts_with(&first) {
+        Some(first.len())
+    } else {
+        None
+    };
+    let mut at = 0;
+    while let Some(found) = find(&body[at..], &delim) {
+        let delimiter = at + found;
+        if let Some(start) = pending {
+            spans.push((start, delimiter));
+        }
+        at = delimiter + delim.len();
+        pending = Some(at);
+    }
+    if let Some(start) = pending {
+        spans.push((start, body.len()));
+    }
+    let mut parts = Vec::new();
+    for (start, end) in spans {
+        let part = &body[start..end];
+        if part.starts_with(b"--") {
+            break;
+        }
+        let part = part.strip_prefix(b"\r\n").unwrap_or(part);
+        if let Some(sep) = find(part, b"\r\n\r\n") {
+            parts.push((&part[..sep], &part[sep + 4..]));
+        }
+    }
+    parts
+}
+
+/// POST /gallery/mint — accept a stego PNG from the eRDFa Pad and write an
+/// ERDFa NFT enrichment (`source.png`, `index.html`, `metadata.rdfa`) into
+/// `NFT_DIR`, publishing the page and metadata to the local IPFS store.
+pub async fn gallery_mint(req: HttpRequest, body: web::Bytes) -> Result<HttpResponse> {
+    let ct = req
+        .headers()
+        .get("Content-Type")
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("")
+        .to_string();
+    if !ct.starts_with("multipart/form-data") {
+        return Ok(HttpResponse::BadRequest().json(serde_json::json!({
+            "error": "expected multipart/form-data"
+        })));
+    }
+    let boundary = ct
+        .split(';')
+        .filter_map(|p| p.trim().strip_prefix("boundary=").map(|s| s.trim().trim_matches('"').to_string()))
+        .next();
+    let Some(boundary) = boundary else {
+        return Ok(HttpResponse::BadRequest().json(serde_json::json!({
+            "error": "missing multipart boundary"
+        })));
+    };
+
+    let mut title = String::new();
+    let mut description = String::new();
+    let mut creator = String::new();
+    let mut source_cid = String::new();
+    let mut file_data: Vec<u8> = Vec::new();
+    for (hdr_bytes, dat) in mint_multipart_parts(&body, &boundary) {
+        let hdr = String::from_utf8_lossy(hdr_bytes);
+        let disp = hdr
+            .lines()
+            .find(|l| l.to_lowercase().contains("content-disposition"))
+            .unwrap_or("");
+        let field = disp
+            .split(';')
+            .filter_map(|s| {
+                s.trim()
+                    .strip_prefix("name=\"")
+                    .and_then(|s| s.strip_suffix('"'))
+            })
+            .next()
+            .unwrap_or("");
+        match field {
+            "file" => file_data = dat.to_vec(),
+            "title" => title = clean_field(&String::from_utf8_lossy(dat)),
+            "description" => description = clean_field(&String::from_utf8_lossy(dat)),
+            "creator" => creator = clean_field(&String::from_utf8_lossy(dat)),
+            "source_cid" => source_cid = clean_field(&String::from_utf8_lossy(dat)),
+            _ => {}
+        }
+    }
+    if file_data.is_empty() {
+        return Ok(HttpResponse::BadRequest().json(serde_json::json!({
+            "error": "no image file"
+        })));
+    }
+    let (ext, mime) = if file_data.starts_with(&[0x89, b'P', b'N', b'G']) {
+        ("png", "image/png")
+    } else if file_data.starts_with(&[0xFF, 0xD8]) {
+        ("jpg", "image/jpeg")
+    } else {
+        return Ok(HttpResponse::BadRequest().json(serde_json::json!({
+            "error": "mint expects a PNG or JPEG image"
+        })));
+    };
+    if title.is_empty() {
+        title = "eRDFa Stego NFT".to_string();
+    }
+    let created = Utc::now().to_rfc3339();
+    let mut img_hash = Sha256::new();
+    img_hash.update(&file_data);
+    let image_sha256 = hex::encode(img_hash.finalize());
+    let nft_dir = env::var("NFT_DIR")
+        .unwrap_or_else(|_| "/mnt/data1/time-2026/03-march/13/nft_enriched".to_string());
+    let id = format!(
+        "mint_{}_{}",
+        Utc::now().format("%Y%m%d_%H%M%S"),
+        &image_sha256[..12]
+    );
+    let dir = Path::new(&nft_dir).join(&id);
+    if let Err(error) = fs::create_dir_all(&dir) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("mint dir {}: {error}", dir.display())
+        })));
+    }
+    if let Err(error) = fs::write(dir.join(format!("source.{ext}")), &file_data) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("mint image: {error}")
+        })));
+    }
+
+    let mut metadata = format!(
+        "name={title}\ndescription={description}\ncreator={creator}\ncreated={created}\nsource_cid={source_cid}\nimage_sha256={image_sha256}\n",
+    );
+    let mut witness_hasher = Sha256::new();
+    witness_hasher.update(metadata.as_bytes());
+    let witness = hex::encode(witness_hasher.finalize());
+    metadata.push_str(&format!("witness={witness}\n"));
+
+    let page = mint_nft_page(
+        &title, &description, &creator, &witness, &created, &source_cid, &file_data, mime,
+    );
+    if let Err(error) = fs::write(dir.join("index.html"), &page) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("mint page: {error}")
+        })));
+    }
+    let html_cid = ipfs::ipfs_add(&page);
+    if let Some(cid) = &html_cid {
+        metadata.push_str(&format!("ipfs_html_cid={cid}\n"));
+    }
+    let metadata_for_nft = metadata.clone();
+    let nft_cid = ipfs::ipfs_add(&metadata_for_nft);
+    if let Some(cid) = &nft_cid {
+        metadata.push_str(&format!("ipfs_nft_cid={cid}\n"));
+    }
+    if let Some(cid) = ipfs::ipfs_add_bytes(&file_data) {
+        metadata.push_str(&format!("ipfs_image_cid={cid}\n"));
+    }
+    if let Err(error) = fs::write(dir.join("metadata.rdfa"), &metadata) {
+        return Ok(HttpResponse::InternalServerError().json(serde_json::json!({
+            "error": format!("mint metadata: {error}")
+        })));
+    }
+
+    let base_path = env::var("BASE_PATH").unwrap_or_default();
+    let url = html_cid
+        .as_ref()
+        .map(|cid| format!("{}/ipfs/{}", base_path, cid))
+        .unwrap_or_else(|| format!("{}/gallery/img/{}", base_path, id));
+    log::info!("minted eRDFa NFT {id} ({title}) witness {}", &witness[..16]);
+    Ok(HttpResponse::Ok().json(serde_json::json!({
+        "id": id,
+        "title": title,
+        "witness": witness,
+        "ipfs_html_cid": html_cid,
+        "ipfs_nft_cid": nft_cid,
+        "url": url,
+        "gallery_url": format!("{}/gallery", base_path),
+    })))
 }
 
 /// One enriched Wikidata record — the fields `metadata.rdfa` and the paste carry.
@@ -9241,6 +9570,10 @@ code{{font-family:monospace;font-size:13px}}
 }
 
 /// GET /api/git-search?q=... — search git-mounted files
+///
+/// Reads the whole index (`/search-config`'s roots, walked by
+/// [`crate::git_mount::GitMountCache::index_all`]) rather than only the rows
+/// browsing has touched, and bounds the content scan by files and bytes.
 pub async fn api_git_search(req: HttpRequest) -> Result<HttpResponse> {
     let uri = req.uri().to_string();
     let query = match parse_query_param(&uri, "q") {
@@ -9260,54 +9593,82 @@ pub async fn api_git_search(req: HttpRequest) -> Result<HttpResponse> {
     let search_content = parse_query_param(&uri, "content")
         .map(|s| s != "0")
         .unwrap_or(true);
+    let mode = crate::search_core::Mode::parse(
+        &parse_query_param(&uri, "mode").unwrap_or_else(|| "phrase".to_string()),
+    );
+    let config = crate::search_config::load();
+    let mounts = config.git.clone();
+    let asked = query.clone();
 
-    let mut cache = crate::git_mount::get_cache();
+    let answer = web::block(move || {
+        let cache = crate::git_mount::get_cache();
+        let indexed = cache.files.len();
 
-    // Filename/path matches
-    let file_results: Vec<serde_json::Value> = cache
-        .search_names(&query, limit)
-        .iter()
-        .map(|e| {
-            serde_json::json!({
-                "type": "file",
-                "mount_id": e.mount_id,
-                "path": e.rel_path,
-                "name": e.name,
-                "ext": e.ext,
-                "size": e.size,
-                "url": format!("/git-view/{}/{}", e.mount_id, e.rel_path),
-                "is_submodule": e.is_submodule,
-                "head_commit": e.head_commit,
+        // Filename/path matches
+        let names = cache.search_names_indexed(&asked, limit);
+        let mut skip = std::collections::HashSet::new();
+        let file_results: Vec<serde_json::Value> = names
+            .iter()
+            .map(|e| {
+                skip.insert(format!("{}:{}", e.mount_id, e.rel_path));
+                serde_json::json!({
+                    "type": "file",
+                    "mount_id": e.mount_id,
+                    "path": e.rel_path,
+                    "name": e.name,
+                    "ext": e.ext,
+                    "size": e.size,
+                    "url": format!("/git-view/{}/{}", e.mount_id, e.rel_path),
+                    "is_submodule": e.is_submodule,
+                    "head_commit": e.head_commit,
+                })
             })
-        })
-        .collect();
+            .collect();
 
-    let mut results = file_results;
+        let mut results = file_results;
+        let mut truncated = false;
 
-    // Content matches
-    if search_content && results.len() < limit {
-        let remaining = limit - results.len();
-        let content_results = cache.search_content(&query, remaining);
-        for (entry, excerpt) in content_results {
-            results.push(serde_json::json!({
-                "type": "content",
-                "mount_id": entry.mount_id,
-                "path": entry.rel_path,
-                "name": entry.name,
-                "ext": entry.ext,
-                "size": entry.size,
-                "url": format!("/git-view/{}/{}", entry.mount_id, entry.rel_path),
-                "excerpt": excerpt,
-                "is_submodule": entry.is_submodule,
-                "head_commit": entry.head_commit,
-            }));
+        // Content matches
+        if search_content && results.len() < limit {
+            let remaining = limit - results.len();
+            let (hits, cut) = cache.search_content_bounded(
+                &asked,
+                remaining,
+                mode,
+                config.budgets.git_content_files,
+                config.budgets.git_content_bytes,
+                &skip,
+            );
+            truncated = cut;
+            for (entry, excerpt) in hits {
+                results.push(serde_json::json!({
+                    "type": "content",
+                    "mount_id": entry.mount_id,
+                    "path": entry.rel_path,
+                    "name": entry.name,
+                    "ext": entry.ext,
+                    "size": entry.size,
+                    "url": format!("/git-view/{}/{}", entry.mount_id, entry.rel_path),
+                    "excerpt": excerpt,
+                    "is_submodule": entry.is_submodule,
+                    "head_commit": entry.head_commit,
+                }));
+            }
         }
-    }
 
+        (results, indexed, truncated)
+    })
+    .await
+    .map_err(|error| actix_web::error::ErrorInternalServerError(format!("git search: {error}")))?;
+
+    let (results, indexed, truncated) = answer;
     Ok(HttpResponse::Ok().json(serde_json::json!({
         "query": query,
         "total": results.len(),
         "results": results,
+        "indexed": indexed,
+        "truncated": truncated,
+        "mounts": mounts,
     })))
 }
 

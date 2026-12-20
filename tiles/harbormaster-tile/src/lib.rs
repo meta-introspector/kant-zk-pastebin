@@ -28,8 +28,11 @@
 //! A request may name its own fleet instead: `?ships=forgejo:3000,pastebin:8090`
 //! (host defaults to 127.0.0.1), or `{"ships":[...]}` in the request body.
 //!
-//! Nothing here writes, and nothing runs: a probe is a TCP connect with a
-//! deadline. A ship that answers is under way; the tile does not log in to it.
+//! Nothing here writes, and nothing runs: a TCP berth is probed with a connect
+//! and a deadline, a UDP berth by asking the kernel whether its socket is bound
+//! (a UDP listener cannot be reached by connecting to it, and a row granted
+//! `proto: udp` must not be drawn aground because the watch only speaks TCP).
+//! A ship that answers is under way; the tile does not log in to it.
 //!
 //! The same library is a ZOS plugin: `zos_plugin_invoke` answers
 //! `harbormaster_office`, `harbormaster_fleet`, `harbormaster_berths` and
@@ -146,6 +149,16 @@ impl Harbormaster {
             ..Request::default()
         };
         let fleet = Fleet::from_request(&request, registry.as_deref());
+
+        // No ledger, no answer. Saying `ok` over an empty harbour would let the
+        // caller mistake a missing registry for a fleet that is entirely at sea.
+        if fleet.ships.is_empty() && fleet.registry.is_none() {
+            return serde_json::json!({
+                "ok": false,
+                "error": fleet.source,
+            })
+            .to_string();
+        }
 
         let answer = match operation {
             "harbormaster_office" => serde_json::json!({
@@ -385,6 +398,10 @@ struct Ship {
     name: String,
     host: String,
     port: u16,
+    /// The protocol the berth was granted: `tcp` or `udp`. Absent from a
+    /// drawing built by hand, which is always a tcp berth.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    proto: String,
     /// Milliseconds the watch waited; `None` when nothing answered.
     #[serde(skip_serializing_if = "Option::is_none")]
     ms: Option<u128>,
@@ -415,16 +432,6 @@ struct Fleet {
 /// One berth as the registry declares it: owner, scope, note.
 type Declared = (String, Option<String>, Option<String>);
 
-/// The ships this host sails by default, when no registry can be read.
-const DEFAULT_FLEET: &[(&str, u16)] = &[
-    ("nginx", 80),
-    ("forgejo", 3000),
-    ("pastebin", 8090),
-    ("ipfs-gateway", 8080),
-    ("ipfs-api", 5001),
-    ("postgres", 5432),
-];
-
 /// How many ships the quay has room for. The ledger keeps every berth; the
 /// drawing says how many of them it is showing.
 const DRAWN: usize = 10;
@@ -439,6 +446,10 @@ const DEFAULT_REGISTRY: &str = "/mnt/data3/projects_real/system-manager/ports/po
 struct Allocation {
     name: String,
     port: u16,
+    /// `tcp` or `udp`. Defaulted, because older rows predate the column and a
+    /// tcp connect is what this crate did before it read the field.
+    #[serde(default)]
+    proto: Option<String>,
     #[serde(default)]
     addr: Option<String>,
     #[serde(default)]
@@ -473,13 +484,6 @@ fn load_registry(override_path: Option<&str>) -> Result<(PathBuf, Vec<Allocation
     Ok((path, registry.allocations))
 }
 
-fn own_quay() -> Vec<(String, String, u16)> {
-    DEFAULT_FLEET
-        .iter()
-        .map(|(name, port)| (name.to_string(), loopback(), *port))
-        .collect()
-}
-
 impl Fleet {
     fn from_request(request: &Request, registry: Option<&str>) -> Self {
         let (targets, declared, source, from) = if let Some(spec) = request.query.get("ships") {
@@ -496,7 +500,12 @@ impl Fleet {
                     let targets: Vec<_> = doc
                         .ships
                         .iter()
-                        .map(|ship| (ship.name.clone(), ship.host.clone(), ship.port))
+                        .map(|ship| Target {
+                            name: ship.name.clone(),
+                            host: ship.host.clone(),
+                            port: ship.port,
+                            proto: "tcp".to_string(),
+                        })
                         .collect();
                     let declared = vec![None; targets.len()];
                     (targets, declared, "body: ships".to_string(), None)
@@ -528,17 +537,16 @@ impl Fleet {
     /// said so in `source`; it is not silently replaced by a plausible fleet.
     fn from_registry(
         registry: Option<&str>,
-    ) -> (Vec<(String, String, u16)>, Vec<Option<Declared>>, String, Option<String>) {
+    ) -> (Vec<Target>, Vec<Option<Declared>>, String, Option<String>) {
         match load_registry(registry) {
             Ok((path, rows)) if !rows.is_empty() => {
                 let targets = rows
                     .iter()
-                    .map(|row| {
-                        (
-                            row.name.clone(),
-                            row.addr.clone().unwrap_or_else(loopback),
-                            row.port,
-                        )
+                    .map(|row| Target {
+                        name: row.name.clone(),
+                        host: row.addr.clone().unwrap_or_else(loopback),
+                        port: row.port,
+                        proto: row.proto.clone().unwrap_or_else(|| "tcp".to_string()),
                     })
                     .collect();
                 let declared = rows
@@ -552,19 +560,23 @@ impl Fleet {
                 );
                 (targets, declared, source, Some(path.display().to_string()))
             }
+            // No berths means no fleet. A guessed quay of familiar ports would
+            // draw a harbour this host was never granted, and the guess would be
+            // wrong the day a port moved — so the office says it has no ledger
+            // and keeps the page empty rather than full of fiction.
             Ok((path, _)) => (
-                own_quay(),
-                vec![None; DEFAULT_FLEET.len()],
+                Vec::new(),
+                Vec::new(),
                 format!(
-                    "portd registry {} declares no berths; this host's own quay",
+                    "portd registry {} declares no berths — nothing to draw",
                     path.display()
                 ),
                 Some(path.display().to_string()),
             ),
             Err(why) => (
-                own_quay(),
-                vec![None; DEFAULT_FLEET.len()],
-                format!("this host's own quay (registry unreadable: {why})"),
+                Vec::new(),
+                Vec::new(),
+                format!("no fleet: the registry could not be read ({why})"),
                 None,
             ),
         }
@@ -688,8 +700,19 @@ fn loopback() -> String {
     "127.0.0.1".to_string()
 }
 
-/// `name:port`, `name:host:port`, comma or whitespace between ships.
-fn parse_targets(spec: &str) -> Vec<(String, String, u16)> {
+/// One berth the watch will visit: the name to draw it under, where it was
+/// granted, and the protocol it was granted.
+struct Target {
+    name: String,
+    host: String,
+    port: u16,
+    proto: String,
+}
+
+/// `name:port`, `name:host:port`, comma or whitespace between ships. A target
+/// named in a query or a body is a TCP berth: `proto` is a registry column and
+/// these two ways in do not carry it.
+fn parse_targets(spec: &str) -> Vec<Target> {
     spec.split(|c: char| c == ',' || c.is_whitespace())
         .filter(|entry| !entry.is_empty())
         .filter_map(|entry| {
@@ -701,20 +724,30 @@ fn parse_targets(spec: &str) -> Vec<(String, String, u16)> {
                 Some(name) => (name.to_string(), second.to_string()),
                 None => (second.to_string(), loopback()),
             };
-            Some((name, host, port))
+            Some(Target {
+                name,
+                host,
+                port,
+                proto: "tcp".to_string(),
+            })
         })
         .collect()
 }
 
-fn probe_all(targets: &[(String, String, u16)]) -> Vec<Ship> {
+fn probe_all(targets: &[Target]) -> Vec<Ship> {
     // One thread per ship: six watches with a 200 ms deadline each must not add
     // up to a second of page latency.
     std::thread::scope(|scope| {
         let handles: Vec<_> = targets
             .iter()
-            .map(|(name, host, port)| {
-                let (name, host, port) = (name.clone(), host.clone(), *port);
-                scope.spawn(move || probe(name, host, port))
+            .map(|target| {
+                let (name, host, port, proto) = (
+                    target.name.clone(),
+                    target.host.clone(),
+                    target.port,
+                    target.proto.clone(),
+                );
+                scope.spawn(move || probe(name, host, port, proto))
             })
             .collect();
         handles
@@ -730,8 +763,132 @@ fn probe_all(targets: &[(String, String, u16)]) -> Vec<Ship> {
     })
 }
 
-fn probe(name: String, host: String, port: u16) -> Ship {
+fn probe(name: String, host: String, port: u16, proto: String) -> Ship {
     let address = format!("{host}:{port}");
+
+    match proto.as_str() {
+        "tcp" => probe_tcp(name, host, port, address, proto),
+        "udp" => probe_udp(name, host, port, address, proto),
+        other => {
+            let note = format!("{address}/{other}: the watch speaks tcp and udp only");
+            Ship {
+                name,
+                host,
+                port,
+                proto,
+                note,
+                ..Ship::default()
+            }
+        }
+    }
+}
+
+fn probe_udp(name: String, host: String, port: u16, address: String, proto: String) -> Ship {
+    match udp_socket_bound(&host, port) {
+        Ok(true) => Ship {
+            name,
+            host,
+            port,
+            proto,
+            // No round trip: this is what the kernel holds, not an answer.
+            ms: None,
+            watch: Watch::UnderWay,
+            note: format!("{address}/udp: a socket is bound"),
+            ..Ship::default()
+        },
+        Ok(false) => Ship {
+            name,
+            host,
+            port,
+            proto,
+            note: format!("{address}/udp: no socket bound"),
+            ..Ship::default()
+        },
+        Err(error) => Ship {
+            name,
+            host,
+            port,
+            proto,
+            note: format!("{address}/udp: cannot read the socket table: {error}"),
+            ..Ship::default()
+        },
+    }
+}
+
+/// Whether any socket in the kernel's UDP tables is bound where this berth was
+/// granted. A UDP listener cannot be probed by connecting, so the answer is the
+/// socket table itself — the same fact `ss -lun` reads, without a fork.
+fn udp_socket_bound(host: &str, port: u16) -> std::io::Result<bool> {
+    let wanted: Vec<std::net::IpAddr> = (host, port)
+        .to_socket_addrs()?
+        .map(|socket| socket.ip())
+        .collect();
+    if wanted.is_empty() {
+        return Ok(false);
+    }
+    Ok(udp_sockets()?.iter().any(|(addr, bound_port)| {
+        *bound_port == port
+            && (addr.is_unspecified()
+                || wanted.iter().any(|want| *addr == *want || (want.is_loopback() && addr.is_loopback())))
+    }))
+}
+
+/// Every bound UDP socket: `/proc/net/udp` and `/proc/net/udp6`, read directly.
+/// An empty answer is only returned when the tables were actually read — an
+/// unreadable table is an error, not a harbour with no sockets in it.
+fn udp_sockets() -> std::io::Result<Vec<(std::net::IpAddr, u16)>> {
+    let mut sockets = Vec::new();
+    let mut read_any = false;
+    let mut last_error = None;
+    for (path, ipv4) in [("/proc/net/udp", true), ("/proc/net/udp6", false)] {
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(error) => {
+                last_error = Some(error);
+                continue;
+            }
+        };
+        read_any = true;
+        for line in text.lines().skip(1) {
+            let mut fields = line.split_whitespace();
+            let _slot = fields.next();
+            let Some(local) = fields.next() else { continue };
+            let Some((addr_hex, port_hex)) = local.split_once(':') else { continue };
+            let Ok(port) = u16::from_str_radix(port_hex, 16) else { continue };
+            let addr = if ipv4 { proc_ipv4(addr_hex) } else { proc_ipv6(addr_hex) };
+            if let Some(addr) = addr {
+                sockets.push((addr, port));
+            }
+        }
+    }
+    if !read_any {
+        return Err(last_error
+            .unwrap_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "no udp table")));
+    }
+    Ok(sockets)
+}
+
+/// `/proc/net/udp` writes an IPv4 address as one little-endian hex word.
+fn proc_ipv4(hex: &str) -> Option<std::net::IpAddr> {
+    let raw = u32::from_str_radix(hex, 16).ok()?;
+    Some(std::net::IpAddr::V4(std::net::Ipv4Addr::from(raw.to_le_bytes())))
+}
+
+/// `/proc/net/udp6` writes an IPv6 address as four little-endian hex words.
+fn proc_ipv6(hex: &str) -> Option<std::net::IpAddr> {
+    if hex.len() != 32 {
+        return None;
+    }
+    let mut octets = [0u8; 16];
+    for word in 0..4 {
+        let chunk = &hex[word * 8..word * 8 + 8];
+        let raw = u32::from_str_radix(chunk, 16).ok()?;
+        octets[word * 4..word * 4 + 4].copy_from_slice(&raw.to_le_bytes());
+    }
+    Some(std::net::IpAddr::V6(std::net::Ipv6Addr::from(octets)))
+}
+
+fn probe_tcp(name: String, host: String, port: u16, address: String, proto: String) -> Ship {
     let started = Instant::now();
 
     let resolved = match address.to_socket_addrs() {
@@ -741,6 +898,7 @@ fn probe(name: String, host: String, port: u16) -> Ship {
                 name,
                 host,
                 port,
+                proto,
                 note: format!("{address}: {error}"),
                 ..Ship::default()
             }
@@ -752,6 +910,7 @@ fn probe(name: String, host: String, port: u16) -> Ship {
             name,
             host,
             port,
+            proto,
             note: format!("{address}: resolves to nothing"),
             ..Ship::default()
         };
@@ -766,12 +925,13 @@ fn probe(name: String, host: String, port: u16) -> Ship {
             } else {
                 format!("{ms} ms")
             };
-            Ship { name, host, port, ms: Some(ms), watch, note, ..Ship::default() }
+            Ship { name, host, port, proto, ms: Some(ms), watch, note, ..Ship::default() }
         }
         Err(error) => Ship {
             name,
             host,
             port,
+            proto,
             note: format!("{address}: {}", short_io(&error)),
             ..Ship::default()
         },
@@ -1048,7 +1208,7 @@ fn manifest_html(fleet: &Fleet) -> String {
 <tr style="color:#5f729a;text-align:left"><th>berth</th><th>socket</th><th>owner</th><th>scope</th><th>watch</th></tr>
 {rows}
 </table>
-<div style="margin-top:6px;color:#5f729a">declared is the registry's word; the watch is a 200 ms TCP connect. A berth can be granted and aground at once.</div>
+<div style="margin-top:6px;color:#5f729a">declared is the registry's word; the watch is a 200 ms TCP connect, or a bound socket in /proc/net/udp for a udp berth. A berth can be granted and aground at once.</div>
 </div>"#,
         count = fleet.ships.len(),
         rows = rows
@@ -1209,9 +1369,18 @@ mod tests {
     fn a_ship_can_be_named_three_ways() {
         let targets = parse_targets("forgejo:3000,pastebin:127.0.0.1:8090 ipfs:5001");
         assert_eq!(targets.len(), 3);
-        assert_eq!(targets[0], ("forgejo".into(), "127.0.0.1".into(), 3000));
-        assert_eq!(targets[1], ("pastebin".into(), "127.0.0.1".into(), 8090));
-        assert_eq!(targets[2], ("ipfs".into(), "127.0.0.1".into(), 5001));
+        let seen: Vec<_> = targets
+            .iter()
+            .map(|t| (t.name.as_str(), t.host.as_str(), t.port, t.proto.as_str()))
+            .collect();
+        assert_eq!(
+            seen,
+            vec![
+                ("forgejo", "127.0.0.1", 3000, "tcp"),
+                ("pastebin", "127.0.0.1", 8090, "tcp"),
+                ("ipfs", "127.0.0.1", 5001, "tcp"),
+            ]
+        );
     }
 
     #[test]
@@ -1263,8 +1432,48 @@ mod tests {
     #[test]
     fn a_missing_registry_is_said_not_invented() {
         let fleet = Fleet::from_request(&Request::default(), Some("/nonexistent/ports.json"));
-        assert!(fleet.source.contains("registry unreadable"), "{}", fleet.source);
-        assert_eq!(fleet.ships.len(), DEFAULT_FLEET.len());
+        assert!(fleet.source.contains("could not be read"), "{}", fleet.source);
+        assert!(fleet.ships.is_empty(), "a guessed fleet is not a measurement");
+        assert_eq!(fleet.ledger()["under_way"], 0);
+    }
+
+    /// An empty registry is not an invitation to draw familiar ports.
+    #[test]
+    fn an_empty_registry_draws_no_harbour_and_says_why() {
+        let path = write_registry(
+            "harbormaster-empty-registry-test.json",
+            r#"{"allocations":[]}"#,
+        );
+        let fleet = Fleet::from_request(&Request::default(), Some(path.to_str().unwrap()));
+        assert!(fleet.ships.is_empty());
+        assert!(
+            fleet.source.contains("declares no berths"),
+            "{}",
+            fleet.source
+        );
+        let page = office_html(&fleet);
+        assert!(page.contains("declares no berths"), "the page states its source");
+        assert!(
+            !page.contains("ipfs-gateway") && !page.contains("8080"),
+            "an invented berth would be drawn as a measured one"
+        );
+        assert_eq!(fleet.ledger()["ships"].as_array().unwrap().len(), 0);
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// A plugin that cannot read its ledger refuses, rather than reporting an
+    /// empty fleet as a successful answer.
+    #[test]
+    fn a_plugin_without_a_registry_refuses() {
+        let plugin = Harbormaster::from_config(r#"{"registry":"/nonexistent/ports.json"}"#);
+        let answer: serde_json::Value =
+            serde_json::from_str(&plugin.invoke("harbormaster_fleet", "")).unwrap();
+        assert_eq!(answer["ok"], false);
+        assert!(
+            answer["error"].as_str().unwrap().contains("could not be read"),
+            "{}",
+            answer["error"]
+        );
     }
 
     #[test]
@@ -1300,9 +1509,78 @@ mod tests {
 
     #[test]
     fn a_closed_port_is_aground_and_says_so() {
-        let ship = probe("closed".into(), "127.0.0.1".into(), 1);
+        let ship = probe("closed".into(), "127.0.0.1".into(), 1, "tcp".into());
         assert_eq!(ship.watch, Watch::Aground);
         assert!(ship.note.contains("127.0.0.1:1"), "{}", ship.note);
+    }
+
+    #[test]
+    fn a_bound_udp_socket_is_under_way_not_aground() {
+        // A UDP berth has no handshake to connect to; the fact is the socket.
+        let socket = std::net::UdpSocket::bind("127.0.0.1:0").expect("bind a udp socket");
+        let port = socket.local_addr().unwrap().port();
+        let ship = probe("mdns".into(), "127.0.0.1".into(), port, "udp".into());
+        assert_eq!(ship.watch, Watch::UnderWay, "{}", ship.note);
+        assert_eq!(ship.proto, "udp");
+        assert!(ship.note.contains("/udp"), "{}", ship.note);
+        assert_eq!(ship.ms, None, "a bound socket is not a round trip");
+        drop(socket);
+
+        let ship = probe("mdns".into(), "127.0.0.1".into(), port, "udp".into());
+        assert_eq!(ship.watch, Watch::Aground, "{}", ship.note);
+        assert!(ship.note.contains("no socket bound"), "{}", ship.note);
+    }
+
+    #[test]
+    fn a_v6_udp_socket_is_seen_too() {
+        let Ok(socket) = std::net::UdpSocket::bind("[::1]:0") else {
+            return; // a host without ::1 has nothing to prove here
+        };
+        let port = socket.local_addr().unwrap().port();
+        assert!(udp_socket_bound("::1", port).expect("read the udp6 table"));
+        assert!(!udp_socket_bound("::1", port.wrapping_add(1)).expect("read the udp6 table"));
+    }
+
+    #[test]
+    fn the_registry_column_is_what_decides_the_probe() {
+        let path = write_registry(
+            "harbormaster-proto-test.json",
+            r#"{"allocations":[
+                {"name":"host-dns-udp","port":5399,"proto":"udp","addr":"127.0.0.1"},
+                {"name":"plain","port":5398,"addr":"127.0.0.1"}
+            ]}"#,
+        );
+        let fleet = Fleet::from_request(&Request::default(), Some(path.to_str().unwrap()));
+        let udp = fleet.ships.iter().find(|s| s.name == "host-dns-udp").unwrap();
+        let plain = fleet.ships.iter().find(|s| s.name == "plain").unwrap();
+        assert_eq!(udp.proto, "udp");
+        assert!(udp.note.contains("/udp"), "{}", udp.note);
+        // A row with no proto column is still a tcp berth, as it always was.
+        assert_eq!(plain.proto, "tcp");
+        let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn a_proto_the_watch_cannot_probe_is_named_not_guessed() {
+        let ship = probe("weird".into(), "127.0.0.1".into(), 9, "sctp".into());
+        assert_eq!(ship.watch, Watch::Aground);
+        assert!(ship.note.contains("speaks tcp and udp only"), "{}", ship.note);
+    }
+
+    #[test]
+    fn the_proc_tables_are_decoded() {
+        assert_eq!(proc_ipv4("0100007F"), Some("127.0.0.1".parse().unwrap()));
+        assert_eq!(proc_ipv4("00000000"), Some("0.0.0.0".parse().unwrap()));
+        assert_eq!(
+            proc_ipv6("00000000000000000000000001000000"),
+            Some("::1".parse().unwrap())
+        );
+        assert_eq!(
+            proc_ipv6("0000000000000000FFFF00000100007F"),
+            Some("::ffff:127.0.0.1".parse().unwrap())
+        );
+        assert_eq!(proc_ipv4("nothex"), None);
+        assert_eq!(proc_ipv6("short"), None);
     }
 
     #[test]

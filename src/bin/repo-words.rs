@@ -1461,7 +1461,14 @@ fn manifest_deps(path: &str, text: &str) -> (Vec<(String, String)>, Option<&'sta
             for key in ["devDependencies", "peerDependencies", "optionalDependencies"] {
                 names.extend(json_keys(text, key));
             }
-            (names, "npm", Some("javascript"))
+            // A package.json that depends on the compiler is a TypeScript
+            // project; the label matters because TypeScript is deprecated
+            // separately from JavaScript.
+            let typed = names
+                .iter()
+                .any(|name| name == "typescript" || name.starts_with("typescript"));
+            let lang = if typed { "typescript" } else { "javascript" };
+            (names, "npm", Some(lang))
         }
         "pyproject.toml" => (pyproject_deps(text), "python", Some("python")),
         "go.mod" => (go_deps(text), "go", Some("go")),
@@ -1483,6 +1490,24 @@ fn manifest_deps(path: &str, text: &str) -> (Vec<(String, String)>, Option<&'sta
             .collect(),
         lang,
     )
+}
+
+/// TypeScript is its own label: an ecosystem can only be deprecated if it can
+/// be named on its own.
+fn language_of(extension: &str) -> Option<&'static str> {
+    Some(match extension {
+        "rs" => "rust",
+        "py" => "python",
+        "ts" | "tsx" => "typescript",
+        "js" | "jsx" | "mjs" | "cjs" => "javascript",
+        "go" => "go",
+        "java" => "java",
+        "rb" => "ruby",
+        "c" | "h" => "c",
+        "cc" | "cpp" | "hpp" => "c++",
+        "lua" => "lua",
+        _ => return None,
+    })
 }
 
 /// What one repository declares and imports: the arrows out of it, measured at
@@ -1523,6 +1548,20 @@ struct DepsArtifact {
     at: u64,
     #[serde(default)]
     repos: BTreeMap<String, RepoDeps>,
+    /// Languages whose ecosystems are being drained. Their repositories stay in
+    /// the artifact and in `deps/<rel>` — the main graph leaves them out, the
+    /// footnote counts them. Deprecation is a view, not a deletion, so an
+    /// artifact written before this field existed still reads (serde default).
+    #[serde(default = "default_deprecated")]
+    deprecated: Vec<String>,
+}
+
+fn default_deprecated() -> Vec<String> {
+    ["go", "python", "typescript"].iter().map(|s| s.to_string()).collect()
+}
+
+fn is_deprecated(deps: &RepoDeps, deprecated: &BTreeSet<&str>) -> bool {
+    deprecated.contains(deps.lang.as_str())
 }
 
 fn load_deps(path: &str) -> Option<DepsArtifact> {
@@ -1549,7 +1588,10 @@ fn repo_deps(form: &RepoForm) -> Option<RepoDeps> {
     walk_tree(&db, &tree, "", &mut files, &mut walked, 0);
 
     let mut declared: BTreeMap<String, String> = BTreeMap::new();
-    let mut lang = String::new();
+    // A manifest is a fallback, not the answer: a Go repository with a
+    // package.json buried in a docs site is still Go, and the language label
+    // decides which ecosystem a deprecation cut removes.
+    let mut manifest_lang: Option<String> = None;
     for (path, oid) in &files {
         if !is_manifest(path) {
             continue;
@@ -1561,10 +1603,10 @@ fn repo_deps(form: &RepoForm) -> Option<RepoDeps> {
             continue;
         }
         let text = String::from_utf8_lossy(&bytes);
-        let (names, manifest_lang) = manifest_deps(path, &text);
-        if lang.is_empty() {
-            if let Some(found) = manifest_lang {
-                lang = found.to_string();
+        let (names, found) = manifest_deps(path, &text);
+        if manifest_lang.is_none() {
+            if let Some(found) = found {
+                manifest_lang = Some(found.to_string());
             }
         }
         for (name, kind) in names {
@@ -1611,25 +1653,16 @@ fn repo_deps(form: &RepoForm) -> Option<RepoDeps> {
         }
     }
 
-    if lang.is_empty() {
-        let language = match extensions
-            .iter()
-            .max_by_key(|(_, count)| **count)
-            .map(|(name, _)| *name)
-        {
-            Some("rs") => Some("rust"),
-            Some("py") => Some("python"),
-            Some("js") | Some("ts") | Some("tsx") | Some("jsx") => Some("javascript"),
-            Some("go") => Some("go"),
-            Some("java") => Some("java"),
-            Some("rb") => Some("ruby"),
-            Some("c") | Some("h") => Some("c"),
-            Some("cc") | Some("cpp") | Some("hpp") => Some("c++"),
-            Some("lua") => Some("lua"),
-            _ => None,
-        };
-        lang = language.unwrap_or("unknown").to_string();
-    }
+    // Dominant source extension wins; the manifest is the tiebreak for a
+    // repository of configuration and prose with no source of its own.
+    let by_source = extensions
+        .iter()
+        .max_by_key(|(_, count)| **count)
+        .and_then(|(name, _)| language_of(name));
+    let lang = match by_source {
+        Some(language) => language.to_string(),
+        None => manifest_lang.unwrap_or_else(|| "unknown".to_string()),
+    };
 
     let mut ranked: Vec<(String, u32)> = counts.into_iter().collect();
     ranked.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
@@ -1700,13 +1733,20 @@ fn deps_batch(
     limit: usize,
     full: bool,
     write_blocks: bool,
+    deprecated: &[String],
 ) {
     let mut artifact = if full {
-        DepsArtifact { v: 1, at: now(), repos: BTreeMap::new() }
+        DepsArtifact { v: 1, at: now(), repos: BTreeMap::new(), deprecated: deprecated.to_vec() }
     } else {
-        load_deps(out).unwrap_or(DepsArtifact { v: 1, at: now(), repos: BTreeMap::new() })
+        load_deps(out).unwrap_or(DepsArtifact {
+            v: 1,
+            at: now(),
+            repos: BTreeMap::new(),
+            deprecated: deprecated.to_vec(),
+        })
     };
     artifact.v = 1;
+    artifact.deprecated = deprecated.to_vec();
     let known = artifact.repos.len();
 
     let entries = match list_entries(pool) {
@@ -1812,13 +1852,18 @@ fn deps_batch(
 /// not listed — a package that no repository in the pool provides and that most
 /// of a language's projects use is the language's own runtime, so it is set
 /// aside and counted separately rather than deleted.
-fn consumers(artifact: &DepsArtifact, top: usize) {
+fn consumers(artifact: &DepsArtifact, top: usize, include_deprecated: bool) {
+    let deprecated: BTreeSet<&str> = artifact.deprecated.iter().map(String::as_str).collect();
+    let (main, retired): (Vec<&RepoDeps>, Vec<&RepoDeps>) = artifact
+        .repos
+        .values()
+        .partition(|deps| include_deprecated || !is_deprecated(deps, &deprecated));
     let mut declared_by: HashMap<String, usize> = HashMap::new();
     let mut imported_by: HashMap<String, usize> = HashMap::new();
     let mut users: HashMap<String, usize> = HashMap::new();
     let mut statements: HashMap<String, u64> = HashMap::new();
     let mut kinds: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for deps in artifact.repos.values() {
+    for deps in &main {
         // A project that both declares and imports `serde` is still one user.
         for name in deps.external() {
             *users.entry(name.to_string()).or_insert(0) += 1;
@@ -1842,7 +1887,7 @@ fn consumers(artifact: &DepsArtifact, top: usize) {
             .and_modify(|count| *count += 1)
             .or_insert(1);
     }
-    let corpus = artifact.repos.len().max(1);
+    let corpus = main.len().max(1);
     let mut ranked: Vec<(usize, String, usize, usize, u64)> = declared_by
         .keys()
         .chain(imported_by.keys())
@@ -1862,9 +1907,17 @@ fn consumers(artifact: &DepsArtifact, top: usize) {
         let tail = normalize_name(name.rsplit('/').next().unwrap_or(name));
         provider_count.get(&tail).copied().unwrap_or(0)
     };
+    let cut = if retired.is_empty() {
+        String::new()
+    } else {
+        format!(
+            " ({} in deprecated ecosystems kept out of this ranking: {})",
+            retired.len(),
+            artifact.deprecated.join(", ")
+        )
+    };
     println!(
-        "{} repositories, {} distinct package names; ranking by how many include them:\n",
-        corpus,
+        "{corpus} repositories{cut}, {} distinct package names; ranking by how many include them:\n",
         ranked.len()
     );
     println!("{:>6}  {:<34} {:>8} {:>8} {:>7}  {}", "repos", "package", "declared", "imported", "stmts", "declared in / provider");
@@ -1904,14 +1957,51 @@ fn consumers(artifact: &DepsArtifact, top: usize) {
          (imported ≥100×, declared <12.5% of that, or no provider and used by ≥25% of the corpus); 
          candidates, not deletions"
     );
+    deprecated_footnote(artifact, &retired);
+}
+
+/// Deprecation is a cut, not a delete: the repositories and their arrows stay in
+/// the artifact and in `deps/<rel>`, and this prints how much was set aside so a
+/// shrinking ecosystem is visible instead of invisible.
+fn deprecated_footnote(artifact: &DepsArtifact, retired: &[&RepoDeps]) {
+    if retired.is_empty() {
+        return;
+    }
+    let arrows: usize = retired.iter().map(|deps| deps.external().len()).sum();
+    let mut users: HashMap<&str, usize> = HashMap::new();
+    for deps in retired {
+        for name in deps.external() {
+            *users.entry(name).or_insert(0) += 1;
+        }
+    }
+    let mut ranked: Vec<(&str, usize)> = users.into_iter().collect();
+    ranked.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(right.0)));
+    let sample: Vec<String> = ranked
+        .iter()
+        .take(5)
+        .map(|(name, count)| format!("{name}×{count}"))
+        .collect();
+    println!(
+        "\ndeprecated, not deleted: {} repositories in {} hold {arrows} arrows — still in \
+         deps.json and deps/<rel>, out of the graph above; --include-deprecated folds them back",
+        retired.len(),
+        artifact.deprecated.join(", ")
+    );
+    if !sample.is_empty() {
+        println!("      what they still include most: {}", sample.join(", "));
+    }
 }
 
 /// The consumer of the most packages: out-degree rank. A metaproject has forty
 /// external packages; a library has two.
-fn integrators(artifact: &DepsArtifact, top: usize) {
-    let mut ranked: Vec<(usize, &str, &RepoDeps)> = artifact
+fn integrators(artifact: &DepsArtifact, top: usize, include_deprecated: bool) {
+    let deprecated: BTreeSet<&str> = artifact.deprecated.iter().map(String::as_str).collect();
+    let (main, retired): (Vec<(&String, &RepoDeps)>, Vec<(&String, &RepoDeps)>) = artifact
         .repos
         .iter()
+        .partition(|(_, deps)| include_deprecated || !is_deprecated(deps, &deprecated));
+    let mut ranked: Vec<(usize, &str, &RepoDeps)> = main
+        .into_iter()
         .map(|(rel, deps)| (deps.external().len(), rel.as_str(), deps))
         .filter(|(degree, _, _)| *degree > 0)
         .collect();
@@ -1921,8 +2011,17 @@ fn integrators(artifact: &DepsArtifact, top: usize) {
             .cmp(&left.0)
             .then_with(|| left.1.cmp(right.1))
     });
+    let cut = if retired.is_empty() {
+        String::new()
+    } else {
+        format!(
+            ", {} deprecated ({}) set aside",
+            retired.len(),
+            artifact.deprecated.join(", ")
+        )
+    };
     println!(
-        "{} repositories with at least one package; ranking by distinct packages consumed:\n",
+        "{} repositories with at least one package{cut}; ranking by distinct packages consumed:\n",
         ranked.len()
     );
     for (degree, rel, deps) in ranked.iter().take(top) {
@@ -1943,6 +2042,8 @@ fn integrators(artifact: &DepsArtifact, top: usize) {
             println!("      {}", sample.join(", "));
         }
     }
+    let retired: Vec<&RepoDeps> = retired.into_iter().map(|(_, deps)| deps).collect();
+    deprecated_footnote(artifact, &retired);
 }
 
 fn main() {
@@ -1970,6 +2071,10 @@ fn main() {
     let mut write_deps_blocks = false;
     let mut show_consumers = false;
     let mut show_integrators = false;
+    // Deprecated ecosystems: out of the main graph, still in the artifact.
+    let mut deprecated = default_deprecated();
+    let mut deprecate_given = false;
+    let mut include_deprecated = false;
 
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -2041,6 +2146,16 @@ fn main() {
             "--write-deps-blocks" => write_deps_blocks = true,
             "--consumers" => show_consumers = true,
             "--integrators" => show_integrators = true,
+            "--deprecate" => {
+                let list = args.next().unwrap_or_else(|| fail("--deprecate needs languages"));
+                deprecated = list
+                    .split(',')
+                    .map(|lang| lang.trim().to_ascii_lowercase())
+                    .filter(|lang| !lang.is_empty())
+                    .collect();
+                deprecate_given = true;
+            }
+            "--include-deprecated" => include_deprecated = true,
             "-h" | "--help" => {
                 println!(
                     "repo-words — name parts, WordNet synonyms and README addresses\n\
@@ -2071,7 +2186,10 @@ fn main() {
                      --deps-out <file>\t artifact to write and to read back (default {deps_out})\n\
                      --write-deps-blocks\t store each project as a deps/<rel> block\n\
                      --consumers\t\t which packages are included by the most projects\n\
-                     --integrators\t\t which projects consume the most packages"
+                     --integrators\t\t which projects consume the most packages\n\
+                     --deprecate <langs>\t ecosystems cut from the main graph, still stored\n\
+                     \t\t\t (default go,python,typescript; empty string for none)\n\
+                     --include-deprecated\t fold the deprecated ecosystems back in"
                 );
                 return;
             }
@@ -2112,18 +2230,23 @@ fn main() {
         return;
     }
     if show_consumers || show_integrators {
-        let artifact = load_deps(&deps_out)
+        let mut artifact = load_deps(&deps_out)
             .unwrap_or_else(|| fail(&format!("no package graph at {deps_out}; run --deps first")));
+        // The artifact remembers what was deprecated when it was written; an
+        // explicit --deprecate overrides that for this view only.
+        if deprecate_given {
+            artifact.deprecated = deprecated.clone();
+        }
         if show_consumers {
-            consumers(&artifact, top);
+            consumers(&artifact, top, include_deprecated);
         }
         if show_integrators {
-            integrators(&artifact, top);
+            integrators(&artifact, top, include_deprecated);
         }
         return;
     }
     if run_deps {
-        deps_batch(&pool, &root_list, &deps_out, jobs, limit, full, write_deps_blocks);
+        deps_batch(&pool, &root_list, &deps_out, jobs, limit, full, write_deps_blocks, &deprecated);
         return;
     }
 

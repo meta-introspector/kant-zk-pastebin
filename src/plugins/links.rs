@@ -109,6 +109,28 @@ pub fn render_tiles(paste_id: &str, base_path: &str, links: &Links, state: Optio
         .collect::<Vec<_>>()
         .join("");
 
+    // The archive card: a directory CID is readable as a listing but has no
+    // single file to hand anything that builds, so the tree is offered as one
+    // tar. The buttons only call the web API — this page never reads the DAG.
+    let archive = links
+        .ipfs
+        .iter()
+        .enumerate()
+        .map(|(n, ip)| {
+            let key = format!("{}-{}", id, n);
+            format!(
+                r#"<div style="margin:4px 0"><code style="color:#00aaff">{cid}</code>
+<button style="background:#1f6feb;color:#fff;padding:3px 10px;border:none;border-radius:4px;cursor:pointer;margin-left:6px" onclick="ipfsArchive('{bp}','{cid}','{key}')">⬇ Build .tar</button>
+<button style="background:#2b3138;color:#ddd;padding:3px 10px;border:none;border-radius:4px;cursor:pointer" onclick="ipfsArchiveInfo('{bp}','{cid}','{key}')">ℹ Contents</button>
+<div id="arch-note-{key}" style="color:#888;font-size:11px;margin-top:2px;display:none;white-space:pre-wrap"></div></div>"#,
+                bp = bp,
+                cid = html_escape(&ip.cid),
+                key = html_escape(&key)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join("");
+
     // A paste whose only references are raw blocks carries content, not a tree:
     // the scanner never queues it, so approving it can only fail. Offer the
     // gate where a build is possible, and say why when it is not.
@@ -116,17 +138,30 @@ pub fn render_tiles(paste_id: &str, base_path: &str, links: &Links, state: Optio
     let (state_label, state_class, run_line) = match state {
         Some(item) => {
             let run = match &item.last_run {
-                Some(run) => format!(
-                    r#"<div style="color:#888;font-size:11px;margin-top:6px">{} · <code>{}</code> · exit {} · {}s{}</div>"#,
-                    html_escape(&run.recipe),
-                    html_escape(&run.command),
-                    run.exit_code.map(|c| c.to_string()).unwrap_or_else(|| "—".into()),
-                    run.duration_ms / 1000,
-                    run.message
-                        .as_ref()
-                        .map(|m| format!(" · {}", html_escape(m)))
-                        .unwrap_or_default()
-                ),
+                Some(run) => {
+                    // A run that never reached a recipe ("unsupported", "error")
+                    // has no recipe name and no command: name what it tried
+                    // instead of printing an empty label and empty <code>.
+                    let mut parts: Vec<&str> = [run.recipe.trim(), run.command.trim()]
+                        .into_iter()
+                        .filter(|s| !s.is_empty())
+                        .collect();
+                    if parts.is_empty() {
+                        let source = run.source.trim();
+                        parts.push(if source.is_empty() { "no recipe" } else { source });
+                    }
+                    let label = parts.join(" · ");
+                    format!(
+                        r#"<div style="color:#888;font-size:11px;margin-top:6px">{} · exit {} · {}s{}</div>"#,
+                        html_escape(&label),
+                        run.exit_code.map(|c| c.to_string()).unwrap_or_else(|| "—".into()),
+                        run.duration_ms / 1000,
+                        run.message
+                            .as_ref()
+                            .map(|m| format!(" · {}", html_escape(m)))
+                            .unwrap_or_default()
+                    )
+                }
                 None => String::new(),
             };
             (item.state.clone(), item.state.clone(), run)
@@ -151,6 +186,7 @@ pub fn render_tiles(paste_id: &str, base_path: &str, links: &Links, state: Optio
 <h3 style="color:#ffcc00;margin:0 0 8px 0">🚦 Code links · priority build queue</h3>
 {github_block}
 {ipfs_block}
+{archive_block}
 <div style="margin-top:8px;color:#aaa;font-size:12px">
 priority <b style="color:#ffcc00">{priority}</b> · state <span id="links-state-{paste}" class="{state_class}" style="color:#ffcc00">{state_label}</span>
 </div>
@@ -195,9 +231,20 @@ if (!window.linkTile) {{
             : d.state === 'passed' ? '#0f0' : '#ffcc00';
         }}
         if (pre && d.last_run) {{
+          // A run that never started a recipe has no exit code and no log:
+          // printing `exit null` and `(no output)` hides the one useful line,
+          // the worker's reason (`r.message`). This is a raw-string template,
+          // so a newline divider is written as a single backslash-n here.
+          var r = d.last_run;
+          var head = [r.recipe, r.command].filter(Boolean).join(' · ') || r.source || 'no recipe';
+          head += ' · ' + (r.exit_code === null || r.exit_code === undefined
+            ? 'exit —' : 'exit ' + r.exit_code);
+          if (r.state) {{ head += ' · ' + r.state; }}
+          head += ' · ' + Math.round((r.duration_ms || 0) / 1000) + 's';
+          if (r.message) {{ head += '\n' + r.message; }}
+          var body = r.log || (r.message ? '' : '(no output)');
+          pre.textContent = body ? head + '\n\n' + body : head;
           pre.style.display = 'block';
-          pre.textContent = d.last_run.recipe + ' · ' + d.last_run.command +
-            ' · exit ' + d.last_run.exit_code + '\\n\\n' + (d.last_run.log || '(no output)');
         }}
       }})
       .catch(function (e) {{
@@ -240,6 +287,69 @@ if (!window.linkTile) {{
       fallback();
     }}
   }};
+
+  // The tree as one tar. The page asks the API and saves the blob, so a
+  // failure (missing block, over a cap) is a sentence next to the button
+  // instead of a JSON page the browser navigated to.
+  window.ipfsArchiveNote = function (key) {{
+    return document.getElementById('arch-note-' + key);
+  }};
+  window.ipfsArchiveSay = function (key, text, color) {{
+    var note = window.ipfsArchiveNote(key);
+    if (!note) {{ return; }}
+    note.textContent = text;
+    note.style.color = color || '#888';
+    note.style.display = 'block';
+  }};
+  window.ipfsArchive = function (bp, cid, key) {{
+    window.ipfsArchiveSay(key, 'assembling ' + cid + ' — fetching every block…');
+    fetch(bp + '/api/ipfs/archive/' + encodeURIComponent(cid))
+      .then(function (r) {{
+        if (!r.ok) {{
+          return r.text().then(function (t) {{
+            var msg = t.trim().slice(0, 400);
+            try {{ var j = JSON.parse(t); if (j.error) {{ msg = j.error; }} }} catch (e) {{}}
+            throw new Error(msg || ('HTTP ' + r.status));
+          }});
+        }}
+        var files = r.headers.get('X-Archive-Files');
+        var bytes = r.headers.get('X-Archive-Bytes');
+        return r.blob().then(function (blob) {{
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = cid + '.tar';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () {{ URL.revokeObjectURL(url); }}, 60000);
+          window.ipfsArchiveSay(key, '✓ ' + files + ' files · ' + bytes + ' bytes — saved as '
+            + cid + '.tar', '#0f0');
+        }});
+      }})
+      .catch(function (e) {{
+        window.ipfsArchiveSay(key, '❌ ' + e.message, '#f55');
+      }});
+  }};
+  window.ipfsArchiveInfo = function (bp, cid, key) {{
+    window.ipfsArchiveSay(key, 'reading the root block…');
+    fetch(bp + '/api/ipfs/archive/' + encodeURIComponent(cid) + '?manifest=1')
+      .then(function (r) {{ return r.json(); }})
+      .then(function (d) {{
+        if (d.error) {{ throw new Error(d.error); }}
+        var head = d.kind + ' · ' + d.bytes + ' bytes · ' + d.entries.length + ' entries';
+        var rows = d.entries.slice(0, 20).map(function (e) {{
+          return '  ' + e.name + '  ' + e.bytes + ' B';
+        }});
+        if (d.entries.length > rows.length) {{
+          rows.push('  … ' + (d.entries.length - rows.length) + ' more');
+        }}
+        window.ipfsArchiveSay(key, rows.length ? head + '\n' + rows.join('\n') : head);
+      }})
+      .catch(function (e) {{
+        window.ipfsArchiveSay(key, '❌ ' + e.message, '#f55');
+      }});
+  }};
 }}
 </script>
 </div>"##,
@@ -276,6 +386,13 @@ if (!window.linkTile) {{
                 r#"<div style="background:#101a1f;border-left:3px solid #00aaff;padding:8px"><b style="color:#00aaff">IPFS</b>{ipfs}</div>"#
             )
         },
+        archive_block = if archive.is_empty() {
+            String::new()
+        } else {
+            format!(
+                r#"<div style="background:#101a2f;border-left:3px solid #1f6feb;padding:8px;margin-top:8px"><b style="color:#1f6feb">📦 IPFS archive</b><div style="color:#888;font-size:11px;margin:2px 0 6px">the whole tree as one .tar — read block by block from this node, each block verified against its CID, so a directory link can be built instead of only browsed</div>{archive}</div>"#
+            )
+        },
         priority = links.priority(),
         state_class = html_escape(&state_class),
         state_label = html_escape(&state_label),
@@ -309,6 +426,47 @@ mod tests {
     }
 
     #[test]
+    fn an_unsupported_run_names_the_source_instead_of_an_empty_recipe() {
+        let links = links_for(b"https://github.com/a/b\n");
+        let item = priority::Item {
+            id: "p1".into(),
+            title: String::new(),
+            filename: String::new(),
+            cid: None,
+            timestamp: String::new(),
+            links: links.clone(),
+            priority: 30,
+            state: "unsupported".into(),
+            reviewer: None,
+            note: None,
+            decided_at: None,
+            runs: 1,
+            last_run: Some(priority::RunRecord {
+                id: "p1".into(),
+                state: "unsupported".into(),
+                source: "ipfs:bafydir".into(),
+                recipe: String::new(),
+                command: String::new(),
+                exit_code: None,
+                duration_ms: 5,
+                message: Some("answered with a directory listing, not a file".into()),
+                ..Default::default()
+            }),
+            task: String::new(),
+        };
+        let html = render_tiles("p1", "/pastebin", &links, Some(&item));
+
+        // A run that never reached a recipe has no `exit null` and no blank
+        // label: it says what it tried and why it stopped.
+        assert!(html.contains("ipfs:bafydir · exit —"), "{}", html);
+        assert!(html.contains("directory listing"));
+        assert!(!html.contains(" · <code></code>"));
+        // The divider in the emitted script must be a real newline escape, not
+        // the two characters `\\n` printed into the log pane.
+        assert!(html.contains("head + '\\n\\n' + body"), "{}", html);
+    }
+
+    #[test]
     fn a_paste_whose_only_reference_is_a_block_offers_nothing_to_approve() {
         let links = links_for(
             b"Title: t\n\nsee also bafkreiailjursk7pxy6egbenhchv5aepdaiy777ql6huivib6i7gnbplhe\n",
@@ -321,6 +479,20 @@ mod tests {
         // No button wired to `linkTile`, so nothing can post a decision for it.
         assert!(!html.contains("linkTile('p1'"));
         assert!(html.contains("nothing to build"));
+    }
+
+    #[test]
+    fn an_ipfs_link_offers_the_tree_as_one_archive() {
+        let links = links_for(
+            b"https://solana.solfunmeme.com/pastebin/ipfs/bafybeidwbtgrtjhh7tvoe5paw5ie2rv3l2atq57idefxcprmpz4n34ssaa\n",
+        );
+        let html = render_tiles("p1", "/pastebin", &links, None);
+        // A directory link gets a download, not only a listing: the endpoint
+        // both buttons call is named in the card.
+        assert!(html.contains("/api/ipfs/archive/"), "{}", html);
+        assert!(html.contains("bafybeidwbtgrtjhh7tvoe5paw5ie2rv3l2atq57idefxcprmpz4n34ssaa"));
+        assert!(html.contains("Build .tar"));
+        assert!(html.contains("ipfsArchive('/pastebin'"));
     }
 
     #[test]

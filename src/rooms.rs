@@ -322,9 +322,8 @@ document.getElementById('joinRoom').onsubmit = async (e) => {{
   const res = await fetch(bp + '/api/rooms/join', {{ method: 'POST', headers: {{'Content-Type': 'application/json'}}, body: JSON.stringify({{ invite: document.getElementById('joinInvite').value.trim(), tags: tagsOf('joinTags') }}) }});
   const d = await res.json().catch(() => ({{}}));
   if (!res.ok || !d.ok) {{ status.textContent = 'Error: ' + (d.error || res.status); return; }}
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  status.textContent = 'joined room ' + d.room;
-  setTimeout(() => location.reload(), 1000);
+  status.textContent = 'joined room ' + d.room + ' — opening channel…';
+  setTimeout(() => location.assign(bp + '/channel/' + encodeURIComponent(d.room)), 600);
 }};
 function fallbackCopy(text) {{
   const ta = document.createElement('textarea');

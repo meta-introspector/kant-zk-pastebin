@@ -1,0 +1,40 @@
+[package]
+name = "rust-ipns"
+rust-version = "1.70"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/dariusc93/rust-ipfs"
+description = "Rust implementation of IPNS"
+version = "0.8.0"
+authors = ["Darius Clark"]
+keywords = ["libp2p", "ipfs"]
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+serde_ipld_dagcbor.workspace = true
+bytes = { workspace = true, features = ["serde"] }
+quick-protobuf.workspace = true
+cid.workspace = true
+serde = { workspace = true, features = ["derive"] }
+multihash.workspace = true
+chrono.workspace = true
+
+libp2p-identity = { version = "0.2.12", optional = true, features = ["peerid", "rand"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true, features = ["wasm_js"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+clap = { workspace = true, features = ["derive"] }
+
+[features]
+libp2p = ["dep:libp2p-identity"]
+
+default = ["libp2p", "rsa", "ed25519", "secp256k1", "ecdsa"]
+
+rsa = ["libp2p-identity?/rsa"]
+ed25519 = ["libp2p-identity?/ed25519"]
+secp256k1 = ["libp2p-identity?/secp256k1"]
+ecdsa = ["libp2p-identity?/ecdsa"]

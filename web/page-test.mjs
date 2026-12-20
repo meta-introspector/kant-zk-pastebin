@@ -380,6 +380,50 @@ try {
     pageErrors.some(([k]) => k === "error") &&
     pageErrors.some(([k]) => k === "unhandledrejection"));
 
+  // ------------------------------------------------------- finding data
+  $("datatext").value = "The Critique of Pure Paste";
+  await $("btn-sharedata").onclick();
+  eq("sharing text gives it the content address", $("dataaddr").value,
+    "ff810f291f187b808a0183f83c0466874573ef5c4c6d7d9ed430c6f7d710f605");
+  ok("...and says it is stored on this device",
+    /stored on this device/.test($("datastatus").textContent));
+  $("dataaddr").value =
+    "https://example.test/kant/#ff810f291f187b808a0183f83c0466874573ef5c4c6d7d9ed430c6f7d710f605";
+  await $("btn-finddata").onclick();
+  eq("a page link finds the data", $("datafound").textContent, "The Critique of Pure Paste");
+  ok("...and says where it came from", /found on this device/.test($("datastatus").textContent));
+  await $("btn-copydatalink").onclick();
+  eq("copying gives the content-address link", clipboard.last,
+    "https://example.test/kant/#ff810f291f187b808a0183f83c0466874573ef5c4c6d7d9ed430c6f7d710f605");
+  $("dataaddr").value = "not an address";
+  await $("btn-finddata").onclick();
+  ok("a non-address is refused", /not a 64-hex/.test($("datastatus").textContent));
+
+  // Files share the same content-address flow: encrypted chunks and a
+  // manifest block, addressed by the manifest content itself.
+  $("datafile").files = [{
+    name: "note.txt", type: "text/plain",
+    arrayBuffer: async () => new TextEncoder().encode("a shared file").buffer,
+  }];
+  await $("btn-sharefile").onclick();
+  const fileAddr = $("dataaddr").value;
+  ok("sharing a file gives it a content address", /^[0-9a-f]{64}$/.test(fileAddr));
+  ok("...and says it was kept on this device without a relay",
+    /stored on this device/.test($("datastatus").textContent));
+  ok("the file card shows its name and size",
+    /note.txt/.test($("datafound").textContent) && /13 bytes/.test($("datafound").textContent));
+  await $("btn-copydatalink").onclick();
+  eq("copying a file gives its content-address link", clipboard.last,
+    `https://example.test/kant/#${fileAddr}`);
+  $("dataaddr").value = `https://example.test/kant/#${fileAddr}`;
+  await $("btn-finddata").onclick();
+  ok("a file link resolves back to the file card",
+    /found on this device/.test($("datastatus").textContent) &&
+    /file note.txt/.test($("datastatus").textContent));
+  await $("btn-downloaddata").onclick();
+  ok("the found file downloads and decrypts",
+    /downloaded note.txt/.test($("datastatus").textContent));
+
   // ---------------------------------------------------------- the mute
   $("hush").click();
   eq("the mute button mutes", $("hush").textContent, "🔇");

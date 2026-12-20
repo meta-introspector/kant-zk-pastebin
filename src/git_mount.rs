@@ -19,6 +19,32 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Instant, SystemTime};
 
+/// Directories a walk does not enter: build output and vendored trees would
+/// fill an index with files no query is about.
+///
+/// The same list is in `search_sources`, for the doc and chat walks; it is
+/// repeated rather than shared because the two walks skip for different
+/// reasons (a chat capture directory is never a `target`).
+const SKIP_DIRS: &[&str] = &[
+    ".git",
+    "target",
+    "node_modules",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".direnv",
+    "dist",
+    ".cache",
+    "build",
+    ".tox",
+    ".stack-work",
+    "elm-stuff",
+    "result",
+    ".next",
+    ".svn",
+    ".hg",
+];
+
 // ---------------------------------------------------------------------------
 // Data structures
 // ---------------------------------------------------------------------------
@@ -115,7 +141,9 @@ impl GitMountCache {
             max_files: env::var("GIT_MOUNT_MAX_FILES")
                 .ok()
                 .and_then(|s| s.parse().ok())
-                .unwrap_or(10_000),
+                // The configured budget is the index's own size: an index that
+                // evicts its rows while it is built is not an index.
+                .unwrap_or_else(|| crate::search_config::load().budgets.git_max_files),
             max_dirs: env::var("GIT_MOUNT_MAX_DIRS")
                 .ok()
                 .and_then(|s| s.parse().ok())
@@ -131,14 +159,23 @@ impl GitMountCache {
         cache
     }
 
-    /// Initialize mount points from GIT_MOUNTS env var.
+    /// Initialize mount points: the search config, which reads `$GIT_MOUNTS`
+    /// for its default, is what a query and the browse pages both follow.
     fn init_mounts(&mut self) {
-        let mounts_config = env::var("GIT_MOUNTS").unwrap_or_else(|_| {
-            let home = env::var("HOME").unwrap_or_else(|_| "/home/mdupont".to_string());
-            format!("{}/dasl", home)
-        });
+        self.set_mounts(&crate::search_config::load().git);
+    }
 
-        for mount_path in mounts_config.split(':') {
+    /// Install `roots` as the mounts, replacing whatever the environment
+    /// declared.
+    ///
+    /// The GUI writes the roots into the search config; this is how a search
+    /// and the browse pages under `/git-browse` follow them without a restart.
+    /// Cached file rows of a mount that is still configured are kept; rows of
+    /// one that is not are dropped, so a removed root cannot still answer a
+    /// search from a stale index.
+    pub fn set_mounts(&mut self, roots: &[String]) {
+        self.mounts.clear();
+        for mount_path in roots {
             let mount_path = mount_path.trim();
             if mount_path.is_empty() {
                 continue;
@@ -169,6 +206,111 @@ impl GitMountCache {
                 },
             );
         }
+        // Rows of a mount that is gone, or that now points at a different
+        // root, are dropped: a search must not answer from a root nobody
+        // configured.
+        let stale: Vec<String> = self
+            .files
+            .iter()
+            .filter(|(_, entry)| match self.mounts.get(&entry.mount_id) {
+                Some(mount) => mount.root != entry.repo_root,
+                None => true,
+            })
+            .map(|(key, _)| key.clone())
+            .collect();
+        for key in &stale {
+            self.files.remove(key);
+        }
+        self.dirty = true;
+        if !stale.is_empty() {
+            log::info!("git mounts: dropped {} row(s) of removed roots", stale.len());
+        }
+    }
+
+    /// Index every file under the mounts: the walk that turns this cache from
+    /// "what browsing has touched" into the index a search reads.
+    ///
+    /// Returns `(files, dirs)` so a caller can report the walk. `max_files`
+    /// raises the cache's own limit, because an index that evicts its own
+    /// rows as it is built is not an index.
+    pub fn index_all(&mut self, max_files: usize) -> (usize, usize) {
+        if max_files > self.max_files {
+            self.max_files = max_files;
+        }
+
+        let mounts: Vec<GitMountInfo> = self.mounts.values().cloned().collect();
+        let mut files = 0usize;
+        let mut dirs = 0usize;
+        for mount in mounts {
+            let root = PathBuf::from(&mount.root);
+            let walker = walkdir::WalkDir::new(&root).into_iter().filter_entry(|entry| {
+                entry.depth() == 0 || !SKIP_DIRS.contains(&entry.file_name().to_str().unwrap_or(""))
+            });
+            for entry in walker.flatten() {
+                if entry.file_type().is_dir() {
+                    dirs += 1;
+                    continue;
+                }
+                if !entry.file_type().is_file() {
+                    continue;
+                }
+                if self.files.len() >= max_files {
+                    self.dirty = true;
+                    return (files, dirs);
+                }
+                let path = entry.path();
+                let rel_path = match path.strip_prefix(&root) {
+                    Ok(rel) => rel.display().to_string(),
+                    Err(_) => continue,
+                };
+                let key = format!("{}:{}", mount.id, rel_path);
+                let meta = match entry.metadata() {
+                    Ok(meta) => meta,
+                    Err(_) => continue,
+                };
+                let mtime = meta
+                    .modified()
+                    .ok()
+                    .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0);
+                let name = path
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or("")
+                    .to_string();
+                let ext = path
+                    .extension()
+                    .and_then(|e| e.to_str())
+                    .unwrap_or("")
+                    .to_ascii_lowercase();
+
+                self.files.insert(
+                    key,
+                    GitFileEntry {
+                        path: path.display().to_string(),
+                        repo_root: mount.root.clone(),
+                        rel_path,
+                        name,
+                        ext,
+                        size: meta.len(),
+                        head_commit: mount.head_commit.clone(),
+                        branch: mount.branch.clone(),
+                        is_submodule: false,
+                        submodule_chain: Vec::new(),
+                        mtime,
+                        mount_id: mount.id.clone(),
+                        // An indexed row has not been opened: 0 keeps the LRU
+                        // honest about what a reader actually asked for.
+                        last_accessed: 0,
+                        access_count: 0,
+                    },
+                );
+                files += 1;
+            }
+        }
+        self.dirty = true;
+        (files, dirs)
     }
 
     /// Load cache from disk.
@@ -181,11 +323,23 @@ impl GitMountCache {
 
                 // Try to parse as a file entry
                 if let Ok(entry) = serde_json::from_str::<GitFileEntry>(line) {
+                    // A row of a root that is no longer configured, or that
+                    // now points somewhere else, must not come back from disk:
+                    // the file is a cache of what the config asked for.
+                    let Some(mount) = self.mounts.get(&entry.mount_id) else {
+                        continue;
+                    };
+                    if mount.root != entry.repo_root {
+                        continue;
+                    }
                     let key = format!("{}:{}", entry.mount_id, entry.rel_path);
                     self.files.insert(key, entry);
                 }
                 // Try to parse as a dir cache entry
                 else if let Ok(entry) = serde_json::from_str::<DirCacheEntry>(line) {
+                    if !self.mounts.contains_key(&entry.mount_id) {
+                        continue;
+                    }
                     let key = format!("{}:{}", entry.mount_id, entry.rel_path);
                     self.dirs.insert(key, entry);
                 }
@@ -482,59 +636,99 @@ impl GitMountCache {
         self.files.get(&key)
     }
 
-    /// Search cached files by name/path.
-    pub fn search_names(&self, query: &str, limit: usize) -> Vec<&GitFileEntry> {
+    /// Name search over the whole index: the file's own name beats a hit in
+    /// its path, and a shorter path beats a longer one.
+    ///
+    /// This is the search the browse cache was too small to answer — it reads
+    /// every row [`Self::index_all`] put there.
+    pub fn search_names_indexed(&self, query: &str, limit: usize) -> Vec<&GitFileEntry> {
         let q = query.to_lowercase();
-        let mut results = Vec::new();
-
-        // Sort by access count (most accessed first)
-        let mut entries: Vec<&GitFileEntry> = self.files.values().collect();
-        entries.sort_by(|a, b| b.access_count.cmp(&a.access_count));
-
-        for entry in entries {
-            if results.len() >= limit {
-                break;
-            }
-            if entry.name.to_lowercase().contains(&q) || entry.rel_path.to_lowercase().contains(&q)
-            {
-                results.push(entry);
-            }
-        }
-        results
+        let mut hits: Vec<(u8, &GitFileEntry)> = self
+            .files
+            .values()
+            .filter(|entry| {
+                entry.name.to_lowercase().contains(&q)
+                    || entry.rel_path.to_lowercase().contains(&q)
+            })
+            .map(|entry| {
+                let rank = if entry.name.to_lowercase().contains(&q) { 0 } else { 1 };
+                (rank, entry)
+            })
+            .collect();
+        hits.sort_by(|a, b| {
+            a.0.cmp(&b.0)
+                .then_with(|| a.1.rel_path.len().cmp(&b.1.rel_path.len()))
+                .then_with(|| a.1.rel_path.cmp(&b.1.rel_path))
+        });
+        hits.into_iter().take(limit).map(|(_, entry)| entry).collect()
     }
 
-    /// Search cached file contents.
-    pub fn search_content(&self, query: &str, limit: usize) -> Vec<(&GitFileEntry, String)> {
-        let q = query.to_lowercase();
-        let mut results = Vec::new();
+    /// Content search over the whole index, bounded twice: by how many files
+    /// may be opened and by how many bytes may be read.
+    ///
+    /// Smallest file first, so a byte budget covers the most files — and a
+    /// small source file is where a term usually is. `skip` is the set of keys
+    /// a name search already answered with. The flag says a budget stopped the
+    /// scan before every indexed file was read.
+    pub fn search_content_bounded(
+        &self,
+        query: &str,
+        limit: usize,
+        mode: crate::search_core::Mode,
+        max_files: usize,
+        max_bytes: usize,
+        skip: &std::collections::HashSet<String>,
+    ) -> (Vec<(&GitFileEntry, String)>, bool) {
+        use crate::search_core::{search_terms, terms_match};
 
+        let terms = search_terms(query);
+        if terms.is_empty() || limit == 0 {
+            return (Vec::new(), false);
+        }
         let text_exts = [
-            "rs", "py", "js", "ts", "go", "java", "c", "h", "cpp", "hpp", "md", "txt", "org",
-            "toml", "yaml", "yml", "json", "nix", "sh", "html", "css", "xml", "rb", "hs", "lean",
-            "zig", "nim",
+            "rs", "py", "js", "jsx", "ts", "tsx", "go", "java", "c", "h", "cpp", "hpp", "cc",
+            "md", "txt", "org", "rst", "toml", "yaml", "yml", "json", "jsonl", "nix", "sh",
+            "html", "css", "xml", "rb", "hs", "lean", "zig", "nim", "el", "lisp", "edn", "sql",
+            "patch", "diff", "service", "conf", "cfg",
         ];
+        // A file bigger than this is generated or vendored: reading it would
+        // spend the whole budget on one file.
+        const MAX_FILE: u64 = 2 * 1024 * 1024;
 
-        // Sort by access count
-        let mut entries: Vec<&GitFileEntry> = self.files.values().collect();
-        entries.sort_by(|a, b| b.access_count.cmp(&a.access_count));
+        let mut candidates: Vec<&GitFileEntry> = self
+            .files
+            .values()
+            .filter(|entry| {
+                !skip.contains(&format!("{}:{}", entry.mount_id, entry.rel_path))
+                    && entry.size <= MAX_FILE
+                    && text_exts.contains(&entry.ext.as_str())
+            })
+            .collect();
+        candidates.sort_by(|a, b| a.size.cmp(&b.size).then_with(|| a.rel_path.cmp(&b.rel_path)));
 
-        for entry in entries {
+        let mut results = Vec::new();
+        let mut opened = 0usize;
+        let mut bytes = 0usize;
+        let mut truncated = false;
+        for entry in candidates {
             if results.len() >= limit {
                 break;
             }
-            if !text_exts.contains(&entry.ext.as_str()) {
-                continue;
+            if opened >= max_files || bytes >= max_bytes {
+                truncated = true;
+                break;
             }
-
-            if let Ok(content) = fs::read_to_string(&entry.path) {
-                if content.to_lowercase().contains(&q) {
-                    let excerpt = excerpt_around(&content, query, 120);
-                    results.push((entry, excerpt));
-                }
+            opened += 1;
+            let Ok(content) = fs::read_to_string(&entry.path) else {
+                continue;
+            };
+            bytes += content.len();
+            if terms_match(&content.to_ascii_lowercase(), &terms, mode) {
+                let excerpt = excerpt_around(&content, query, 120);
+                results.push((entry, excerpt));
             }
         }
-
-        results
+        (results, truncated)
     }
 
     /// Warm the cache for a specific directory (called when browsing).
@@ -679,6 +873,27 @@ lazy_static::lazy_static! {
 /// Get the cache (may block briefly on first access to load from disk).
 pub fn get_cache() -> std::sync::MutexGuard<'static, GitMountCache> {
     GIT_CACHE.lock().unwrap()
+}
+
+/// Walk the configured mounts and merge the result into the live cache.
+///
+/// The walk is seconds of disk work, so it runs off the request path at
+/// startup: a query waits once for the index instead of building it itself,
+/// and the lock is held only for the merge. Rows a browse warmed in the
+/// meantime are kept — [`GitMountCache::index_all`] would walk them again on
+/// the next re-index anyway.
+pub fn warm_index(max_files: usize) -> (usize, usize) {
+    let mut fresh = GitMountCache::new();
+    let answer = fresh.index_all(max_files);
+    let mut guard = GIT_CACHE.lock().unwrap();
+    for (key, entry) in fresh.files {
+        guard.files.entry(key).or_insert(entry);
+    }
+    for (key, dir) in fresh.dirs {
+        guard.dirs.entry(key).or_insert(dir);
+    }
+    guard.dirty = true;
+    answer
 }
 
 // ---------------------------------------------------------------------------

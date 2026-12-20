@@ -188,13 +188,179 @@ EOF
             platforms = platforms.linux;
           };
         });
+
+        # The tmux-capture-tile: a cdylib that renders tmux capture bundle
+        # summaries (panes, jobs, disk, eBPF trace, legacy status) as HTML/JSON.
+        # Standalone package under tiles/.
+        tmuxCaptureTileVendorDeps = craneLib.vendorCargoDeps {
+          src = ./tiles/tmux-capture-tile;
+          cargoLock = ./tiles/tmux-capture-tile/Cargo.lock;
+        };
+
+        tmuxCaptureTileDeps = craneLib.buildDepsOnly {
+          src = ./tiles/tmux-capture-tile;
+          cargoVendorDir = tmuxCaptureTileVendorDeps;
+          cargoExtraArgs = "--offline";
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl ];
+          pname = "tmux-capture-tile";
+          version = "0.1.0";
+        };
+
+        tmux-capture-tile = craneLib.cargoBuild ({
+          src = ./tiles/tmux-capture-tile;
+          cargoVendorDir = tmuxCaptureTileVendorDeps;
+          cargoArtifacts = tmuxCaptureTileDeps;
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl ];
+          doInstallCargoArtifacts = false;
+          cargoExtraArgs = "--offline";
+          pname = "tmux-capture-tile";
+          version = "0.1.0";
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out/lib"
+            find target -name "libtmux_capture_tile.so" -type f -exec cp {} "$out/lib/" \;
+            runHook postInstall
+          '';
+          meta = with pkgs.lib; {
+            description = "TMUX capture tile — cdylib rendering capture bundle summaries as HTML/JSON";
+            license = licenses.mit;
+            platforms = platforms.linux;
+          };
+        });
+
+        # The gallery tile (cdylib): the /gallery page as a zos tile, built
+        # from the same src/gallery_cards.rs the page and @gallery marker use.
+        # Stage the standalone crate with that shared file beside lib.rs and
+        # rewrite the out-of-crate #[path] so cargo sees Cargo.toml at its root.
+        galleryTileSrc = pkgs.runCommand "gallery-tile-src" { } ''
+          mkdir -p "$out/src"
+          cp ${./tiles/gallery-tile/Cargo.toml} "$out/Cargo.toml"
+          cp ${./tiles/gallery-tile/Cargo.lock} "$out/Cargo.lock"
+          cp ${./tiles/gallery-tile/src/lib.rs} "$out/src/lib.rs"
+          cp ${./src/gallery_cards.rs} "$out/src/gallery_cards.rs"
+          substituteInPlace "$out/src/lib.rs" \
+            --replace-fail '#[path = "../../../src/gallery_cards.rs"]' \
+            '#[path = "gallery_cards.rs"]'
+        '';
+
+        galleryTileVendorDeps = craneLib.vendorCargoDeps {
+          src = galleryTileSrc;
+          cargoLock = ./tiles/gallery-tile/Cargo.lock;
+        };
+
+        galleryTileDeps = craneLib.buildDepsOnly {
+          src = galleryTileSrc;
+          cargoVendorDir = galleryTileVendorDeps;
+          cargoExtraArgs = "--offline";
+          strictDeps = true;
+          doCheck = false;
+          pname = "gallery-tile";
+          version = "0.2.0";
+        };
+
+        gallery-tile = craneLib.cargoBuild ({
+          src = galleryTileSrc;
+          cargoVendorDir = galleryTileVendorDeps;
+          cargoArtifacts = galleryTileDeps;
+          strictDeps = true;
+          doCheck = false;
+          doInstallCargoArtifacts = false;
+          cargoExtraArgs = "--offline";
+          pname = "gallery-tile";
+          version = "0.2.0";
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out/lib"
+            find target -name "libgallery.so" -type f -exec cp {} "$out/lib/" \;
+            runHook postInstall
+          '';
+          meta = with pkgs.lib; {
+            description = "Gallery tile — cdylib rendering the /gallery page from src/gallery_cards.rs";
+            license = licenses.mit;
+            platforms = platforms.linux;
+          };
+        });
+
+        # kant-ipfs: our own IPFS server (bitswap + Kademlia DHT + HTTP
+        # gateway), a standalone crate under ipfs/kant-ipfs with its own
+        # Cargo.lock and a vendored, patched rust-ipfs. Building it here makes
+        # the systemd unit and the nora/IPFS package push name the same store
+        # path instead of a hand-copied /usr/local/bin binary.
+        #
+        # The checkout holds a 1.6 GiB target/ directory and a saved repo
+        # snapshot from the hand builds; neither belongs in the build source.
+        kantIpfsSrc = lib.cleanSourceWith {
+          src = ./ipfs/kant-ipfs;
+          filter = path: type:
+            let base = baseNameOf path;
+            in base != "target" && base != "Cargo.lock.bak";
+        };
+
+        kantIpfsVendorDeps = craneLib.vendorCargoDeps {
+          src = kantIpfsSrc;
+          cargoLock = ./ipfs/kant-ipfs/Cargo.lock;
+        };
+
+        kantIpfsDeps = craneLib.buildDepsOnly {
+          src = kantIpfsSrc;
+          cargoVendorDir = kantIpfsVendorDeps;
+          cargoExtraArgs = "--offline";
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config perl ];
+          buildInputs = with pkgs; [ openssl ];
+          pname = "kant-ipfs";
+          pnameSuffix = "";
+          version = "0.1.0";
+        };
+
+        kant-ipfs = craneLib.cargoBuild ({
+          src = kantIpfsSrc;
+          cargoVendorDir = kantIpfsVendorDeps;
+          cargoArtifacts = kantIpfsDeps;
+          strictDeps = true;
+          doCheck = false;
+          nativeBuildInputs = with pkgs; [ pkg-config perl ];
+          buildInputs = with pkgs; [ openssl ];
+          doInstallCargoArtifacts = false;
+          cargoExtraArgs = "--offline";
+          pname = "kant-ipfs";
+          pnameSuffix = "";
+          version = "0.1.0";
+          installPhase = ''
+            runHook preInstall
+            mkdir -p "$out/bin"
+            find target -name "kant-ipfs" -type f -executable -exec cp {} "$out/bin/kant-ipfs" \;
+            runHook postInstall
+          '';
+          meta = with pkgs.lib; {
+            description = "Kant's own IPFS server in Rust: bitswap + Kademlia DHT + HTTP gateway";
+            license = licenses.mit;
+            platforms = platforms.linux;
+          };
+        });
       in {
         packages = {
           inherit kant-pastebin;
           default = kant-pastebin;
 
+          # The IPFS server binary, from ./ipfs/kant-ipfs (own Cargo.lock).
+          kant-ipfs = kant-ipfs;
+
           # The task list tile (cdylib) for dynamic loading by TileExecutor.
           task-tile = task-tile;
+
+          # The tmux capture tile (cdylib) for dynamic loading by TileExecutor.
+          tmux-capture-tile = tmux-capture-tile;
+
+          # The gallery tile (cdylib) carrying the eRDFa Pad gallery links.
+          gallery-tile = gallery-tile;
 
           # Same derivation, both binaries: kant-pastebin and agent-fabric.
           # The fabric joins the pastebin, the relay, IPLD, Postgres, the GPU
@@ -257,6 +423,15 @@ EOF
     )) // {
       systemConfigs.kant-pastebin-only = system-manager.lib.makeSystemConfig {
         modules = [ ./pastebin-system.nix { nixpkgs.hostPlatform = "x86_64-linux"; } ];
+        specialArgs = { pastebin-src = self; };
+      };
+
+      # The kant-ipfs unit only: ExecStart is the nix-built package. Import
+      # the module into the host config that owns the other units:
+      #
+      #   modules = [ ... (pastebin-src + "/kant-ipfs-system.nix") ];
+      systemConfigs.kant-ipfs = system-manager.lib.makeSystemConfig {
+        modules = [ ./kant-ipfs-system.nix { nixpkgs.hostPlatform = "x86_64-linux"; } ];
         specialArgs = { pastebin-src = self; };
       };
 

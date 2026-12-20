@@ -425,6 +425,9 @@ mod tests {
     fn derives_title_and_description_from_archive_source() {
         let content = "--- id ---\nTitle: allm.txt\nDescription: old\nKeywords: allm\nCID: old\nWitness: old\n\n=== ALLM.TXT ===\nSource archive: my-project.tar.gz\nSelected files: a.txt, b.txt\n";
         let entry = PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
             id: "id".to_string(),
             title: "allm.txt".to_string(),
             description: Some("Concatenated 2 files from my-project.tar.gz".to_string()),

@@ -30,12 +30,7 @@ impl Plugin for GitPlugin {
 
         match action {
             "detect" => {
-                let is_git = content.contains("git@") 
-                    || content.contains("github.com/")
-                    || content.contains("gitlab.com/")
-                    || content.contains(".git")
-                    || content.starts_with("commit ")
-                    || content.contains("diff --git");
+                let is_git = is_git(&content);
                 result.insert("is_git".into(), is_git.to_string());
                 if is_git {
                     result.insert(
@@ -59,6 +54,16 @@ impl Plugin for GitPlugin {
 
         Ok(result)
     }
+}
+
+pub fn is_git(content: &str) -> bool {
+    content.contains("git@")
+        || content.contains("github.com/")
+        || content.contains("gitlab.com/")
+        || content.contains(".git")
+        || content.starts_with("commit ")
+        || content.contains("diff --git")
+        || content.contains("[[git]]")
 }
 
 pub fn render_git_tile_html(paste_id: &str, base_path: &str) -> String {

@@ -101,6 +101,9 @@ pub fn import_refs(
         }
 
         let row = PasteIndex {
+            author: String::new(),
+            client: String::new(),
+            user_agent: String::new(),
             id: entry.id.clone(),
             title: entry.title,
             description: entry.description,

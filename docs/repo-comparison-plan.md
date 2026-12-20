@@ -319,6 +319,14 @@ without, and that is a fact about the program, not the marketing.
   functions share roots, and functions that share *no* root live in different
 extensions even when they sit in the same repository. Names and READMEs are
   approximate; the root set is exact, which is why it should score, not block.
+- **Deprecation is a cut, not a deletion.** An ecosystem on its way out (today:
+  Go, Python, TypeScript) leaves the *main* graph but not the artifact. The
+  repositories, their arrows and their `deps/<rel>` blocks stay; the leaderboards
+  rank what remains and print how much was set aside, with its arrow count and
+  what it still includes most. `--include-deprecated` folds everything back, and
+  `--deprecate <langs>` (or an empty list) moves the line without re-reading a
+  single blob. Nothing here deletes an edge, and no query depends on the cut
+  being permanent.
 - **Standard library has to be learned, not listed.** Python's `os` and Rust's
   `std` are imported by most of the corpus and provided by none of it; a curated
   list rots. The measurable rule, as implemented: a name imported ≥100 times and
@@ -343,12 +351,18 @@ What that needs, in order:
    expensive step (2,000 files per project is not typical but it happens). Run it
    behind the same watch loop, oldest-first, and let the service keep both
    artifacts current.
-4. **Then the questions get answers.** Which projects diagonalize: those whose
+4. **A repository's language is what its source says.** The dominant source
+   extension decides, and a manifest is only the fallback for a repository with
+   no source of its own: a Go project with a `package.json` in a docs site is
+   still Go, and TypeScript (`ts`/`tsx`, or a `package.json` that depends on the
+   compiler) is labelled apart from JavaScript because the deprecation cut has to
+   be able to name it.
+5. **Then the questions get answers.** Which projects diagonalize: those whose
    functions share roots with diagonalize's functions, not those whose names
    contain the word. Who includes whom: the in-degree of `serde`, `ipld`, `nix`,
    `actix`. Who is the consumer of the most packages: out-degree rank, with
    stdlib excluded by the measured rule above.
-5. **Score, do not block.** The roots are exact where they exist, so the import
+6. **Score, do not block.** The roots are exact where they exist, so the import
    graph is the right *candidate generator* as well — but the measurements here
    say the cheap ladders already cover every copy (6,526 pairs, 413/413 copies),
    so the import layer should be spent on similarity, not on finding duplicates

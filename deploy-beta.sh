@@ -221,9 +221,17 @@ PASTE
 )
     
     log "Publishing deployment info to pastebin..."
+    # Posting records an author, so this needs PASTEBIN_TOKEN (POST /api/login).
+    # Without it the publish is skipped instead of retrying a 401 forever.
+    PASTE_RESPONSE=""
+    if [ -z "${PASTEBIN_TOKEN:-}" ]; then
+        warn "PASTEBIN_TOKEN unset — skipping paste publication"
+    else
     PASTE_RESPONSE=$(curl -s -X POST "http://127.0.0.1:${BETA_PORT}/paste" \
       -H "Content-Type: text/plain" \
+      -H "Authorization: Bearer $PASTEBIN_TOKEN" \
       --data-binary "$PASTE_CONTENT" 2>/dev/null || echo "pastebin upload failed")
+    fi
     
     if [ -n "$PASTE_RESPONSE" ]; then
         log "✅ Paste published: $PASTE_RESPONSE"
