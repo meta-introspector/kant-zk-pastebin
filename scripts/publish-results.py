@@ -60,8 +60,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--results", default="build/archive-results", help="staging dir with staging.json")
     ap.add_argument("--manifest", default="archive/manifest.json")
     ap.add_argument("--items", default="archive/items")
-    ap.add_argument("--api", default=os.environ.get("PASTEBIN_API", "https://solana.solfunmeme.com/pastebin"))
-    ap.add_argument("--gateway-url", default=os.environ.get("IPFS_GATEWAY_URL", "https://solana.solfunmeme.com/ipfs"))
+    ap.add_argument("--api", default="", help="optional local IPFS node API for PUT/pin; empty means update manifest only")
+    ap.add_argument("--gateway-url", default=os.environ.get("ARCHIVE_GATEWAY_URL", "https://kant-archive.jmikedupont2.workers.dev/ipfs"))
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -75,10 +75,11 @@ def main(argv: list[str]) -> int:
     created_at = staging.get("created_at") or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
     token = os.environ.get("IPFS_WRITE_TOKEN", "")
-    if not args.dry_run and not token:
+    api = args.api.rstrip("/")
+    upload = bool(api) and not args.dry_run
+    if upload and not token:
         print("error: IPFS_WRITE_TOKEN is not set", file=sys.stderr)
         return 2
-    api = args.api.rstrip("/")
     gateway = args.gateway_url.rstrip("/")
 
     manifest_path = Path(args.manifest)
@@ -98,7 +99,7 @@ def main(argv: list[str]) -> int:
         data = src.read_bytes()
         cid = raw_cid(data)
         sha = hashlib.sha256(data).hexdigest()
-        if not args.dry_run:
+        if upload:
             status, body = request(f"{api}/api/ipfs/block/{cid}", token, data=data, method="PUT")
             if status != 200:
                 print(f"error: PUT block {cid} failed: HTTP {status}: {body[:200]!r}", file=sys.stderr)
@@ -141,6 +142,7 @@ def main(argv: list[str]) -> int:
         json.dumps(
             {
                 "dry_run": args.dry_run,
+                "uploaded": upload,
                 "manifest": str(manifest_path),
                 "items": len(new_entries),
                 "published": [

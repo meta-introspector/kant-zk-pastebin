@@ -1,16 +1,23 @@
 name: Archive perf data and reports
 
-# Collect perf data and a report, store both on the IPFS node, commit the
-# archive manifest and bytes to this repository branch, and share the CIDs in
-# the room.  The GitHub Pages workflow builds archive/ into the static site at
-# /archive/.
+# Collect perf data and a report, give each a raw IPFS CID, commit the archive
+# manifest and bytes to this repository branch, deploy the kant-archive Worker
+# that serves them at /ipfs/<cid>, and share the CIDs in the room.  The GitHub
+# Pages workflow builds archive/ into the static site at /archive/.
+#
+# The runner cannot reach the private pastebin IPFS node, so the public
+# kant-archive Worker is the public IPFS-style gateway.  On the host, run
+# scripts/sync-archive-ipfs.py to pin the same CIDs in the local IPFS node.
 #
 # Repository secrets (provisioned from SOPS with `zos provision github`):
-#   IPFS_WRITE_TOKEN    token for the pastebin node block API
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID   deploy kant-archive
 #   KANT_ROOM_INVITE    full room invite link (bearer secret, never printed)
 #
 # Optional workflow_dispatch input:
 #   note                short note added to the report and room line
+#
+# Optional repository variable:
+#   ARCHIVE_GATEWAY_URL default https://kant-archive.jmikedupont2.workers.dev/ipfs
 
 on:
   push:
@@ -52,21 +59,16 @@ jobs:
         run: |
           python3 scripts/collect-results.py --out build/archive-results --note "$NOTE"
 
-      - name: Publish results to IPFS and update manifest
+      - name: Compute CIDs and update archive manifest
         env:
-          IPFS_WRITE_TOKEN: ${{ secrets.IPFS_WRITE_TOKEN }}
-          PASTEBIN_API: ${{ vars.PASTEBIN_API || 'https://solana.solfunmeme.com/pastebin' }}
+          ARCHIVE_GATEWAY_URL: ${{ vars.ARCHIVE_GATEWAY_URL || 'https://kant-archive.jmikedupont2.workers.dev/ipfs' }}
         run: |
           set -euo pipefail
-          if [ -z "${IPFS_WRITE_TOKEN:-}" ]; then
-            echo "IPFS_WRITE_TOKEN secret is not set" >&2
-            exit 2
-          fi
           python3 scripts/publish-results.py \
             --results build/archive-results \
             --manifest archive/manifest.json \
             --items archive/items \
-            --api "$PASTEBIN_API" | tee build/publish.json
+            --gateway-url "$ARCHIVE_GATEWAY_URL" | tee build/publish.json
 
       - uses: actions/setup-node@v4
         with:
@@ -78,6 +80,29 @@ jobs:
             --manifest archive/manifest.json \
             --items archive/items \
             --out build/archive-site
+
+      - name: Deploy archive IPFS gateway Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ARCHIVE_GATEWAY_URL: ${{ vars.ARCHIVE_GATEWAY_URL || 'https://kant-archive.jmikedupont2.workers.dev/ipfs' }}
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets are not set" >&2
+            exit 2
+          fi
+          python3 scripts/build-archive-worker.py \
+            --manifest archive/manifest.json \
+            --items archive/items \
+            --out build/archive-worker
+          (cd build/archive-worker && npx --yes wrangler@4 deploy)
+          python3 scripts/build-archive-worker.py \
+            --manifest archive/manifest.json \
+            --items archive/items \
+            --out build/archive-worker \
+            --verify-only \
+            --gateway-url "$ARCHIVE_GATEWAY_URL"
 
       - name: Commit archive manifest and result bytes
         run: |
@@ -122,6 +147,7 @@ jobs:
           note = os.environ.get("NOTE", "").strip()
           if note:
               msg += f" ({note})"
+          msg += f" — site https://meta-introspector.github.io/kant-zk-pastebin/archive/"
           server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
           repo = os.environ.get("GITHUB_REPOSITORY", "")
           msg += f" — {server}/{repo}/actions/runs/{os.environ.get('GITHUB_RUN_ID','')}"
