@@ -1,0 +1,128 @@
+name: Build and publish to Cloudflare / update room
+
+# Build check plus a manual action that updates a Kant room.
+#
+# Repository secrets (provisioned from SOPS with `zos provision github`):
+#   KANT_ROOM_INVITE         full room invite link (bearer secret, never printed)
+#   CLOUDFLARE_API_TOKEN     ipfs-public Worker deploy token
+#   CLOUDFLARE_ACCOUNT_ID    Cloudflare account id
+#
+# workflow_dispatch inputs:
+#   message   text to say in the room
+#   file      repo file to publish; private=true shares an encrypted KZPUB1 copy
+#             on the Cloudflare IPFS worker and posts the key share to the room
+#   name      display name for the file
+#   public    also upload a public plaintext copy to the Cloudflare IPFS worker
+#   private   share an encrypted copy in the room (default true)
+
+on:
+  push:
+    branches: [main, master, feat/microsite-publish]
+    paths:
+      - "scripts/publish-cloudflare.py"
+      - "scripts/kant_room.py"
+      - ".github/workflows/publish-cloudflare.yml"
+  workflow_dispatch:
+    inputs:
+      message:
+        description: "Message to post in the room (optional)"
+        required: false
+        default: ""
+      file:
+        description: "Repo file to publish (optional)"
+        required: false
+        default: ""
+      name:
+        description: "Display name for the file"
+        required: false
+        default: ""
+      public:
+        description: "Also upload a public plaintext copy to Cloudflare IPFS"
+        type: boolean
+        default: false
+      private:
+        description: "Share an encrypted copy in the room (KZPUB1 key share)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyNaCl
+        run: pip install --quiet pynacl
+
+      - name: Compile and check
+        run: |
+          python3 -m py_compile scripts/kant_room.py scripts/publish-cloudflare.py
+          python3 scripts/kant_room.py --help >/dev/null
+          python3 scripts/publish-cloudflare.py --help >/dev/null
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "scripts")
+          import kant_room
+          secret = bytes.fromhex("b0627c240cbe6c2ca8ba47eb1b5ade913be2314a58bf5924d3ea295b8c4b8f2c")
+          assert kant_room.witness(secret) == "e00487c5cf5fdf1ac0cc35dedfa7ada5129d2c6a5216768c19ff6da7a3c9628f"
+          print("room witness vector ok")
+          PY
+
+      - name: Check in to the room
+        if: github.event_name == 'push'
+        env:
+          KANT_ROOM_INVITE: ${{ secrets.KANT_ROOM_INVITE }}
+          KANT_ROOM_SENDER: gh-${{ github.run_id }}
+          MSG: >-
+            build ${{ github.repository }} ${{ github.ref_name }} ${{ github.sha }} ok —
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${KANT_ROOM_INVITE:-}" ]; then
+            echo "KANT_ROOM_INVITE secret is not set; skipping room check-in"
+            exit 0
+          fi
+          python3 scripts/kant_room.py say --text "$MSG" --json
+
+      - name: Update room and/or publish file
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KANT_ROOM_INVITE: ${{ secrets.KANT_ROOM_INVITE }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KANT_ROOM_SENDER: ${{ inputs.sender || 'gh-actions' }}
+          INPUT_MESSAGE: ${{ inputs.message }}
+          INPUT_FILE: ${{ inputs.file }}
+          INPUT_NAME: ${{ inputs.name }}
+          INPUT_PUBLIC: ${{ inputs.public }}
+          INPUT_PRIVATE: ${{ inputs.private }}
+        run: |
+          set -euo pipefail
+          if [ -z "$INPUT_MESSAGE$INPUT_FILE" ]; then
+            echo "nothing to do: pass message and/or file" >&2
+            exit 2
+          fi
+          if [ -n "$INPUT_MESSAGE" ]; then
+            [ -n "${KANT_ROOM_INVITE:-}" ] || { echo "KANT_ROOM_INVITE secret is not set" >&2; exit 2; }
+            python3 scripts/kant_room.py say --sender "$KANT_ROOM_SENDER" --text "$INPUT_MESSAGE" --json
+          fi
+          if [ -n "$INPUT_FILE" ]; then
+            args=(--file "$INPUT_FILE" --json)
+            [ -n "$INPUT_NAME" ] && args+=(--name "$INPUT_NAME")
+            if [ "$INPUT_PUBLIC" = "true" ]; then args+=(--public); fi
+            if [ "$INPUT_PRIVATE" = "true" ]; then
+              [ -n "${KANT_ROOM_INVITE:-}" ] || { echo "KANT_ROOM_INVITE secret is not set" >&2; exit 2; }
+              args+=(--private)
+            fi
+            if [ "$INPUT_PUBLIC" != "true" ] && [ "$INPUT_PRIVATE" != "true" ]; then
+              args+=(--public)
+            fi
+            python3 scripts/publish-cloudflare.py "${args[@]}"
+          fi
