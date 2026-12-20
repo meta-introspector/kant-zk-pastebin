@@ -20,7 +20,23 @@ NORA_URL="${NORA_URL:-http://127.0.0.1:4000}"
 IPFS_URL="${IPFS_URL:-http://127.0.0.1:8094}"
 MANIFEST="${MANIFEST:-/tmp/nix-nora-ipfs-manifest.jsonl}"
 WORK="${WORK:-$(mktemp -d)}"
-: > "$MANIFEST"
+# Seed the manifest with what nora already holds so a later publish adds rows
+# instead of replacing the earlier ones.
+if ! curl -fsS --max-time 5 "$NORA_URL/raw/nix/manifest.jsonl" -o "$MANIFEST" 2>/dev/null; then
+  : > "$MANIFEST"
+fi
+
+# nora's raw PUT creates new keys and answers 409 for an existing one unless
+# the request proves it means to replace it: If-Match: * overwrites (raw.rs).
+# Artifacts are addressed by NAR hash, so a 409 there is the same bytes again.
+nora_put() {
+  local key="$1" file="$2" code
+  code="$(curl -s -o /dev/null -w '%{http_code}' -T "$file" "$NORA_URL/raw/$key")"
+  if [ "$code" = 409 ]; then
+    code="$(curl -s -o /dev/null -w '%{http_code}' -H 'If-Match: *' -T "$file" "$NORA_URL/raw/$key")"
+  fi
+  printf '%s' "$code"
+}
 
 if [ "$#" -eq 0 ]; then
   echo "usage: $0 OUT_PATH..." >&2
@@ -50,7 +66,7 @@ for out in "$@"; do
   tar="$WORK/$name-$nar.tar.gz"
   tar -C "$(dirname "$out")" -czf "$tar" "$base"
   key="nix/$name/$nar.tar.gz"
-  code="$(curl -s -o /dev/null -w '%{http_code}' -T "$tar" "$NORA_URL/raw/$key")"
+  code="$(nora_put "$key" "$tar")"
   echo "nora $key -> HTTP $code"
   case "$code" in
     200|201|204) ;;
@@ -69,7 +85,7 @@ PY
 done
 
 mkey="nix/manifest.jsonl"
-mcode="$(curl -s -o /dev/null -w '%{http_code}' -T "$MANIFEST" "$NORA_URL/raw/$mkey")"
+mcode="$(nora_put "$mkey" "$MANIFEST")"
 echo "nora $mkey -> HTTP $mcode"
 case "$mcode" in
   200|201|204) ;;
