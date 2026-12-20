@@ -64,7 +64,10 @@ for out in "$@"; do
   # base32 without padding: no '/' or '+' (the default SRI base64 has both)
   nar="$(nix hash path --base32 "$out")"
   tar="$WORK/$name-$nar.tar.gz"
-  tar -C "$(dirname "$out")" -czf "$tar" "$base"
+  # Deterministic tarball: the same NAR hash must give the same bytes/CID.
+  # Store file mtimes differ between rebuilds, so zero them and gzip -n.
+  tar -C "$(dirname "$out")" --sort=name --mtime='@0' --owner=0 --group=0 \
+      --numeric-owner -cf - "$base" | gzip -n > "$tar"
   key="nix/$name/$nar.tar.gz"
   code="$(nora_put "$key" "$tar")"
   echo "nora $key -> HTTP $code"
@@ -83,6 +86,30 @@ print(json.dumps({"name": name, "store_path": store_path, "nar_hash": nar,
                   "bytes": int(size), "nora": nora, "cid": cid}))
 PY
 done
+
+# Keep one row per artifact. A re-publish seeds the remote manifest and appends
+# the same (name, nar hash, cid) rows again; drop earlier duplicates, keep the
+# newest row and first-seen order.
+python3 - "$MANIFEST" <<'PY'
+import json, sys
+path = sys.argv[1]
+seen, order = {}, []
+for line in open(path):
+    line = line.strip()
+    if not line:
+        continue
+    try:
+        row = json.loads(line)
+    except Exception:
+        continue
+    key = (row.get("name"), row.get("nar_hash"))
+    if key not in seen:
+        order.append(key)
+    seen[key] = line
+with open(path, "w") as out:
+    for key in order:
+        out.write(seen[key] + "\n")
+PY
 
 mkey="nix/manifest.jsonl"
 mcode="$(nora_put "$mkey" "$MANIFEST")"
