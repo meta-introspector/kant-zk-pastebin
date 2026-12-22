@@ -303,6 +303,86 @@ impl MeshState {
         }
         delivered
     }
+
+    /// Forward room lines to peer relays (mesh peering), mirroring the Rust
+    /// worker's handle_post forwarding. Forwarded requests carry
+    /// `x-kant-forwarded: 1` so peers skip pass and rate limiting.
+    pub async fn forward_room_lines(&self, room: &str, lines: &[String]) -> Vec<(String, bool)> {
+        let mut targets: Vec<String> = self.config.peer_relays.clone();
+        {
+            let peers = self.peers.lock().unwrap();
+            for peer in peers.values() {
+                if peer.status == MeshPeerStatus::Online {
+                    targets.push(peer.relay.clone());
+                }
+            }
+        }
+        targets.sort();
+        targets.dedup();
+        let body = lines.join("\n") + "\n";
+        let mut delivered = Vec::new();
+        for relay in targets {
+            let url = format!("{}/room/{}", relay.trim_end_matches('/'), urlencoding::encode(room));
+            let ok = match self
+                .client
+                .post(&url)
+                .header("content-type", "text/plain")
+                .header("x-kant-forwarded", "1")
+                .body(body.clone())
+                .send()
+                .await
+            {
+                Ok(resp) => resp.status().is_success(),
+                Err(e) => {
+                    warn!("Room forward to {} failed: {}", relay, e);
+                    false
+                }
+            };
+            delivered.push((relay, ok));
+        }
+        delivered
+    }
+
+    /// Forward a content-addressed block to peer relays (mesh peering).
+    pub async fn forward_block(&self, room: &str, cid: &str, bytes: &[u8]) -> Vec<(String, bool)> {
+        let mut targets: Vec<String> = self.config.peer_relays.clone();
+        {
+            let peers = self.peers.lock().unwrap();
+            for peer in peers.values() {
+                if peer.status == MeshPeerStatus::Online {
+                    targets.push(peer.relay.clone());
+                }
+            }
+        }
+        targets.sort();
+        targets.dedup();
+        let mut delivered = Vec::new();
+        for relay in targets {
+            let url = format!(
+                "{}/room/{}/block/{}",
+                relay.trim_end_matches('/'),
+                urlencoding::encode(room),
+                cid
+            );
+            let ok = match self
+                .client
+                .post(&url)
+                .header("content-type", "application/octet-stream")
+                .header("x-kant-forwarded", "1")
+                .body(bytes.to_vec())
+                .send()
+                .await
+            {
+                Ok(resp) => resp.status().is_success(),
+                Err(e) => {
+                    warn!("Block forward to {} failed: {}", relay, e);
+                    false
+                }
+            };
+            delivered.push((relay, ok));
+        }
+        delivered
+    }
 }
 
 #[cfg(test)]
@@ -501,5 +581,63 @@ pub mod handlers {
             .await
             .map_err(ErrorInternalServerError)?;
         Ok(HttpResponse::Ok().json(serde_json::json!({ "ok": true })))
+    }
+
+    /// POST /api/mesh/forward/room/{room} - Receive forwarded room lines.
+    pub async fn receive_forwarded_room(
+        state: web::Data<Arc<MeshState>>,
+        path: web::Path<String>,
+        body: String,
+    ) -> ActixResult<HttpResponse> {
+        let room = path.into_inner();
+        let lines: Vec<String> = body
+            .split('\n')
+            .map(|l| l.trim().to_string())
+            .filter(|l| !l.is_empty())
+            .collect();
+        if lines.is_empty() {
+            return Ok(HttpResponse::BadRequest().json(serde_json::json!({ "ok": false, "error": "empty body" })));
+        }
+        // Store as a mesh message so peers can sync; reuse RoomSync handling.
+        let msg = MeshMessage {
+            id: uuid::Uuid::new_v4().to_string(),
+            from: state.config.local_relay_id.clone(),
+            to: None,
+            kind: MeshMessageKind::RoomSync,
+            payload: serde_json::json!({ "room": room, "lines": lines }).to_string(),
+            timestamp: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0),
+        };
+        state.handle_message(msg).await.map_err(ErrorInternalServerError)?;
+        Ok(HttpResponse::Ok().json(serde_json::json!({ "ok": true, "accepted": lines.len() })))
+    }
+
+    /// POST /api/mesh/forward/block/{room}/{cid} - Receive a forwarded block.
+    pub async fn receive_forwarded_block(
+        state: web::Data<Arc<MeshState>>,
+        path: web::Path<(String, String)>,
+        body: web::Bytes,
+    ) -> ActixResult<HttpResponse> {
+        let (room, cid) = path.into_inner();
+        let msg = MeshMessage {
+            id: uuid::Uuid::new_v4().to_string(),
+            from: state.config.local_relay_id.clone(),
+            to: None,
+            kind: MeshMessageKind::PasteSync,
+            payload: serde_json::json!({
+                "room": room,
+                "cid": cid,
+                "bytes": body.len(),
+            })
+            .to_string(),
+            timestamp: std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0),
+        };
+        state.handle_message(msg).await.map_err(ErrorInternalServerError)?;
+        Ok(HttpResponse::Ok().json(serde_json::json!({ "ok": true, "cid": cid, "bytes": body.len() })))
     }
 }

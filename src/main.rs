@@ -1478,6 +1478,9 @@ async fn main() -> std::io::Result<()> {
             .route("/api/rooms/posts", web::get().to(rooms::api_list_posts))
             .route("/api/rooms/{room}/publish", web::post().to(rooms::api_publish))
             .route("/api/microsite/publish", web::post().to(rooms::api_publish_microsite))
+            .route("/api/microsite/cf-publish", web::post().to(rooms::api_microsite_cf_publish))
+            .route("/api/microsite/cf-status", web::get().to(rooms::api_microsite_cf_status))
+            .route("/api/microsite/sync-chats", web::post().to(rooms::api_microsite_sync_chats))
             .route("/api/rooms/{room}/pastes", web::get().to(rooms::api_list_pastes))
             .route("/api/rooms/{room}/packages", web::post().to(rooms::api_publish_package))
             .route("/api/rooms/{room}/pastes/{id}", web::get().to(rooms::api_open_paste))
@@ -1602,6 +1605,14 @@ async fn main() -> std::io::Result<()> {
             .route(
                 "/api/mesh/announce",
                 web::post().to(mesh::handlers::announce),
+            )
+            .route(
+                "/api/mesh/forward/room/{room}",
+                web::post().to(mesh::handlers::receive_forwarded_room),
+            )
+            .route(
+                "/api/mesh/forward/block/{room}/{cid}",
+                web::post().to(mesh::handlers::receive_forwarded_block),
             )
             .route("/svg2anim/{id}", web::get().to(svg_anim::svg2anim))
             .route("/blackboard/{wing}/{room}/{board}", web::get().to(blackboards::blackboard_tile))
