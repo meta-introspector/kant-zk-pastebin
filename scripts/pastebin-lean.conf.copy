@@ -1,0 +1,184 @@
+# ── Nora ────────────────────────────────────────────
+location /nora/ {
+  proxy_pass http://127.0.0.1:4000/;
+}
+location /nora/ci-results/ {
+  alias /mnt/data1/nora/ci-results/;
+  autoindex on;
+  add_header Cache-Control "no-store";
+}
+location = /nora/health {
+  proxy_pass http://127.0.0.1:4000/health;
+}
+
+# ── DASL Testing Harness reports ────────────────────
+location /dasl-testing/ {
+  alias /mnt/data1/time-2026/02-february/22/dasl/dasl-testing/;
+  autoindex on;
+  add_header Cache-Control "no-store";
+}
+location = /dasl-testing {
+  return 301 https://solana.solfunmeme.com/dasl-testing/;
+}
+
+# ── Pastebin ────────────────────────────────────────
+include /etc/nginx-sm-merged/services.d/pastebin-beta.conf;
+include /etc/nginx-sm-merged/services.d/pastebin-staging.conf;
+include /etc/nginx-sm-merged/services.d/pastebin-buffy.conf;
+include /etc/nginx-sm-merged/services.d/pastebin-long-jobs.conf;
+location /pastebin/ {
+  proxy_pass http://127.0.0.1:8090/;
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  # 100m cut off /upload-archive before it reached the app: a 154 MB archive
+  # answered 413 in 30 ms, while the app on 8090 took the same bytes in 200.
+  client_max_body_size 512m;
+  proxy_read_timeout 3600s;
+  proxy_send_timeout 3600s;
+  proxy_connect_timeout 3600s;
+  proxy_buffering off;
+  proxy_request_buffering off;
+  charset utf-8;
+}
+  # Root-domain tile surface: same pastebin mounts, no /pastebin prefix.
+  # Longer prefixes such as /tile/zombie/ still win over this one.
+  # proxy_pass without a URI part preserves the tile path for the app.
+  location /tile/ {
+    proxy_pass http://127.0.0.1:8090;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 512m;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+  }
+
+
+# ── IPFS Content Proxy (Port 8090) ────────────────────────
+# Expose the pastebin's IPFS content handler at /ipfs/{cid} so external
+# browsers can fetch IPFS blocks without going through /pastebin/.
+# The handler reads from the local flatfs repo only (no remote gateway).
+location /ipfs/ {
+  proxy_pass http://127.0.0.1:8893/ipfs/;
+  proxy_http_version 1.1;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_read_timeout 60s;
+  client_max_body_size 50m;
+}
+
+# ── Pastebin p2p (Rust core compiled to wasm, IPFS-backed) ──
+# The wasm page fetches artifacts through these two, same-origin so the
+# browser never has to reach 127.0.0.1 (which would be the *visitor's*
+# machine) and no CORS preflight is involved.
+# The Rust node (:8090) is the gateway now; kubo is gone (CRQ-2026-12-14-001).
+# It answers GET /ipfs/<cid> from the flatfs store, the chroot stores and leaves.
+location /ipfs-gw/ {
+    proxy_pass http://127.0.0.1:8090/;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_read_timeout 60s;
+}
+# kubo is removed (CRQ-2026-12-14-001). Its /api/v0 RPC has no replacement on
+# this host: the node speaks /api/ipfs/* instead, and writes there are gated by
+# IPFS_WRITE_TOKEN. Old clients get a clear 410, not a hang on a dead port.
+location /ipfs-rpc/ {
+    return 410;
+}
+location = /pastebin-p2p {
+    return 301 https://solana.solfunmeme.com/pastebin-p2p/;
+}
+location /pastebin-p2p/ {
+    alias /mnt/data3/kant/pastebin-p2p/web/;
+    # index p2p.html is the wasm entry point, not the binary's own index
+    index p2p.html;
+    autoindex off;
+    # The wasm and its glue are rebuilt far less often than the page, and
+    # a stale cached pair fails to instantiate.
+    add_header Cache-Control "no-cache, must-revalidate" always;
+    # No `types` block here on purpose: it would *replace* the inherited
+    # MIME map rather than extend it, and .mjs/.js would then be served as
+    # application/octet-stream, which browsers refuse to import. mime.types
+    # already maps wasm -> application/wasm.
+    # This nginx's mime.types has no `.mjs` entry, so ES modules there would
+    # otherwise fall back to octet-stream and be rejected; default_type only
+    # covers unmapped extensions, which is exactly the .mjs case.
+    default_type application/javascript;
+}
+
+# ── Pastebin-lean dev (live checkout on :8111) ─────
+# Was hand-added under locations.d/ and so was lost on every nginx
+# reload from this profile; it belongs next to the other locations.
+location /pastebin-dev/ {
+    proxy_pass http://127.0.0.1:8111/;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+    proxy_buffering off;
+    proxy_request_buffering off;
+}
+location = /pastebin-dev {
+    return 301 https://solana.solfunmeme.com/pastebin-dev/;
+}
+
+# ── Kant ZK Pastebin Frontend ───────────────────────
+location /pastebin-web/ {
+  alias /mnt/data1/time-2026/05-may/07/arist/6f91c03d-87e8-4c6a-8d3f-de39edee2f6d/web/;
+  autoindex on;
+  autoindex_exact_size off;
+  charset utf-8;
+  add_header Cache-Control "no-cache, must-revalidate, max-age=0";
+  expires -1;
+}
+location = /pastebin-web {
+  return 301 https://solana.solfunmeme.com/pastebin-web/;
+}
+
+# ── Kant ZK Relay ───────────────────────────────────
+location /relay/ {
+  proxy_pass http://127.0.0.1:8787/;
+  proxy_http_version 1.1;
+  proxy_set_header Upgrade $http_upgrade;
+  proxy_set_header Connection $connection_upgrade;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+  proxy_read_timeout 120s;
+  proxy_connect_timeout 10s;
+  proxy_buffering off;
+  proxy_request_buffering off;
+}
+
+# ── Lean4 REPL ───────────────────────────
+location /block/ {
+  proxy_pass http://127.0.0.1:8156/;
+  add_header Access-Control-Allow-Origin "*";
+  client_max_body_size 10M;
+}
+
+# ── Lean4 CBOR Bridge ────────────────────────────
+location /lean4/ {
+  proxy_pass http://127.0.0.1:8155/;
+  add_header Access-Control-Allow-Origin "*";
+  client_max_body_size 10M;
+}
+include /etc/nginx-sm-merged/services.d/wasm-compile.conf;
