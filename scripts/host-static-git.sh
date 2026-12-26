@@ -45,8 +45,9 @@ git clone -q --bare --no-hardlinks . "$tmp/kant-zk-pastebin.git"
 cd "$tmp/kant-zk-pastebin.git"
 rm -rf hooks logs
 git gc -q --prune=now
+git branch main HEAD 2>/dev/null || true
+git symbolic-ref HEAD refs/heads/main
 git update-server-info
-git symbolic-ref HEAD "refs/heads/$branch"
 
 rm -rf "$out_abs/kant-zk-pastebin.git"
 cp -a "$tmp/kant-zk-pastebin.git" "$out_abs/kant-zk-pastebin.git"
@@ -55,7 +56,7 @@ gbk="$out_abs/kant-zk-pastebin.git"
 size="$(du -sk "$gbk" | awk '{print $1}')"
 pack="$(find "$gbk/objects/pack" -name '*.pack' -printf '%s\n' 2>/dev/null | sort -n | tail -1)"
 pack="${pack:-0}"
-echo "static git: $gbk ($((size / 1024)) MiB total, pack $((pack / 1048576)) MiB, branch $branch, commit $commit)"
+echo "static git: $gbk ($((size / 1024)) MiB total, pack $((pack / 1048576)) MiB, branch $branch + mirror branch main, commit $commit)"
 if [ "$pack" -gt $((24 * 1024 * 1024)) ]; then
   echo "host-static-git: pack is larger than 24 MiB; a Worker asset cannot hold it" >&2
   exit 1
