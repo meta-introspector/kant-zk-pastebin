@@ -1,35 +1,50 @@
 #!/usr/bin/env python3
-"""Wasm compile service for the static source-site Rust tester.
+"""Kant wasm compile service (systemd side) for the static source-site Rust tester.
 
-  POST /compile  {"code": "<rust source>"}
-    -> {"ok": true, "wasm_base64": "...", "bytes": N, "sha256": "...", "stderr": "...", "ms": N}
-    -> {"ok": false, "error": "...", "stderr": "...", "stdout": "...", "ms": N}
+Two ways in, one compiler (rustc --target wasm32-unknown-unknown, cdylib):
 
-Runs the host's rustc for wasm32-unknown-unknown (cdylib) on the posted source.
-The compile happens on the host; the wasm is returned to the browser, where it
-is loaded, viewed, and traced. Request bodies are capped at 128 KiB and rustc
-runs with a 30 s timeout in a fresh temp directory.
+  1. Relay room (default): poll the Kant relay (Cloudflare Worker DO at
+     https://ipfs-public.jmikedupont2.workers.dev/relay, or any local relay
+     with the same /room/<room> protocol) for compile jobs. The Worker (or a
+     browser) posts a job line; this service compiles it and posts the result
+     (header + base64 chunks) back into the room. Room: kant-wasm-compile-v1.
 
-  python3 scripts/wasm-compile-server.py --port 8125
+  2. Local HTTP: POST /compile {"code": "..."} on 127.0.0.1:8125 (behind nginx
+     /wasm-compile/), for LAN/direct use.
+
+  python3 scripts/wasm-compile-server.py --port 8125 \
+      --relay-url https://ipfs-public.jmikedupont2.workers.dev/relay \
+      --room kant-wasm-compile-v1
+
+Request bodies are capped at 128 KiB and rustc runs with a 30 s timeout in a
+fresh temp directory.
 """
 
 from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
 import glob
+import hashlib
 import json
 import os
 import pathlib
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 MAX_CODE_BYTES = 128 * 1024
 RUSTC_TIMEOUT_S = 30
+RELAY_CHUNK_CHARS = 120000
+RELAY_MAX_CHUNKS = 6
+RELAY_MAX_AGE_S = 300
+UA = "kant-wasm-compile/1.0"
 
 
 def find_wasm_ld() -> str | None:
@@ -114,6 +129,152 @@ def compile_rust(code: str) -> tuple[int, dict]:
         }
 
 
+# ── relay line format: kzchat:<flags>:<sender-hex>:<json> ───────────────────
+# The relay rate-limits passless posts by the kzchat sender in the line; a
+# unique sender per job gives each compile request its own bucket.
+
+def encode_kz_line(sender: str, obj: dict) -> str:
+    hx = lambda s: s.encode("utf-8").hex()  # noqa: E731
+    return hx("kzchat") + ":00:" + hx(sender) + ":" + json.dumps(obj, separators=(",", ":"))
+
+
+def parse_kz_line(line: str) -> dict | None:
+    parts = line.split(":")
+    if len(parts) < 4:
+        return None
+    try:
+        msg = json.loads(":".join(parts[3:]))
+    except Exception:  # noqa: BLE001
+        return None
+    return msg if isinstance(msg, dict) else None
+
+
+def relay_get(relay_url: str, room: str, cursor: int, wait: int) -> dict:
+    url = f"{relay_url.rstrip('/')}/room/{urllib.parse.quote(room)}?cursor={cursor}&wait={wait}"
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=wait + 20) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def relay_post(relay_url: str, room: str, lines: list[str]) -> dict:
+    url = f"{relay_url.rstrip('/')}/room/{urllib.parse.quote(room)}"
+    body = "\n".join(lines).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        method="POST",
+        headers={"User-Agent": UA, "Content-Type": "text/plain"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def load_cursor(path: pathlib.Path, relay_url: str, room: str) -> int | None:
+    try:
+        doc = json.loads(path.read_text())
+        if doc.get("relay_url") == relay_url and doc.get("room") == room and isinstance(doc.get("cursor"), int):
+            return doc["cursor"]
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def save_cursor(path: pathlib.Path, relay_url: str, room: str, cursor: int) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps({"relay_url": relay_url, "room": room, "cursor": cursor}) + "\n")
+        os.replace(tmp, path)
+    except Exception as exc:  # noqa: BLE001
+        print(f"wasm-compile: could not save cursor: {exc}", flush=True)
+
+
+def result_lines(job_id: str, status: int, result: dict) -> list[str]:
+    sender = "compiler-" + job_id
+    if not result.get("ok"):
+        header = {
+            "type": "result", "id": job_id, "ok": False,
+            "error": result.get("error", f"compile failed (HTTP {status})"),
+            "stderr": result.get("stderr", ""), "stdout": result.get("stdout", ""),
+            "ms": result.get("ms", 0),
+        }
+        return [encode_kz_line(sender, header)]
+    b64 = result.get("wasm_base64", "")
+    chunks = [b64[i:i + RELAY_CHUNK_CHARS] for i in range(0, len(b64), RELAY_CHUNK_CHARS)] or [""]
+    if len(chunks) > RELAY_MAX_CHUNKS:
+        header = {
+            "type": "result", "id": job_id, "ok": False,
+            "error": f"compiled wasm too large to return through the relay ({result.get('bytes', 0)} bytes)",
+            "stderr": result.get("stderr", ""), "stdout": "", "ms": result.get("ms", 0),
+        }
+        return [encode_kz_line(sender, header)]
+    header = {
+        "type": "result", "id": job_id, "ok": True, "chunks": len(chunks),
+        "bytes": result.get("bytes", 0), "sha256": result.get("sha256", ""),
+        "stderr": result.get("stderr", ""), "stdout": result.get("stdout", ""),
+        "ms": result.get("ms", 0),
+    }
+    lines = [encode_kz_line(sender, header)]
+    for i, data in enumerate(chunks):
+        lines.append(encode_kz_line(sender, {"type": "chunk", "id": job_id, "i": i, "data": data}))
+    return lines
+
+
+def relay_loop(relay_url: str, room: str, state_file: pathlib.Path, stop: threading.Event) -> None:
+    cursor = load_cursor(state_file, relay_url, room)
+    if cursor is None:
+        # First run: find the current end of the room (wait=0 so nothing is skipped).
+        try:
+            probe = relay_get(relay_url, room, 1 << 50, 0)
+            cursor = int(probe.get("cursor", 0))
+            save_cursor(state_file, relay_url, room, cursor)
+        except Exception as exc:  # noqa: BLE001
+            print(f"wasm-compile: relay probe failed: {exc}", flush=True)
+            cursor = 0
+    seen: set[str] = set()
+    print(f"wasm-compile: relay worker polling {relay_url} room={room} cursor={cursor}", flush=True)
+    while not stop.is_set():
+        try:
+            data = relay_get(relay_url, room, cursor, 20)
+        except Exception as exc:  # noqa: BLE001
+            print(f"wasm-compile: relay GET failed: {exc}", flush=True)
+            time.sleep(2)
+            continue
+        if isinstance(data.get("cursor"), int):
+            cursor = data["cursor"]
+            save_cursor(state_file, relay_url, room, cursor)
+        for raw in data.get("lines") or []:
+            msg = parse_kz_line(str(raw))
+            if not msg or msg.get("type") != "compile":
+                continue
+            job_id = str(msg.get("id") or "")
+            if not job_id or job_id in seen:
+                continue
+            seen.add(job_id)
+            if len(seen) > 2000:
+                seen = set(list(seen)[-1000:])
+            ts = msg.get("ts")
+            if isinstance(ts, (int, float)) and time.time() * 1000 - ts > RELAY_MAX_AGE_S * 1000:
+                print(f"wasm-compile: skip stale job {job_id}", flush=True)
+                continue
+            code = msg.get("code")
+            if not isinstance(code, str):
+                continue
+            t0 = time.time()
+            status, result = compile_rust(code)
+            lines = result_lines(job_id, status, result)
+            try:
+                post = relay_post(relay_url, room, lines)
+                print(
+                    f"wasm-compile: job {job_id} status={status} ok={result.get('ok')} "
+                    f"bytes={result.get('bytes', 0)} ms={int((time.time() - t0) * 1000)} cursor={post.get('cursor')}",
+                    flush=True,
+                )
+            except Exception as exc:  # noqa: BLE001
+                print(f"wasm-compile: relay POST failed for {job_id}: {exc}", flush=True)
+                time.sleep(1)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "kant-wasm-compile/1.0"
 
@@ -169,16 +330,40 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Kant wasm compile service (rustc wasm32).")
+    ap = argparse.ArgumentParser(description="Kant wasm compile service (rustc wasm32, relay + HTTP).")
     ap.add_argument("--port", type=int, default=8125)
     ap.add_argument("--bind", default="127.0.0.1")
+    ap.add_argument("--relay-url", default=os.environ.get(
+        "KANT_COMPILE_RELAY_URL", "https://ipfs-public.jmikedupont2.workers.dev/relay"))
+    ap.add_argument("--room", default=os.environ.get("KANT_COMPILE_RELAY_ROOM", "kant-wasm-compile-v1"))
+    ap.add_argument("--state-file", default="/mnt/data3/kant/wasm-compile/relay-state.json")
+    ap.add_argument("--no-relay", action="store_true", help="serve only the local HTTP endpoint")
+    ap.add_argument("--no-http", action="store_true", help="run only the relay worker")
     args = ap.parse_args()
+
+    stop = threading.Event()
+    if not args.no_relay and args.relay_url:
+        th = threading.Thread(
+            target=relay_loop,
+            args=(args.relay_url, args.room, pathlib.Path(args.state_file), stop),
+            daemon=True,
+        )
+        th.start()
+    if args.no_http:
+        try:
+            while True:
+                time.sleep(3600)
+        except KeyboardInterrupt:
+            stop.set()
+        return 0
     server = ThreadingHTTPServer((args.bind, args.port), Handler)
     print(f"wasm-compile: listening on http://{args.bind}:{args.port} (rustc={find_rustc()}, wasm-ld={find_wasm_ld()})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
+    finally:
+        stop.set()
     return 0
 
 
