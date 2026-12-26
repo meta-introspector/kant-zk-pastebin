@@ -1,0 +1,28 @@
+[Unit]
+Description=repo-words — name, synonym and README index over the shmem repository pool
+Documentation=file:///mnt/data3/projects_real/pastebin/docs/repo-comparison-plan.md
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/mnt/data3/projects_real/pastebin
+# --watch is the service: diff the pool's repo/ block list every five minutes,
+# refresh only what changed, write readme/<rel> blocks for the READMEs it reads
+# (out of a worktree file or a bare mirror's packfile, never a git subprocess),
+# and stamp service/repo-words with its freshness.
+ExecStart=/mnt/data3/projects_real/pastebin/target/release/repo-words \
+    --watch 300 \
+    --jobs 64 \
+    --pool http://127.0.0.1:8155 \
+    --roots /mnt/data1/git,/mnt/data3/git \
+    --out /mnt/data3/kant/repo-index/words-service.json \
+    --heartbeat service/repo-words
+Restart=always
+RestartSec=30
+
+# It reads repositories and HTTP on loopback. Nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

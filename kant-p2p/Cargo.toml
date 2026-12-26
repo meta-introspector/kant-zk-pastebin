@@ -1,0 +1,59 @@
+[package]
+name = "kant-p2p"
+version = "0.1.0"
+edition = "2021"
+description = "Rust libp2p node for the Kant pastebin: block exchange over circuit relay, native and wasm32"
+license = "MIT"
+
+[lib]
+name = "kant_p2p"
+path = "src/lib.rs"
+
+[dev-dependencies]
+# only the protocol round-trip test needs an encoder
+ciborium = "0.2"
+
+[dependencies]
+# CID parsing and hashing are shared by both targets: a received block is
+# checked against the CID that asked for it before it is ever stored.
+cid = "0.11"
+# libp2p re-exports request-response but does not enable its cbor codec; a
+# direct dependency on the same version turns the feature on for both.
+libp2p-request-response = { version = "0.30", features = ["cbor"] }
+sha2 = "0.10"
+data-encoding = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+futures = "0.3"
+log = "0.4"
+libp2p-stream = "0.5.0-alpha"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+libp2p = { version = "0.57", default-features = false, features = [
+    "tcp", "websocket", "tokio", "quic", "dns", "tls", "relay", "noise",
+    "yamux", "identify", "ping", "request-response", "macros", "ed25519",
+] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "fs", "io-util"] }
+anyhow = "1"
+env_logger = "0.11"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+# The browser has no listening socket and no TCP: the only transport is a
+# dial-only websocket, and reachability comes from a reservation on the relay.
+libp2p = { version = "0.57", default-features = false, features = [
+    "websocket-websys", "relay", "noise", "yamux", "identify", "ping",
+    "request-response", "macros", "ed25519",
+] }
+wasm-bindgen-futures = "0.4"
+# libp2p-identity draws keys from rand, which draws from getrandom; without
+# the js feature a wasm keypair cannot be generated at all.
+getrandom = { version = "0.2", features = ["js"] }
+js-sys = "0.3"
+wasm-bindgen = "=0.2.108"
+
+[patch.crates-io]
+# Vendored libp2p-relay 0.22.0 with nested-circuit support: the relay
+# server can be reached over a relayed connection and the relay client can
+# reserve/dial through one. See CRQ-2026-12-17-001.
+libp2p-relay = { path = "vendor/libp2p-relay" }

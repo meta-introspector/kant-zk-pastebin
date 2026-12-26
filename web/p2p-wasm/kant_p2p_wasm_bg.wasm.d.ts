@@ -1,0 +1,37 @@
+/* tslint:disable */
+/* eslint-disable */
+export const memory: WebAssembly.Memory;
+export const __wbg_kantp2p_free: (a: number, b: number) => void;
+export const kantp2p_block_count: (a: number) => number;
+export const kantp2p_circuit_address: (a: number) => [number, number];
+export const kantp2p_fetch_block: (a: number, b: number, c: number, d: number, e: number) => any;
+export const kantp2p_get_block: (a: number, b: number, c: number) => [number, number, number, number];
+export const kantp2p_last_error: (a: number) => any;
+export const kantp2p_new: (a: any) => [number, number, number];
+export const kantp2p_peer_id: (a: number) => [number, number];
+export const kantp2p_probe_dial: (a: number, b: number, c: number) => any;
+export const kantp2p_probe_reserve: (a: number, b: number, c: number) => any;
+export const kantp2p_provide_block: (a: number, b: number, c: number, d: number, e: number) => [number, number];
+export const kantp2p_push_block: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+export const kantp2p_room_lines: (a: number, b: number, c: number, d: number, e: number, f: number) => any;
+export const kantp2p_room_local_lines: (a: number, b: number, c: number, d: number) => any;
+export const kantp2p_room_local_post: (a: number, b: number, c: number, d: number, e: number) => any;
+export const kantp2p_room_post: (a: number, b: number, c: number, d: number, e: number, f: number, g: number) => any;
+export const kantp2p_start: (a: number) => [number, number];
+export const kantp2p_status: (a: number) => any;
+export const kantp2p_wait_for_reservation: (a: number, b: number) => any;
+export const wasm_bindgen_3ee0e53167c98a53___closure__destroy___dyn_core_14224ea893c4cc80___ops__function__FnMut__web_sys_d17f06a2ce7c82cb___features__gen_CloseEvent__CloseEvent____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_3ee0e53167c98a53___closure__destroy___dyn_core_14224ea893c4cc80___ops__function__FnMut__wasm_bindgen_3ee0e53167c98a53___JsValue____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_3ee0e53167c98a53___closure__destroy___dyn_core_14224ea893c4cc80___ops__function__FnMut_____Output_______: (a: number, b: number) => void;
+export const wasm_bindgen_3ee0e53167c98a53___convert__closures_____invoke___wasm_bindgen_3ee0e53167c98a53___JsValue__wasm_bindgen_3ee0e53167c98a53___JsValue_____: (a: number, b: number, c: any, d: any) => void;
+export const wasm_bindgen_3ee0e53167c98a53___convert__closures_____invoke___web_sys_d17f06a2ce7c82cb___features__gen_CloseEvent__CloseEvent_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_3ee0e53167c98a53___convert__closures_____invoke___wasm_bindgen_3ee0e53167c98a53___JsValue_____: (a: number, b: number, c: any) => void;
+export const wasm_bindgen_3ee0e53167c98a53___convert__closures_____invoke______: (a: number, b: number) => void;
+export const __wbindgen_malloc: (a: number, b: number) => number;
+export const __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
+export const __wbindgen_exn_store: (a: number) => void;
+export const __externref_table_alloc: () => number;
+export const __wbindgen_externrefs: WebAssembly.Table;
+export const __wbindgen_free: (a: number, b: number, c: number) => void;
+export const __externref_table_dealloc: (a: number) => void;
+export const __wbindgen_start: () => void;

@@ -256,8 +256,52 @@ impl MeshState {
                 // Just respond with pong
                 info!("Ping from {}", msg.from);
             }
+            MeshMessageKind::PortRoute => {
+                // A peer assigned a task or post to one of its ports. Keep the
+                // route here too: this relay may never have read that portd
+                // registry, and an assignment nobody stores is a route that
+                // disappears in transit.
+                match crate::ports::record_remote(&msg.payload, &msg.from) {
+                    Ok(n) => info!("Port route from {}: {} new assignment(s)", msg.from, n),
+                    Err(e) => warn!("Port route from {} rejected: {}", msg.from, e),
+                }
+            }
         }
         Ok(())
+    }
+
+    /// Publish a port-route payload to every known peer relay.
+    ///
+    /// Returns one `(relay, delivered)` pair per target. A bare `Ok(())` would
+    /// read as success even when `MESH_PEER_RELAYS` is empty and nothing was
+    /// published, which is the failure mode this return shape exists to show.
+    pub async fn publish_port_route(&self, from: &str, payload: &str) -> Vec<(String, bool)> {
+        let mut targets: Vec<String> = self.config.peer_relays.clone();
+        {
+            let peers = self.peers.lock().unwrap();
+            for peer in peers.values() {
+                if peer.status == MeshPeerStatus::Online {
+                    targets.push(peer.relay.clone());
+                }
+            }
+        }
+        targets.sort();
+        targets.dedup();
+
+        let mut delivered = Vec::new();
+        for relay in targets {
+            let msg = crate::ports::route_message(from, payload);
+            let url = format!("{}/api/mesh/message", relay.trim_end_matches('/'));
+            let ok = match self.client.post(&url).json(&msg).send().await {
+                Ok(resp) => resp.error_for_status().is_ok(),
+                Err(e) => {
+                    warn!("Port route to {} failed: {}", relay, e);
+                    false
+                }
+            };
+            delivered.push((relay, ok));
+        }
+        delivered
     }
 }
 

@@ -50,7 +50,7 @@ in {
         NFT_DIR = "/mnt/data1/time-2026/03-march/13/nft_enriched";
         ENRICH_PIPELINE = "/mnt/data1/time-2026/03-march/09/mmgroup-rust/enrich-qid.sh";
         RUST_LOG = "info";
-        TILES_DIR = "";
+        TILES_DIR = "/mnt/data3/kant/pastebin-p2p/tiles";
       };
     };
   };

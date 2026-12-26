@@ -1,0 +1,78 @@
+# gh_zone — SELinux confinement for the zone's github-actions-api service
+# (127.64.4.1:8460, chrooted via systemd RootDirectory=/mnt/data3/chroot-gh,
+# AppArmor already in force; this is the deferred SELinux follow-up).
+#
+# Zone layout (shard71-style: one domain, its state, its tree):
+#   init_t ──exec──> gh_api_t (the API process)
+#     ├── gh_api_state_t   rw bind: state.json record store
+#     ├── gh_api_root_t    the chroot rootfs (ProtectSystem=strict, ro)
+#     ├── devlog_t         journald sockets (stdout)
+#     ├── user_home_t      bind-mounted workspace (git, dotagents, cargo, nix)
+#     └── default_t        /mnt/data3/kant worktrees, /nix store
+#
+# Binds to ports >1024 need no capabilities — this module grants none.
+module gh_zone 1.0;
+
+require {
+    type init_t;
+    type default_t;
+    type devlog_t;
+    type proc_t;
+    type sysfs_t;
+    type user_home_t;
+    attribute domain;
+    class dir { search getattr open read write add_name remove_name };
+    class file { read write open create getattr setattr unlink rename append execute execute_no_trans map lock };
+    class chr_file { read write open getattr ioctl };
+    class sock_file { write getattr };
+    class tcp_socket { name_bind name_connect listen accept read write connect getattr setopt getopt };
+    class udp_socket { read write connect getattr };
+    class unix_stream_socket { connectto read write getattr };
+    class process { fork siginh sigkill };
+};
+
+type gh_api_t;
+type gh_api_exec_t;
+type gh_api_state_t;
+type gh_api_root_t;
+typeattribute gh_api_t domain;
+
+# systemd (init_t) execs the API binary → dedicated domain
+type_transition init_t gh_api_exec_t:file gh_api_t;
+allow init_t gh_api_exec_t:file { read open execute getattr execute_no_trans map };
+allow gh_api_exec_t gh_api_exec_t:file { read open execute getattr execute_no_trans map };
+
+# the domain itself: fork for the git subcommands the action endpoints run
+allow gh_api_t self:process { fork siginh sigkill };
+allow gh_api_t gh_api_exec_t:file { read open execute getattr execute_no_trans map };
+
+# network: bind 127.64.4.1:8460, connect api.github.com + resolver
+allow gh_api_t self:tcp_socket { name_bind name_connect listen accept read write connect getattr setopt getopt };
+allow gh_api_t self:udp_socket { read write connect getattr };
+
+# record store (own rw bind mount — the EROFS fix)
+allow gh_api_t gh_api_state_t:file { read write open create getattr setattr unlink rename append lock };
+allow gh_api_t gh_api_state_t:dir { search getattr open read write add_name remove_name };
+
+# chroot rootfs: read + exec everything inside, including device nodes
+allow gh_api_t gh_api_root_t:file { read open getattr execute execute_no_trans map };
+allow gh_api_t gh_api_root_t:dir { search getattr open read };
+allow gh_api_t gh_api_root_t:chr_file { read write open getattr ioctl };
+
+# stdout → journald
+allow gh_api_t devlog_t:sock_file { write getattr };
+allow gh_api_t self:unix_stream_socket { connectto read write getattr };
+
+# bind-mounted workspace: /home/mdupont/{git,dotagents,.cargo,.nix-profile}
+allow gh_api_t user_home_t:file { read open getattr execute execute_no_trans map };
+allow gh_api_t user_home_t:dir { search getattr open read };
+
+# /mnt/data3/kant (worktrees the /worktree endpoint cuts) and /nix store
+allow gh_api_t default_t:file { read write open create getattr setattr unlink rename execute execute_no_trans map };
+allow gh_api_t default_t:dir { search getattr open read write add_name remove_name };
+
+# /proc, /sys reads
+allow gh_api_t proc_t:dir { search getattr open read };
+allow gh_api_t proc_t:file { read open getattr };
+allow gh_api_t sysfs_t:dir { search getattr };
+allow gh_api_t sysfs_t:file { read open getattr };

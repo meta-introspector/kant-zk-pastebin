@@ -1,0 +1,21 @@
+# /etc/systemd/system/kant-wasm-compile.service
+# Wasm compile service for the per-file Rust tester on the source site
+# (/source/api/compile on the ipfs-public Worker proxies here via nginx
+# /wasm-compile/ → 127.0.0.1:8125; portd berth kant-wasm-compile 8125/tcp).
+[Unit]
+Description=Kant wasm compile service (rustc wasm32) for the source-site tester
+After=network.target
+
+[Service]
+Type=simple
+User=mdupont
+Group=mdupont
+WorkingDirectory=/mnt/data3/kant/pastebin-long-jobs
+ExecStart=/usr/bin/python3 /mnt/data3/kant/pastebin-long-jobs/scripts/wasm-compile-server.py --port 8125
+Restart=always
+RestartSec=5
+Environment="HOME=/home/mdupont"
+Environment="PATH=/home/mdupont/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
+
+[Install]
+WantedBy=multi-user.target

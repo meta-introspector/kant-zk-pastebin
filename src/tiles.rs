@@ -18,11 +18,18 @@ pub(crate) const TILE_FREE_SYMBOL: &str = "tile_free_result";
 pub(crate) struct LoadedTile {
     _lib: Arc<Library>,
     name: String,
+    lib_path: PathBuf,
 }
 
 impl LoadedTile {
     pub(crate) fn name(&self) -> &str {
         &self.name
+    }
+
+    /// Where the tile's shared object came from — the executor needs it to
+    /// dlopen the same file inside a chroot.
+    pub(crate) fn lib_path(&self) -> &Path {
+        &self.lib_path
     }
 
     /// Try to load a .so file as a tile.
@@ -39,6 +46,16 @@ impl LoadedTile {
             return None;
         }
 
+        // The rest of the ABI must be present too. A tile without
+        // `tile_free_result` cannot have its returned buffer reclaimed, so
+        // loading it would quietly leak one allocation per render.
+        for sym in [TILE_RENDER_SYMBOL, TILE_FREE_SYMBOL] {
+            if unsafe { lib.get::<unsafe extern "C" fn()>(sym.as_bytes()) }.is_err() {
+                log::warn!("Tile at {:?} is missing {} — not loaded", path, sym);
+                return None;
+            }
+        }
+
         let name = path
             .file_stem()
             .and_then(|s| s.to_str())
@@ -50,6 +67,7 @@ impl LoadedTile {
         Some(Self {
             _lib: Arc::new(lib),
             name,
+            lib_path: path.to_path_buf(),
         })
     }
 }
@@ -86,16 +104,11 @@ impl Plugin for TilePlugin {
     }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
-        // Build JSON input for the tile
-        let req = serde_json::json!({
-            "id": input.id,
-            "input": String::from_utf8_lossy(&input.content),
-            "mime": input.mime,
-            "url": input.url,
-            "extra": input.extra,
-        });
-        let req_str = serde_json::to_string(&req).map_err(|e| format!("serialize: {}", e))?;
-        let cstr = std::ffi::CString::new(req_str).map_err(|e| format!("CString: {}", e))?;
+        // The tile ABI is one string: the paste's own content (see
+        // `PluginInput::tile_input`), so a tile that reads input as a CID,
+        // query or document body sees what the user actually pasted.
+        let cstr = std::ffi::CString::new(input.tile_input())
+            .map_err(|e| format!("CString: {}", e))?;
 
         // Call the tile's render function
         unsafe {
@@ -105,6 +118,13 @@ impl Plugin for TilePlugin {
                 .lib
                 .get(TILE_RENDER_SYMBOL.as_bytes())
                 .map_err(|e| format!("symbol {}: {}", TILE_RENDER_SYMBOL, e))?;
+
+            // Resolve the deallocator before rendering: if it is missing we
+            // must fail instead of calling through an invalid pointer.
+            let free: Symbol<unsafe extern "C" fn(*mut std::os::raw::c_char)> = self
+                .lib
+                .get(TILE_FREE_SYMBOL.as_bytes())
+                .map_err(|e| format!("symbol {}: {}", TILE_FREE_SYMBOL, e))?;
 
             let result_ptr = render(cstr.as_ptr());
             if result_ptr.is_null() {
@@ -116,12 +136,7 @@ impl Plugin for TilePlugin {
                 .map_err(|e| format!("CStr: {}", e))?
                 .to_string();
 
-            // Free the tile's allocated string
-            let free: Symbol<unsafe extern "C" fn(*mut std::os::raw::c_char)> = self
-                .lib
-                .get(TILE_FREE_SYMBOL.as_bytes())
-                .unwrap_or(std::mem::zeroed());
-
+            // Free the tile's allocated string with the tile's own deallocator
             free(result_ptr);
 
             // Parse result as JSON and convert to PluginResult

@@ -11,8 +11,11 @@
 // The git2nora pipeline in pipelight.toml automates batch publishing from spool.
 
 use crate::plugin::{Plugin, PluginInput, PluginResult};
+use sha2::{Digest, Sha256};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::time::Duration;
 
 // ---------------------------------------------------------------------------
 // Detection
@@ -100,42 +103,323 @@ function git2noraAction(id,action){{
 }
 
 // ---------------------------------------------------------------------------
-// Nora publishing
+// Nora publishing — the registry's own API, over loopback HTTP
 // ---------------------------------------------------------------------------
+//
+// Both actions are plain HTTP against the registry this host already runs:
+//
+//   GET  /cargo/index/{path}          the sparse index, one JSON doc per version
+//   PUT  /cargo/api/v1/crates/new     cargo's publish wire format
+//
+// So neither needs cargo, a workspace directory, or a shell. The `.crate` is
+// built in memory from the paste's own fenced block — the same tar.gz cargo
+// would upload — and the publish body is the framing cargo uses:
+// `<u32 json len> <json> <u32 crate len> <crate>`.
 
 /// Get nora registry URL from env or default
 fn nora_url() -> String {
     std::env::var("NORA_URL").unwrap_or_else(|_| "http://127.0.0.1:4000".to_string())
 }
 
-/// Get spool directory
-fn spool_dir() -> String {
-    std::env::var("UUCP_SPOOL").unwrap_or_else(|_| "/mnt/data1/spool/uucp/pastebin".to_string())
+fn nora_endpoint() -> Result<(String, u16), String> {
+    let url = nora_url();
+    let rest = url.trim().trim_end_matches('/');
+    let rest = rest.strip_prefix("http://").ok_or_else(|| {
+        format!("NORA_URL {url} is not http:// — this client speaks HTTP/1.1 to a loopback registry only")
+    })?;
+    let authority = rest.split('/').next().unwrap_or(rest);
+    match authority.rsplit_once(':') {
+        Some((h, p)) => Ok((
+            h.to_string(),
+            p.parse::<u16>()
+                .map_err(|e| format!("NORA_URL {url}: bad port: {e}"))?,
+        )),
+        None => Ok((authority.to_string(), 80)),
+    }
 }
 
-/// Find the paste content file in the spool by ID
-fn find_paste_file(paste_id: &str) -> Option<String> {
-    let dir = spool_dir();
-    let entries = std::fs::read_dir(&dir).ok()?;
-    for entry in entries.flatten() {
-        let name = entry.file_name().to_string_lossy().to_string();
-        if name.contains(paste_id) && name.ends_with(".txt") {
-            return std::fs::read_to_string(entry.path()).ok();
+/// One request, one response. The registry closes the connection, so the body
+/// is read to EOF; `content-length` and chunked framing are both handled
+/// because the shape is the server's choice, not ours.
+pub(crate) fn nora_call(
+    method: &str,
+    path: &str,
+    content_type: &str,
+    body: &[u8],
+) -> Result<(u16, Vec<u8>), String> {
+    let (host, port) = nora_endpoint()?;
+    let addrs: Vec<SocketAddr> = (host.as_str(), port)
+        .to_socket_addrs()
+        .map_err(|e| format!("cannot resolve {host}:{port}: {e}"))?
+        .collect();
+    let mut stream = addrs
+        .iter()
+        .find_map(|a| TcpStream::connect_timeout(a, Duration::from_secs(2)).ok())
+        .ok_or_else(|| format!("cannot connect to nora at {host}:{port}"))?;
+    stream
+        .set_read_timeout(Some(Duration::from_secs(20)))
+        .map_err(|e| e.to_string())?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(10)))
+        .map_err(|e| e.to_string())?;
+
+    let mut request = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {host}:{port}\r\nAccept: */*\r\nAccept-Encoding: identity\r\nConnection: close\r\nContent-Length: {}\r\n",
+        body.len()
+    );
+    if !body.is_empty() {
+        request.push_str(&format!("Content-Type: {content_type}\r\n"));
+    }
+    request.push_str("\r\n");
+    stream
+        .write_all(request.as_bytes())
+        .and_then(|_| stream.write_all(body))
+        .and_then(|_| stream.flush())
+        .map_err(|e| format!("writing to {host}:{port}: {e}"))?;
+
+    let mut raw = Vec::new();
+    stream
+        .read_to_end(&mut raw)
+        .map_err(|e| format!("reading from {host}:{port}: {e}"))?;
+    parse_http(&raw)
+}
+
+fn parse_http(raw: &[u8]) -> Result<(u16, Vec<u8>), String> {
+    let split = raw
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .ok_or_else(|| "no header terminator in the registry's answer".to_string())?;
+    let head = String::from_utf8_lossy(&raw[..split]).to_string();
+    let body = &raw[split + 4..];
+
+    let mut lines = head.lines();
+    let status_line = lines.next().unwrap_or("");
+    let status: u16 = status_line
+        .split_whitespace()
+        .nth(1)
+        .and_then(|c| c.parse().ok())
+        .ok_or_else(|| format!("bad status line {status_line:?}"))?;
+
+    let mut chunked = false;
+    let mut length: Option<usize> = None;
+    for line in lines {
+        let Some((key, value)) = line.split_once(':') else {
+            continue;
+        };
+        match key.trim().to_ascii_lowercase().as_str() {
+            "transfer-encoding" => chunked = value.to_ascii_lowercase().contains("chunked"),
+            "content-length" => length = value.trim().parse().ok(),
+            _ => {}
         }
     }
-    None
+
+    let bytes = if chunked {
+        decode_chunked(body)?
+    } else if let Some(n) = length {
+        body[..n.min(body.len())].to_vec()
+    } else {
+        body.to_vec()
+    };
+    Ok((status, bytes))
+}
+
+fn decode_chunked(mut body: &[u8]) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    loop {
+        let end = body
+            .windows(2)
+            .position(|w| w == b"\r\n")
+            .ok_or_else(|| "chunked body: no size line".to_string())?;
+        let size = std::str::from_utf8(&body[..end])
+            .ok()
+            .and_then(|s| usize::from_str_radix(s.split(';').next().unwrap_or("").trim(), 16).ok())
+            .ok_or_else(|| "chunked body: bad size line".to_string())?;
+        body = &body[end + 2..];
+        if size == 0 {
+            return Ok(out);
+        }
+        if body.len() < size {
+            return Err("chunked body: truncated chunk".to_string());
+        }
+        out.extend_from_slice(&body[..size]);
+        body = &body[(size + 2).min(body.len())..];
+    }
+}
+
+/// The sparse index's path for a crate name: `se/rd/serde`, `ab/c/abc`, `ab/abc`.
+pub(crate) fn index_path_for(name: &str) -> String {
+    let n = name.to_ascii_lowercase();
+    match n.len() {
+        0 => n,
+        1..=2 => n,
+        3 => format!("{}/{}", &n[..1], n),
+        _ => format!("{}/{}/{}", &n[..2], &n[2..4], n),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Turning a paste into a crate
+// ---------------------------------------------------------------------------
+
+/// A crate the paste actually carries: the fenced source, the manifest, the
+/// name and version the registry will be asked for.
+struct CrateSource {
+    name: String,
+    version: String,
+    manifest: String,
+    source: String,
+    fence: Option<(String, usize)>,
+    /// True when the manifest came from the paste's own ```toml block, false
+    /// when it was generated. `manifest.contains("description")` cannot answer
+    /// this: the generated one has a description too.
+    manifest_from_paste: bool,
+}
+
+/// Every ```-fenced block in `body`, as (info string, text).
+fn fences(body: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut open: Option<(String, Vec<&str>)> = None;
+    for line in body.lines() {
+        let trimmed = line.trim_start();
+        if let Some(rest) = trimmed.strip_prefix("```") {
+            match open.take() {
+                None => open = Some((rest.trim().to_string(), Vec::new())),
+                Some((lang, lines)) => out.push((lang, lines.join("\n"))),
+            }
+            continue;
+        }
+        if let Some((_, lines)) = open.as_mut() {
+            lines.push(line);
+        }
+    }
+    out
+}
+
+/// `name = "x"` out of a manifest, without a toml parser (the paste is text and
+/// the field is one line).
+fn manifest_field(manifest: &str, key: &str) -> Option<String> {
+    manifest.lines().find_map(|l| {
+        let (k, v) = l.split_once('=')?;
+        if k.trim() != key {
+            return None;
+        }
+        let v = v.trim().trim_end_matches(',');
+        Some(v.trim_matches('"').to_string())
+    })
+}
+
+/// A crate name from a title: lowercase, `-` between words, no punctuation.
+fn slug(text: &str) -> String {
+    let mut out = String::new();
+    for c in text.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    let out = out.trim_matches('-').to_string();
+    if out.is_empty() {
+        "paste-crate".to_string()
+    } else if out.len() > 64 {
+        // Cut at a word boundary: a crate name that ends mid-word reads like
+        // the truncation it is.
+        let cut = &out[..64];
+        cut.rsplit_once('-').map(|(head, _)| head.to_string()).unwrap_or_else(|| cut.to_string())
+    } else if !out.chars().next().map(|c| c.is_ascii_alphabetic()).unwrap_or(false) {
+        format!("crate-{out}")
+    } else {
+        out
+    }
+}
+
+fn crate_from(paste_id: &str, headers: &HashMap<String, String>, body: &str) -> Result<CrateSource, String> {
+    let blocks = fences(body);
+    // Only a ```toml block is a manifest. An unlabelled fence that happens to
+    // quote `[package]` is prose about a manifest, and publishing prose as the
+    // crate's metadata is the kind of quiet wrong answer this card exists to
+    // avoid.
+    let toml_block = blocks.iter().find(|(lang, text)| {
+        lang.eq_ignore_ascii_case("toml")
+            && text.contains("[package]")
+            && manifest_field(text, "name").is_some()
+            && manifest_field(text, "version").is_some()
+    });
+    let rust_block = blocks
+        .iter()
+        .filter(|(lang, text)| {
+            !text.trim().is_empty()
+                && (lang.to_ascii_lowercase().starts_with("rust")
+                    || lang.eq_ignore_ascii_case("rs"))
+        })
+        .max_by_key(|(_, text)| text.len());
+
+    let (source, fence) = match rust_block {
+        Some((lang, text)) => (text.clone(), Some((lang.clone(), text.lines().count()))),
+        None if !body.contains("```") && is_rust_source(body) => (body.to_string(), None),
+        None => {
+            return Err("no ```rust block in this paste — the card publishes a fenced Rust source file, not prose".into())
+        }
+    };
+
+    let title = headers
+        .get("Title")
+        .cloned()
+        .unwrap_or_else(|| paste_id.to_string());
+    let (name, version, manifest) = match toml_block {
+        Some((_, text)) => (
+            manifest_field(text, "name").unwrap_or_else(|| slug(&title)),
+            manifest_field(text, "version").unwrap_or_else(|| "0.1.0".to_string()),
+            text.clone(),
+        ),
+        None => {
+            let name = slug(&title);
+            let version = "0.1.0".to_string();
+            let manifest = format!(
+                "[package]\nname = \"{name}\"\nversion = \"{version}\"\nedition = \"2021\"\ndescription = \"Pasted to the Kant pastebin as {paste_id}\"\nlicense = \"MIT\"\n\n[dependencies]\n"
+            );
+            (name, version, manifest)
+        }
+    };
+
+    Ok(CrateSource {
+        name,
+        version,
+        manifest,
+        source,
+        fence,
+        manifest_from_paste: toml_block.is_some(),
+    })
+}
+
+/// The `.crate` a publish carries: `{name}-{version}/{Cargo.toml,src/lib.rs}`,
+/// tarred and gzipped in memory. `cargo publish` sends exactly this shape.
+fn crate_tarball(c: &CrateSource) -> Result<Vec<u8>, String> {
+    let dir = format!("{}-{}", c.name, c.version);
+    let enc = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::default());
+    let mut tar = tar::Builder::new(enc);
+    let mtime = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    append_file(&mut tar, &format!("{dir}/Cargo.toml"), c.manifest.as_bytes(), mtime)?;
+    append_file(&mut tar, &format!("{dir}/src/lib.rs"), c.source.as_bytes(), mtime)?;
+    let enc = tar.into_inner().map_err(|e| format!("tar: {e}"))?;
+    enc.finish().map_err(|e| format!("gzip: {e}"))
+}
+
+fn append_file<W: Write>(tar: &mut tar::Builder<W>, path: &str, data: &[u8], mtime: u64) -> Result<(), String> {
+    let mut header = tar::Header::new_gnu();
+    header.set_size(data.len() as u64);
+    header.set_mode(0o644);
+    header.set_mtime(mtime);
+    header.set_entry_type(tar::EntryType::Regular);
+    tar.append_data(&mut header, path, data)
+        .map_err(|e| format!("tar {path}: {e}"))
 }
 
 /// Inspect the paste to see what kind of crate content it is.
-fn inspect_paste(paste_id: &str) -> Result<String, String> {
-    let content = find_paste_file(paste_id)
-        .ok_or_else(|| format!("paste {} not found in spool", paste_id))?;
-
-    // Parse headers and body
-    let (headers, body) = parse_paste_headers(&content);
-
-    let has_cargo_toml = is_crate_cargo_toml(body);
-    let is_rust = is_rust_source(body);
+fn inspect_paste(paste_id: &str, headers: &HashMap<String, String>, body: &str) -> Result<String, String> {
     let is_git = is_git_url(body);
     let lines = body.lines().count();
     let bytes = body.len();
@@ -147,40 +431,76 @@ fn inspect_paste(paste_id: &str) -> Result<String, String> {
         headers.get("Title").unwrap_or(&"N/A".to_string())
     ));
     report.push_str(&format!("Size: {} lines, {} bytes\n", lines, bytes));
-    report.push_str(&format!(
-        "Has Cargo.toml: {}\n",
-        if has_cargo_toml { "YES" } else { "no" }
-    ));
-    report.push_str(&format!(
-        "Is Rust source: {}\n",
-        if is_rust { "YES" } else { "no" }
-    ));
-    report.push_str(&format!(
-        "Is Git URL: {}\n",
-        if is_git { "YES" } else { "no" }
-    ));
-    report.push_str(&format!(
-        "Publishable: {}\n",
-        if is_publishable_crate(body) {
-            "YES"
-        } else {
-            "no"
-        }
-    ));
-
-    if has_cargo_toml {
-        report.push_str("\n--- Crate info ---\n");
-        for line in body.lines() {
-            let t = line.trim();
-            if t.starts_with("name")
-                || t.starts_with("version")
-                || t.starts_with("edition")
-                || t.starts_with("authors")
-            {
-                report.push_str(&format!("  {}\n", line));
+    report.push_str(&format!("Registry: {}\n", nora_url()));
+    // The crate the card would publish, and whether the registry already has
+    // that name — the question "is this published" is answered by the index,
+    // not by remembering.
+    match crate_from(paste_id, headers, body) {
+        Ok(c) => {
+            report.push_str(&format!(
+                "Crate: {} {}{}\n",
+                c.name,
+                c.version,
+                c.fence
+                    .as_ref()
+                    .map(|(lang, n)| format!("  (from a ```{lang} fence, {n} lines)"))
+                    .unwrap_or_default()
+            ));
+            report.push_str(&format!(
+                "Manifest: {}\n",
+                if c.manifest_from_paste {
+                    "from the paste's ```toml fence"
+                } else {
+                    "generated (name, version, edition 2021)"
+                }
+            ));
+            match nora_call("GET", &format!("/cargo/index/{}", index_path_for(&c.name)), "", &[]) {
+                Ok((200, bytes)) => {
+                    let text = String::from_utf8_lossy(&bytes);
+                    let versions: Vec<String> = text
+                        .lines()
+                        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+                        .filter_map(|v| {
+                            let vers = v.get("vers")?.as_str()?.to_string();
+                            Some(vers)
+                        })
+                        .collect();
+                    report.push_str(&format!(
+                        "In the registry: {} — published versions: {}\n",
+                        if versions.is_empty() { "no" } else { "yes" },
+                        if versions.is_empty() { "none".to_string() } else { versions.join(", ") }
+                    ));
+                    if versions.iter().any(|v| v == &c.version) {
+                        report.push_str(&format!(
+                            "  {} {} is already there: publishing again will be refused by the\n  registry unless the version is bumped.\n",
+                            c.name, c.version
+                        ));
+                    }
+                }
+                Ok((404, _)) => report.push_str("In the registry: no — the name is free\n"),
+                Ok((status, b)) => report.push_str(&format!(
+                    "In the registry: could not tell (HTTP {status}: {})\n",
+                    String::from_utf8_lossy(&b).trim()
+                )),
+                Err(e) => report.push_str(&format!("In the registry: could not tell — {e}\n")),
             }
         }
+        Err(e) => report.push_str(&format!("Crate: none — {e}\n")),
     }
+    // The old card answered "Has Cargo.toml / Is Rust source / Publishable" as
+    // three separate yeses. The crate line above already says what would be
+    // published, so those three are kept only as the one sentence they were
+    // standing in for.
+    report.push_str(&format!(
+        "Reads as: {} ({} bytes of body{})\n",
+        if is_publishable_crate(body) {
+            "a publishable crate"
+        } else {
+            "not a crate"
+        },
+        body.len(),
+        if is_git { ", and a git URL" } else { "" }
+    ));
 
     Ok(report)
 }
@@ -206,97 +526,63 @@ fn parse_paste_headers(content: &str) -> (HashMap<String, String>, &str) {
     (headers, body)
 }
 
-/// Create a publishable crate workspace from the paste content and publish to nora.
-fn publish_to_nora(paste_id: &str) -> Result<String, String> {
-    let content = find_paste_file(paste_id)
-        .ok_or_else(|| format!("paste {} not found in spool", paste_id))?;
+/// Publish the paste's crate to nora: build the `.crate` in memory, then PUT
+/// cargo's publish framing at the registry. No workspace, no cargo, no shell.
+fn publish_to_nora(paste_id: &str, headers: &HashMap<String, String>, body: &str) -> Result<String, String> {
+    let c = crate_from(paste_id, headers, body)?;
+    let tarball = crate_tarball(&c)?;
+    let cksum = format!("{:x}", Sha256::digest(&tarball));
 
-    let (headers, body) = parse_paste_headers(&content);
+    let meta = serde_json::json!({
+        "name": c.name,
+        "vers": c.version,
+        "deps": [],
+        "features": {},
+        "authors": ["kant-pastebin"],
+        "description": format!("Pasted to the Kant pastebin as {paste_id}"),
+        "documentation": null,
+        "homepage": null,
+        "readme": null,
+        "readme_file": null,
+        "keywords": ["pastebin", "kant"],
+        "categories": [],
+        "license": "MIT",
+        "license_file": null,
+        "repository": null,
+        "badges": {},
+        "links": null,
+    });
+    let json = serde_json::to_vec(&meta).map_err(|e| format!("metadata: {e}"))?;
 
-    // Create workspace dir
-    let work_dir = PathBuf::from("/tmp/git2nora").join(paste_id.replace('/', "_"));
-    std::fs::create_dir_all(&work_dir).map_err(|e| format!("mkdir: {}", e))?;
+    let mut wire = Vec::with_capacity(json.len() + tarball.len() + 8);
+    wire.extend_from_slice(&(json.len() as u32).to_le_bytes());
+    wire.extend_from_slice(&json);
+    wire.extend_from_slice(&(tarball.len() as u32).to_le_bytes());
+    wire.extend_from_slice(&tarball);
 
-    // Determine crate name
-    let crate_name = if is_crate_cargo_toml(body) {
-        let found = body.lines().find(|l| l.trim().starts_with("name"));
-        let name = found
-            .and_then(|l| l.split_once('='))
-            .map(|(_, v)| {
-                let v = v.trim();
-                v.strip_prefix('"')
-                    .and_then(|s| s.strip_suffix('"'))
-                    .or_else(|| {
-                        v.strip_suffix(',').and_then(|s| {
-                            s.trim()
-                                .strip_prefix('"')
-                                .and_then(|s2| s2.strip_suffix('"'))
-                        })
-                    })
-                    .unwrap_or(v.trim_matches('"').trim_matches(','))
-            })
-            .unwrap_or("unnamed")
-            .to_string();
-        name
-    } else {
-        headers
-            .get("Title")
-            .map(|s| s.replace(|c: char| !c.is_alphanumeric() && c != '_' && c != '-', "_"))
-            .unwrap_or_else(|| paste_id.to_string())
-    };
-
-    // If body is a single Cargo.toml, use it directly
-    // Otherwise, create Cargo.toml + src/lib.rs
-    if is_crate_cargo_toml(body) {
-        // Write the Cargo.toml
-        std::fs::write(work_dir.join("Cargo.toml"), body)
-            .map_err(|e| format!("write Cargo.toml: {}", e))?;
-
-        // Ensure src/lib.rs exists (cargo package requires it)
-        let src_dir = work_dir.join("src");
-        std::fs::create_dir_all(&src_dir).map_err(|e| format!("mkdir src: {}", e))?;
-        let lib_rs = src_dir.join("lib.rs");
-        if !lib_rs.exists() {
-            std::fs::write(&lib_rs, "// Generated by git2nora\npub fn hello() -> &'static str { \"published via git2nora\" }\n")
-                .map_err(|e| format!("write lib.rs: {}", e))?;
-        }
-    } else {
-        // Write content as lib.rs, create minimal Cargo.toml
-        let src_dir = work_dir.join("src");
-        std::fs::create_dir_all(&src_dir).map_err(|e| format!("mkdir src: {}", e))?;
-        std::fs::write(src_dir.join("lib.rs"), body).map_err(|e| format!("write lib.rs: {}", e))?;
-
-        let cargo_toml = format!(
-            r#"[package]
-name = "{}"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-"#,
-            crate_name
-        );
-        std::fs::write(work_dir.join("Cargo.toml"), &cargo_toml)
-            .map_err(|e| format!("write Cargo.toml: {}", e))?;
+    let (status, answer) = nora_call(
+        "PUT",
+        "/cargo/api/v1/crates/new",
+        "application/octet-stream",
+        &wire,
+    )?;
+    let text = String::from_utf8_lossy(&answer).trim().to_string();
+    if status == 200 {
+        return Ok(format!(
+            "published {} {}\n  .crate: {} B, sha256 {}\n  indexed: GET {}/cargo/index/{}\n  answer: {}",
+            c.name,
+            c.version,
+            tarball.len(),
+            cksum,
+            nora_url(),
+            index_path_for(&c.name),
+            if text.is_empty() { "200 OK" } else { &text }
+        ));
     }
-
-    // Set up cargo config for nora registry
-    let cargo_dir = work_dir.join(".cargo");
-    std::fs::create_dir_all(&cargo_dir).map_err(|e| format!("mkdir .cargo: {}", e))?;
-    let nora = nora_url();
-    let cargo_config = format!(
-        r#"[registries.nora]
-index = "{nora}/cargo/git"
-
-[registry]
-default = "nora"
-"#
-    );
-    std::fs::write(cargo_dir.join("config.toml"), &cargo_config)
-        .map_err(|e| format!("write .cargo/config.toml: {}", e))?;
-
-    // Shell-out disabled per system requirements
-    return Err("publish_to_nora disabled: cargo shell-out not allowed".to_string());
+    Err(format!(
+        "the registry refused {} {} with HTTP {status}: {}",
+        c.name, c.version, text
+    ))
 }
 
 // ---------------------------------------------------------------------------
@@ -319,17 +605,36 @@ impl Plugin for Git2NoraPlugin {
         "0.1.0"
     }
     fn description(&self) -> &str {
-        "Push source code pastes to the Nora artifact registry — cargo publish from the pastebin"
+        "Push a paste's fenced Rust block to the Nora registry — inspect the sparse index, or publish the .crate in-process"
     }
 
     fn execute(&self, input: &PluginInput) -> PluginResult {
-        let content = String::from_utf8_lossy(&input.content);
+        let raw = String::from_utf8_lossy(&input.content).to_string();
         let action = input
             .extra
             .get("action")
             .map(|s| s.as_str())
             .unwrap_or("detect");
         let mut result = HashMap::new();
+
+        // The card is armed per code block, and a block's id is
+        // `build/<parent>/<hash>`: the content a publish needs is the block's
+        // parent paste, not a file named after the id. Read whichever id this
+        // is, once, and answer from that.
+        let content: String = if raw.trim().is_empty() {
+            let parent = input
+                .id
+                .strip_prefix("build/")
+                .and_then(|rest| rest.split('/').next())
+                .unwrap_or(&input.id)
+                .to_string();
+            crate::storage::load_content(&parent).unwrap_or_default()
+        } else {
+            raw
+        };
+        let (headers, body) = parse_paste_headers(&content);
+        let headers: HashMap<String, String> = headers.into_iter().collect();
+        let body = body.to_string();
 
         match action {
             "detect" => {
@@ -355,11 +660,33 @@ impl Plugin for Git2NoraPlugin {
                 }
             }
             "inspect" | "publish" => {
-                result.insert("status".into(), "error".into());
-                result.insert(
-                    "output".into(),
-                    "git2nora CLI actions disabled: no shell-out allowed".to_string(),
-                );
+                if body.trim().is_empty() {
+                    result.insert("status".into(), "error".into());
+                    result.insert(
+                        "output".into(),
+                        format!(
+                            "this card's id is {}, and no paste body was found for it — \
+                             open the paste itself and press {} there",
+                            input.id, action
+                        ),
+                    );
+                } else {
+                    let answer = if action == "inspect" {
+                        inspect_paste(&input.id, &headers, &body)
+                    } else {
+                        publish_to_nora(&input.id, &headers, &body)
+                    };
+                    match answer {
+                        Ok(output) => {
+                            result.insert("status".into(), "ok".into());
+                            result.insert("output".into(), output);
+                        }
+                        Err(e) => {
+                            result.insert("status".into(), "error".into());
+                            result.insert("output".into(), e);
+                        }
+                    }
+                }
             }
             other => {
                 result.insert("error".into(), format!("unknown action: {}", other));

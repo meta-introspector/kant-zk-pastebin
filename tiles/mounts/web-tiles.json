@@ -1,0 +1,39 @@
+{
+  "protocol": "kant-tile/1",
+  "name": "web-tiles",
+  "title": "🌐 Web tiles",
+  "version": "0.1.0",
+  "description": "Every web surface in the live nginx tree, with the mount generated for it and an on-demand upstream probe.",
+  "provider": {
+    "kind": "builtin",
+    "route": "/web-tiles"
+  },
+  "tags": [
+    "builtin",
+    "nginx",
+    "web",
+    "generated"
+  ],
+  "source": "src/web_tiles.rs",
+  "hydration": [
+    {
+      "id": "interface",
+      "status": "deployed",
+      "evidence": [
+        "GET /web-tiles and /api/web-tiles read the nginx trees and answer"
+      ]
+    },
+    {
+      "id": "nginx",
+      "status": "deployed",
+      "evidence": [
+        "/pastebin/web-tiles through /etc/nginx/services.d/pastebin.conf"
+      ]
+    },
+    {
+      "id": "postgres",
+      "status": "not_applicable",
+      "note": "the catalog is the parsed config tree; nothing relational is stored"
+    }
+  ]
+}

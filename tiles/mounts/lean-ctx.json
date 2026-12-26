@@ -1,0 +1,12 @@
+{
+  "description": "lean-ctx \u2014 the context gateway: identity, tool surface and shmem snapshots of its own state",
+  "name": "lean-ctx",
+  "protocol": "kant-tile/1",
+  "provider": {
+    "kind": "cdylib",
+    "path": "/mnt/data3/kant/pastebin-cidrefs/tiles/lean-ctx/liblean_ctx_tile.so"
+  },
+  "source": "~/projects/pastebin/tiles/lean-ctx-tile \u2014 MCP 127.0.0.1:8871 (unit lean-ctx-mcp), shmem sessions pool 127.0.0.1:8151, first measured 2026-11-23",
+  "title": "lean-ctx",
+  "version": "0.1.2"
+}

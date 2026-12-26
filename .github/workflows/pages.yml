@@ -79,6 +79,12 @@ jobs:
           # build instead of 404ing in the browser.
           node scripts/check-p2p-closure.mjs
 
+      - name: Build public microsites
+        run: |
+          # One public page per microsites/*.json spec, with the content,
+          # IPFS provenance, Rust WASM core, and a small relay chat client.
+          node scripts/build-microsite.mjs --all --out dist/microsite
+
       - name: Upload artifact
         uses: meta-introspector/upload-pages-artifact@v3
         with:

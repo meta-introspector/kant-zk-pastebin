@@ -1,0 +1,42 @@
+{
+  "name": "room-zos",
+  "version": "0.1.0",
+  "description": "room-zos — create and join Kant rooms: 32-byte secret, witness room name, kzinvite code, share link, plain-HTTP relay poll",
+  "type": "ffi",
+  "crate-type": "cdylib",
+  "binary": "/usr/local/lib/libroom_zos.so",
+  "source": "~/projects/pastebin/zos-room-plugin/src/lib.rs",
+  "build": "cd ~/projects/pastebin/zos-room-plugin && cargo build --release --offline && sudo install -m 0755 target/release/libroom_zos.so /usr/local/lib/libroom_zos.so",
+  "ffi_exports": {
+    "lifecycle": [
+      "zos_plugin_name",
+      "zos_plugin_version",
+      "zos_plugin_description",
+      "zos_plugin_init",
+      "zos_plugin_destroy",
+      "zos_plugin_free_string"
+    ],
+    "operations": [
+      "room_create",
+      "room_join",
+      "room_link",
+      "room_fetch"
+    ]
+  },
+  "config": {
+    "relay": "https://kant.cicada71.net",
+    "origin": "https://kant.cicada71.net/"
+  },
+  "integration": {
+    "kant": {
+      "wire": "web/kant-net.mjs (kzinvite), web/kant-cli.mjs openRoom/clientLink, kant-p2p/src/wire.rs",
+      "room": "witness(secret) = four salted FNV-1a rounds, 64 hex",
+      "relay_http": "GET/POST {relay}/room/{room}?cursor=N"
+    },
+    "zos": {
+      "host": "zos-server dynamic plugin (src/dynamic_plugin.rs)",
+      "surface": "room_create, room_join, room_link, room_fetch"
+    }
+  },
+  "documentation": "~/DOCS/SOPS/CRQ-2026-12-16-004-zos-room-plugin.md"
+}

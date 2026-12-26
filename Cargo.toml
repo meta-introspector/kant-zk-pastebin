@@ -9,6 +9,8 @@ actix-cors = "0.7"
 actix-files = "0.6"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+# A tile may answer bytes (a PNG), which cannot travel in a JSON string.
+base64 = "0.22"
 tera = "1"
 env_logger = "0.11"
 log = "0.4"
@@ -16,19 +18,25 @@ tracing = "0.1"
 chrono = "0.4"
 sha2 = "0.10"
 hex = "0.4"
+# A paste is copied into the shmem pool as a DAG-CBOR block; see paste_block.rs.
+serde_ipld_dagcbor = "0.6.4"
 reqwest = { version = "0.11", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+urlencoding = "2"
 data-encoding = "2"
 ciborium = "0.2"
 serde_bytes = "0.11"
 dirs-next = "2"
-rust-unixfs = { version = "*", registry = "nora" }
-ipld-dagpb = { version = "0.2.2", registry = "nora" }
-quick-protobuf = { version = "0.8", registry = "nora" }
+rust-unixfs = { version = "*" }
+ipld-dagpb = { version = "0.2.2" }
+quick-protobuf = { version = "0.8" }
 ipld-core = "0.4.1"
 multibase = "0.9"
 actix-multipart = "0.7"
 anyhow = "1.0"
 mime_guess = "2"
+# QR matrices for the multi-symbol transfer tile and its CLI; no image or svg
+# feature — the matrix is handed to the client as runs, not as a bitmap.
+qrcode = { version = "0.14", default-features = false }
 thiserror = "1.0"
 # mesh.rs (lib code) needs both of these; they were previously absent
 # or misfiled under [dev-dependencies], so the lib failed to compile.
@@ -37,11 +45,29 @@ uuid = { version = "1", features = ["v4"] }
 futures-util = "0.3"
 utoipa = { version = "4", features = ["actix_extras"] }
 utoipa-swagger-ui = { version = "6", features = ["actix-web"] }
-erdfa-publish = { version = "*", registry = "nora" }
+# erdfa-publish is not served by this machine's registry mirror
+# (http://127.0.0.1:4000/cargo/index/er/df/erdfa-publish returns 404 while the
+# same index serves `serde`), so nothing here may depend on it: src/handlers.rs
+# uses the local src/sheaf.rs, which is the same Section/Encoding/sheaf_header
+# implementation. tools/freeze_chats.rs still needs the crate and is kept out of
+# src/bin/ so `cargo build` does not fail on a dependency nobody can fetch.
 clap = { version = "4", features = ["derive"] }
 walkdir = "2"
 libloading = "0.8"
+# Room control plane: room witness/invite verbs shared with the zos-room-plugin
+# cdylib, and ChaCha20-Poly1305 for encrypting room pastes on IPFS.
+zos-plugin-room = { path = "zos-room-plugin" }
+chacha20poly1305 = "0.10"
 regex-lite = "0.1"
+
+# Tile isolation: namespace management, chroot execution, dlmopen
+nix = { version = "0.29", features = ["fs", "sched", "signal", "user", "mount"] }
+
+# Raw FFI to libc (dlopen, dlsym, etc.)
+libc = "0.2"
+
+# Chroot config parsing
+toml = "0.8"
 
 # libp2p gossipsub, for file chunks (src/libp2p_transport.rs). The wire format
 # lives in src/libp2p_frames.rs and matches web/kant-libp2p.mjs byte for byte.
@@ -59,10 +85,19 @@ once_cell = "1.16"
 lazy_static = "1.4"
 tar = "0.4"
 flate2 = "1.0"
+# Verifying a packed object against its id, in gitpack.rs.
+sha1 = "0.10"
 bzip2 = "0.5"
 xz2 = "0.1"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 tantivy = "0.22"
+# Was a second [dependencies] table here, which is a duplicate key and makes
+# cargo refuse the manifest ("invalid potential workspace manifest") for every
+# build, including the wasm one in pastebin-wasm/ that walks up to this file.
+# The dependency is kept, the table is not.
+futures = "0.3"
+tokio-postgres = { version = "0.7", features = ["with-uuid-1", "with-chrono-0_4"] }
+deadpool-postgres = { version = "0.12" }
 
 [dev-dependencies]
 chromiumoxide = "0.7"
@@ -74,10 +109,42 @@ tokio = { version = "1", features = ["full"] }
 name = "kant-pastebin"
 path = "src/main.rs"
 
-[[bin]]
-name = "freeze-chats"
-path = "src/bin/freeze_chats.rs"
-
+# freeze-chats is not a build target: it is the one consumer of `erdfa-publish`,
+# which this registry mirror does not serve (see the dependency comment above),
+# so listing it made every `cargo build` fail with E0433. The source is kept at
+# tools/freeze_chats.rs; put this block back when the crate resolves again.
 [[bin]]
 name = "multi-reindex"
 path = "src/bin/multi_reindex.rs"
+
+# The build side of the priority queue: it acts on approvals (src/priority.rs)
+# by fetching the linked code and running its recipe inside the chroot.
+[[bin]]
+name = "kant-priority-worker"
+path = "src/bin/priority_worker.rs"
+
+# The agent fabric: one task/chat control plane over pastebin, IPLD, IPFS,
+# postgres, git mounts, the Cloudflare API and the Durable Object board.
+# It shares this crate's dependency set on purpose — no new vendored crates
+# means the existing offline Nix build keeps working.
+[[bin]]
+name = "agent-fabric"
+path = "src/bin/agent_fabric.rs"
+
+# The half of the GitHub tile that acts — fetch/attach/pull/task/worktree/test.
+# Separate process on loopback for the same reason the pipeline API is: the web
+# tier renders, this acts. Shares the crate's dependency set (no new crates).
+[[bin]]
+name = "github-actions-api"
+path = "src/bin/github_actions_api.rs"
+
+# The private paste -> redact -> age encrypt -> IPFS + Cloudflare R2 pipeline.
+[[bin]]
+name = "paste-publish"
+path = "src/bin/paste-publish.rs"
+
+# Rust HTTP control plane for rooms: create/join/link rooms, read room posts,
+# and dispose posts into encrypted pastes on IPFS.
+[[bin]]
+name = "room-control"
+path = "src/bin/room-control.rs"

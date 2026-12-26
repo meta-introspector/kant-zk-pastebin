@@ -1,0 +1,5 @@
+# file contexts for the gh zone — most specific rule wins, so the state
+# store and the executable keep their own types inside the chroot catch-all
+/mnt/data3/chroot-gh/usr/local/bin/github-actions-api	--	system_u:object_r:gh_api_exec_t:s0
+/mnt/data3/chroot-gh/var/lib/github-actions-api(/.*)?	system_u:object_r:gh_api_state_t:s0
+/mnt/data3/chroot-gh(/.*)?	system_u:object_r:gh_api_root_t:s0

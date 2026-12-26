@@ -1,0 +1,470 @@
+{
+  "schema": "gui2proof/v1",
+  "name": "p2p-chat",
+  "run": "run-2026-11-13T14-12-56-925Z-p2p-chat",
+  "capturedAt": "2026-11-13T14:12:56.925Z",
+  "finishedAt": "2026-11-13T14:13:01.326Z",
+  "target": "http://127.0.0.1:8787/p2p-wasm.html",
+  "mode": "headless",
+  "vars": {
+    "room": "chroot-stepwise",
+    "payloadSeed": 20261115,
+    "hostId": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+    "joinLink": "http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+    "bPeer": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+    "bRoom": "chroot-stepwise",
+    "clientId": "12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb",
+    "leaf_index": 5
+  },
+  "checks": [
+    {
+      "name": "make the payload",
+      "ok": true,
+      "detail": {
+        "length": 1572864,
+        "sha256": "505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5"
+      },
+      "ms": 93
+    },
+    {
+      "name": "A loads the chat page",
+      "ok": true,
+      "detail": "http://127.0.0.1:8787/p2p-wasm.html",
+      "ms": 119,
+      "screenshot": "01-a-loads-the-chat-page-a.png"
+    },
+    {
+      "name": "A starts its node in a room of its own",
+      "ok": true,
+      "detail": null,
+      "ms": 20
+    },
+    {
+      "name": "A clicks #connect",
+      "ok": true,
+      "detail": null,
+      "ms": 59
+    },
+    {
+      "name": "A's node has an identity",
+      "ok": true,
+      "detail": "#myid is not \"not started\"",
+      "ms": 472
+    },
+    {
+      "name": "A holds a relay circuit (a wasm node cannot listen)",
+      "ok": true,
+      "detail": "#mycircuit is not \"—\"",
+      "ms": 2
+    },
+    {
+      "name": "A's identity is read back",
+      "ok": true,
+      "detail": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+      "ms": 77,
+      "screenshot": "02-a-s-identity-is-read-back-a.png"
+    },
+    {
+      "name": "A publishes a join link",
+      "ok": true,
+      "detail": "http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+      "ms": 3
+    },
+    {
+      "name": "the join link names this room and A's peer id",
+      "ok": true,
+      "detail": {
+        "room": "chroot-stepwise",
+        "peer": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT"
+      },
+      "ms": 1
+    },
+    {
+      "name": "B joins by opening that link",
+      "ok": true,
+      "detail": "http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+      "ms": 48
+    },
+    {
+      "name": "the link filled B's peer id",
+      "ok": true,
+      "detail": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+      "ms": 16
+    },
+    {
+      "name": "the link filled B's room",
+      "ok": true,
+      "detail": "chroot-stepwise",
+      "ms": 2
+    },
+    {
+      "name": "B's page was filled by the link, not the harness",
+      "ok": true,
+      "detail": {
+        "peer": "12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+        "room": "chroot-stepwise"
+      },
+      "ms": 0
+    },
+    {
+      "name": "B clicks #connect",
+      "ok": true,
+      "detail": null,
+      "ms": 41
+    },
+    {
+      "name": "B's node joins as a client with a circuit",
+      "ok": true,
+      "detail": "#myid is not \"not started\"",
+      "ms": 472
+    },
+    {
+      "name": "B's identity is read back",
+      "ok": true,
+      "detail": "12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb",
+      "ms": 2
+    },
+    {
+      "name": "B's identity differs from A's",
+      "ok": true,
+      "detail": "12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb",
+      "ms": 0
+    },
+    {
+      "name": "A says a line",
+      "ok": true,
+      "detail": null,
+      "ms": 8
+    },
+    {
+      "name": "A clicks #send",
+      "ok": true,
+      "detail": null,
+      "ms": 16
+    },
+    {
+      "name": "A's line is stored in A's room",
+      "ok": true,
+      "detail": "\"stored locally\" in #sendstatus",
+      "ms": 36,
+      "screenshot": "03-a-s-line-is-stored-in-a-s-room-a.png"
+    },
+    {
+      "name": "B sees A's line (it crossed the circuit)",
+      "ok": true,
+      "detail": "\"hello from A 20261115\" in #chat",
+      "ms": 681,
+      "screenshot": "04-b-sees-a-s-line-it-crossed-the-circuit-b.png"
+    },
+    {
+      "name": "B replies",
+      "ok": true,
+      "detail": null,
+      "ms": 8
+    },
+    {
+      "name": "B clicks #send",
+      "ok": true,
+      "detail": null,
+      "ms": 21
+    },
+    {
+      "name": "B's reply is delivered to A's room",
+      "ok": true,
+      "detail": "\"delivered to\" in #sendstatus",
+      "ms": 2
+    },
+    {
+      "name": "A sees B's reply",
+      "ok": true,
+      "detail": "\"hello from B 20261115\" in #chat",
+      "ms": 479,
+      "screenshot": "05-a-sees-b-s-reply-a.png"
+    },
+    {
+      "name": "A points publish at the store node and the pastebin",
+      "ok": true,
+      "detail": null,
+      "ms": 3
+    },
+    {
+      "name": "A fills #pastebin",
+      "ok": true,
+      "detail": null,
+      "ms": 3
+    },
+    {
+      "name": "A chooses #pubfile",
+      "ok": true,
+      "detail": "payload.bin",
+      "ms": 6
+    },
+    {
+      "name": "A clicks #publish",
+      "ok": true,
+      "detail": null,
+      "ms": 29
+    },
+    {
+      "name": "A publishes the file into the store node's store",
+      "ok": true,
+      "detail": "\"stored at the peer\" in #pubstatus",
+      "ms": 103,
+      "screenshot": "06-a-publishes-the-file-into-the-store-node-s-store-a.png"
+    },
+    {
+      "name": "the page names a root and planned its leaves",
+      "ok": true,
+      "detail": {
+        "root": "bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe",
+        "plan": {
+          "root": "bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe",
+          "size": 1572864,
+          "chunk_size": 262144,
+          "chunked": true,
+          "leaves": [
+            {
+              "index": 0,
+              "cid": "bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e",
+              "size": 262144,
+              "offset": 0
+            },
+            {
+              "index": 1,
+              "cid": "bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea",
+              "size": 262144,
+              "offset": 262144
+            },
+            {
+              "index": 2,
+              "cid": "bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli",
+              "size": 262144,
+              "offset": 524288
+            },
+            {
+              "index": 3,
+              "cid": "bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4",
+              "size": 262144,
+              "offset": 786432
+            },
+            {
+              "index": 4,
+              "cid": "bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu",
+              "size": 262144,
+              "offset": 1048576
+            },
+            {
+              "index": 5,
+              "cid": "bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce",
+              "size": 262144,
+              "offset": 1310720
+            }
+          ]
+        },
+        "rootSha": "d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"
+      },
+      "ms": 2
+    },
+    {
+      "name": "the plan is a chunked file whose leaves are distinct blocks",
+      "ok": true,
+      "detail": {
+        "leaves": 6,
+        "distinct": 6,
+        "root": "bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe"
+      },
+      "ms": 0
+    },
+    {
+      "name": "the pastebin serves every leaf block[0].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e",
+        "bytes": 262144
+      },
+      "ms": 12
+    },
+    {
+      "name": "the pastebin serves every leaf block[1].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea",
+        "bytes": 262144
+      },
+      "ms": 2
+    },
+    {
+      "name": "the pastebin serves every leaf block[2].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli",
+        "bytes": 262144
+      },
+      "ms": 1
+    },
+    {
+      "name": "the pastebin serves every leaf block[3].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4",
+        "bytes": 262144
+      },
+      "ms": 2
+    },
+    {
+      "name": "the pastebin serves every leaf block[4].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu",
+        "bytes": 262144
+      },
+      "ms": 1
+    },
+    {
+      "name": "the pastebin serves every leaf block[5].0",
+      "ok": true,
+      "detail": {
+        "cid": "bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce",
+        "bytes": 262144
+      },
+      "ms": 1
+    },
+    {
+      "name": "the pastebin serves every leaf block",
+      "ok": true,
+      "detail": "6 iteration(s)",
+      "ms": 19
+    },
+    {
+      "name": "the file reassembled from the pastebin's blocks is the page's file",
+      "ok": true,
+      "detail": {
+        "fileBytes": 1572864,
+        "sha256": "505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5",
+        "rootBytes": 308,
+        "rootSha": "d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"
+      },
+      "ms": 3
+    },
+    {
+      "name": "B fills #peer",
+      "ok": true,
+      "detail": null,
+      "ms": 5
+    },
+    {
+      "name": "B fetches the root block over the circuit",
+      "ok": true,
+      "detail": {
+        "length": 308,
+        "peer": "12D3KooWAeDK279G79aLtcT5p2naPCeHLYrVYRRe5CrTGVckVaeb",
+        "sha256": "d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"
+      },
+      "ms": 8
+    },
+    {
+      "name": "what B fetched is what the pastebin serves",
+      "ok": true,
+      "detail": {
+        "bytes": 308,
+        "sha256": "d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571"
+      },
+      "ms": 31,
+      "screenshot": "07-what-b-fetched-is-what-the-pastebin-serves-b.png"
+    }
+  ],
+  "skipped": [
+    "A dials RELAY when the submitter names one (an HTTPS origin cannot use ws://)"
+  ],
+  "artifacts": {
+    "01-a-loads-the-chat-page-a.png": {
+      "sha256": "b1dcbe5d4b1fe3431839825e6ca9439b1fe46c436cc34dba3bb454b7d618ac3e",
+      "bytes": 65336
+    },
+    "02-a-s-identity-is-read-back-a.png": {
+      "sha256": "2bfa035da9ef77b519f8d8cf2f7e549eba98b28f41e9848640cf2f0aef39315d",
+      "bytes": 100903
+    },
+    "03-a-s-line-is-stored-in-a-s-room-a.png": {
+      "sha256": "450fd2ad82d27c8a3a94cf1e3c855d170d58e4d0b1b03f554bcffaee84cc173d",
+      "bytes": 104068
+    },
+    "04-b-sees-a-s-line-it-crossed-the-circuit-b.png": {
+      "sha256": "3170365c63c9d875dfda97cbe54c09937342d0ab6d8b5122ccf358be21293f11",
+      "bytes": 103623
+    },
+    "05-a-sees-b-s-reply-a.png": {
+      "sha256": "c021b7f5dbc84964f105933ca92dcab2a8826c63adfa099c9fecc55245e177e7",
+      "bytes": 105117
+    },
+    "06-a-publishes-the-file-into-the-store-node-s-store-a.png": {
+      "sha256": "dd1e616dea0f8baae0cbdcdd517b0e45888d380aad73fe40f125cee012db08d2",
+      "bytes": 117807
+    },
+    "07-what-b-fetched-is-what-the-pastebin-serves-b.png": {
+      "sha256": "5a1b93346d53fdc3aab6ada7a47bfeebd76924267aa29e72a0f466420e9988dd",
+      "bytes": 116170
+    },
+    "payload.bin": {
+      "sha256": "505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5",
+      "bytes": 1572864
+    },
+    "run.log": {
+      "sha256": "5f07518806817f51050961c5408a02efe6a3f7d00a15aaad0ea8d9dce4bcc46a",
+      "bytes": 6436
+    }
+  },
+  "summary": {
+    "passed": 43,
+    "total": 43,
+    "allPassed": true
+  },
+  "log": [
+    "run run-2026-11-13T14-12-56-925Z-p2p-chat: p2p-chat → http://127.0.0.1:8787/p2p-wasm.html",
+    "PASS  make the payload — {\"length\":1572864,\"sha256\":\"505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5\"}",
+    "PASS  A loads the chat page — http://127.0.0.1:8787/p2p-wasm.html",
+    "SKIP  A dials RELAY when the submitter names one (an HTTPS origin cannot use ws://) (env.RELAY is not set)",
+    "PASS  A starts its node in a room of its own",
+    "PASS  A clicks #connect",
+    "PASS  A's node has an identity — #myid is not \"not started\"",
+    "PASS  A holds a relay circuit (a wasm node cannot listen) — #mycircuit is not \"—\"",
+    "PASS  A's identity is read back — 12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+    "PASS  A publishes a join link — http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+    "PASS  the join link names this room and A's peer id — {\"room\":\"chroot-stepwise\",\"peer\":\"12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT\"}",
+    "PASS  B joins by opening that link — http://127.0.0.1:8787/p2p-wasm.html?room=chroot-stepwise&peer=12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT&relay=%2Fip4%2F127.0.0.1%2Ftcp%2F4102%2Fws%2Fp2p%2F12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN",
+    "PASS  the link filled B's peer id — 12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT",
+    "PASS  the link filled B's room — chroot-stepwise",
+    "PASS  B's page was filled by the link, not the harness — {\"peer\":\"12D3KooWSBHtRsCGfMTQpiUTkujohy9dvme7B35uA91gJvC523JT\",\"room\":\"chroot-stepwise\"}",
+    "PASS  B clicks #connect",
+    "PASS  B's node joins as a client with a circuit — #myid is not \"not started\"",
+    "PASS  B's identity is read back — 12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb",
+    "PASS  B's identity differs from A's — 12D3KooWPuMnjjpd7A8GMuoehEJkayUCDDNA66FqYsZAgYGVYTZb",
+    "PASS  A says a line",
+    "PASS  A clicks #send",
+    "PASS  A's line is stored in A's room — \"stored locally\" in #sendstatus",
+    "PASS  B sees A's line (it crossed the circuit) — \"hello from A 20261115\" in #chat",
+    "PASS  B replies",
+    "PASS  B clicks #send",
+    "PASS  B's reply is delivered to A's room — \"delivered to\" in #sendstatus",
+    "PASS  A sees B's reply — \"hello from B 20261115\" in #chat",
+    "PASS  A points publish at the store node and the pastebin",
+    "PASS  A fills #pastebin",
+    "PASS  A chooses #pubfile — payload.bin",
+    "PASS  A clicks #publish",
+    "PASS  A publishes the file into the store node's store — \"stored at the peer\" in #pubstatus",
+    "PASS  the page names a root and planned its leaves — {\"root\":\"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe\",\"plan\":{\"root\":\"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe\",\"size\":1572864,\"chunk_size\":262144,\"chunked\":true,\"leaves\":[{\"index\":0,\"cid\":\"bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e\",\"size\":262144,\"offset\":0},{\"index\":1,\"cid\":\"bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea\",\"size\":262144,\"offset\":262144},{\"index\":2,\"cid\":\"bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli\",\"size\":262144,\"offset\":524288},{\"index\":3,\"cid\":\"bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4\",\"size\":262144,\"offset\":786432},{\"index\":4,\"cid\":\"bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu\",\"size\":262144,\"offset\":1048576},{\"index\":5,\"cid\":\"bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce\",\"size\":262144,\"offset\":1310720}]},\"rootSha\":\"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571\"}",
+    "PASS  the plan is a chunked file whose leaves are distinct blocks — {\"leaves\":6,\"distinct\":6,\"root\":\"bafybeigtupp33isknafp27ht5cwlnct6r3iemiju756dusojwy3pgsgfoe\"}",
+    "PASS  the pastebin serves every leaf block[0].0 — {\"cid\":\"bafkreigqeb2gfyfaiiklhbgpykambzrb4h3j45duspzirybd2xysarmv4e\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block[1].0 — {\"cid\":\"bafkreie2zyfqsbwcdjakdbnagi7euegldhjuzvocvrrki455k7kx2mjrea\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block[2].0 — {\"cid\":\"bafkreif5feflatoyenxskx5xhnzik4564kdhcrvfnpmfr3p3o7wfigeoli\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block[3].0 — {\"cid\":\"bafkreiamupxjie2reqc4qyfcadqjvahkzsfds53qccnnw3huesvbau7yj4\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block[4].0 — {\"cid\":\"bafkreifmtkjewcpbd6hqgpf3qk63fwgn7rlbykdtsgxi5ijeoxtlhhdiiu\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block[5].0 — {\"cid\":\"bafkreibge7xwagkwuxmxy54c5bumqhnv2ktcvycszab2njjtuvhjn2rzce\",\"bytes\":262144}",
+    "PASS  the pastebin serves every leaf block — 6 iteration(s)",
+    "PASS  the file reassembled from the pastebin's blocks is the page's file — {\"fileBytes\":1572864,\"sha256\":\"505854166dcde8f043e15f5934c47d5402588818d15d2a59701d2c97bece03c5\",\"rootBytes\":308,\"rootSha\":\"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571\"}",
+    "PASS  B fills #peer",
+    "PASS  B fetches the root block over the circuit — {\"length\":308,\"peer\":\"12D3KooWAeDK279G79aLtcT5p2naPCeHLYrVYRRe5CrTGVckVaeb\",\"sha256\":\"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571\"}",
+    "PASS  what B fetched is what the pastebin serves — {\"bytes\":308,\"sha256\":\"d3a3dfbda24a680afd7cf3e8acb68a7e8ed0462134ff7c3a49c9b636f348c571\"}"
+  ],
+  "ok": true
+}

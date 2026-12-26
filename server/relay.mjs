@@ -70,6 +70,7 @@ export const CONFIG = {
   gasServeBudget: Number(args.get("gas-serve") ?? 256 * 1024 * 1024),
   gasWindowMs: Number(args.get("gas-window") ?? 60 * 60 * 1000),
   archiveDir: args.get("archive-dir") ?? process.env.KANT_ARCHIVE ?? "",
+  peers: (args.get("peers") ?? process.env.KANT_PEERS ?? "").split(",").map((s) => s.trim()).filter(Boolean),
   version: "1.0.0",
   commit: process.env.KANT_COMMIT ?? "",
 };
@@ -463,24 +464,39 @@ export function createServer(cfg = CONFIG, rooms = new Rooms(cfg), log = makeLog
         // Pass + rate limiting.  A POST may carry a kzpass in
         // `x-kant-pass` (limited invite) or a kzinvite in
         // `x-kant-invite` (owner's unlimited invite).  Without either,
-        // the per-sender rate limit applies.
-        const pass = readPassHeader(req, room, log);
-        if (pass === false) {
-          sendJson(res, cfg, 401, { ok: false, error: "bad pass" });
-          return;
-        }
-        const sender = senderOf(lines) ?? `ip:${req.socket.remoteAddress ?? "?"}`;
-        const verdict = passes.admit({ pass, sender, room, lines: lines.length });
-        if (!verdict.ok) {
-          log.warn("relay", "a post was refused", `${roomRef(room)}: ${verdict.error}`);
-          sendJson(res, cfg, verdict.status, { ok: false, error: verdict.error });
-          return;
+        // the per-sender rate limit applies.  Forwarded posts from a peer
+        // relay skip pass and rate limiting: they were already admitted.
+        const forwarded = req.headers["x-kant-forwarded"] === "1";
+        let verdict = { ok: true, remaining: 9 };
+        if (!forwarded) {
+          const pass = readPassHeader(req, room, log);
+          if (pass === false) {
+            sendJson(res, cfg, 401, { ok: false, error: "bad pass" });
+            return;
+          }
+          const sender = senderOf(lines) ?? `ip:${req.socket.remoteAddress ?? "?"}`;
+          verdict = passes.admit({ pass, sender, room, lines: lines.length });
+          if (!verdict.ok) {
+            log.warn("relay", "a post was refused", `${roomRef(room)}: ${verdict.error}`);
+            sendJson(res, cfg, verdict.status, { ok: false, error: verdict.error });
+            return;
+          }
         }
         const cursor = rooms.post(room, lines);
-        log.info("relay", `posted ${lines.length} lines`, `${roomRef(room)} cursor=${cursor} pass=${pass ? pass.limit : "peer"}`);
+        log.info("relay", `posted ${lines.length} lines`, `${roomRef(room)} cursor=${cursor}`);
         for (const l of lines) archive(room, "line", { cursor, line: l });
         sendJson(res, cfg, 200, { ok: true, cursor, accepted: lines.length,
           passRemaining: verdict.remaining });
+        if (!forwarded && cfg.peers.length) {
+          const body = lines.join("\n") + "\n";
+          for (const peer of cfg.peers) {
+            fetch(`${peer}/room/${encodeURIComponent(room)}`, {
+              method: "POST",
+              headers: { "content-type": "text/plain", "x-kant-forwarded": "1" },
+              body,
+            }).catch(() => {});
+          }
+        }
         return;
       }
       if (req.method === "GET") {
@@ -520,6 +536,7 @@ export function createServer(cfg = CONFIG, rooms = new Rooms(cfg), log = makeLog
           sendJson(res, cfg, 413, { ok: false, error: "block too large" });
           return;
         }
+        const forwarded = req.headers["x-kant-forwarded"] === "1";
         const refused = blocks.put(room, cid, body);
         if (refused) {
           log.warn("block", "a pin was refused", `${roomRef(room)} ${cid.slice(0, 12)}: ${refused.error}`);
@@ -531,6 +548,15 @@ export function createServer(cfg = CONFIG, rooms = new Rooms(cfg), log = makeLog
         archive(room, "block", { cid, bytes: body.length });
         sendJson(res, cfg, 200, { ok: true, cid, bytes: body.length,
           gasStored: g.stored, gasStoredLeft: cfg.gasStoreBudget - g.stored });
+        if (!forwarded && cfg.peers.length) {
+          for (const peer of cfg.peers) {
+            fetch(`${peer}/room/${encodeURIComponent(room)}/block/${cid}`, {
+              method: "POST",
+              headers: { "content-type": "application/octet-stream", "x-kant-forwarded": "1" },
+              body,
+            }).catch(() => {});
+          }
+        }
         return;
       }
       if (req.method === "GET") {

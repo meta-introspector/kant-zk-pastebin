@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Approval Queue</title>
+    <style>
+        body { 
+            background: #000; 
+            color: #0f0; 
+            font-family: monospace; 
+            padding: 20px; 
+            margin: 0;
+        }
+        h1 { 
+            color: #4cc9f0; 
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #0f0;
+            padding: 8px;
+            text-align: left;
+        }
+        tr:nth-child(even) {
+            background: #111;
+        }
+        tr:hover {
+            background: #222;
+        }
+        .state-approved { color: #0f0; }
+        .state-pending { color: #ff0; }
+        .state-denied { color: #f00; }
+        .task-col { 
+            white-space: nowrap; 
+        }
+        .pipeline-col { 
+            font-weight: bold; 
+        }
+        .id-col { 
+            font-family: monospace; 
+        }
+        .date-col { 
+            font-size: 0.8em; 
+        }
+        .status-col { 
+            font-size: 0.8em; 
+        }
+        .btn { 
+            display: inline-block; 
+            padding: 6px 10px; 
+            margin: 5px; 
+            border-radius: 4px; 
+            border: 1px solid #0f0; 
+            color: #0f0; 
+            background: #0a0; 
+            cursor: pointer; 
+        }
+        .btn:hover { 
+            background: #0f0; 
+        }
+        .no-approvals {
+            text-align: center;
+            color: #666;
+        }
+        .back-link { 
+            display: inline-block; 
+            margin: 10px 0; 
+            color: #4cc9f0; 
+            text-decoration: none; 
+        }
+        .back-link:hover { 
+            text-decoration: underline; 
+        }
+    </style>
+</head>
+<body>
+    <h1>Approval Queue</h1>
+    <a class="back-link" href="/">← Back to home</a>
+    
+    <div id="queue-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Pipeline</th>
+                    <th>Question</th>
+                    <th>State</th>
+                    <th>Task</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="approvals-body">
+                <!-- Content will be injected here -->
+            </tbody>
+        </table>
+    </div>
+    
+    <script>
+        // Fetch approvals from pipelight-api
+        async function loadApprovals() {
+            const response = await fetch('http://127.0.0.1:8091/api/approvals');
+            if (!response.ok) {
+                document.getElementById('approvals-body').innerHTML = 
+                    '<tr><td colspan="6" class="no-approvals">Failed to load approvals</td></tr>';
+                return;
+            }
+            
+            const data = await response.json();
+            const body = document.getElementById('approvals-body');
+            body.innerHTML = '';
+            
+            if (!data.approvals || data.approvals.length === 0) {
+                body.innerHTML = '<tr><td colspan="6" class="no-approvals">No pending approvals</td></tr>';
+                return;
+            }
+            
+            data.approvals.forEach(app => {
+                const row = document.createElement('tr');
+                
+                const idCell = document.createElement('td');
+                idCell.textContent = app.id;
+                idCell.classList.add('id-col');
+                
+                const pipelineCell = document.createElement('td');
+                pipelineCell.textContent = app.pipeline || 'unknown';
+                pipelineCell.classList.add('pipeline-col');
+                
+                const questionCell = document.createElement('td');
+                questionCell.textContent = app.question;
+                
+                const stateCell = document.createElement('td');
+                const stateClass = app.state === 'approved' ? 'state-approved' : 
+                                  app.state === 'denied' ? 'state-denied' : 'state-pending';
+                const stateCell = document.createElement('td');
+                stateCell.classList.add(stateClass);
+                stateCell.textContent = app.state || 'unknown';
+                
+                const taskCell = document.createElement('td');
+                taskCell.classList.add('task-col');
+                taskCell.textContent = app.task || 'unknown';
+                
+                const timeCell = document.createElement('td');
+                timeCell.classList.add('date-col');
+                timeCell.textContent = app.created_at || 'unknown';
+                
+                row.append(idCell, pipelineCell, questionCell, stateCell, taskCell, timeCell);
+                body.appendChild(row);
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadApprovals();
+        });
+    </script>
+</body>
+</html>

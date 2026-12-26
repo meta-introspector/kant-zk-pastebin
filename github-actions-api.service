@@ -1,0 +1,105 @@
+[Unit]
+Description=GitHub tile action API — chrooted on the gh zone (127.64.4.1)
+Documentation=file:///mnt/data3/kant/pastebin-github-tile/docs/GITHUB_TILE.md
+After=network.target chroot-loopback-aliases.service
+Wants=chroot-loopback-aliases.service
+
+[Service]
+Type=simple
+User=mdupont
+Group=mdupont
+
+# --- the chroot -------------------------------------------------------------
+# One process, chrooted via systemd's native RootDirectory= (no inner PID 1
+# needed for a single daemon). The rootfs at /mnt/data3/chroot-gh carries the
+# binary, a minimal /etc, and empty bind targets — every host path the API
+# touches is bound back at its *host-identical* path, so artifacts it creates
+# (worktree .git files, task dirs, mirror refs) resolve outside the chroot too.
+RootDirectory=/mnt/data3/chroot-gh
+
+# --- binds: source:destination (same path on both sides) -------------------
+# gitplan.org mirror rule: mirrors live at ~/git/github.com (RW: pull fetches
+# refs into them).
+BindPaths=/home/mdupont/git
+# tasks in ~/dotagents (RW: 📋 Task writes SYSTEM.md, attach edits projects.json)
+BindPaths=/home/mdupont/dotagents
+# toolchain. The nix profile used to be bound here, but on 11-24 it was gone:
+# ~/.nix-profile -> .nix-profile-19-link -> .nix-profile-19-link-108-link, all
+# three dangling, and no *-profile with git left in the store, so the bind
+# failed ENOENT and the unit died at status=226/NAMESPACE before ExecStart — the
+# tile's API had been dead and every gh card in the UI said "Failed to fetch".
+# git and bash now come from /usr/bin, which is already bound read-only below.
+BindPaths=/home/mdupont/.cargo
+BindPaths=/nix
+# host toolchain for the binary's loader chain + git/bash/coreutils:
+#   /lib64 -> usr/lib64 (interpreter), /lib -> usr/lib (multiarch libs),
+#   /etc/ld.so.cache for soname resolution — all read-only.
+BindReadOnlyPaths=/usr/bin
+BindReadOnlyPaths=/usr/lib
+BindReadOnlyPaths=/usr/lib64
+BindReadOnlyPaths=/etc/ld.so.cache
+# worktrees land in /mnt/data3/kant (RW), test builds share the house target
+BindPaths=/mnt/data3/kant
+BindPaths=/mnt/data3/projects_real/pastebin/target
+# zkperf pipeline recordings (RO): the status tile lists them, verify hashes
+# them; /usr/local/bin/zkperf-audit itself lives in the rootfs.
+BindReadOnlyPaths=/mnt/data1/time-2026/04-april/01/zkperf-clean
+# state gets its own rw bind — its own workdir inside the chroot.
+# ProtectSystem=strict ro-binds the rootfs (the ro "/" in the service's mount
+# ns), and ReadWritePaths= is NOT RootDirectory-prefixed on systemd 249: it
+# pointed at the host path /var/lib/github-actions-api, which does not exist,
+# so no exception mount was made and state writes returned EROFS. Source is
+# the host dir (rw, like the binds above); dest is the in-chroot path.
+BindPaths=/mnt/data3/chroot-gh/var/lib/github-actions-api:/var/lib/github-actions-api
+# network plumbing: DNS + CA certs for api.github.com (RO)
+BindReadOnlyPaths=/etc/resolv.conf
+BindReadOnlyPaths=/etc/ssl
+
+# --- environment (paths are valid *inside* the chroot) ---------------------
+Environment="HOME=/home/mdupont"
+# Port from portd (ports.json: github-actions-api, 8460) — bound to the gh
+# zone address, NOT 127.0.0.1 and NOT 8093 (the pastebin-beta upstream).
+Environment="GH_ACTIONS_ADDR=127.64.4.1:8460"
+Environment="GH_STATE_FILE=/var/lib/github-actions-api/state.json"
+Environment="GH_REPO_PATH=/mnt/data3/kant/pastebin-github-tile"
+Environment="GH_CARGO_TARGET_DIR=/mnt/data3/projects_real/pastebin/target"
+Environment="GH_MIRROR_ROOT=/home/mdupont/git/github.com"
+Environment="GH_TASKS_ROOT=/home/mdupont/dotagents/tasks"
+Environment="GH_PROJECTS_FILE=/home/mdupont/dotagents/projects.json"
+Environment="GH_WORKTREE_ROOT=/mnt/data3/kant"
+# status-tile inputs: the root-side selinux snapshot + the zkperf bench root
+Environment="GH_SELINUX_STATUS=/var/lib/github-actions-api/selinux-status.json"
+Environment="GH_ZKPERF_ROOT=/mnt/data1/time-2026/04-april/01/zkperf-clean/data"
+# GITHUB_TOKEN via a 0600 file (5000 req/h instead of 60) — no secret in the unit
+EnvironmentFile=-/home/mdupont/.config/github-actions-api.env
+Environment="RUST_LOG=info"
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+WorkingDirectory=/mnt/data3/kant/pastebin-github-tile
+ExecStart=/usr/local/bin/github-actions-api
+Restart=always
+RestartSec=10
+
+# --- hardening ("and more") ------------------------------------------------
+# Everything in the rootfs stays read-only (ProtectSystem=strict); the only
+# writable surfaces are the explicit binds above (state has its own mount).
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RemoveIPC=no
+UMask=0027
+
+[Install]
+WantedBy=default.target

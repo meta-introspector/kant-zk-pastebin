@@ -1,0 +1,3 @@
+# The payload is regenerated from `payload_seed` (its sha256 is in result.json),
+# so the proof does not need 1.5 MiB of it per run in the repository.
+payload.bin

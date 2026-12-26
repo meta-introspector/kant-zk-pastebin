@@ -1,121 +1,85 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-# ── deploy.sh — Build, commit, and deploy kant-pastebin ─────────────────────
+#!/bin/sh
+# Deploy the union production pastebin from THIS worktree.
 #
-# Usage:
-#   ./deploy.sh                    # build, commit, push to current branch
-#   ./deploy.sh --target deploy-beta   # build, commit, start beta service
-#   ./deploy.sh --target beta          # alias for deploy-beta
-#   ./deploy.sh --help               # show this help
+#   ./deploy.sh          build + install + restart + verify tiles
+#   ./deploy.sh --check  verify production only (no build, no restart)
 #
-# Environment overrides:
-#   PASTEBIN_DIR       Project root (default: script directory)
-#
-# What it does:
-#   1. Runs `make build` to compile the release binary
-#   2. Stages all changes and commits if there are any
-#   3. Deploys:
-#      - deploy-beta / beta → restarts the kant-pastebin-beta systemd service
-#      - <branch>           → pushes to origin/<branch>
-#      - (default)          → pushes to the current branch on origin
+# The guard exists because of what happened on 2026-11-16: another agent's
+# live WIP in the shared pastebin-gh-composite tree strips the github/ghzone
+# wiring (mods, plugin registrations, handler slots), so a build straight
+# from that tree ships a pastebin without these tiles. Building here carries
+# both halves — their WIP verbatim plus the wiring re-added — and the check
+# proves it before anything is installed.
+set -eu
+cd "$(dirname "$0")"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
-PASTEBIN_DIR="${PASTEBIN_DIR:-$SCRIPT_DIR}"
+BIN=/mnt/data3/kant/pastebin-gh-composite-bin/kant-pastebin
+TARGET=/mnt/data3/projects_real/pastebin/target
+GH_PASTE=20261115_161555_github_tile_check_hmupmk7qcv4w
+ZONE_PASTE=20261115_155622_gh_zone_status_tile_demo_brmnsoarwhvp
+SELINUX_PASTE=20261116_171824_selinux_policy_gh_zone_modules_selinux_cevyi5x63szj
+ZKPERF_PASTE=20261116_171824_zkperf_bench_github_actions_api_zkperf_audit_c7xkg7f7v5em
 
-# ── Logging ─────────────────────────────────────────────────────────────────
-log()  { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] $*"; }
-warn() { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] WARNING: $*" >&2; }
-die()  { echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] ERROR: $*" >&2; exit 1; }
+has() { case "$1" in *"$2"*) return 0 ;; *) return 1 ;; esac; }
 
-# ── Usage ───────────────────────────────────────────────────────────────────
-usage() {
-    cat <<EOF
-Usage: $0 [--target TARGET] [--help]
+fail=0
+ok() { printf '  ok    %s\n' "$1"; }
+bad() { printf '  MISS  %s\n' "$1"; fail=1; }
 
-Deploy kant-pastebin.
+if [ "${1:-}" != "--check" ]; then
+  # ── union guard: refuse to build a half-tree ───────────────────────────
+  [ -f src/xref.rs ] || { echo "REFUSE: src/xref.rs missing — this tree lacks the other agent's WIP; deploy from pastebin-gh-prod" >&2; exit 1; }
+  grep -q github_refs src/handlers.rs || { echo "REFUSE: github wiring missing from handlers.rs — a build here would ship a tile-less pastebin" >&2; exit 1; }
+  grep -q GitHubPlugin src/main.rs || { echo "REFUSE: GitHubPlugin not registered in main.rs" >&2; exit 1; }
+  grep -q GhZonePlugin src/main.rs || { echo "REFUSE: GhZonePlugin not registered in main.rs" >&2; exit 1; }
+  grep -q SelinuxPlugin src/main.rs || { echo "REFUSE: SelinuxPlugin not registered in main.rs" >&2; exit 1; }
+  grep -q ZkperfPlugin src/main.rs || { echo "REFUSE: ZkperfPlugin not registered in main.rs" >&2; exit 1; }
+  grep -q is_selinux src/handlers.rs || { echo "REFUSE: selinux tile slot missing from handlers.rs" >&2; exit 1; }
+  grep -q is_zkperf src/handlers.rs || { echo "REFUSE: zkperf tile slot missing from handlers.rs" >&2; exit 1; }
 
-Arguments:
-  --target TARGET   Deployment target:
-                      deploy-beta  — build, commit, start beta service on port 8085
-                      beta         — alias for deploy-beta
-                      <branch>    — build, commit, push to origin/<branch>
-  --help            Show this help message.
-
-Environment overrides:
-  PASTEBIN_DIR       Project root (default: script directory)
-
-Examples:
-  $0                          # deploy to current branch
-  $0 --target deploy-beta     # deploy to beta service
-  $0 --target beta            # same as above
-  $0 --target main            # push to origin/main
-EOF
-}
-
-# ── Parse arguments ─────────────────────────────────────────────────────────
-DEPLOY_TARGET=""
-while [[ $# -gt 0 ]]; do
-    case "$1" in
-        --target)
-            DEPLOY_TARGET="$2"
-            shift 2
-            ;;
-        --target=*)
-            DEPLOY_TARGET="${1#*=}"
-            shift
-            ;;
-        --help|-h)
-            usage
-            exit 0
-            ;;
-        *)
-            die "Unknown option: $1"
-            ;;
-    esac
-done
-
-# ── Build the project ───────────────────────────────────────────────────────
-log "Building kant-pastebin..."
-cd "$PASTEBIN_DIR"
-make build
-
-# ── Commit and push ─────────────────────────────────────────────────────────
-log "Committing changes..."
-git add -A
-if ! git diff --cached --quiet; then
-    git commit -m "Deploy: $(date -u +%Y-%m-%dT%H:%Z)"
-    log "Changes committed"
-else
-    log "No changes to commit"
+  CARGO_TARGET_DIR=$TARGET cargo build --release
+  sudo install -m755 "$TARGET/release/kant-pastebin" "$BIN"
+  sudo systemctl restart kant-pastebin
+  sleep 3
 fi
 
-# ── Deploy ──────────────────────────────────────────────────────────────────
-case "$DEPLOY_TARGET" in
-    deploy-beta|beta)
-        log "Deploying to beta port 8085..."
-        # Stop any existing beta service if running
-        pkill -f "kant-pastebin-beta" 2>/dev/null || true
-        sleep 1
-        # Start the beta service using systemd
-        if ! systemctl start kant-pastebin-beta 2>/dev/null; then
-            log "Starting beta service with systemd..."
-            systemctl daemon-reload
-            systemctl start kant-pastebin-beta
-        fi
-        log "Beta service started on port 8085"
-        ;;
-    "")
-        # Default: push to current branch
-        CURRENT_BRANCH="$(git rev-parse --abbrev-ref HEAD)"
-        log "Deploying to server (branch: $CURRENT_BRANCH)..."
-        git push origin "$CURRENT_BRANCH"
-        ;;
-    *)
-        log "Deploying to server (branch: $DEPLOY_TARGET)..."
-        git push origin "$DEPLOY_TARGET"
-        ;;
-esac
+systemctl is-active --quiet kant-pastebin && ok "kant-pastebin active" || bad "kant-pastebin not active"
 
-log "Deployment complete!"
-exit 0
+P=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$GH_PASTE" || true)
+for m in github-tile ghPrefillDone links-tile; do
+  has "$P" "$m" && ok "github page: $m" || bad "github page: $m"
+done
+
+Z=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$ZONE_PASTE" || true)
+has "$Z" ghzone && ok "zone page: ghzone tile" || bad "zone page: ghzone tile"
+
+S=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$SELINUX_PASTE" || true)
+has "$S" selinux-tile && ok "selinux page: tile" || bad "selinux page: tile"
+
+K=$(curl -sS -m 10 "http://127.0.0.1:8090/paste/$ZKPERF_PASTE" || true)
+has "$K" zkperf-tile && ok "zkperf page: tile" || bad "zkperf page: tile"
+
+SS=$(curl -sS -m 10 http://127.64.4.1:8460/selinux/status || true)
+has "$SS" gh_zone && ok "selinux status (zone)" || bad "selinux status (zone)"
+
+NS=$(curl -sS -m 10 https://solana.solfunmeme.com/pastebin/gh-api/selinux/status || true)
+has "$NS" kagenti_agents && ok "selinux status (via nginx)" || bad "selinux status (via nginx)"
+
+ZS=$(curl -sS -m 10 "http://127.64.4.1:8460/zkperf/status" || true)
+has "$ZS" bench-github-actions-api && ok "zkperf status (zone)" || bad "zkperf status (zone)"
+
+ZV=$(curl -sS -m 10 -X POST http://127.64.4.1:8460/zkperf/verify || true)
+has "$ZV" '"compliant":true' && ok "zkperf verify (zone)" || bad "zkperf verify (zone)"
+
+H=$(curl -sS -m 10 http://127.64.4.1:8460/health || true)
+has "$H" '"status":"ok"' && ok "gh-api health (zone)" || bad "gh-api health (zone)"
+
+N=$(curl -sS -m 10 https://solana.solfunmeme.com/pastebin/gh-api/health || true)
+has "$N" '"status":"ok"' && ok "gh-api health (via nginx)" || bad "gh-api health (via nginx)"
+
+if [ "$fail" -eq 0 ]; then
+  echo "DEPLOY OK — both feature sets live"
+else
+  echo "DEPLOY FAILED — markers missing. If the tree looks right, production was probably rebuilt from pastebin-gh-composite (its WIP strips the tiles); redeploy with ./deploy.sh" >&2
+  exit 1
+fi

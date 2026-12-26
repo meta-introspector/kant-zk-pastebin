@@ -8,6 +8,14 @@
 # Without nix environment, cargo build fails with:
 #   "Header expansion error" - OpenSSL dev headers missing
 # See flake.nix for devShell config (includes openssl.dev, pkg-config)
+#
+# IMPORTANT: a binary linked inside 'nix develop' carries the nix ld.so as its
+# interpreter, and that loader does not search /lib/x86_64-linux-gnu. liblzma.so.5
+# (system xz) is then missing at runtime and the unit fails with
+#   "error while loading shared libraries: liblzma.so.5"
+# so the system lib dir has to be on the runpath of the build:
+#   nix develop -c env RUSTFLAGS="-C link-arg=-Wl,-rpath,/lib/x86_64-linux-gnu" cargo build --release
+# `nix build .#kant-pastebin` is the other route: a self-contained nix output.
 
 PASTEBIN_DIR := /mnt/data1/kant/pastebin
 SM_DIR       := /home/mdupont/projects/system-manager
@@ -92,6 +100,11 @@ restart:
 
 switch:
 	bash deploy.sh switch
+
+# The p2p relay and node are not part of deploy.sh (that builds and pushes the
+# pastebin); they are installed from their own templates.
+p2p-deploy:
+	bash kant-p2p/deploy/install.sh
 
 # ── System-Manager ──
 

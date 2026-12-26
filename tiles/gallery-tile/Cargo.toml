@@ -1,0 +1,22 @@
+[package]
+name = "gallery-tile"
+version = "0.2.0"
+edition = "2021"
+description = "gallery: the /gallery page as a zos tile — NFT enrichments and spool media, filtered by time and type"
+
+include = ["src/**", "Cargo.toml"]
+
+[lib]
+# The host registers a TILES_DIR `.so` under its file stem minus `lib`, so this
+# names the plugin: `libgallery.so` registers as `gallery`, and — because
+# `PluginRegistry::register` inserts by name — replaces the built-in of the same
+# name on any host that sets TILES_DIR.
+name = "gallery"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The cards filter by mtime; the same chrono the host uses, so a card cut off at
+# "a week ago" means the same thing in the `.so` and in the page.
+chrono = "0.4"

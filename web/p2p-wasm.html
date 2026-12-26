@@ -1,0 +1,270 @@
+<!doctype html>
+<!-- The chat page whose transport is the Rust node compiled to wasm.
+     Every line here travels: browser tab → libp2p websocket → relay circuit →
+     other browser tab. No HTTP room endpoint, no relay-side storage. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="kant-logo.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kant p2p — wasm node, relay circuit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: ui-monospace, monospace; margin: 0 auto; max-width: 56rem; padding: 1rem; background: #0d1117; color: #c9d1d9; }
+  h1 { font-size: 1.1rem; }
+  fieldset { border: 1px solid #30363d; border-radius: 6px; margin: 0 0 1rem; }
+  legend { padding: 0 .4rem; color: #8b949e; }
+  input, button { font: inherit; background: #161b22; color: inherit; border: 1px solid #30363d; border-radius: 4px; padding: .25rem .5rem; }
+  input { min-width: 14rem; } button { cursor: pointer; } button:hover { border-color: #8b949e; }
+  .row { margin: .35rem 0; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+  .dim { color: #8b949e; } .ok { color: #3fb950; } .err { color: #f85149; }
+  #chat { background: #010409; border: 1px solid #30363d; border-radius: 6px; padding: .5rem; min-height: 12rem; max-height: 26rem; overflow-y: auto; font-size: .85rem; }
+  #chat .line { padding: .1rem 0; overflow-wrap: anywhere; }
+  #chat .mine { color: #79c0ff; }
+  #chat .theirs { color: #3fb950; }
+  #chat .at { color: #6e7681; }
+</style>
+</head>
+<body>
+<h1>kant p2p — the Rust node in the page, chatting over a relay circuit</h1>
+
+<fieldset>
+  <legend>node</legend>
+  <div class="row">
+    <label>relay <input id="relay" size="46" value="/ip4/127.0.0.1/tcp/4102/ws/p2p/12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN"></label>
+    <button id="connect">start node</button>
+  </div>
+  <div class="row">
+    <label>room <input id="room" size="14" value="kant-wasm"></label>
+    <label>peer <input id="peer" size="46" placeholder="the other tab's peer id"></label>
+  </div>
+  <div class="row dim">me: <span id="myid">not started</span></div>
+  <div class="row dim">circuit: <span id="mycircuit">—</span></div>
+  <div class="row"><span id="status" class="dim">starting wasm…</span></div>
+  <div class="row dim" id="joinlink"></div>
+</fieldset>
+
+<fieldset>
+  <legend>publish bytes into the peer's store</legend>
+  <div class="row">
+    <input type="file" id="pubfile">
+    <button id="publish">publish</button>
+    <label class="dim">pastebin <input id="pastebin" size="26" value="http://127.0.0.1:8090"></label>
+  </div>
+  <div class="row"><span id="pubstatus" class="dim">a file becomes its UnixFS blocks; each one is pushed over the circuit and hash-checked by the peer</span></div>
+  <div class="row dim" id="publink"></div>
+</fieldset>
+
+<fieldset>
+  <legend>say</legend>
+  <div class="row">
+    <input id="say" size="52" placeholder="a line — it goes over the circuit, not HTTP">
+    <button id="send">send</button>
+    <span id="sendstatus" class="dim"></span>
+  </div>
+  <div id="chat"><span class="dim">nothing said yet</span></div>
+</fieldset>
+
+<script type="module">
+import { startNode, wasmReady } from "./kant-p2p-wasm.mjs";
+
+// The Rust core decides the CIDs and the UnixFS root block, so the browser and
+// the pastebin agree on the address without either one guessing.
+let pb = null;
+async function pastebinCore() {
+  pb ??= import("./pastebin_wasm.js").then(async (mod) => { await mod.default(); return mod; });
+  return pb;
+}
+
+const $ = (id) => document.getElementById(id);
+
+// A room is joined by a link: `?room=<name>&peer=<host id>&relay=<multiaddr>`.
+// Without this the second person has to be told a peer id and a room out of
+// band, and a peer id is exactly the kind of thing people mistype. The link
+// carries the relay too, because a page served over HTTPS cannot dial ws://.
+{
+  const link = new URLSearchParams(location.search);
+  for (const [param, id] of [["relay", "relay"], ["room", "room"], ["peer", "peer"]]) {
+    const v = link.get(param);
+    if (v) $(id).value = v;
+  }
+}
+const setStatus = (text, cls = "dim") => { $("status").textContent = text; $("status").className = cls; };
+const chat = $("chat");
+// wasm-bindgen rejects with the JsValue (often a bare string), which has no
+// .message — showing `undefined` instead of the reason hides the bug.
+const errText = (e) => (e && e.message) ? e.message : String(e);
+let room = null;
+let cursor = 0;
+let polling = false;
+let empty = true;
+
+// A room line is opaque to the node, so the page carries the sender in it:
+// `<peer id> <text>`. Reading a room back then says who spoke, and this tab
+// recognises its own lines instead of showing them twice.
+const TAG = /^(\S+) (.*)$/s;
+
+function append(who, text, cls) {
+  if (empty) { chat.textContent = ""; empty = false; }
+  const line = document.createElement("div");
+  line.className = `line ${cls}`;
+  const at = document.createElement("span");
+  at.className = "at";
+  at.textContent = `${new Date().toLocaleTimeString()} `;
+  const body = document.createElement("span");
+  body.textContent = `${who}: ${text}`;
+  line.append(at, body);
+  chat.append(line);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// The wasm module is 4 MB; say so early rather than looking frozen.
+wasmReady().then(() => setStatus("wasm ready — press start node")).catch((e) => setStatus(`wasm failed: ${errText(e)}`, "err"));
+
+$("connect").onclick = async () => {
+  $("connect").disabled = true;
+  try {
+    setStatus("starting node…");
+    room = await startNode({
+      relay: $("relay").value.trim(),
+      timeoutMs: 25000,
+      log: (m) => setStatus(m),
+    });
+    $("myid").textContent = room.peerId;
+    $("mycircuit").textContent = room.circuitAddress;
+    setStatus(
+      $("peer").value.trim()
+        ? `joined as a client of ${$("peer").value.trim().slice(0, 8)}…`
+        : "joined as the host — leave peer empty to keep this room here, or paste the other tab's peer id",
+      "ok",
+    );
+    window.app = room; // for harnesses
+    // The link that puts somebody else in this room as its client.
+    const join = new URL(location.href);
+    join.search = new URLSearchParams({
+      room: $("room").value.trim() || "kant-wasm",
+      peer: room.peerId,
+      relay: $("relay").value.trim(),
+    }).toString();
+    join.hash = "";
+    const a = document.createElement("a");
+    a.href = join.toString();
+    a.textContent = "join link — send this to whoever should join";
+    $("joinlink").replaceChildren(a);
+    poll();
+  } catch (e) {
+    setStatus(`start failed: ${errText(e)}`, "err");
+  } finally {
+    $("connect").disabled = false;
+  }
+};
+
+// One room, one mailbox, on the node that hosts it.
+//
+// With no peer named this tab *is* the host: it writes its own lines into its
+// own mailbox (a node has no route to itself) and reads them back locally.
+// With a peer named this tab is a client: every post and poll is a libp2p
+// request over the relay circuit, and the room stays on the host. Either way
+// there is no HTTP endpoint and the relay stores nothing.
+async function poll() {
+  if (polling) return;
+  polling = true;
+  try {
+    while (room) {
+      const peer = $("peer").value.trim();
+      const name = $("room").value.trim() || "kant-wasm";
+      try {
+        const r = peer ? await room.lines(name, cursor, peer) : await room.hostLines(name, cursor);
+        for (const line of r.lines) {
+          const m = TAG.exec(line);
+          const who = m ? m[1] : "";
+          const body = m ? m[2] : line;
+          const mine = who === room.peerId;
+          append(mine ? "me" : (who.slice(0, 8) || "peer"), body, mine ? "mine" : "theirs");
+        }
+        cursor = r.cursor;
+        if (r.lines.length) {
+          setStatus(`read ${r.lines.length} line(s) ${peer ? `from ${peer.slice(0, 8)}…` : "locally"}`, "ok");
+        }
+      } catch (e) {
+        setStatus(`poll failed: ${errText(e)}`, "err");
+      }
+      await new Promise((res) => setTimeout(res, 900));
+    }
+  } finally { polling = false; }
+}
+
+$("send").onclick = async () => {
+  const text = $("say").value.trim();
+  const peer = $("peer").value.trim();
+  const name = $("room").value.trim() || "kant-wasm";
+  if (!room) return ($("sendstatus").textContent = "start the node first");
+  if (!text) return;
+  try {
+    $("sendstatus").textContent = "sending…";
+    // A host's line comes back from its own mailbox, so appending it here too
+    // would show it twice. A client's line is stored on the host and never
+    // read back by this tab, so it has to be shown on a confirmed delivery.
+    const line = `${room.peerId} ${text}`;
+    const r = peer ? await room.post(name, [line], peer) : await room.hostPost(name, [line]);
+    if (peer) append("me", text, "mine");
+    $("say").value = "";
+    $("sendstatus").textContent = peer ? `delivered to ${peer.slice(0, 8)}… (cursor ${r.cursor})` : `stored locally (cursor ${r.cursor})`;
+  } catch (e) {
+    $("sendstatus").textContent = `send failed: ${errText(e)}`;
+  }
+};
+$("say").addEventListener("keydown", (e) => { if (e.key === "Enter") $("send").click(); });
+
+// G2 in the page: a file becomes its UnixFS blocks (raw leaves plus a dag-pb
+// root), each block is pushed to the peer over the circuit, and the pastebin
+// then serves the same bytes under the root CID from its own store.
+$("publish").onclick = async () => {
+  const file = $("pubfile").files[0];
+  const peer = $("peer").value.trim();
+  if (!room) return ($("pubstatus").textContent = "start the node first");
+  if (!file) return ($("pubstatus").textContent = "pick a file");
+  if (!peer) return ($("pubstatus").textContent = "enter the peer id of the node whose store should keep it");
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const core = await pastebinCore();
+    const plan = JSON.parse(core.wasm_unixfs_plan(bytes));
+    $("pubstatus").textContent = `plan: ${plan.leaves.length} block(s), ${bytes.length} bytes`;
+    let pushed = 0;
+    for (const leaf of plan.leaves) {
+      await room.pushBlock(leaf.cid, bytes.slice(leaf.offset, leaf.offset + leaf.size), peer);
+      pushed += 1;
+      $("pubstatus").textContent = `pushed ${pushed}/${plan.leaves.length} block(s)…`;
+    }
+    let rootBytes = null;
+    if (plan.chunked) {
+      rootBytes = core.wasm_unixfs_root_block(bytes);
+      await room.pushBlock(plan.root, rootBytes, peer);
+      pushed += 1;
+    }
+    // What was planned, for a harness to check against the pastebin afterwards:
+    // the leaves are the file's bytes in order, so their offsets and sizes are
+    // enough to reassemble it from blocks somebody else serves, and `rootSha`
+    // says which dag-pb block those leaves hang from.
+    if (window.app) {
+      const digest = rootBytes ? await crypto.subtle.digest("SHA-256", rootBytes) : null;
+      window.app.lastPublish = {
+        plan,
+        size: bytes.length,
+        rootSha: digest
+          ? [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("")
+          : null,
+      };
+    }
+    const url = `${$("pastebin").value.trim().replace(/\/$/, "")}/ipfs/${plan.root}`;
+    $("pubstatus").textContent = `stored at the peer: ${pushed} block(s), root ${plan.root.slice(0, 16)}…`;
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.textContent = url;
+    $("publink").replaceChildren(a);
+  } catch (e) {
+    $("pubstatus").textContent = `publish failed: ${errText(e)}`;
+  }
+};
+</script>
+</body>
+</html>

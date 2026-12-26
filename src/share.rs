@@ -36,6 +36,22 @@ pub const SHARE_ACTIONS: &[ShareAction] = &[
         label: "X",
     },
     ShareAction {
+        action: "telegram",
+        label: "Telegram",
+    },
+    ShareAction {
+        action: "reddit",
+        label: "Reddit",
+    },
+    ShareAction {
+        action: "hackernews",
+        label: "Hacker News",
+    },
+    ShareAction {
+        action: "linkedin",
+        label: "LinkedIn",
+    },
+    ShareAction {
         action: "nightcafe",
         label: "NightCafe",
     },
@@ -184,6 +200,14 @@ function shareToDestination(action) {
     url = 'https://grok.com/?q=' + encodeURIComponent(prompt);
   } else if (action === 'x') {
     url = 'https://x.com/intent/tweet?text=' + encodeURIComponent('Check out this paste: ' + pasteUrl) + '&url=' + encodeURIComponent(pasteUrl);
+  } else if (action === 'telegram') {
+    url = 'https://t.me/share/url?url=' + encodeURIComponent(pasteUrl) + '&text=' + encodeURIComponent(title);
+  } else if (action === 'reddit') {
+    url = 'https://www.reddit.com/submit?url=' + encodeURIComponent(pasteUrl) + '&title=' + encodeURIComponent(title);
+  } else if (action === 'hackernews') {
+    url = 'https://news.ycombinator.com/submitlink?u=' + encodeURIComponent(pasteUrl) + '&t=' + encodeURIComponent(title);
+  } else if (action === 'linkedin') {
+    url = 'https://www.linkedin.com/sharing/share-offsite/?url=' + encodeURIComponent(pasteUrl);
   } else if (action === 'deepseek') {
     url = 'https://chat.deepseek.com/?q=' + encodeURIComponent(prompt);
   } else if (action === 'github') {
@@ -232,6 +256,10 @@ pub fn run_share_menu_test() -> Result<(), String> {
         ("openai", "https://chatgpt.com/?q="),
         ("grok", "https://grok.com/?q="),
         ("x", "https://x.com/intent/tweet?text="),
+        ("telegram", "https://t.me/share/url?url="),
+        ("reddit", "https://www.reddit.com/submit?url="),
+        ("hackernews", "https://news.ycombinator.com/submitlink?u="),
+        ("linkedin", "https://www.linkedin.com/sharing/share-offsite/?url="),
         ("nightcafe", "https://creator.nightcafe.studio/create"),
         ("deepseek", "https://chat.deepseek.com/?q="),
         ("github", "https://github.com/search?q="),

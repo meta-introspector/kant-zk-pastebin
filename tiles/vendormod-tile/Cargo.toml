@@ -1,0 +1,18 @@
+[package]
+name = "vendormod-tile"
+version = "0.1.0"
+edition = "2021"
+description = "vendormod: the vendorizing ledger for rbit — what is vendored by path, what the registry has onboarded, and what is left to vendor"
+
+# An explicit list, so packaging does not ask git which files belong to
+# the crate: this repository has a submodule that is not checked out in every
+# worktree, and `cargo publish` fails on it with a bare ENOENT.
+include = ["src/**", "Cargo.toml"]
+
+[lib]
+name = "vendormod"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

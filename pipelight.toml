@@ -13,17 +13,75 @@ name = "build-pastebin"
 [[pipelines.steps]]
 name = "build-rust-package"
 commands = [
-  "echo '=== Building kant-pastebin Rust package ==='",
-  "cd /home/mdupont/pastebin && nix build .#kant-pastebin --no-link --print-build-logs",
+  "echo '=== Building kant-pastebin + gallery-tile Rust packages ==='",
+  "cd /home/mdupont/pastebin && nix build .#kant-pastebin .#gallery-tile --no-link --print-build-logs",
   "echo '  -> Build complete'"
 ]
 
 [[pipelines.steps]]
 name = "build-system-config"
 commands = [
-  "echo '=== Building system-manager configuration ==='",
-  "cd /home/mdupont/pastebin && nix build .#systemConfigs.kant-pastebin --no-link --print-build-logs",
+  "echo '=== Building standalone system-manager configuration ==='",
+  "cd /home/mdupont/pastebin && nix build .#systemConfigs.kant-pastebin-only --no-link --print-build-logs",
   "echo '  -> System config ready'"
+]
+
+# eRDFa Pad + gallery tile: build the embedded pad binary and the gallery cdylib,
+# then read back the routes/assets the binary must answer.
+[[pipelines]]
+name = "erdfa-pad"
+triggers = [{ actions = ["manual"] }]
+
+[[pipelines.steps]]
+name = "build"
+commands = [
+  "echo '=== Building kant-pastebin and gallery-tile from flake.nix ==='",
+  "cd /home/mdupont/pastebin && nix build .#kant-pastebin .#gallery-tile --no-link --print-build-logs",
+  "echo '  -> flake packages built'"
+]
+
+[[pipelines.steps]]
+name = "verify-pad"
+commands = [
+  "echo '=== Verifying eRDFa Pad routes and gallery carrier links ==='",
+  "curl -fsS http://127.0.0.1:8090/pad/ | grep -q 'Mint eRDFa NFT'",
+  "curl -fsS -o /dev/null -w 'pad=%{http_code}\n' http://127.0.0.1:8090/pad/",
+  "curl -fsS -o /dev/null -w 'wasm_js=%{http_code} %{content_type}\n' http://127.0.0.1:8090/pad/pkg/erdfa_wasm.js",
+  "curl -fsS -o /dev/null -w 'wasm_bg=%{http_code} %{content_type}\n' http://127.0.0.1:8090/pad/pkg/erdfa_wasm_bg.wasm",
+  "curl -fsS 'http://127.0.0.1:8090/gallery?cat=image' | grep -q 'pad/?carrier='",
+  "echo '  -> pad, assets, and gallery carrier links verified'"
+]
+
+# ---------------------------------------------------------------------------
+
+[[pipelines]]
+name = "build-tiles"
+triggers = [{ actions = ["manual"] }]
+
+[[pipelines.steps]]
+name = "build-vaicu-task-tile"
+commands = [
+  "echo '=== Building vaicu-task-tile cdylib ==='",
+  "cd /home/mdupont/pastebin && nix build .#vaicu-task-tile --no-link --print-build-logs",
+  "echo '  -> Tile built'"
+]
+
+[[pipelines.steps]]
+name = "deploy-vaicu-task-tile"
+commands = [
+  "echo '=== Deploying vaicu-task-tile .so ==='",
+  "TILE_PATH=$(nix build .#vaicu-task-tile --print-out-paths --no-link 2>/dev/null)",
+  "echo \"  -> Tile at: $TILE_PATH\"",
+  "if [ -n \"$TILE_PATH\" ]; then",
+  "  find \"$TILE_PATH\" -name 'libvaicu_task_tile.so' -type f 2>/dev/null | head -1",
+  "fi"
+]
+
+[[pipelines.steps]]
+name = "verify-vaicu-tile"
+commands = [
+  "echo '=== Verifying vaicu tile ==='",
+  "curl -s -o /dev/null -w 'HTTP %{http_code}\n' http://127.0.0.1:8090/tile/vaicu-tasks"
 ]
 
 # ---------------------------------------------------------------------------
@@ -320,4 +378,80 @@ commands = [
 name = "goap-state-to-shmem"
 commands = [
   "bash /home/mdupont/dasl-planning/scripts/goap/readiness-to-shmem.sh",
+]
+
+# ---------------------------------------------------------------------------
+# The pipelight → nora publish pipeline.
+#
+# Every zos plugin here is a crate, and nora is the registry it should come from.
+# This builds the tile crates, publishes any version nora does not already hold
+# (idempotent: a second run uploads nothing), and then verifies each crate by
+# reading the exact sparse-index document cargo would request. nora has no
+# listing API, so the verification is per crate and says which version it found.
+#
+# Run it here:  pipeline run publish-nora-tiles --wait
+# Or from the tile: /tile/pipeline/ (POST /tile/pipeline/run/publish-nora-tiles)
+
+[[pipelines]]
+name = "publish-nora-tiles"
+triggers = [{ actions = ["manual"] }]
+
+[[pipelines.steps]]
+name = "build-nora-tile"
+commands = [
+  "echo '=== building nora-tile (cdylib libnora.so) ==='",
+  "cd tiles/nora-tile && cargo build --release",
+  "ls -l tiles/nora-tile/target/release/libnora.so",
+]
+
+[[pipelines.steps]]
+name = "build-vendormod-tile"
+commands = [
+  "echo '=== building vendormod-tile (cdylib libvendormod.so) ==='",
+  "cd tiles/vendormod-tile && cargo build --release",
+  "ls -l tiles/vendormod-tile/target/release/libvendormod.so",
+]
+
+[[pipelines.steps]]
+name = "publish-nora-tile"
+commands = [
+  "bash scripts/publish-to-nora.sh tiles/nora-tile no/ra/nora-tile",
+]
+
+[[pipelines.steps]]
+name = "publish-vendormod-tile"
+commands = [
+  "bash scripts/publish-to-nora.sh tiles/vendormod-tile ve/nd/vendormod-tile",
+]
+
+[[pipelines.steps]]
+name = "verify-in-nora"
+commands = [
+  "echo '=== verifying the index, not cargo exit codes ==='",
+  "bash scripts/publish-to-nora.sh tiles/nora-tile no/ra/nora-tile --verify",
+  "bash scripts/publish-to-nora.sh tiles/vendormod-tile ve/nd/vendormod-tile --verify",
+]
+
+# ---------------------------------------------------------------------------
+# nix -> nora + IPFS: the flake builds the packages, and the store outputs go
+# to nora (raw package) and into IPFS (kant-ipfs). The nix store path is the
+# origin of the content (CRQ-2026-12-20-001).
+[[pipelines]]
+name = "nix-nora-ipfs"
+triggers = [{ actions = ["manual"] }]
+
+[[pipelines.steps]]
+name = "build-flake"
+commands = [
+  "echo '=== Building flake packages ==='",
+  "cd /home/mdupont/pastebin && nix build .#kant-pastebin .#kant-ipfs --no-link --print-build-logs",
+  "echo '  -> Flake build complete'"
+]
+
+[[pipelines.steps]]
+name = "push-nora-ipfs"
+commands = [
+  "echo '=== Pushing flake outputs to nora and IPFS ==='",
+  "cd /home/mdupont/pastebin && OUT=$(nix build .#kant-pastebin .#kant-ipfs --no-link --print-out-paths) && bash scripts/nix-publish-nora-ipfs.sh $OUT",
+  "echo '  -> nora + IPFS push complete'"
 ]

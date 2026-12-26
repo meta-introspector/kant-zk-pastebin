@@ -34,7 +34,7 @@ pub async fn create_paste(data: web::Json<Paste>) -> HttpResponse {
     let mut hasher = Sha256::new();
     hasher.update(content.as_bytes());
     let hash = hasher.finalize();
-    let cid = format!("bafk{}", hex::encode(&hash[..16]));
+    let cid = crate::ipfs::cid_from_digest(&hash);
     let witness = hex::encode(&hash);
 
     let slug_title = slugify(title);
@@ -56,6 +56,9 @@ pub async fn create_paste(data: web::Json<Paste>) -> HttpResponse {
 /// GET /api/paste/{id} - Get paste as JSON
 pub async fn get_paste_json(path: web::Path<String>) -> HttpResponse {
     HttpResponse::Ok().json(PasteIndex {
+        author: String::new(),
+        client: String::new(),
+        user_agent: String::new(),
         id: path.to_string(),
         title: "".to_string(),
         description: None,

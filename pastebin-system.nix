@@ -6,6 +6,7 @@ let
   DOCS = "${HOME}/DOCS";
   domain = "solana.solfunmeme.com";
   kant-pastebin = pastebin-src.packages.${system}.kant-pastebin;
+  gallery-tile = pastebin-src.packages.${system}.gallery-tile;
   nora = nora-src.packages.${system}.default;
   # Kant ZK Relay — node relay.mjs from the kant-zk-pastebin mirror.
   # Included here so a pastebin-only deploy does not remove the relay
@@ -95,7 +96,8 @@ in
         BASE_URL = "https://solana.solfunmeme.com";
         NFT_DIR = "/mnt/data1/time-2026/03-march/13/nft_enriched";
         ENRICH_PIPELINE = "/mnt/data1/time-2026/03-march/09/mmgroup-rust/enrich-qid.sh";
-        RUST_LOG = "info"; TILES_DIR = "";
+        RUST_LOG = "info";
+        TILES_DIR = "/mnt/data3/kant/pastebin-p2p/tiles:${gallery-tile}/lib";
       };
     };
 
@@ -176,7 +178,11 @@ in
           [pypi]
           enabled = false
           [registries]
-          enable = ["cargo"]
+          # raw is on for the chroot bundle (tools/tile-chroot.py): a
+          # 78 MB rootfs is not a crate, and NORA is where this box keeps
+          # artifacts it does not want to lose. auth is off in this file, so
+          # raw writes are anonymous here — reads were already.
+          enable = ["cargo", "raw"]
           [rate_limit]
           enabled = false
         ''} /mnt/data1/nora/config/nora.toml
@@ -697,6 +703,7 @@ in
         locations."/tile/fuzz/" = { proxyPass = "http://127.0.0.1:18143/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/coverage/" = { proxyPass = "http://127.0.0.1:18150/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/goap/" = { proxyPass = "http://127.0.0.1:8842/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
+        locations."/tile/gui2proof/" = { proxyPass = "http://127.0.0.1:8843/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/plan/" = { proxyPass = "http://127.0.0.1:8888/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/diagonalize/" = { proxyPass = "http://127.0.0.1:8082/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };
         locations."/tile/zombie/" = { proxyPass = "http://127.0.0.1:8095/"; extraConfig = ''add_header Access-Control-Allow-Origin "*";''; };

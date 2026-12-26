@@ -1,0 +1,27 @@
+[Unit]
+Description=kant-ipfs — our Rust IPFS server (bitswap + Kademlia DHT + HTTP gateway; no kubo)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mdupont
+Group=mdupont
+WorkingDirectory=/home/mdupont/projects/pastebin/ipfs/kant-ipfs
+ExecStart=/usr/local/bin/kant-ipfs run \
+  --repo /mnt/data3/kant/ipfs-server/repo \
+  --key /mnt/data3/kant/ipfs-server/identity.key \
+  --api 127.0.0.1:8094 \
+  --tcp /ip4/0.0.0.0/tcp/4002 \
+  --quic /ip4/0.0.0.0/udp/4002/quic-v1 \
+  --relay /ip4/127.0.0.1/tcp/4101/p2p/12D3KooWEVAsyuVJw9Jv61AT2vMeGL7srKrKw3k7MPSFoY6cYdwN \
+  --relay /ip4/74.15.54.226/tcp/4001/p2p/12D3KooWLghRj2oKZE3aa9WggQ65wxyaooAriDQi4rzTsKpLoPLb \
+  --external /ip4/74.15.54.226/tcp/4001/p2p/12D3KooWLghRj2oKZE3aa9WggQ65wxyaooAriDQi4rzTsKpLoPLb/p2p-circuit/p2p/12D3KooWEXenN8RCQqrJecsMFYcLeSwN5uoRKMmKTseeyqsV5L4z \
+  --external /dns4/ipfs-public.jmikedupont2.workers.dev/tcp/443/https
+Restart=always
+RestartSec=5
+# Add: --external /ip4/<public-ip>/tcp/4002 --external /ip4/<public-ip>/udp/4002/quic-v1
+# once a public port forward reaches this host.
+
+[Install]
+WantedBy=multi-user.target

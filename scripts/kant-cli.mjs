@@ -252,12 +252,38 @@ function lineText(c, m) {
   return `${who}${when} ${C.msgText(m)}`;
 }
 
-/** Take in whatever a text carries — a whole conversation in a bag, or an
- *  invitation to join a room — wherever in the text it happens to be.  On
- *  success the state is saved and a report printed; the return is the client
- *  as it now stands (joined or absorbed), or `"nothing"` when no loadable
- *  line is in there. */
-function loadText(st, c, text) {
+/** Is there anything here for `loadText` to take in?  A *choice*, not a
+ *  load: `accept` runs `loadText` itself afterwards, and running it twice
+ *  printed every paste twice and re-joined the room it had just joined. */
+const loadable = (text) => String(text ?? "").trim() !== "";
+
+/** Does this text *name* a paste rather than carry one?  An explicit
+ *  `/paste/<id>` or `/raw/<id>` path, or a bare paste id — and deliberately
+ *  nothing else.  `P.parsePasteUrl` also reads `https://host/<first-segment>`
+ *  as an id, which turns a room link (`…/pastebin/rooms#…`) into a fetch for a
+ *  paste called `pastebin`: the answer to that is "Paste not found", and it
+ *  would be shown as if somebody had shared it. */
+const namesPaste = (s) =>
+  /\/(?:paste|raw)\/[^/?#]+/i.test(s) || /^[A-Za-z0-9._-]{8,}$/.test(s);
+
+/** The pastebin's `/raw/<id>` answers **200** with this 15-byte body when
+ *  there is no such paste (`/paste/<id>` correctly answers 404).  Read as a
+ *  shared file it would make a missing paste look present, so it counts as no
+ *  paste at all.  Until `/raw` stops lying about its status, this is the only
+ *  way for a caller to tell the two apart. */
+const NO_PASTE = "Paste not found";
+const isPasteBody = (text) => loadable(text) && String(text).trim() !== NO_PASTE;
+
+/** Take in whatever a text carries — a whole conversation in a bag, an
+ *  invitation to join a room, or an ordinary paste somebody shared — wherever
+ *  in the text it happens to be.  On success the state is saved and a report
+ *  printed; the return is the client as it now stands (joined, absorbed, or
+ *  just shown the paste), or `"nothing"` when there is no text to take in.
+ *
+ *  `paste` says whether `text` is the body of a fetched paste: only then does
+ *  an ordinary body count as something read.  Text handed to `load` by hand is
+ *  not a paste body — printing it back would make any sentence look shared. */
+function loadText(st, c, text, { paste = true } = {}) {
   const what = C.loadUrl(text);
   if (what.kind === "bag") {
     // A conversation carried in the link itself: no relay in it at all.
@@ -280,7 +306,20 @@ function loadText(st, c, text) {
     });
     return joined;
   }
-  return "nothing";
+  // Neither: an ordinary paste body.  The fetch has already happened by the
+  // time this sees the text, so refusing it here meant `accept <url>` failed
+  // on every paste that was not a room link — which is most of them — after
+  // the bytes were already in hand.  Read it instead.  Text that was *not*
+  // fetched (`paste: false`) is somebody's sentence, not a shared file, so it
+  // still counts as nothing to take in.
+  const body = String(text ?? "");
+  if (!paste || !body.trim()) return "nothing";
+  const CAP = 4000;
+  const shown = body.length > CAP
+    ? `${body.slice(0, CAP)}\n… (${body.length - CAP} more chars — pass --json for the whole paste)`
+    : body;
+  out(shown, { ok: true, kind: "paste", chars: body.length, text: body });
+  return c;
 };
 
 function usage() {
@@ -297,6 +336,8 @@ function usage() {
   pastebinit --file <f>    or the given text, a file, or stdin with '-')
   accept [url]           take in a paste: the URL pastebinit printed, or
                          with no argument the latest paste in the spool
+  load <url>             take in a URL from anywhere: read the paste it
+                         names, or join the room its link names
   say <text>             say something in the room
   read                   read the room and print the conversation
   drop <file>            encrypt a file for the room and announce it;
@@ -383,13 +424,36 @@ async function main() {
     case "load": {
       const text = rest.slice(1).join(" ");
       if (!text) { console.error("load needs a URL or the text somebody sent you"); process.exit(2); }
-      const now = loadText(st, c, text);
+      // A paste reference is fetched and the paste read; anything else — a
+      // room link, a bag link, a sentence — carries itself, so it is taken in
+      // as given and only a link in it counts.
+      const named = text.trim();
+      let body = named;
+      let fetched = false;
+      if (namesPaste(named)) {
+        const ch = pastebinChannel(`https://${opts.backend}`, opts.spool, {
+          takeFn: (t) => (isPasteBody(t) ? t : null),
+        });
+        try {
+          const got = await ch.take(named);
+          if (got == null) throw new Error("the pastebin has no such paste");
+          if (!loadable(got)) throw new Error("the paste is empty");
+          body = got;
+          fetched = true;
+        } catch (error) {
+          console.error(`could not read a paste at ${named}: ${error?.message ?? error}`);
+          if (opts.json) console.log(JSON.stringify({ ok: false, kind: "no-paste",
+            url: named }, null, 2));
+          process.exit(1);
+        }
+      }
+      const now = loadText(st, c, body, { paste: fetched });
       if (now === "nothing") {
-        const named = describe(classify(text.trim()));
-        console.error(`nothing this client can load: ${named.kind}` +
-          (named.kind === "page" ? ` ${named.addr}` : ""));
-        if (opts.json) console.log(JSON.stringify({ ok: false, kind: "nothing", reason: named },
-          null, 2));
+        const namedKind = describe(classify(named));
+        console.error(`nothing this client can load: ${namedKind.kind}` +
+          (namedKind.kind === "page" ? ` ${namedKind.addr}` : ""));
+        if (opts.json) console.log(JSON.stringify({ ok: false, kind: "nothing",
+          reason: namedKind }, null, 2));
         process.exit(1);
       }
       return;
@@ -431,22 +495,34 @@ async function main() {
       // Take in a paste: the URL pastebinit printed, or — with no argument —
       // the latest paste in the UUCP spool this client can load.
       const arg = rest.slice(1).join(" ").trim();
-      // The carrier layer does the fetching and the spool walking; this
-      // command just decides what a loadable paste looks like (loadText).
+      // The carrier layer does the fetching and the spool walking; choosing
+      // what counts as loadable is all `takeFn` does, because `loadText` runs
+      // below (once) and it prints and saves as it goes.
       const ch = pastebinChannel(`https://${opts.backend}`, opts.spool, {
-        takeFn: (text) => (loadText(st, c, text) !== "nothing" ? text : null),
+        takeFn: (text) => (isPasteBody(text) ? text : null),
       });
       if (arg) {
-        const text = await ch.take(arg);
-        if (text == null) {
-          console.error(`could not read a paste at ${arg}`);
-          if (opts.json) console.log(JSON.stringify({ ok: false, kind: "no-paste", url: arg },
-            null, 2));
-          process.exit(1);
+        // A paste reference is fetched; anything else is taken in as given,
+        // the way `load` takes in a room link somebody pasted.  Deciding
+        // *before* the fetch matters: `parsePasteUrl` would otherwise read a
+        // room link as a paste id and the "Paste not found" answer would be
+        // shown as if somebody had shared it.
+        let text = arg;
+        let fetched = false;
+        if (namesPaste(arg)) {
+          const got = await ch.take(arg);
+          if (got == null) {
+            console.error(`could not read a paste at ${arg}`);
+            if (opts.json) console.log(JSON.stringify({ ok: false, kind: "no-paste", url: arg },
+              null, 2));
+            process.exit(1);
+          }
+          text = got;
+          fetched = true;
         }
-        const now = loadText(st, c, text);
+        const now = loadText(st, c, text, { paste: fetched });
         if (now === "nothing") {
-          const named = describe(classify(text.trim()));
+          const named = describe(classify(arg));
           console.error(`nothing this client can load in that paste: ${named.kind}` +
             (named.kind === "page" ? ` ${named.addr}` : ""));
           if (opts.json) console.log(JSON.stringify({ ok: false, kind: "nothing", reason: named },
@@ -457,13 +533,23 @@ async function main() {
         save(store(st, now));
         return;
       }
-      // No argument: walk the spool index from the end until a paste loads.
+      // No argument: walk the spool index from the end until one loads.  The
+      // load happens here rather than in `takeFn` so the joined state it
+      // saves is the state this command then persists — taking it in the
+      // chooser clobbered the join with the pre-join client.
+      const loaded = { client: null };
       const got = ch.spool
-        ? ch.spool.take((text) => (loadText(st, c, text) !== "nothing" ? text : null))
+        ? ch.spool.take((text) => {
+          if (!isPasteBody(text)) return null;
+          const now = loadText(st, c, text);
+          if (now === "nothing") return null;
+          loaded.client = now;
+          return text;
+        })
         : null;
       if (got) {
         st.lastAccepted = got.entry.id ?? got.entry.uucp_path;
-        save(store(st, c)); // loadText already saved the joined state
+        save(store(st, loaded.client ?? c));
         console.error(`accepted from spool entry ${got.tried} of ${ch.spool.list().length}: ` +
           `${got.entry.id ?? got.entry.uucp_path}`);
         return;

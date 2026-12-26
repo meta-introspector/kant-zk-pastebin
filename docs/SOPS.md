@@ -160,15 +160,18 @@ the tool encrypts via a temp file.
 
 ## Not done, and worth knowing
 
-- **The Cloudflare API token is still not stored.** Nothing here supplies it;
-  the scripts only manage what you give them. A populated token exists in
-  `tracker/secrets/credentials.enc.json` under `cloudflare.api_token` — whether
-  it has Workers Scripts write scope is unverified.
+- **Cloudflare is stored and deployed.** `.sops/registry.sops.yaml` carries
+  `cloudflare.api_token` and `cloudflare.account_id`. `scripts/cloudflare-deploy.sh`
+  runs `wrangler deploy` for `server/wrangler.toml` with those, verifies the
+  worker's `/health`, and writes `state/deploy/cloudflare.json`; `/hydration`
+  reports the `cloudflare` component as deployed only when that receipt exists.
 - `SOPS_CONFIG` still points at the placeholder
   `~/projects/system-manager/.sops.yaml`, which has no `creation_rules` key.
   Any unit using it will not decrypt. Not touched in this pass.
 - Access is **mdupont only**. `mdupont2` and `agent` cannot decrypt — their age
   key file is `0600 mdupont`.
-- `sops-run.sh` exports only scalar values; nested JSON objects are skipped.
+- `sops-run.sh` flattens nested groups (`cloudflare.api_token` →
+  `CLOUDFLARE_API_TOKEN`). It used to skip nested objects entirely, so a registry
+  holding the right token could still run with nothing exported.
 - Rotation is not handled. Re-run `sops-set.sh` with a new value to rotate, but
   nothing revokes the old ciphertext.

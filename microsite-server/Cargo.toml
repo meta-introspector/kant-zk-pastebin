@@ -1,0 +1,14 @@
+[package]
+name = "kant-microsite"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free public microsite static server for Kant public pages"
+license = "MIT"
+
+[[bin]]
+name = "kant-microsite"
+path = "src/main.rs"
+
+# Standalone from the parent pastebin crate: this server has no dependencies,
+# so it builds offline with a plain `cargo build --release` in this directory.
+[workspace]

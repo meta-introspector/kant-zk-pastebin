@@ -1,0 +1,15 @@
+{
+  "slug": "test",
+  "title": "test",
+  "summary": "A public microsite for the test room: content, encrypted IPFS provenance, and a chat room invite.",
+  "content": "test",
+  "room": "2925526a13fd8c3e2bde6eb4f410bf11e0285bcbab01ec1404241ea98242e647",
+  "roomPost": "kzr_2925526a13fd_000009",
+  "secret": "942991d2b2377e233a038c3ffb448d544ae1503e559bdfb2d3e2c59d89fc51ec",
+  "peer": "agent-2cd817e2",
+  "relay": "https://kant-zk-relay-wasm.jmikedupont2.workers.dev",
+  "cipherCid": "bafkreibuoouckmpwteb4g3wpdmegnsjqxk6a3snm2fsyowvllnufwptbli",
+  "ipfsBase": "https://solana.solfunmeme.com/pastebin/ipfs",
+  "sourcePaste": "https://solana.solfunmeme.com/pastebin/paste/20260626_180409_test_e7q3iidccmpv",
+  "fullClient": "https://solana.solfunmeme.com/pastebin/"
+}

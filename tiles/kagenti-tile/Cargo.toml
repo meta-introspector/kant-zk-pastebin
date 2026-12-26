@@ -1,0 +1,11 @@
+[package]
+name = "kagenti-tile"
+version = "0.1.0"
+edition = "2021"
+description = "kagenti as a tile: the agent plane's control plane, read through the ZOS plugin ABI"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde_json = "1"

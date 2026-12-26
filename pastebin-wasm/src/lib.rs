@@ -26,6 +26,12 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use wasm_bindgen::prelude::*;
 
+// The server's search core, compiled from the same file rather than copied.
+// It has no filesystem, async or database dependencies, so it lands here
+// unchanged; `search_pastes` below is the only glue needed.
+#[path = "../../src/search_core.rs"]
+mod search_core;
+
 // ── file-drop chunk crypto ──────────────────────────────────────────────
 //
 // The browser half of `web/kant-file.mjs` (`encryptFile` / `decryptFile`),
@@ -135,6 +141,21 @@ pub fn wasm_encrypt_chunk(
     plaintext: &[u8],
 ) -> Result<Vec<u8>, JsValue> {
     encrypt_chunk(secret, file_nonce, index, plaintext).map_err(|e| JsValue::from_str(&e))
+}
+
+/// Search a locally held paste corpus — KV, D1/SQLite rows, localStorage — and
+/// return the same JSON shape as the server's `/api/search`.
+///
+/// Request: `{"q":"...","mode":"phrase|all|any","scope":"all|metadata|content",
+/// "limit":50,"docs":[{...}],"contents":{"<id>":"<body>"}}`. `docs` are the
+/// projections `Doc` accepts; `contents` is optional and only read for metadata
+/// misses. The answer is `{query, mode, scope, backend:"core", total, results}`.
+///
+/// Postgres, Tantivy and SQL are unnecessary here: whatever the worker already
+/// has locally is the corpus.
+#[wasm_bindgen]
+pub fn search_pastes(request_json: &str) -> String {
+    search_core::search_json(request_json)
 }
 
 #[wasm_bindgen]
@@ -478,6 +499,25 @@ pub fn wasm_chunk_plan(size: usize) -> Result<Vec<u32>, JsValue> {
 #[wasm_bindgen]
 pub fn wasm_unixfs_cid(bytes: &[u8]) -> Result<String, JsValue> {
     unixfs_cid_of_bytes(bytes).map_err(|e| JsValue::from_str(&e))
+}
+
+/// The UnixFS root block itself, so a browser can publish a chunked file
+/// without a server: the leaves are the file sliced, but the dag-pb root that
+/// links them is not something JS can invent and still be address-compatible.
+/// At or under one chunk kubo has no root block and the file *is* the leaf, so
+/// this returns the bytes unchanged.
+#[wasm_bindgen]
+pub fn wasm_unixfs_root_block(bytes: &[u8]) -> Result<Vec<u8>, JsValue> {
+    let sizes = chunk_plan(bytes.len()).map_err(|e| JsValue::from_str(&e))?;
+    if sizes.len() == 1 {
+        return Ok(bytes.to_vec());
+    }
+    let mut links = Vec::with_capacity(sizes.len());
+    for chunk in bytes.chunks(MAX_ARTIFACT_BYTES) {
+        let digest = Sha256::digest(chunk);
+        links.push((cid_identity_bytes(CODEC_RAW, &digest), chunk.len() as u64));
+    }
+    Ok(unixfs_root_block(&links, bytes.len() as u64, &sizes))
 }
 
 /// The full transfer plan as JSON: root CID plus every leaf, in order, so the

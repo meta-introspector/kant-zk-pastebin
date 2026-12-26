@@ -7,7 +7,7 @@ use std::os::raw::c_char;
 
 /// Render org-mode content to HTML + metadata JSON.
 ///
-/// Input: JSON string {"content": "..."}
+/// Input: the org text itself, or a JSON string {"content": "..."}
 /// Output: JSON string {
 ///   "html": "<div class=\"org-content\">...",
 ///   "title": "Document Title",
