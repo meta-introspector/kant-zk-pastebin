@@ -398,6 +398,10 @@ button{{background:#0f0;color:#000;border:none;padding:10px 20px;cursor:pointer;
 <button type="button" onclick="preview()">👁️ Preview</button>
 <button type="button" onclick="sendToSplitter()">✂️ Split</button>
 </form>
+<!-- Live status tiles: each panel below is rendered by a .so tile under /tile/,
+     fetched on load. The tiles are mounts named status-zos-plugin,
+     status-pastebin-tiles, status-system-metrics, status-tmux-sessions. -->
+<div id="status-tiles" style="margin-top:24px"></div>
 <div style="margin:10px 0"><a href="{base_path}/report-bug" style="background:#0088ff;color:#fff;padding:8px 16px;border-radius:4px;text-decoration:none">🐞 Report a Bug</a></div>
 <div id="result"></div>
 <br><a href="{base_path}/browse">📚 Browse</a> | <a href="{base_path}/openapi.json">📖 API</a> | <a href="{base_path}/swagger-ui/">🔧 Swagger</a>
@@ -420,6 +424,22 @@ fetch(basePath + '/api/whoami').then(r => r.json()).then(d => {{
     el.innerHTML = '✍️ not logged in — <a href="' + basePath + '/login">login</a> or <a href="' + basePath + '/account">create an account</a> to post';
   }}
 }}).catch(() => {{}});
+
+// Live status tiles: each panel is rendered by a .so tile under /tile/.
+// The mounts answer at /tile/<name>; a failure keeps the page, not the panel.
+const statusTiles = ['status-zos-plugin', 'status-pastebin-tiles', 'status-system-metrics', 'status-tmux-sessions'];
+for (const t of statusTiles) {{
+  const holder = document.createElement('div');
+  holder.className = 'nav';
+  holder.style.cssText = 'background:#1a1a1a;border-color:#0f0;padding:10px;margin-bottom:20px';
+  holder.innerHTML = '<p style="color:#777;margin:2px 0 0">loading ' + t + '…</p>';
+  document.getElementById('status-tiles').appendChild(holder);
+  fetch(basePath + '/tile/' + t).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(html => {{
+    holder.innerHTML = html;
+  }}).catch(() => {{
+    holder.innerHTML = '<p style="color:#777;margin:2px 0 0">' + t + ' unavailable</p>';
+  }});
+}}
 
 async function reportFailure(res) {{
   if (res.status === 401) {{

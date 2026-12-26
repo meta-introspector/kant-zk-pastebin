@@ -1065,6 +1065,281 @@ pub async fn api_publish_microsite(
     HttpResponse::Ok().json(out)
 }
 
+#[derive(Deserialize, Default)]
+pub struct MicrositeSlugQuery {
+    slug: Option<String>,
+}
+
+fn valid_microsite_slug(slug: &str) -> bool {
+    let s = slug.trim();
+    !s.is_empty()
+        && s.len() <= 64
+        && s.chars()
+            .next()
+            .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        && s.chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+}
+
+fn microsite_cf_queue_dir() -> std::path::PathBuf {
+    env::var("KANT_MICROSITE_CF_QUEUE")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|| std::path::PathBuf::from("/mnt/data3/kant/microsite-publish-queue"))
+}
+
+fn microsite_cf_base() -> String {
+    env::var("KANT_MICROSITE_CF_BASE")
+        .ok()
+        .map(|s| s.trim().trim_end_matches('/').to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "https://kant-zk-relay-wasm.jmikedupont2.workers.dev".to_string())
+}
+
+fn microsite_cf_url(slug: &str) -> String {
+    format!("{}/microsite/{}/", microsite_cf_base(), slug)
+}
+
+/// `POST /api/microsite/cf-publish` — queue a publish of the built microsite
+/// bundle to the Cloudflare Worker. The queue drain runs as the owner of the
+/// SOPS key and wrangler, since the pastebin service cannot read either.
+pub async fn api_microsite_cf_publish(body: web::Json<Value>) -> HttpResponse {
+    let body = body.into_inner();
+    let slug = body
+        .get("slug")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    if !valid_microsite_slug(slug) {
+        return HttpResponse::BadRequest()
+            .json(json!({ "ok": false, "error": "invalid microsite slug" }));
+    }
+    let root = match microsite_root() {
+        Ok(p) => p,
+        Err(e) => {
+            return HttpResponse::InternalServerError().json(json!({ "ok": false, "error": e }))
+        }
+    };
+    if read_microsite_manifest(&root, slug).is_none()
+        && !root.join(slug).join("index.html").is_file()
+    {
+        return HttpResponse::NotFound()
+            .json(json!({ "ok": false, "error": format!("unknown microsite: {slug}") }));
+    }
+    let queue = microsite_cf_queue_dir();
+    let done = queue.join("done");
+    if let Err(e) = std::fs::create_dir_all(&done) {
+        return HttpResponse::InternalServerError().json(json!({
+            "ok": false,
+            "error": format!("could not open microsite publish queue {}: {e}", queue.display())
+        }));
+    }
+    let suffix = format!("-{slug}.json");
+    if let Ok(rd) = std::fs::read_dir(&queue) {
+        for ent in rd.flatten() {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if ent.path().is_file() && name.ends_with(&suffix) {
+                return HttpResponse::Ok().json(json!({
+                    "ok": true,
+                    "queued": true,
+                    "slug": slug,
+                    "job": name,
+                    "cf_url": microsite_cf_url(slug),
+                    "status_url": format!("/api/microsite/cf-status?slug={slug}"),
+                }));
+            }
+        }
+    }
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let stem = format!("{now}-{slug}");
+    let job_path = queue.join(format!("{stem}.json"));
+    let tmp_path = queue.join(format!(".{stem}.json.tmp"));
+    let job = json!({
+        "slug": slug,
+        "action": "publish",
+        "queued_by": "microsite-button",
+    });
+    let text = serde_json::to_string_pretty(&job).unwrap_or_default() + "\n";
+    if let Err(e) = std::fs::write(&tmp_path, text) {
+        return HttpResponse::InternalServerError().json(json!({
+            "ok": false,
+            "error": format!("could not write microsite publish job: {e}")
+        }));
+    }
+    if let Err(e) = std::fs::rename(&tmp_path, &job_path) {
+        let _ = std::fs::remove_file(&tmp_path);
+        return HttpResponse::InternalServerError().json(json!({
+            "ok": false,
+            "error": format!("could not queue microsite publish job: {e}")
+        }));
+    }
+    HttpResponse::Ok().json(json!({
+        "ok": true,
+        "queued": true,
+        "slug": slug,
+        "job": format!("{stem}.json"),
+        "cf_url": microsite_cf_url(slug),
+        "status_url": format!("/api/microsite/cf-status?slug={slug}"),
+    }))
+}
+
+/// `GET /api/microsite/cf-status?slug=...` — whether a CF publish is pending,
+/// finished, or never ran, plus the drain's result when it has one.
+pub async fn api_microsite_cf_status(query: web::Query<MicrositeSlugQuery>) -> HttpResponse {
+    let slug = query.slug.as_deref().unwrap_or("").trim();
+    if !valid_microsite_slug(slug) {
+        return HttpResponse::BadRequest()
+            .json(json!({ "ok": false, "error": "invalid microsite slug" }));
+    }
+    let queue = microsite_cf_queue_dir();
+    let done = queue.join("done");
+    let suffix = format!("-{slug}.json");
+    if let Ok(rd) = std::fs::read_dir(&queue) {
+        for ent in rd.flatten() {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if ent.path().is_file() && name.ends_with(&suffix) {
+                return HttpResponse::Ok().json(json!({
+                    "ok": true,
+                    "state": "queued",
+                    "slug": slug,
+                    "job": name,
+                    "cf_url": microsite_cf_url(slug),
+                }));
+            }
+        }
+    }
+    let mut best: Option<(String, Value)> = None;
+    if let Ok(rd) = std::fs::read_dir(&done) {
+        for ent in rd.flatten() {
+            let name = ent.file_name().to_string_lossy().to_string();
+            if !ent.path().is_file() || !name.ends_with(&suffix) {
+                continue;
+            }
+            let Ok(text) = std::fs::read_to_string(ent.path()) else { continue };
+            let Ok(v) = serde_json::from_str::<Value>(&text) else { continue };
+            if best.as_ref().map(|(n, _)| name > *n).unwrap_or(true) {
+                best = Some((name, v));
+            }
+        }
+    }
+    match best {
+        Some((_, result)) => HttpResponse::Ok().json(json!({
+            "ok": true,
+            "state": "done",
+            "slug": slug,
+            "result": result,
+        })),
+        None => HttpResponse::Ok().json(json!({
+            "ok": true,
+            "state": "none",
+            "slug": slug,
+            "cf_url": microsite_cf_url(slug),
+        })),
+    }
+}
+
+/// `POST /api/microsite/sync-chats` — poll the microsite's room on its relay
+/// and archive the transcript via the Node chat-sync helper. The page also
+/// polls its own client before calling this, so chat stays readable even if
+/// the archive step fails.
+pub async fn api_microsite_sync_chats(body: web::Json<Value>) -> HttpResponse {
+    let body = body.into_inner();
+    let slug = body
+        .get("slug")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .unwrap_or("");
+    if !valid_microsite_slug(slug) {
+        return HttpResponse::BadRequest()
+            .json(json!({ "ok": false, "error": "invalid microsite slug" }));
+    }
+    let root = match microsite_root() {
+        Ok(p) => p,
+        Err(e) => {
+            return HttpResponse::InternalServerError().json(json!({ "ok": false, "error": e }))
+        }
+    };
+    if !root.join(slug).join("index.html").is_file() {
+        return HttpResponse::NotFound()
+            .json(json!({ "ok": false, "error": format!("unknown microsite: {slug}") }));
+    }
+    let node = env::var("KANT_MICROSITE_NODE")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "node".to_string());
+    let script = env::var("KANT_MICROSITE_SYNC_SCRIPT")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| {
+            env::var("KANT_MICROSITE_SCRIPT")
+                .ok()
+                .and_then(|s| {
+                    std::path::Path::new(&s)
+                        .parent()
+                        .map(|p| p.join("sync-microsite-chats.mjs").to_string_lossy().to_string())
+                })
+                .unwrap_or_else(|| "scripts/sync-microsite-chats.mjs".to_string())
+        });
+    let backend = env::var("KANT_MICROSITE_LOCAL_API")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "http://127.0.0.1:8090".to_string());
+    let output = tokio::process::Command::new(&node)
+        .arg(&script)
+        .arg("--slug")
+        .arg(slug)
+        .arg("--root")
+        .arg(&root)
+        .arg("--backend")
+        .arg(&backend)
+        .output()
+        .await;
+    let parsed = |text: &str| -> Option<Value> {
+        serde_json::from_str::<Value>(text.trim().lines().last().unwrap_or(""))
+            .ok()
+    };
+    match output {
+        Ok(o) if o.status.success() => {
+            let stdout = String::from_utf8_lossy(&o.stdout);
+            match parsed(&stdout) {
+                Some(v) if v.get("ok").and_then(Value::as_bool) != Some(false) => {
+                    HttpResponse::Ok().json(v)
+                }
+                Some(v) => HttpResponse::BadGateway().json(v),
+                None => HttpResponse::BadGateway().json(json!({
+                    "ok": false,
+                    "error": format!("chat sync answered unreadably: {}", stdout.trim())
+                })),
+            }
+        }
+        Ok(o) => {
+            let stdout = String::from_utf8_lossy(&o.stdout);
+            let stderr = String::from_utf8_lossy(&o.stderr);
+            let detail = parsed(&stdout).and_then(|v| v.get("error").and_then(Value::as_str).map(str::to_string))
+                .unwrap_or_else(|| {
+                    let err = stderr.trim();
+                    if err.is_empty() { stdout.trim().to_string() } else { err.to_string() }
+                });
+            HttpResponse::BadGateway().json(json!({
+                "ok": false,
+                "error": format!("chat sync failed: {detail}")
+            }))
+        }
+        Err(e) => HttpResponse::InternalServerError().json(json!({
+            "ok": false,
+            "error": format!("could not run chat sync ({node} {script}): {e}")
+        })),
+    }
+}
+
 pub async fn api_open_paste(
     ctrl: web::Data<Arc<Control>>,
     path: web::Path<(String, String)>,

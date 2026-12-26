@@ -70,3 +70,8 @@ ssl/
 
 # lake build output and fetched Lean packages
 /kant-p2p-lean/.lake/
+
+# Generated build output of scripts/build-cf-demo-site.mjs (rebuilt from web/ and scripts/).
+cloudflare/pastebin-demo/site/
+cloudflare/pastebin-demo/worker/pastebin_wasm.js
+cloudflare/pastebin-demo/worker/pastebin_wasm_bg.wasm

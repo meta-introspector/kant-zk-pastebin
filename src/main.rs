@@ -40,6 +40,7 @@ mod ipfs_tile;
 mod mesh;
 mod model;
 mod mutation_guard;
+mod omnisearch;
 mod plugin;
 mod plugin_fragment;
 mod plugins;
@@ -54,6 +55,7 @@ mod rooms;
 mod search;
 mod search_config;
 mod search_core;
+mod self_paste;
 mod search_sources;
 mod share;
 mod sheaf;
@@ -115,6 +117,34 @@ enum Commands {
     /// Store every web surface in the nginx tree as a paste, so a tile can be
     /// read, approved and launched like any other paste.
     SeedWebTiles(SeedWebTilesArgs),
+    /// Paste this release into a Kant pastebin: source archive, running binary,
+    /// and a release note with sha256 sums and links.
+    SelfPaste(SelfPasteArgs),
+}
+
+#[derive(Parser)]
+struct SelfPasteArgs {
+    /// Pastebin base URL to post to.
+    #[arg(long, default_value = "http://127.0.0.1:8124")]
+    base_url: String,
+    /// Public base URL for links in the release note (default: base_url).
+    #[arg(long)]
+    public_url: Option<String>,
+    /// Repository root to snapshot (default: current directory).
+    #[arg(long)]
+    repo: Option<String>,
+    /// Bearer token file (default: $KANT_AGENT_TOKEN or ~/.config/zos/user-token).
+    #[arg(long)]
+    token_file: Option<String>,
+    /// Do not upload the running executable.
+    #[arg(long)]
+    no_binary: bool,
+    /// Optional report paste URL to link from the release note.
+    #[arg(long)]
+    report_url: Option<String>,
+    /// Print one JSON object.
+    #[arg(long)]
+    json: bool,
 }
 
 #[derive(Parser)]
@@ -385,6 +415,19 @@ async fn run_cli(cli: Cli) -> Result<bool, String> {
         }
         Some(Commands::SeedWebTiles(args)) => {
             run_seed_web_tiles_cli(args).await?;
+            Ok(true)
+        }
+        Some(Commands::SelfPaste(args)) => {
+            self_paste::run(self_paste::Options {
+                base_url: args.base_url,
+                public_url: args.public_url,
+                repo: args.repo,
+                token_file: args.token_file,
+                no_binary: args.no_binary,
+                report_url: args.report_url,
+                json: args.json,
+            })
+            .await?;
             Ok(true)
         }
         None => Ok(false),
@@ -1478,6 +1521,9 @@ async fn main() -> std::io::Result<()> {
             .route("/api/rooms/posts", web::get().to(rooms::api_list_posts))
             .route("/api/rooms/{room}/publish", web::post().to(rooms::api_publish))
             .route("/api/microsite/publish", web::post().to(rooms::api_publish_microsite))
+            .route("/api/microsite/cf-publish", web::post().to(rooms::api_microsite_cf_publish))
+            .route("/api/microsite/cf-status", web::get().to(rooms::api_microsite_cf_status))
+            .route("/api/microsite/sync-chats", web::post().to(rooms::api_microsite_sync_chats))
             .route("/api/rooms/{room}/pastes", web::get().to(rooms::api_list_pastes))
             .route("/api/rooms/{room}/packages", web::post().to(rooms::api_publish_package))
             .route("/api/rooms/{room}/pastes/{id}", web::get().to(rooms::api_open_paste))
@@ -1674,6 +1720,13 @@ async fn main() -> std::io::Result<()> {
             )
             .route("/api/search", web::get().to(handlers::api_search))
             .route("/search", web::get().to(handlers::search_page))
+            // OmniSearch: every tile/website via /api/search when implemented,
+            // otherwise HTML-page fallback, under a committed cost plan with a
+            // SPARQL leg.
+            .route("/api/omnisearch", web::get().to(omnisearch::api))
+            .route("/api/omnisearch/plan/{plan_id}", web::get().to(omnisearch::plan))
+            .route("/omnisearch", web::get().to(omnisearch::page))
+            .route("/tile/omnisearch", web::get().to(omnisearch::page))
             .route(
                 "/api/search-results-bundle",
                 web::post().to(handlers::api_search_results_bundle),

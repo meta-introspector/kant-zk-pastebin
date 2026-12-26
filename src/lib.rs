@@ -53,6 +53,9 @@ pub mod mcp_server;
 pub mod model;
 pub mod modes;
 pub mod ooda;
+// OmniSearch: tile/website search API + HTML fallback under a committed cost
+// plan, with a SPARQL leg. The UI is /omnisearch and /tile/omnisearch.
+pub mod omnisearch;
 // handlers.rs renders paste sections as sheaf sections; the implementation is
 // here rather than in the erdfa-publish crate because that crate is not on this
 // machine's registry mirror (see Cargo.toml).

@@ -112,7 +112,7 @@ if (!window.goapTile) {
     };
     if (goapBases[bp]) { resolve(goapBases[bp]); return; }
     var local = (bp || '').replace(/\/$/, '') + '/goap';
-    fetch(local + '/api/health')
+    fetch(local + '/api/state')
       .then(function (r) {
         if (!r.ok) { throw new Error('HTTP ' + r.status); }
         goapBases[bp] = local;

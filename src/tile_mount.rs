@@ -409,21 +409,54 @@ struct LoadedLibrary {
     /// unlinked without disturbing the mapping, so a copy is removed once
     /// nothing answers from it and the code already running is unaffected.
     copy: Option<PathBuf>,
+    /// Optional ZOS plugin predicates probed at load time.
+    has_search: bool,
+    has_find: bool,
+    has_index: bool,
 }
 
 impl LoadedLibrary {
     fn load(path: &str, stamp: Option<FileStamp>) -> Result<Self, String> {
+        let probe_predicates = |lib: &libloading::Library| -> (bool, bool, bool) {
+            let has_search = unsafe {
+                lib.get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_search")
+            }
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+            let has_find = unsafe {
+                lib.get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_find")
+            }
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+            let has_index = unsafe {
+                lib.get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_index")
+            }
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+            (has_search, has_find, has_index)
+        };
+
         // Load a copy, not the mount's own path: an in-place rewrite keeps the
         // inode, and dlopen would return the library that is already mapped —
         // the restart-until-now behaviour this replaces.
         if let Some(copy) = content_copy(Path::new(path)) {
             match unsafe { libloading::Library::new(&copy) } {
                 Ok(lib) => {
+                    let (has_search, has_find, has_index) = probe_predicates(&lib);
+                    if has_search || has_find || has_index {
+                        log::info!(
+                            "ZOS plugin {} predicates: search={} find={} index={}",
+                            path, has_search, has_find, has_index
+                        );
+                    }
                     return Ok(Self {
                         stamp,
                         lib: Arc::new(lib),
                         copy: Some(copy),
-                    })
+                        has_search,
+                        has_find,
+                        has_index,
+                    });
                 }
                 Err(error) => {
                     log::warn!("tile copy {:?} did not load: {error}", copy);
@@ -436,10 +469,14 @@ impl LoadedLibrary {
         // in place will not be seen until this entry is dropped.
         let lib = unsafe { libloading::Library::new(path) }
             .map_err(|error| format!("load {path}: {error}"))?;
+        let (has_search, has_find, has_index) = probe_predicates(&lib);
         Ok(Self {
             stamp,
             lib: Arc::new(lib),
             copy: None,
+            has_search,
+            has_find,
+            has_index,
         })
     }
 }
@@ -487,6 +524,20 @@ fn content_copy_in(dir: &Path, path: &Path) -> Option<PathBuf> {
 }
 
 impl MountTable {
+    /// The first loaded ZOS plugin library that declares the search
+    /// predicate. `/api/search` uses this to route a search to a ZOS
+    /// plugin that can answer it.
+    pub fn zos_search_library(&self) -> Option<Arc<libloading::Library>> {
+        if let Ok(libraries) = self.libraries.lock() {
+            for (_, loaded) in libraries.iter() {
+                if loaded.has_search {
+                    return Some(Arc::clone(&loaded.lib));
+                }
+            }
+        }
+        None
+    }
+
     /// Discover from `KANT_TILE_MOUNTS` (colon-separated), defaulting to
     /// `./tiles/mounts` when that directory exists, then add one mount per web
     /// surface in the nginx tree.
@@ -682,6 +733,9 @@ impl MountTable {
                     stamp: library.stamp,
                     lib: Arc::clone(&library.lib),
                     copy: library.copy.clone(),
+                    has_search: library.has_search,
+                    has_find: library.has_find,
+                    has_index: library.has_index,
                 });
             }
         }
@@ -805,6 +859,11 @@ fn load_mount(path: &Path) -> Result<Mount, String> {
             } else {
                 &["tile_ping", "tile_render", "tile_free_result"]
             };
+            let optional_predicates: &[&str] = if op.is_some() {
+                &["zos_plugin_has_search", "zos_plugin_has_find", "zos_plugin_has_index"]
+            } else {
+                &[]
+            };
             match unsafe { libloading::Library::new(path) } {
                 Ok(library) => {
                     let missing: Vec<&str> = required
@@ -815,6 +874,22 @@ fn load_mount(path: &Path) -> Result<Mount, String> {
                         })
                         .collect();
                     if missing.is_empty() {
+                        let available_predicates: Vec<&str> = optional_predicates
+                            .iter()
+                            .copied()
+                            .filter(|symbol| unsafe {
+                                library
+                                    .get::<unsafe extern "C" fn() -> i32>(symbol.as_bytes())
+                                    .is_ok()
+                            })
+                            .collect();
+                        if !available_predicates.is_empty() {
+                            log::info!(
+                                "ZOS plugin {} supports optional predicates: {}",
+                                path,
+                                available_predicates.join(", ")
+                            );
+                        }
                         None
                     } else {
                         Some(format!(
@@ -947,6 +1022,72 @@ fn render_cdylib(
     }
 }
 
+/// CPU time in clock ticks from /proc/self/stat (fields 14/15; the clock is
+/// typically 100 Hz). Returns (user_ticks, system_ticks).
+fn proc_cpu_time() -> (u64, u64) {
+    let stat = match std::fs::read_to_string("/proc/self/stat") {
+        Ok(stat) => stat,
+        Err(_) => return (0, 0),
+    };
+    // The comm field can contain spaces/parens; the state starts after the
+    // last ')'.
+    let rest = match stat.rfind(')') {
+        Some(index) => &stat[index + 1..],
+        None => return (0, 0),
+    };
+    let fields: Vec<&str> = rest.split_whitespace().collect();
+    // After the comm, the fields are state (field 3) onward: utime is
+    // field 14 -> index 11, stime is field 15 -> index 12.
+    if fields.len() < 13 {
+        return (0, 0);
+    }
+    let utime: u64 = fields[11].parse().unwrap_or(0);
+    let stime: u64 = fields[12].parse().unwrap_or(0);
+    (utime, stime)
+}
+
+/// Resident set size in kB from /proc/self/status (`VmRSS:`).
+fn proc_rss_kb() -> u64 {
+    match std::fs::read_to_string("/proc/self/status") {
+        Ok(status) => {
+            for line in status.lines() {
+                if let Some(rest) = line.strip_prefix("VmRSS:") {
+                    let trimmed = rest.trim();
+                    return trimmed
+                        .strip_suffix(" kB")
+                        .and_then(|value| value.trim().parse::<u64>().ok())
+                        .unwrap_or(0);
+                }
+            }
+            0
+        }
+        Err(_) => 0,
+    }
+}
+
+/// Wall-clock time, CPU time (user+system, in clock ticks) and RSS delta
+/// across an FFI call. Logs what a ZOS plugin invocation cost in the host.
+fn measure_plugin_invoke(
+    op: &str,
+    start: std::time::Instant,
+    utime_before: u64,
+    stime_before: u64,
+    rss_before: u64,
+) {
+    let elapsed = start.elapsed();
+    let (cpu_ut, cpu_st) = proc_cpu_time();
+    let cpu_ticks = cpu_ut.saturating_sub(utime_before) + cpu_st.saturating_sub(stime_before);
+    let rss_after = proc_rss_kb();
+    log::debug!(
+        "ZOS plugin invoke measured: op={op} wall_ms={} cpu_ticks={} cpu_us={} rss_kb={} delta_kb={}",
+        elapsed.as_millis(),
+        cpu_ticks,
+        cpu_ticks * 10,
+        rss_after,
+        rss_after.saturating_sub(rss_before),
+    );
+}
+
 /// The plugin ABI: `zos_plugin_init(config)`, `zos_plugin_invoke(handle, op,
 /// json)`, `zos_plugin_free_string`, `zos_plugin_destroy`.
 ///
@@ -988,11 +1129,40 @@ fn render_plugin(
             .get(b"zos_plugin_free_string")
             .map_err(|error| format!("zos_plugin_free_string: {error}"))?;
 
+        // Probe for optional ZOS plugin predicates: search, find, index
+        let has_search: bool = library
+            .get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_search")
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+        let has_find: bool = library
+            .get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_find")
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+        let has_index: bool = library
+            .get::<unsafe extern "C" fn() -> i32>(b"zos_plugin_has_index")
+            .map(|sym| unsafe { sym() != 0 })
+            .unwrap_or(false);
+
+        log::debug!(
+            "ZOS plugin predicates: search={} find={} index={}",
+            has_search, has_find, has_index
+        );
+
         let handle = init(config.as_ptr());
         if handle.is_null() {
             return Err("zos_plugin_init returned null".to_string());
         }
+        let (utime_before, stime_before) = proc_cpu_time();
+        let rss_before = proc_rss_kb();
+        let invoke_start = std::time::Instant::now();
         let answer = invoke(handle, operation.as_ptr(), request.as_ptr());
+        measure_plugin_invoke(
+            &*operation.to_string_lossy(),
+            invoke_start,
+            utime_before,
+            stime_before,
+            rss_before,
+        );
         let text = if answer.is_null() {
             None
         } else {
