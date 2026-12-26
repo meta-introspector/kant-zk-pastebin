@@ -159,5 +159,10 @@ const index = {
   tapes: indexTapes,
 };
 fs.writeFileSync(path.join(outDir, "tapes.json"), JSON.stringify(index, null, 2) + "\n");
+// The wasm runtime page lives at /source/wasm/ (index.html inside the tape dir).
+for (const [src, dst] of [["web/wasm-runtime.html", "index.html"], ["web/wasm-view.js", "wasm-view.js"]]) {
+  const from = path.join(repo, src);
+  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(outDir, dst));
+}
 console.log("wasm tapes: " + indexTapes.length + " tapes, " + totalModules + " unique modules, " + totalBytes + " bytes");
 for (const t of indexTapes) console.log("  " + t.id + ": " + t.modules + " modules (scanned " + t.source_files + ")");

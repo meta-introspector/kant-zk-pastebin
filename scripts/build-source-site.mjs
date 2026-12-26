@@ -259,7 +259,7 @@ const site = {
   generated_at: new Date().toISOString(),
   public_base: publicBase,
   git: { url: gitUrl, clone: gitClone, static_clone: staticGitClone, branch: gitBranch, static_branch: "main" },
-  wasm_runtime: "/source/wasm-runtime",
+  wasm_runtime: "/source/wasm/",
   wasm_tapes: "/source/wasm/tapes.json",
   report_url: reportUrl || null,
   release_url: releaseUrl || null,
@@ -311,7 +311,7 @@ ${rows}
 const linkLine = [
   `<a href="${esc(gitUrl)}">git repo</a>`,
   `<a href="/source/git/kant-zk-pastebin">static git</a>`,
-  `<a href="/source/wasm-runtime">wasm runtime</a>`,
+  `<a href="/source/wasm/">wasm runtime</a>`,
   `<a href="/source/wasm/tapes.json">wasm tapes</a>`,
   reportUrl ? `<a href="${esc(reportUrl)}">report</a>` : "",
   releaseUrl ? `<a href="${esc(releaseUrl)}">release note</a>` : "",
@@ -473,7 +473,7 @@ async function showFile(path, cid) {
       tester.hidden = false;
       $("rust-editor").value = text;
       testerReset();
-      setTesterStatus("ready · " + text.split("\n").length + " lines", "");
+      setTesterStatus("ready · " + text.split("\\n").length + " lines", "");
     } else {
       tester.hidden = true;
     }
@@ -551,8 +551,8 @@ async function testerLoadBytes(bytes, label) {
     return;
   }
   const sha = await sha256Hex(bytes);
-  $("tester-view").textContent = label + "\n" + bytes.length + " bytes" + (sha ? " · sha256 " + sha : "") + "\n\n" +
-    formatWasmInfo(info) + "\n\n" + disassemble(bytes);
+  $("tester-view").textContent = label + "\\n" + bytes.length + " bytes" + (sha ? " · sha256 " + sha : "") + "\\n\\n" +
+    formatWasmInfo(info) + "\\n\\n" + disassemble(bytes);
   $("tester-trace").textContent = "(loading tracer…)";
   try {
     testerTracer = await createTracer(bytes);
@@ -599,7 +599,7 @@ async function testerCompile() {
     let data;
     try { data = await res.json(); } catch { data = { ok: false, error: "HTTP " + res.status }; }
     if (!res.ok || !data.ok) {
-      const detail = (data.error || ("HTTP " + res.status)) + (data.stderr ? "\n" + data.stderr : "");
+      const detail = (data.error || ("HTTP " + res.status)) + (data.stderr ? "\\n" + data.stderr : "");
       box.hidden = false;
       box.textContent = detail.trim();
       setTesterStatus("compile failed", "bad");
@@ -608,7 +608,7 @@ async function testerCompile() {
     const bytes = b64ToBytes(data.wasm_base64);
     if (data.stderr && data.stderr.trim()) {
       box.hidden = false;
-      box.textContent = "rustc warnings:\n" + data.stderr.trim();
+      box.textContent = "rustc warnings:\\n" + data.stderr.trim();
     }
     await testerLoadBytes(bytes, "compiled Rust -> wasm32 (cdylib), " + (data.ms ?? "?") + " ms");
   } catch (e) {
@@ -837,7 +837,6 @@ for (const rel of closure("kant-net.mjs")) {
 }
 // Shared wasm parser/disassembler/tracer and the wasm runtime page.
 fs.copyFileSync(path.join(repo, "web/wasm-view.js"), path.join(outDir, "wasm-view.js"));
-fs.copyFileSync(path.join(repo, "web/wasm-runtime.html"), path.join(outDir, "wasm-runtime"));
 
 console.log(`built source site: ${path.relative(process.cwd(), outDir)}/`);
 console.log(`  version ${version} commit ${commit}`);
