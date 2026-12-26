@@ -6,9 +6,10 @@
 # Builds a one-commit bare snapshot of HEAD and makes it servable over git's
 # dumb HTTP protocol (git update-server-info): HEAD, info/refs,
 # objects/info/packs, objects/pack/*.pack + *.idx. The bare repo is written to
-#   <out>/kant-zk-pastebin.git
-# so the Worker serves it at /source/git/kant-zk-pastebin.git and
-#   git clone https://ipfs-public.jmikedupont2.workers.dev/source/git/kant-zk-pastebin.git
+#   <out>/kant-zk-pastebin
+# (no .git suffix: Cloudflare Workers assets do not serve directories whose
+# name ends in .git) so the Worker serves it at /source/git/kant-zk-pastebin and
+#   git clone https://ipfs-public.jmikedupont2.workers.dev/source/git/kant-zk-pastebin
 # works with no server-side git process.
 #
 # Why a snapshot: the branch history pack is ~450 MiB (larger than a Worker
@@ -49,10 +50,10 @@ git branch main HEAD 2>/dev/null || true
 git symbolic-ref HEAD refs/heads/main
 git update-server-info
 
-rm -rf "$out_abs/kant-zk-pastebin.git"
-cp -a "$tmp/kant-zk-pastebin.git" "$out_abs/kant-zk-pastebin.git"
-rm -f "$out_abs/kant-zk-pastebin.git/description"
-gbk="$out_abs/kant-zk-pastebin.git"
+rm -rf "$out_abs/kant-zk-pastebin"
+cp -a "$tmp/kant-zk-pastebin.git" "$out_abs/kant-zk-pastebin"
+rm -f "$out_abs/kant-zk-pastebin/description"
+gbk="$out_abs/kant-zk-pastebin"
 size="$(du -sk "$gbk" | awk '{print $1}')"
 pack="$(find "$gbk/objects/pack" -name '*.pack' -printf '%s\n' 2>/dev/null | sort -n | tail -1)"
 pack="${pack:-0}"

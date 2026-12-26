@@ -36,7 +36,8 @@ const releaseUrl = flag("--release-url", "");
 const gitUrl = flag("--git-url", "https://github.com/meta-introspector/kant-zk-pastebin");
 const gitClone = flag("--git-clone", "https://github.com/meta-introspector/kant-zk-pastebin.git");
 const gitBranch = flag("--branch", "buffy/pastebin-long-jobs");
-const staticGitClone = publicBase + "/source/git/kant-zk-pastebin.git";
+const staticGitClone = publicBase + "/source/git/kant-zk-pastebin";
+const wasmCompileUrl = "https://solana.solfunmeme.com/wasm-compile/compile";
 
 function readVersion() {
   const toml = fs.readFileSync(path.join(repo, "Cargo.toml"), "utf8");
@@ -309,7 +310,7 @@ ${rows}
 
 const linkLine = [
   `<a href="${esc(gitUrl)}">git repo</a>`,
-  `<a href="/source/git/kant-zk-pastebin.git">static git</a>`,
+  `<a href="/source/git/kant-zk-pastebin">static git</a>`,
   `<a href="/source/wasm-runtime">wasm runtime</a>`,
   `<a href="/source/wasm/tapes.json">wasm tapes</a>`,
   reportUrl ? `<a href="${esc(reportUrl)}">report</a>` : "",
@@ -391,7 +392,7 @@ const html = `<!doctype html>
 
   <section class="card" id="wasm-tester" hidden>
     <h2>Wasm tester <span class="meta" id="tester-status"></span></h2>
-    <p class="meta">This is a Rust file. Edit it, compile to wasm32, then view and trace the wasm in this page. Compile runs rustc on the host through <code>/source/api/compile</code>; the wasm bytes come back here to be loaded, viewed, and traced.</p>
+    <p class="meta">This is a Rust file. Edit it, compile to wasm32, then view and trace the wasm in this page. Compile posts this Rust source to the host rustc service (<code>${wasmCompileUrl}</code>); the wasm bytes come back here to be loaded, viewed, and traced.</p>
     <textarea id="rust-editor" rows="16" spellcheck="false" aria-label="Rust source"></textarea>
     <div class="row" style="margin:.6rem 0">
       <button type="button" id="compile-btn">Compile to wasm</button>
@@ -590,7 +591,7 @@ async function testerCompile() {
   box.hidden = true;
   setTesterStatus("compiling to wasm32…", "warn");
   try {
-    const res = await fetch("/source/api/compile", {
+    const res = await fetch("${wasmCompileUrl}", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ code }),
