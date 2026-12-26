@@ -593,6 +593,18 @@ export async function createTracer(input, opts = {}) {
     }
   }
   emit("load", "instantiated " + info.bytes + " bytes; exports: " + Object.keys(instance.exports || {}).join(", "));
+  function coerceArgs(name, args) {
+    const exp = info.exports.find((e) => e.kind === "func" && e.name === name);
+    if (!exp) return args;
+    const f = info.funcList.find((x) => x.idx === exp.index);
+    if (!f || !f.params) return args;
+    return args.map((a, i) => {
+      const t = f.params[i];
+      if (t === "i64") return typeof a === "bigint" ? a : BigInt(Math.trunc(Number(a)));
+      if ((t === "i32" || t === "f32" || t === "f64") && typeof a === "bigint") return Number(a);
+      return a;
+    });
+  }
   return {
     info,
     trace,
@@ -603,7 +615,7 @@ export async function createTracer(input, opts = {}) {
     call(name, args = []) {
       const fn = wrapped.get(name) || instance.exports[name];
       if (!fn) throw new Error("no export named " + name);
-      return fn(...args);
+      return fn(...coerceArgs(name, args));
     },
     traceText() {
       return trace.map((t) => "#" + String(t.seq).padStart(3, "0") + " [" + t.kind + "] " + t.text).join("\n");

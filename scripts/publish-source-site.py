@@ -246,10 +246,19 @@ def verify(site_dir: pathlib.Path, site: dict, cf_url: str, deadline_s: int = 12
     if status != 200 or b"Kant pastebin" not in body:
         die(f"/source/: HTTP {status}, {len(body)} bytes")
     for asset in ("site.json", "kant-net.js", "kantzk.js", "index.html"):
-        st, got, hdrs = wait_for(f"{cf_url}/source/{asset}")
+        local = (site_dir / asset).read_bytes()
+        st, got, hdrs = 0, b"", {}
+        # A fresh deploy can still answer from an edge cache for a few seconds;
+        # retry until the live bytes match the local asset or the deadline ends.
+        while True:
+            st, got, hdrs = wait_for(f"{cf_url}/source/{asset}")
+            if st == 200 and got == local:
+                break
+            if time.time() - start >= deadline_s:
+                break
+            time.sleep(2)
         if st != 200:
             die(f"/source/{asset}: HTTP {st}")
-        local = (site_dir / asset).read_bytes()
         if got != local:
             die(f"/source/{asset}: bytes do not match local {len(got)} vs {len(local)}")
         if asset.endswith(".js") and "javascript" not in hdrs.get("Content-Type", "").lower():
