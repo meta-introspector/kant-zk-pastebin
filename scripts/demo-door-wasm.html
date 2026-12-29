@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZOS Door WASM Demo</title>
+<style>
+  body {font-family:Arial,Helvetica,sans-serif;margin:20px;background:#f5f7fa;color:#222;}
+  h1 {color:#1a237e; margin-bottom:10px;}
+  .container {max-width:800px; margin:auto;}
+  .section {background:#fff; padding:20px; margin:20px 0; border-radius:8px; border:1px solid #e0e7ff;}
+  .btn {display:inline-block; margin:6px; padding:8px 16px; background:#1a237e; color:white; border:none; border-radius:6px; cursor:pointer; font-size:0.9em;}
+  .btn:hover {background:#0d175a;}
+  .log {background:#e3f2fd; padding:10px; border:1px solid #bbdefy; margin-top:10px; white-space:pre-wrap; max-height:300px; overflow:auto; font-family:monospace;}
+  code {background:#f0f0f0; padding:2px 4px; border-radius:3px;}
+</style>
+</head>
+<body>
+<h1>ZOS Door WASM Demo</h1>
+
+<div class="container">
+  <div class="section">
+    <h3>1. WASM Tile Build</h3>
+    <p>The <code>door-wasm</code> tile was compiled to <code>wasm32-unknown-unknown</code>:</p>
+    <pre>/mnt/data2/pastebin-tile-pages/tiles/door-wasm/target/wasm32-unknown-unknown/release/door_wasm.wasm (94KB)</pre>
+    <p>Built with: <code>cargo build --target wasm32-unknown-unknown --release</code></p>
+    <p>C ABI exports: <code>door_alloc</code>, <code>door_free</code>, <code>door_render</code>, <code>spec_lines</code>, <code>guess_type</code>, <code>put</code></p>
+  </div>
+
+  <div class="section">
+    <h3>2. Run the Control Plane</h3>
+    <p>The tiles-control HTTP server serves the management panel:</p>
+    <pre>node /mnt/data2/pastebin-tile-pages/scripts/tiles-control.mjs</pre>
+    <p>Then open: <a href="http://127.0.0.1:8095" target="_blank">http://127.0.0.1:8095</a></p>
+    <button class="btn" onclick="startServer()">Start tiles-control server</button>
+  </div>
+
+  <div class="section">
+    <h3>3. Demo — Door Rendering</h3>
+    <p>The door tile renders ASCII-art doors from spec + page text:</p>
+    <textarea id="spec" rows="2" cols="80" style="width:100%; margin:8px 0;">{"origin":"default","renderer":"source"}</textarea><br>
+    <textarea id="page" rows="3" cols="80" style="width:100%; margin:8px 0;"># Welcome to ZOS</textarea>
+    <button class="btn" onclick="demoDoorRender()">Render via Tile</button>
+    <button class="btn" style="margin-left:8px;">Load control panel</button>
+  </div>
+
+  <div class="section">
+    <h3>4. Output</h3>
+    <div class="log" id="output">Ready — click "Render via Tile" or start the control plane.</div>
+  </div>
+</div>
+
+<script>
+async function startServer() {
+  // Note: auto-start requires Node.js + the tiles-control binary
+  window.open('http://127.0.0.1:8095', '_blank');
+  document.getElementById('output').textContent = 'Opening control panel at http://127.0.0.1:8095';
+}
+
+function demoDoorRender() {
+  const spec = document.getElementById('spec').value;
+  const page = document.getElementById('page').value;
+  document.getElementById('output').textContent = 
+    'Spec: ' + spec + '\n' +
+    'Page: ' + page + '\n' +
+    'Would send to tiles-control API: POST /api/build';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ZOS Tile Demo — Door WASM Microsite</title>
+<style>
+  body {font-family:Arial,Helvetica,sans-serif;margin:20px;background:#f5f7fa;color:#222;}
+  h1,h2 {color:#1a237e;margin-bottom:10px;}
+  .section {background:#fff;padding:20px;margin-bottom:20px;border-radius:8px;border:1px solid #e0e7ff;}
+  .btn {display:inline-block;margin:6px;padding:8px 16px;background:#1a237e;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.9em;}
+  .btn:hover {background:#0d175a;}
+  .log {background:#e3f2fd;padding:10px;border:1px solid #bbdefy;margin-top:10px;max-height:400px;overflow:auto;font-family:monospace;white-space:pre-wrap;line-height:1.4;}
+  .muted {color:#555;font-size:0.9em;}
+  .card {background:#f9fbfd;padding:15px;margin:10px 0;border-radius:6px;border:1px solid #dde5f0;}
+  pre {margin:0;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<h1>ZOS Tile Demo — Door WASM Microsite</h1>
+<p>This microsite demonstrates the <code>door-wasm</code> tile via the ZOS tile control plane.</p>
+
+<div class="section">
+  <h2 class="section-title">1. Build & Tiles Status</h2>
+  <button class="btn" onclick="runCmd('nix build -f /mnt/data2/pastebin-tile-pages/tiles.nix tiles-all && ls /nix/store/*-kant-pastebin-tiles/lib/')">Build tiles-all</button>
+  <button class="btn" onclick="runCmd('ls /etc/pastebin-tiles/lib/')">List installed tiles</button>
+</div>
+
+<div class="section">
+  <h2 class="section-title">2. Door WASM Build</h2>
+  <p>The <code>door-wasm</code> tile renders ASCII-art doors from spec + page text.</p>
+  <p>C ABI exports: <code>door_alloc</code>, <code>door_free</code>, <code>door_render</code>, <code>spec_lines</code>, <code>guess_type</code>, <code>put</code>.</p>
+  <p>For wasm32 build: configure <code>.cargo/config.toml</code> with <code>[target.wasm32-unknown-unknown]</code>.</p>
+</div>
+
+<div class="section">
+  <h2 class="section-title">3. Render a Door</h2>
+  <p>Enter a <strong>spec</strong> (JSON/query strings) and optional <strong>page text</strong>, then render via the tile.</p>
+
+  <div style="margin:20px 0;">
+    <label>Spec (JSON/query format, e.g. <code>{"origin":"default","renderer":"source"}</code>):</label><br>
+    <textarea id="spec" rows="2" cols="80" style="width:100%;margin:6px 0;">{"origin":"default","renderer":"source"}</textarea>
+  </div>
+  <div style="margin:20px 0;">
+    <label>Page text (HTML/markdown, optional):</label><br>
+    <textarea id="page" rows="3" cols="80" style="width:100%;margin:6px 0;"># Hello Door</textarea>
+  </div>
+  <button class="btn" onclick="renderDoor()" style="width:100%;">Render Door via Tile</button>
+  <button class="btn" onclick="renderDoorWASM()" style="width:100%;margin-top:8;">Render via WASM (setup .cargo/config.toml first)</button>
+</div>
+
+<div class="card" style="margin-top:20px;">
+  <h3>Door Render Output:</h3>
+  <pre id="output" style="white-space:pre-wrap;">No render yet — enter spec/page and click Render.</pre>
+</div>
+
+<div class="section" style="margin-top:20px;">
+  <h2 class="section-title">4. Controls & Info</h2>
+  <button class="btn" onclick="fetch('/mnt/data2/pastebin-tile-pages/scripts/tiles-control.mjs')">Start control plane server (port 8095)</button>
+  <p class="muted">Then open: <code>http://127.0.0.1:8095</code></p>
+  <button class="btn" onclick="fetch('/etc/pastebin-tiles/env.sh')">Show TILES_DIR / TILE_CHROOTS</button>
+  <p class="muted">Env vars needed by the pastebin service.</p>
+</div>
+
+<script>
+function renderDoor() {
+  const specText = document.getElementById('spec').value;
+  const pageText = document.getElementById('page').value;
+  // POST to the tile discovery/mechanism via the pastebin service
+  // For demo, just show what would be sent
+  const payload = { spec: specText, page: pageText };
+  fetch('/tile/microsite-publish/page?slug=demo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.text())
+  .then(t => document.getElementById('output').textContent = t)
+  .catch(e => document.getElementById('output').textContent = 'Error: ' + e.message);
+}
+
+function renderDoorWASM() {
+  document.getElementById('output').textContent = 'WASM render requires: ' +
+    '1. Build door-wasm with --target wasm32-unknown-unknown' +
+    '2. Load .wasm via WebAssembly.instantiate()' +
+    '3. Call FFI: door_alloc/door_free/door_render';
+}
+
+function runCmd(cmd) {
+  window.prompt('Run this command and paste output:', cmd);
+}
+</script>
+</body>
+</html>

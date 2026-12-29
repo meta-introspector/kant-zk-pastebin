@@ -1,0 +1,26 @@
+name = "zos-nora-site"
+compatibility_date = "2026-12-28"
+pages_build_output_dir = "dist"
+
+[env.production]
+name = "zos-nora-site"
+compatibility_date = "2026-12-28"
+
+# KV namespaces for quota tracking and package index
+[[kv_namespaces]]
+binding = "QUOTA"
+id = "zos-nora-quota"
+
+[[kv_namespaces]]
+binding = "PACKAGES"
+id = "zos-nora-packages"
+
+# Durable Object for relay rooms
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "Room" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["Room"]

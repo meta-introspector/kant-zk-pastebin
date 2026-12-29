@@ -1,0 +1,19 @@
+{
+  "name": "zos-nora-static-site",
+  "version": "1.0.0",
+  "description": "Nora static site with client-side WASM packages, IPFS/Cloudflare delivery, and multi-backend WASM worker",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build-site.js",
+    "publish:nora": "node scripts/publish-nora.js",
+    "publish:cloudflare": "wrangler pages deploy dist --project-name zos-nora-site",
+    "publish:worker": "wrangler deploy --name zos-nora-worker",
+    "dev": "npx wrangler pages dev dist --port 8787"
+  },
+  "dependencies": {
+    "ipfs-http-client": "^60.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}

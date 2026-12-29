@@ -1,0 +1,2 @@
+[target.wasm32-unknown-unknown]
+linker = "/nix/store/1g02802lpaj3xi1ndr8krmn309cwrzin-lld-23.1.7/bin/lld"

@@ -5,9 +5,10 @@ After=network.target
 [Service]
 Type=simple
 WorkingDirectory=/mnt/data1/kant/pastebin
-ExecStart=/nix/store/yj5xsj7yhp14z5hlmygkha1fa4zri4bi-kant-pastebin-0.1.0/bin/kant-pastebin
-Restart=always
-RestartSec=10
+ExecStart=/nix/store/4vpfwqs0kzpx1qq7z84kl6p871lhx4wl-bundle/bin/kant-pastebin
+Restart=no
+ExecReload=/bin/systemctl --user restart kant-pastebin.service
+RestartSec=0
 Environment="BIND_ADDR=127.0.0.1:8090"
 Environment="UUCP_SPOOL=/mnt/data1/spool/uucp/pastebin"
 Environment="BASE_PATH=/pastebin"
@@ -16,6 +17,8 @@ Environment="NFT_DIR=/mnt/data1/time-2026/03-march/13/nft_enriched"
 Environment="ENRICH_PIPELINE=/mnt/data1/time-2026/03-march/09/mmgroup-rust/enrich-qid.sh"
 Environment="RUST_LOG=info"
 Environment="PATH=/home/mdupont/.nix-profile/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="TILES_DIR=/nix/store/iq6x483fpq46v96y89fjy062z9j28b3k-kant-pastebin-tiles/lib"
+Environment="TILE_CHROOTS=approval-graph-tile:/nix/store/w035x3zm3f5gglsgcjg6rpaz7kx38fs3-chroot-approval-graph-tile:/lib/libapproval-graph-tile.so,da51-orbifold-tile:/nix/store/36qk37s81z0sygm6a1340c3r5pd7n2rx-chroot-da51-orbifold-tile:/lib/libda51-orbifold-tile.so,ipld-query-tile:/nix/store/x53arqiv6dxsc5v5lyyh1x1wm7rwpg2a-chroot-ipld-query-tile:/lib/libipld-query-tile.so,org-tile:/nix/store/llhxg313gd77f88xhs2lrgd6cli2sv5h-chroot-org-tile:/lib/liborg-tile.so,sparql-query-tile:/nix/store/gicx8f9x7malzp089as6kxpx9544g1nl-chroot-sparql-query-tile:/lib/libsparql-query-tile.so,vaicu-task-tile:/nix/store/4gfrkpyb8gvfzd1r8f1mbg64s0qzi0yr-chroot-vaicu-task-tile:/lib/libvaicu-task-tile.so,door-wasm:/nix/store/dm0kl51aw9dbbxvhqh9cbdaxljhsdjaa-chroot-door-wasm:/lib/libdoor-wasm.so,obscura-door:/nix/store/a51rgf80z55vjgfrla3jlgn974k89yhn-chroot-obscura-door:/lib/libobscura-door.so,tiles-control:/nix/store/ngvrhwcv10d7mrihhxywlylq7j9vchgq-chroot-tiles-control:/lib/libtiles-control.so"
 
 [Install]
 WantedBy=default.target
