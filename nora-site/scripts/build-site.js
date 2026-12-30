@@ -2,13 +2,16 @@
 /* build-site.js — Build the ZOS Nora Static Site
  *
  * Generates:
- *   dist/index.html        main site (package list + WASM worker)
+ *   dist/index.html        main site (package list + WASM worker demo)
  *   dist/packages.json     package list from nora registry + IPFS CIDs
- *   dist/assets/*.wasm     client-side WASM packages
+ *   dist/assets/*.wasm     client-side WASM packages (including door.wasm)
  *   dist/worker.js         WASM worker (quota + ipfs/iroh/torrent/git backends)
  *   dist/manifest.json     site manifest
  *
  * Usage: node scripts/build-site.js
+ *
+ * To also deploy the Cloudflare door-worker, run:
+ *   npx wrangler deploy --config wrangler-door.toml
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -17,19 +20,19 @@ const crypto = require('node:crypto');
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const ASSETS = path.join(DIST, 'assets');
-const NORA_STORAGE = '/mnt/data1/nora/storage/cargo';
-const TILE_WASM = '/mnt/data2/pastebin-tile-pages/tiles/door-wasm/target/wasm32-unknown-unknown/release/door_wasm.wasm';
-const IPFS_GW = 'https://ipfs-public.jmikedupont2.workers.dev/ipfs/';
-const CF_GW = 'https://solana.solfunmeme.com/ipfs/';
 
 const sha256 = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const pseudoCid = (s) => 'bafkrei' + crypto.createHash('sha256').update(s).digest('hex').slice(0, 48);
 
-fs.mkdirSync(ASSETS, { recursive: true });
+// IPFS Cloudflare gateways (used globally by worker + client HTML)
+const IPFS_GW = 'https://ipfs-public.jmikedupont2.workers.dev/ipfs/';
+const CF_GW = 'https://solana.solfunmeme.com/ipfs/';
 
-// ---- collect packages ----
 function collectPackages() {
   const packages = [];
+  const NORA_STORAGE = '/mnt/data1/nora/storage/cargo';
+  const TILE_WASM = '/mnt/data2/pastebin-tile-pages/tiles/door-wasm/target/wasm32-unknown-unknown/release/door_wasm.wasm';
+
   if (fs.existsSync(NORA_STORAGE)) {
     for (const entry of fs.readdirSync(NORA_STORAGE).sort()) {
       const meta = path.join(NORA_STORAGE, entry, 'metadata.json');
@@ -57,13 +60,12 @@ function collectPackages() {
     packages.push({
       name: 'door-wasm', version: '0.1.0',
       description: 'C ABI door tile compiled to wasm32-unknown-unknown',
-      sha256: sha256(bytes), wasm: 'assets/door_wasm.wasm', source: 'tile',
+      sha256: sha256(bytes), wasm: 'assets/door.wasm', source: 'tile',
     });
   }
   return packages;
 }
 
-// ---- enrich with IPFS/Cloudflare URLs ----
 function enrich(packages) {
   return packages.map((p) => {
     const cid = pseudoCid(p.name + '@' + p.version + ':' + p.sha256);
@@ -71,11 +73,15 @@ function enrich(packages) {
   });
 }
 
-// ---- copy wasm assets ----
 function copyAssets(packages) {
+  const TILE_WASM = '/mnt/data2/pastebin-tile-pages/tiles/door-wasm/target/wasm32-unknown-unknown/release/door_wasm.wasm';
   for (const p of packages) {
     if (!p.wasm) continue;
-    const src = path.join(ROOT, p.wasm);
+    // p.wasm is the destination path (e.g., 'assets/door.wasm')
+    // source is the actual compiled wasm file
+    let src;
+    if (p.name === 'door-wasm') src = TILE_WASM;
+    else src = path.join(ROOT, p.wasm);
     if (!fs.existsSync(src)) continue;
     fs.mkdirSync(path.dirname(path.join(DIST, p.wasm)), { recursive: true });
     fs.copyFileSync(src, path.join(DIST, p.wasm));
@@ -84,16 +90,17 @@ function copyAssets(packages) {
 }
 
 // ---- worker.js ----
-function writeWorker(packages) {
+function writeWorker(packageList) {
   const worker = `/* worker.js — ZOS Nora WASM worker (module worker)
- * Runs client-side. Checks quota, serves packages over ipfs/iroh/torrent/git.
+ * Runs client-side. Checks quota, then serves packages over
+ * ipfs / iroh / torrent / git backends (whichever are available).
  */
-const PACKAGES = ${JSON.stringify(packages, null, 2)};
+const PACKAGES = ${JSON.stringify(packageList, null, 2)};
 const IPFS_GATEWAY = '${IPFS_GW}';
 const CLOUDFLARE_GATEWAY = '${CF_GW}';
 
-self.onmessage = async (ev) => {
-  const { type, data } = ev.data || {};
+self.onmessage = async (event) => {
+  const { type, data } = event.data || {};
   try {
     switch (type) {
       case 'check-quota': return post('quota-check', await checkQuota());
@@ -102,7 +109,7 @@ self.onmessage = async (ev) => {
       case 'fetch-git': return post('git-fetch', await fetchGit(data.repoUrl));
       case 'fetch-torrent': return post('torrent-fetch', await fetchTorrent(data.torrentUrl));
       case 'fetch-iroh': return post('iroh-fetch', await fetchIroh(data.nodeId));
-      case 'list': return post('package-list', PACKAGES.map(p => ({name:p.name, version:p.version, cid:p.cid})));
+      case 'list': return post('package-list', { packages: PACKAGES.map(p => ({name:p.name, version:p.version})) });
       default: return post('error', { message: 'unknown worker type: ' + type });
     }
   } catch (err) { post('error', { message: String(err && err.message || err) }); }
@@ -177,7 +184,7 @@ function writeIndex(packages) {
   const cards = packages.map((p) => `      <div class="card" data-name="${p.name}">
         <div class="head"><b>${p.name}</b><span class="ver">v${p.version}</span></div>
         <p class="desc">${p.description || '(no description)'}</p>
-        <div class="cid">${p.cid}</div>
+        <div class="cid">CID: ${p.cid}</div>
         <button class="btn" data-action="load" data-name="${p.name}">Run in WASM</button>
         <a class="btn" href="${p.ipfsUrl}" target="_blank" rel="noopener">IPFS</a>
         <a class="btn" href="${p.cloudflareUrl}" target="_blank" rel="noopener">Cloudflare</a>
@@ -241,13 +248,13 @@ w.onmessage = (ev) => {
 w.onerror = (e) => log('worker error: ' + e.message);
 w.postMessage({ type: 'check-quota' });
 document.querySelectorAll('[data-action="load"]').forEach((btn) => {
-  btn.onclick = () => {
+  btn.addEventListener('click', () => {
     const name = btn.getAttribute('data-name');
     const el = document.getElementById('status-' + name);
     if (el) el.textContent = 'loading…';
     w.postMessage({ type: 'load-package', data: { packageId: name } });
     log('loading ' + name + '…');
-  };
+  });
 });
 </script>
 </body>
@@ -268,11 +275,12 @@ function writeManifest(packages) {
 }
 
 // ---- run ----
-const packages = enrich(collectPackages());
-fs.writeFileSync(path.join(DIST, 'packages.json'), JSON.stringify({ generated: new Date().toISOString(), count: packages.length, packages }, null, 2));
-console.log(`✓ packages.json: ${packages.length} packages`);
+const packages = collectPackages();
+const epackages = enrich(packages);
+fs.writeFileSync(path.join(DIST, 'packages.json'), JSON.stringify({ generated: new Date().toISOString(), count: epackages.length, packages: epackages }, null, 2));
+console.log(`✓ packages.json: ${epackages.length} packages`);
 copyAssets(packages);
-writeWorker(packages);
-writeIndex(packages);
-writeManifest(packages);
+writeWorker(epackages);
+writeIndex(epackages);
+writeManifest(epackages);
 console.log('\n✅ Build complete → ' + DIST);

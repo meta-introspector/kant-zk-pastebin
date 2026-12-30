@@ -1,0 +1,18 @@
+name = "zos-door-worker"
+compatibility_date = "2026-12-28"
+main = "src/door-worker.mjs"
+
+# KV namespace for quota tracking
+[[kv_namespaces]]
+binding = "QUOTA"
+id = "zos-door-quota"
+preview_id = "zos-door-quota-preview"
+
+# Assets served via the worker (door.wasm, etc.)
+[assets]
+directory = "dist"
+binding = "ASSETS"
+
+# Limits
+[limits]
+cpu_ms = 50
